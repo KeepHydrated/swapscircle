@@ -171,9 +171,17 @@ const AppContent = () => {
   usePageViewTracking();
 
   const location = useLocation();
-  const isAuthPage = location.pathname === '/auth';
-  const isMessagesPage = location.pathname === '/messages';
-  const hideFooter = isAuthPage || isMessagesPage || location.pathname === '/settings';
+  const hideFooter = [
+    '/auth',
+    '/messages',
+    '/settings',
+    '/search',
+    '/matches',
+    '/post-item',
+    '/profile',
+    '/other-person-profile',
+    '/demo-profile',
+  ].includes(location.pathname);
 
   return (
     <div className="min-h-screen flex flex-col">
