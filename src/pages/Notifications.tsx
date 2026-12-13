@@ -104,6 +104,7 @@ const Notifications: React.FC = () => {
 
   return (
     <MainLayout>
+      <div className="w-full md:w-[800px] max-w-full mx-auto">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-3xl font-bold">Notifications</h1>
         {notifications.length > 0 && (
@@ -153,6 +154,7 @@ const Notifications: React.FC = () => {
             <p className="text-muted-foreground">You're all caught up! Check back later for updates.</p>
           </div>
         )}
+      </div>
       </div>
     </MainLayout>
   );
