@@ -173,7 +173,7 @@ const AppContent = () => {
   const location = useLocation();
   const isAuthPage = location.pathname === '/auth';
   const isMessagesPage = location.pathname === '/messages';
-  const hideFooter = isAuthPage || isMessagesPage;
+  const hideFooter = isAuthPage || isMessagesPage || location.pathname === '/settings';
 
   return (
     <div className="min-h-screen flex flex-col">

@@ -36,9 +36,9 @@ const Settings: React.FC = () => {
   if (isMobile) {
     return (
       <MainLayout>
-        <div className="bg-card rounded-lg shadow-sm overflow-hidden">
+        <div className="bg-card rounded-lg shadow-sm overflow-hidden h-full flex flex-col">
           {/* Dropdown menu for mobile */}
-          <div className="p-4 border-b">
+          <div className="p-4 border-b shrink-0">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" className="w-full justify-between">
@@ -71,7 +71,7 @@ const Settings: React.FC = () => {
           </div>
 
           {/* Content */}
-          <div className="p-4">
+          <div className="p-4 min-h-0 flex-1 overflow-y-auto">
             {activeTab === 'profile' && <ProfileSettings />}
             {activeTab === 'notifications' && <NotificationSettings />}
             {activeTab === 'privacy' && <PrivacySettings />}
@@ -86,10 +86,10 @@ const Settings: React.FC = () => {
   // Desktop/Tablet: vertical sidebar menu
   return (
     <MainLayout>
-      <div className="bg-card overflow-hidden">
-        <div className="flex min-h-[600px]">
+      <div className="bg-card overflow-hidden h-full">
+        <div className="flex h-full min-h-0">
           {/* Sidebar */}
-          <div className="w-56 border-r bg-white py-6 pr-6 pl-0">
+          <div className="w-56 shrink-0 border-r bg-white py-6 pr-6 pl-0 overflow-y-auto">
             <nav className="space-y-1">
               {menuItems.map((item) => {
                 const Icon = item.icon;
@@ -113,7 +113,7 @@ const Settings: React.FC = () => {
           </div>
 
           {/* Content */}
-          <div className="flex-1 p-6">
+          <div className="flex-1 min-w-0 min-h-0 overflow-y-auto p-6">
             {activeTab === 'profile' && <ProfileSettings />}
             {activeTab === 'notifications' && <NotificationSettings />}
             {activeTab === 'privacy' && <PrivacySettings />}
