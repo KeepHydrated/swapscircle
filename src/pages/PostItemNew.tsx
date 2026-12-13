@@ -12,6 +12,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Upload, X, AlertCircle } from 'lucide-react';
 
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import PostingRulesContent from '@/components/PostingRulesContent';
 const PostItemNew: React.FC = () => {
   const {
     user
@@ -469,7 +471,26 @@ const PostItemNew: React.FC = () => {
             </CardTitle>
             <p className="text-muted-foreground mt-2">{isEditing ? 'Update your item details' : 'Tell us about the item you want to trade'}</p>
             <div className="text-xs text-muted-foreground mt-1">
-              Please review our <Link to="/posting-rules" className="underline underline-offset-2">Posting Rules</Link> before posting.
+              Please review our{' '}
+              <Dialog>
+                <DialogTrigger asChild>
+                  <button type="button" className="underline underline-offset-2">Posting Rules</button>
+                </DialogTrigger>
+                <DialogContent className="w-[calc(100%-2rem)] max-w-3xl max-h-[90dvh] flex flex-col">
+                  <DialogHeader className="shrink-0">
+                    <DialogTitle>Posting Rules and Guidelines</DialogTitle>
+                    <DialogDescription>Keep SwapsCircle safe and fair. Review these rules before posting.</DialogDescription>
+                  </DialogHeader>
+                  <div className="min-h-0 overflow-y-auto">
+                    <PostingRulesContent />
+                  </div>
+                  <DialogFooter className="shrink-0 gap-2">
+                    <DialogClose asChild><Button type="button" variant="outline">Close</Button></DialogClose>
+                    <Button asChild><Link to="/posting-rules">Go to Posting Rules page</Link></Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>{' '}
+              before posting.
             </div>
           </CardHeader>
           <CardContent className="space-y-6">
