@@ -9,7 +9,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import SupportChat from '@/components/chat/SupportChat';
-import NewSupportMessageDialog from '@/components/messages/NewSupportMessageDialog';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useIsTablet } from '@/hooks/use-tablet';
 import { Button } from '@/components/ui/button';
@@ -709,12 +708,6 @@ const Messages = () => {
         <div className="flex flex-1 min-h-0 overflow-hidden">
           {/* Left sidebar - Conversations (always visible, narrower) */}
           <div className="w-[340px] border-r border-gray-200 flex flex-col h-full">
-            {currentUserEmail === 'nadiachibri@gmail.com' && (
-              <div className="p-2 border-b border-gray-200 flex-shrink-0">
-                <NewSupportMessageDialog />
-              </div>
-            )}
-            
           {(conversations.length > 0 || demoTradeData) ? (
             <div className="flex flex-col h-full">
               <div ref={leftListRef} className="flex-1 overflow-y-auto">
