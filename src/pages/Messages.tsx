@@ -445,9 +445,9 @@ const Messages = () => {
                           <div className="flex items-center justify-between gap-3">
                             <p className="text-sm text-gray-600 min-w-0 flex-1 truncate">Demo trade request</p>
                             <div className="flex shrink-0 items-center text-xs">
-                            <img src={demoTradeData.myItem?.image_urls?.[0] || demoTradeData.myItem?.image_url || demoTradeData.myItem?.image || "/placeholder.svg"} alt={demoTradeData.myItem?.name || "Trade item"} className="h-10 w-10 rounded-md object-cover shrink-0" />
+                            <img src={demoTradeData.myItem?.image_urls?.[0] || demoTradeData.myItem?.image_url || demoTradeData.myItem?.image || "/placeholder.svg"} alt={demoTradeData.myItem?.name || "Trade item"} className="h-8 w-8 rounded-md object-cover shrink-0" />
                             <span className="mx-1 text-trademate-blue">↔</span>
-                            <img src={demoTradeData.theirItem?.image_urls?.[0] || demoTradeData.theirItem?.image_url || demoTradeData.theirItem?.image || "/placeholder.svg"} alt={demoTradeData.theirItem?.name || "Trade item"} className="h-10 w-10 rounded-md object-cover shrink-0" />
+                            <img src={demoTradeData.theirItem?.image_urls?.[0] || demoTradeData.theirItem?.image_url || demoTradeData.theirItem?.image || "/placeholder.svg"} alt={demoTradeData.theirItem?.name || "Trade item"} className="h-8 w-8 rounded-md object-cover shrink-0" />
                           </div>
                           </div>
                         </div>
@@ -519,9 +519,9 @@ const Messages = () => {
                               <p className="text-sm text-gray-600 min-w-0 flex-1 truncate">{conversation.lastMessage || "No messages yet"}</p>
                               {!conversation.isSupport && exchangePair && (
                                 <div className="flex shrink-0 items-center text-xs">
-                                <img src={exchangePair.item2?.image_urls?.[0] || exchangePair.item2?.image_url || exchangePair.item2?.image || "/placeholder.svg"} alt={exchangePair.item2?.name || "Trade item"} className="h-10 w-10 rounded-md object-cover shrink-0" />
+                                <img src={exchangePair.item2?.image_urls?.[0] || exchangePair.item2?.image_url || exchangePair.item2?.image || "/placeholder.svg"} alt={exchangePair.item2?.name || "Trade item"} className="h-8 w-8 rounded-md object-cover shrink-0" />
                                 <span className="mx-1 text-trademate-blue">↔</span>
-                                <img src={exchangePair.item1?.image_urls?.[0] || exchangePair.item1?.image_url || exchangePair.item1?.image || "/placeholder.svg"} alt={exchangePair.item1?.name || "Trade item"} className="h-10 w-10 rounded-md object-cover shrink-0" />
+                                <img src={exchangePair.item1?.image_urls?.[0] || exchangePair.item1?.image_url || exchangePair.item1?.image || "/placeholder.svg"} alt={exchangePair.item1?.name || "Trade item"} className="h-8 w-8 rounded-md object-cover shrink-0" />
                               </div>
                             )}
                               </div>
@@ -741,9 +741,9 @@ const Messages = () => {
                         <div className="flex items-center justify-between gap-3">
                           <p className="text-xs text-gray-600 min-w-0 flex-1 truncate">Demo trade</p>
                           <div className="flex shrink-0 items-center text-xs">
-                          <img src={demoTradeData.theirItem?.image_urls?.[0] || demoTradeData.theirItem?.image_url || demoTradeData.theirItem?.image || "/placeholder.svg"} alt={demoTradeData.theirItem?.name || "Trade item"} className="h-10 w-10 rounded-md object-cover shrink-0" />
+                          <img src={demoTradeData.theirItem?.image_urls?.[0] || demoTradeData.theirItem?.image_url || demoTradeData.theirItem?.image || "/placeholder.svg"} alt={demoTradeData.theirItem?.name || "Trade item"} className="h-8 w-8 rounded-md object-cover shrink-0" />
                           <span className="mx-1 text-trademate-blue">↔</span>
-                          <img src={demoTradeData.myItem?.image_urls?.[0] || demoTradeData.myItem?.image_url || demoTradeData.myItem?.image || "/placeholder.svg"} alt={demoTradeData.myItem?.name || "Trade item"} className="h-10 w-10 rounded-md object-cover shrink-0" />
+                          <img src={demoTradeData.myItem?.image_urls?.[0] || demoTradeData.myItem?.image_url || demoTradeData.myItem?.image || "/placeholder.svg"} alt={demoTradeData.myItem?.name || "Trade item"} className="h-8 w-8 rounded-md object-cover shrink-0" />
                         </div>
                         </div>
                       </div>
@@ -809,9 +809,9 @@ const Messages = () => {
                             <p className="text-xs text-gray-600 min-w-0 flex-1 truncate">{conversation.lastMessage || "No messages"}</p>
                             {!conversation.isSupport && exchangePair && (
                               <div className="flex shrink-0 items-center text-xs">
-                              <img src={exchangePair.item2?.image_urls?.[0] || exchangePair.item2?.image_url || exchangePair.item2?.image || "/placeholder.svg"} alt={exchangePair.item2?.name || "Trade item"} className="h-10 w-10 rounded-md object-cover shrink-0" />
+                              <img src={exchangePair.item2?.image_urls?.[0] || exchangePair.item2?.image_url || exchangePair.item2?.image || "/placeholder.svg"} alt={exchangePair.item2?.name || "Trade item"} className="h-8 w-8 rounded-md object-cover shrink-0" />
                               <span className="mx-1 text-trademate-blue">↔</span>
-                              <img src={exchangePair.item1?.image_urls?.[0] || exchangePair.item1?.image_url || exchangePair.item1?.image || "/placeholder.svg"} alt={exchangePair.item1?.name || "Trade item"} className="h-10 w-10 rounded-md object-cover shrink-0" />
+                              <img src={exchangePair.item1?.image_urls?.[0] || exchangePair.item1?.image_url || exchangePair.item1?.image || "/placeholder.svg"} alt={exchangePair.item1?.name || "Trade item"} className="h-8 w-8 rounded-md object-cover shrink-0" />
                             </div>
                           )}
                             </div>
