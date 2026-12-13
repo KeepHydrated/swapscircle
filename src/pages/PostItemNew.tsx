@@ -461,9 +461,9 @@ const PostItemNew: React.FC = () => {
   }
   return <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 pt-24 pb-8 max-w-7xl">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
           {/* Left Column - What You're Offering */}
-          <Card>
+          <Card className="rounded-none border-0 shadow-none pb-6 lg:pb-0 lg:pr-6">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               
@@ -606,7 +606,7 @@ const PostItemNew: React.FC = () => {
           </Card>
 
           {/* Right Column - What You're Looking For */}
-          <Card>
+          <Card className="rounded-none border-0 border-t border-border shadow-none pt-6 lg:pt-0 lg:pl-6 lg:border-t-0 lg:border-l">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 
