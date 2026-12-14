@@ -436,14 +436,14 @@ const Messages = () => {
                         </Avatar>
                         <div className="flex-1 min-w-0">
                           <div className="flex justify-between items-center mb-1.5">
-                            <div className="font-medium truncate">
+                            <div className="relative top-3 font-medium truncate">
                               {demoTradeData.partnerProfile?.username || 'Demo User'}
                             </div>
                             <span className="text-xs text-gray-500 flex-shrink-0">Just now</span>
                           </div>
                           
                           <div className="flex items-center justify-between gap-3">
-                            <p className="relative -top-2 text-sm text-gray-600 min-w-0 flex-1 truncate">Demo trade request</p>
+                            <p className="relative -top-1 text-sm text-gray-600 min-w-0 flex-1 truncate">Demo trade request</p>
                             <div className="relative shrink-0 h-12 w-12 mb-1">
   <img src={demoTradeData.theirItem?.image_urls?.[0] || demoTradeData.theirItem?.image_url || demoTradeData.theirItem?.image || "/placeholder.svg"} alt={demoTradeData.theirItem?.name || "Trade item"} className="h-12 w-12 rounded-full object-cover" />
   <img src={demoTradeData.myItem?.image_urls?.[0] || demoTradeData.myItem?.image_url || demoTradeData.myItem?.image || "/placeholder.svg"} alt={demoTradeData.myItem?.name || "Trade item"} className="absolute -bottom-1 -right-1 h-6 w-6 rounded-full object-cover ring-2 ring-white" />
@@ -504,7 +504,7 @@ const Messages = () => {
                           <div className="flex-1 min-w-0">
                             <div className="flex justify-between items-center mb-1.5">
                               <div className="flex items-center gap-2">
-                                <div className="font-medium truncate">
+                                <div className="relative top-3 font-medium truncate">
                                   {conversation.name}
                                 </div>
                                 {conversation.isSupport && (
@@ -515,7 +515,7 @@ const Messages = () => {
                             </div>
                             
                             <div className="flex items-center justify-between gap-3">
-                              <p className="relative -top-2 text-sm text-gray-600 min-w-0 flex-1 truncate">{conversation.lastMessage || "No messages yet"}</p>
+                              <p className="relative -top-1 text-sm text-gray-600 min-w-0 flex-1 truncate">{conversation.lastMessage || "No messages yet"}</p>
                               {!conversation.isSupport && exchangePair && (
                                 <div className="relative shrink-0 h-12 w-12 mb-1">
   <img src={exchangePair.item2?.image_urls?.[0] || exchangePair.item2?.image_url || exchangePair.item2?.image || "/placeholder.svg"} alt={exchangePair.item2?.name || "Trade item"} className="h-12 w-12 rounded-full object-cover" />
@@ -732,12 +732,12 @@ const Messages = () => {
                       </Avatar>
                       <div className="flex-1 min-w-0">
                         <div className="flex justify-between items-center mb-1.5">
-                          <div className="font-medium truncate text-sm">
+                          <div className="relative top-3 font-medium truncate text-sm">
                             {demoTradeData.partnerProfile?.username || 'Demo User'}
                           </div>
                         </div>
                         <div className="flex items-center justify-between gap-3">
-                          <p className="relative -top-2 text-xs text-gray-600 min-w-0 flex-1 truncate">Demo trade</p>
+                          <p className="relative -top-1 text-xs text-gray-600 min-w-0 flex-1 truncate">Demo trade</p>
                           <div className="relative shrink-0 h-12 w-12 mb-1">
   <img src={demoTradeData.theirItem?.image_urls?.[0] || demoTradeData.theirItem?.image_url || demoTradeData.theirItem?.image || "/placeholder.svg"} alt={demoTradeData.theirItem?.name || "Trade item"} className="h-12 w-12 rounded-full object-cover" />
   <img src={demoTradeData.myItem?.image_urls?.[0] || demoTradeData.myItem?.image_url || demoTradeData.myItem?.image || "/placeholder.svg"} alt={demoTradeData.myItem?.name || "Trade item"} className="absolute -bottom-1 -right-1 h-6 w-6 rounded-full object-cover ring-2 ring-white" />
@@ -792,7 +792,7 @@ const Messages = () => {
                         <div className="flex-1 min-w-0">
                           <div className="flex justify-between items-center mb-1.5">
                             <div className="flex items-center gap-1.5">
-                              <div className="font-medium truncate text-sm">
+                              <div className="relative top-3 font-medium truncate text-sm">
                                 {conversation.name}
                               </div>
                               {conversation.isSupport && (
@@ -803,7 +803,7 @@ const Messages = () => {
                           </div>
                           
                           <div className="flex items-center justify-between gap-3">
-                            <p className="relative -top-2 text-xs text-gray-600 min-w-0 flex-1 truncate">{conversation.lastMessage || "No messages"}</p>
+                            <p className="relative -top-1 text-xs text-gray-600 min-w-0 flex-1 truncate">{conversation.lastMessage || "No messages"}</p>
                             {!conversation.isSupport && exchangePair && (
                               <div className="relative shrink-0 h-12 w-12 mb-1">
   <img src={exchangePair.item2?.image_urls?.[0] || exchangePair.item2?.image_url || exchangePair.item2?.image || "/placeholder.svg"} alt={exchangePair.item2?.name || "Trade item"} className="h-12 w-12 rounded-full object-cover" />
