@@ -86,7 +86,7 @@ const Settings: React.FC = () => {
   // Desktop/Tablet: vertical sidebar menu
   return (
     <MainLayout>
-      <div className="bg-card overflow-hidden h-full">
+      <div className="bg-card overflow-hidden h-full pl-6 lg:pl-10">
         <div className="flex h-full min-h-0">
           {/* Sidebar */}
           <div className="w-56 shrink-0 border-r bg-white py-6 pr-6 pl-0 overflow-y-auto">
@@ -113,8 +113,8 @@ const Settings: React.FC = () => {
           </div>
 
           {/* Content */}
-          <div className="flex-1 min-w-0 min-h-0 overflow-y-auto p-6">
-            <div className="w-full md:w-[800px] max-w-full">
+          <div className="flex-1 min-w-0 min-h-0 overflow-y-auto p-6 lg:pl-10">
+            <div className="w-full max-w-[640px]">
               {activeTab === 'profile' && <ProfileSettings />}
               {activeTab === 'notifications' && <NotificationSettings />}
               {activeTab === 'privacy' && <PrivacySettings />}
