@@ -376,9 +376,9 @@ const SearchPage = () => {
               <Button 
                 variant="outline"
                 onClick={() => setFriendsOnly(!friendsOnly)}
-                className={`rounded-full px-6 py-5 text-base font-normal whitespace-nowrap ${
+                className={`rounded-full border-2 px-6 py-5 text-base font-normal whitespace-nowrap ${
                   friendsOnly 
-                    ? 'border-trademate-blue text-trademate-blue border-2 bg-trademate-blue/10' 
+                    ? 'border-trademate-blue text-trademate-blue bg-trademate-blue/10' 
                     : 'border-border hover:bg-accent'
                 }`}
               >
@@ -391,9 +391,9 @@ const SearchPage = () => {
                 <PopoverTrigger asChild>
                   <Button 
                     variant="outline"
-                    className={`rounded-full px-6 py-5 text-base font-normal whitespace-nowrap ${
+                    className={`rounded-full border-2 px-6 py-5 text-base font-normal whitespace-nowrap ${
                       selectedConditions.length > 0 
-                        ? 'border-trademate-blue text-trademate-blue border-2' 
+                        ? 'border-trademate-blue text-trademate-blue' 
                         : 'border-border hover:bg-accent'
                     }`}
                   >
@@ -433,9 +433,9 @@ const SearchPage = () => {
                 <PopoverTrigger asChild>
                   <Button 
                     variant="outline"
-                    className={`rounded-full px-6 py-5 text-base font-normal whitespace-nowrap ${
+                    className={`rounded-full border-2 px-6 py-5 text-base font-normal whitespace-nowrap ${
                       selectedPriceRanges.length > 0 
-                        ? 'border-trademate-blue text-trademate-blue border-2' 
+                        ? 'border-trademate-blue text-trademate-blue' 
                         : 'border-border hover:bg-accent'
                     }`}
                   >
@@ -475,9 +475,9 @@ const SearchPage = () => {
                 <PopoverTrigger asChild>
                   <Button 
                     variant="outline"
-                    className={`rounded-full px-6 py-5 text-base font-normal whitespace-nowrap ${
+                    className={`rounded-full border-2 px-6 py-5 text-base font-normal whitespace-nowrap ${
                       selectedCategories.length > 0 
-                        ? 'border-trademate-blue text-trademate-blue border-2' 
+                        ? 'border-trademate-blue text-trademate-blue' 
                         : 'border-border hover:bg-accent'
                     }`}
                   >
@@ -522,9 +522,9 @@ const SearchPage = () => {
                   <PopoverTrigger asChild>
                     <Button 
                       variant="outline"
-                      className={`rounded-full px-6 py-5 text-base font-normal whitespace-nowrap ${
+                      className={`rounded-full border-2 px-6 py-5 text-base font-normal whitespace-nowrap ${
                         selectedSubcategories[category]?.length > 0 
-                          ? 'border-trademate-blue text-trademate-blue border-2' 
+                          ? 'border-trademate-blue text-trademate-blue' 
                           : 'border-border hover:bg-accent'
                       }`}
                     >
