@@ -714,7 +714,7 @@ const Messages = () => {
                 {/* Demo Trade Entry - always visible when demoTradeData exists */}
                 {demoTradeData && (
                   <div 
-                    className={`px-3 py-4 border-b border-gray-200 cursor-pointer hover:bg-gray-100 ${isDemoTrade ? 'bg-trademate-blue/10 shadow-[inset_4px_0_0_0_#1E3A8A]' : ''}`}
+                    className={`px-3 py-6 border-b border-gray-200 cursor-pointer hover:bg-gray-100 ${isDemoTrade ? 'bg-trademate-blue/10 shadow-[inset_4px_0_0_0_#1E3A8A]' : ''}`}
                     onClick={() => {
                       setIsDemoTrade(true);
                       setActiveConversation(null as any);
@@ -755,7 +755,7 @@ const Messages = () => {
                       key={conversation.id}
                       data-conv-id={conversation.id}
                       id={`conv-${conversation.id}`}
-                      className={`px-3 py-4 border-b border-gray-200 cursor-pointer hover:bg-gray-100 ${activeConversation === conversation.id && !isDemoTrade ? 'bg-trademate-blue/10 shadow-[inset_4px_0_0_0_#1E3A8A]' : ''}`}
+                      className={`px-3 py-6 border-b border-gray-200 cursor-pointer hover:bg-gray-100 ${activeConversation === conversation.id && !isDemoTrade ? 'bg-trademate-blue/10 shadow-[inset_4px_0_0_0_#1E3A8A]' : ''}`}
                       onClick={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
