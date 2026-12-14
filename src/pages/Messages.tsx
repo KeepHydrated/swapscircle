@@ -435,7 +435,7 @@ const Messages = () => {
                           </AvatarFallback>
                         </Avatar>
                         <div className="flex-1 min-w-0">
-                          <div className="flex justify-between items-center mb-1">
+                          <div className="flex justify-between items-center mb-0">
                             <div className="font-medium truncate">
                               {demoTradeData.partnerProfile?.username || 'Demo User'}
                             </div>
@@ -502,7 +502,7 @@ const Messages = () => {
                             )}
                           </Avatar>
                           <div className="flex-1 min-w-0">
-                            <div className="flex justify-between items-center mb-1">
+                            <div className="flex justify-between items-center mb-0">
                               <div className="flex items-center gap-2">
                                 <div className="font-medium truncate">
                                   {conversation.name}
@@ -731,7 +731,7 @@ const Messages = () => {
                         </AvatarFallback>
                       </Avatar>
                       <div className="flex-1 min-w-0">
-                        <div className="flex justify-between items-center mb-1">
+                        <div className="flex justify-between items-center mb-0">
                           <div className="font-medium truncate text-sm">
                             {demoTradeData.partnerProfile?.username || 'Demo User'}
                           </div>
@@ -790,7 +790,7 @@ const Messages = () => {
                           )}
                         </Avatar>
                         <div className="flex-1 min-w-0">
-                          <div className="flex justify-between items-center mb-1">
+                          <div className="flex justify-between items-center mb-0">
                             <div className="flex items-center gap-1.5">
                               <div className="font-medium truncate text-sm">
                                 {conversation.name}
