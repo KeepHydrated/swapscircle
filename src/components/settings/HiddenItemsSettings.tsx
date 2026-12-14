@@ -36,9 +36,6 @@ const HiddenItemsSettings: React.FC = () => {
     
     setLoading(true);
     try {
-      // Only show items hidden within the last 30 days
-      const thirtyDaysAgo = new Date();
-      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
       
       const { data, error } = await supabase
         .from('rejections')
@@ -54,8 +51,7 @@ const HiddenItemsSettings: React.FC = () => {
             condition
           )
         `)
-        .eq('user_id', user.id)
-        .gte('created_at', thirtyDaysAgo.toISOString());
+        .eq('user_id', user.id);
 
       if (error) {
         console.error('Error fetching hidden items:', error);
@@ -112,9 +108,6 @@ const HiddenItemsSettings: React.FC = () => {
         <h2 className="text-lg font-semibold leading-none tracking-tight text-foreground hidden md:block">Hidden Items</h2>
         <p className="text-sm text-muted-foreground mt-2">
           Items you've chosen not to see again. You can unhide them to see them in your matches.
-        </p>
-        <p className="text-sm text-muted-foreground/70 mt-1">
-          Items are automatically removed from this list after 30 days.
         </p>
       </div>
 
