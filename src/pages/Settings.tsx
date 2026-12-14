@@ -114,11 +114,13 @@ const Settings: React.FC = () => {
 
           {/* Content */}
           <div className="flex-1 min-w-0 min-h-0 overflow-y-auto p-6">
-            {activeTab === 'profile' && <ProfileSettings />}
-            {activeTab === 'notifications' && <NotificationSettings />}
-            {activeTab === 'privacy' && <PrivacySettings />}
-            {activeTab === 'hidden' && <HiddenItemsSettings />}
-            {activeTab === 'account' && <AccountSettings />}
+            <div className="w-full md:w-[800px] max-w-full">
+              {activeTab === 'profile' && <ProfileSettings />}
+              {activeTab === 'notifications' && <NotificationSettings />}
+              {activeTab === 'privacy' && <PrivacySettings />}
+              {activeTab === 'hidden' && <HiddenItemsSettings />}
+              {activeTab === 'account' && <AccountSettings />}
+            </div>
           </div>
         </div>
       </div>
