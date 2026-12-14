@@ -424,7 +424,7 @@ const Messages = () => {
                         setCurrentView('chat');
                       }}
                     >
-                      <div className="flex items-start gap-4">
+                      <div className="flex items-center gap-4">
                         <Avatar className="h-12 w-12 !ring-0 !shadow-none bg-transparent profile-icon-border">
                           <AvatarImage 
                             src={demoTradeData.partnerProfile?.avatar_url || undefined} 
@@ -485,7 +485,7 @@ const Messages = () => {
                           }
                         }}
                       >
-                        <div className="flex items-start gap-4">
+                        <div className="flex items-center gap-4">
                           <Avatar className="h-12 w-12 !ring-0 !shadow-none bg-transparent profile-icon-border">
                             {conversation.isSupport && !conversation.otherUserProfile?.avatar_url ? (
                               <AvatarFallback className="bg-trademate-blue text-white font-bold">SC</AvatarFallback>
@@ -720,7 +720,7 @@ const Messages = () => {
                       setActiveConversation(null as any);
                     }}
                   >
-                    <div className="flex items-start gap-2">
+                    <div className="flex items-center gap-2">
                       <Avatar className="h-10 w-10 !ring-0 !shadow-none bg-transparent profile-icon-border">
                         <AvatarImage 
                           src={demoTradeData.partnerProfile?.avatar_url || undefined} 
@@ -773,7 +773,7 @@ const Messages = () => {
                         }
                       }}
                     >
-                      <div className="flex items-start gap-2">
+                      <div className="flex items-center gap-2">
                         <Avatar className="h-10 w-10 !ring-0 !shadow-none bg-transparent profile-icon-border">
                           {conversation.isSupport && !conversation.otherUserProfile?.avatar_url ? (
                             <AvatarFallback className="bg-trademate-blue text-white font-bold text-xs">SC</AvatarFallback>
