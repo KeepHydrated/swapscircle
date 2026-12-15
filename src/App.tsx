@@ -33,10 +33,7 @@ import Likes from "./pages/Likes";
 import Test2 from "./pages/Test2";
 import Test from "./pages/Test";
 
-import AdminReports from "./pages/AdminReports";
-import AdminUsers from "./pages/AdminUsers";
-import Analytics from "./pages/Analytics";
-import AdminCustomerSupport from "./pages/AdminCustomerSupport";
+import Admin from "./pages/Admin";
 import RequireAuth from "./components/auth/RequireAuth";
 import ScrollToTop from "./components/ScrollToTop";
 import { usePageViewTracking } from "./hooks/usePageViewTracking";
@@ -127,38 +124,18 @@ const AppRoutes = () => {
         }
       />
       <Route
-        path="/admin/reports"
+        path="/admin"
         element={
           <RequireAuth>
-            <AdminReports />
+            <Admin />
           </RequireAuth>
         }
       />
-      <Route
-        path="/admin/users"
-        element={
-          <RequireAuth>
-            <AdminUsers />
-          </RequireAuth>
-        }
-      />
-      <Route
-        path="/analytics"
-        element={
-          <RequireAuth>
-            <Analytics />
-          </RequireAuth>
-        }
-      />
+      <Route path="/admin/users" element={<Navigate to="/admin?tab=users" replace />} />
+      <Route path="/admin/reports" element={<Navigate to="/admin?tab=reports" replace />} />
+      <Route path="/analytics" element={<Navigate to="/admin?tab=analytics" replace />} />
       <Route path="/posting-rules" element={<PostingRules />} />
-      <Route
-        path="/admin-customer-support"
-        element={
-          <RequireAuth>
-            <AdminCustomerSupport />
-          </RequireAuth>
-        }
-      />
+      <Route path="/admin-customer-support" element={<Navigate to="/admin?tab=support" replace />} />
       <Route path="/matches" element={<Test />} />
       <Route path="/search" element={<SearchPage />} />
 

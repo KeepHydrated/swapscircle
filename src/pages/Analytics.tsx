@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import MainLayout from '@/components/layout/MainLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
 import { supabase } from '@/integrations/supabase/client';
@@ -9,7 +8,6 @@ import { useNavigate } from 'react-router-dom';
 import GeographicDistribution from '@/components/analytics/GeographicDistribution';
 import SEOHelmet from '@/components/SEOHelmet';
 import { Button } from '@/components/ui/button';
-import AdminLayout from '@/components/admin/AdminLayout';
 
 const Analytics = () => {
   const navigate = useNavigate();
@@ -298,16 +296,14 @@ const Analytics = () => {
 
   if (loading) {
     return (
-      <MainLayout>
-        <div className="flex items-center justify-center h-64">
-          <Loader2 className="h-8 w-8 animate-spin" />
-        </div>
-      </MainLayout>
+      <div className="flex items-center justify-center h-64">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
     );
   }
 
   return (
-    <AdminLayout>
+    <>
       <SEOHelmet 
         title="Analytics Dashboard - SwapsCircle Admin"
         description="Comprehensive analytics dashboard for SwapsCircle trading platform. Monitor user growth, trade activity, and platform performance metrics."
@@ -753,7 +749,7 @@ const Analytics = () => {
           </CardContent>
         </Card>
       </div>
-    </AdminLayout>
+    </>
   );
 };
 

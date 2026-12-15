@@ -2,7 +2,6 @@ import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import AdminSupportChat from '@/components/chat/AdminSupportChat';
-import AdminLayout from '@/components/admin/AdminLayout';
 
 const AdminCustomerSupport = () => {
   const { user } = useAuth();
@@ -20,13 +19,11 @@ const AdminCustomerSupport = () => {
   }
 
   return (
-    <AdminLayout>
-      <div className="bg-background">
-        <div>
-          <AdminSupportChat />
-        </div>
+    <div className="bg-background">
+      <div>
+        <AdminSupportChat />
       </div>
-    </AdminLayout>
+    </div>
   );
 };
 

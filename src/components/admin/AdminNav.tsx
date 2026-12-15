@@ -1,41 +1,32 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
 import { Users, Flag, BarChart3, Headphones } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-const adminLinks = [
-  { path: '/admin/users', label: 'Users', icon: Users },
-  { path: '/admin/reports', label: 'Reports', icon: Flag },
-  { path: '/analytics', label: 'Analytics', icon: BarChart3 },
-  { path: '/admin-customer-support', label: 'Support', icon: Headphones },
+export type AdminTab = 'users' | 'reports' | 'analytics' | 'support';
+
+export const adminTabs = [
+  { id: 'users' as const, label: 'Users', icon: Users },
+  { id: 'reports' as const, label: 'Reports', icon: Flag },
+  { id: 'analytics' as const, label: 'Analytics', icon: BarChart3 },
+  { id: 'support' as const, label: 'Support', icon: Headphones },
 ];
 
-const AdminNav: React.FC = () => {
-  const location = useLocation();
-
-  return (
-        <nav aria-label="Admin sections" className="flex items-center gap-1 overflow-x-auto pb-4 md:sticky md:top-0 md:flex-col md:items-stretch md:overflow-visible md:pb-0">
-          {adminLinks.map(({ path, label, icon: Icon }) => {
-            const isActive = location.pathname === path;
-            return (
-              <Link
-                key={path}
-                to={path}
-                aria-current={isActive ? 'page' : undefined}
-                className={cn(
-                  "flex items-center gap-2 px-4 py-3 rounded-lg text-sm whitespace-nowrap transition-colors",
-                  isActive
-                    ? "bg-muted text-foreground font-medium"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                )}
-              >
-                <Icon className="h-4 w-4" />
-                {label}
-              </Link>
-            );
-          })}
-        </nav>
-  );
-};
+const AdminNav: React.FC = () => (
+  <TabsList
+    aria-label="Admin sections"
+    className="flex h-auto w-full items-center justify-start gap-1 overflow-x-auto rounded-none bg-transparent p-0 pb-4 md:sticky md:top-0 md:flex-col md:items-stretch md:overflow-visible md:pb-0"
+  >
+    {adminTabs.map(({ id, label, icon: Icon }) => (
+      <TabsTrigger
+        key={id}
+        value={id}
+        className="justify-start gap-2 rounded-lg px-4 py-3 text-sm font-normal text-muted-foreground shadow-none hover:bg-muted hover:text-foreground data-[state=active]:bg-muted data-[state=active]:font-medium data-[state=active]:text-foreground data-[state=active]:shadow-none"
+      >
+        <Icon className="h-4 w-4" />
+        {label}
+      </TabsTrigger>
+    ))}
+  </TabsList>
+);
 
 export default AdminNav;
