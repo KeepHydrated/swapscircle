@@ -148,12 +148,12 @@ const AdminUsers: React.FC = () => {
                 {searchQuery ? 'No users found matching your search.' : 'No users registered yet.'}
               </div>
             ) : (
-              <div className="space-y-2">
+              <div>
                 {filteredUsers.map((userProfile) => (
                   <div
                     key={userProfile.id}
                     onClick={() => handleUserClick(userProfile.id)}
-                    className="flex items-center gap-4 p-4 rounded-lg border cursor-pointer hover:bg-muted/50 transition-colors"
+                    className="flex items-center gap-4 border-b border-border bg-background py-4 last:border-b-0 cursor-pointer hover:bg-muted/50 transition-colors"
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-4">
                     <HoverCard openDelay={250} closeDelay={150}
