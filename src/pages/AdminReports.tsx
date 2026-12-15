@@ -566,7 +566,11 @@ const AdminReports: React.FC = () => {
         </Tabs>
 
         <Sheet open={!!openReport} onOpenChange={(open) => { if (!open) setOpenReport(null); }}>
-          <SheetContent side="right" className="flex w-full flex-col overflow-hidden bg-background px-0 pb-6 pt-0 sm:max-w-2xl">
+          <SheetContent
+            side="right"
+            overlayClassName="z-[10000]"
+            className="z-[10000] flex w-full flex-col overflow-hidden bg-background px-0 pb-6 pt-0 sm:max-w-md"
+          >
             <SheetTitle className="sr-only">Report details</SheetTitle>
             <SheetDescription className="sr-only">Submitted report details and actions.</SheetDescription>
             <div className="flex shrink-0 items-center gap-2 px-5 py-4 pr-12 sm:px-8">
@@ -585,7 +589,7 @@ const AdminReports: React.FC = () => {
                     <dd className="mt-2 min-h-28 whitespace-pre-wrap break-words rounded-md border border-border bg-card px-3 py-2.5 text-base">{report.displayMessage || report.message || 'Not provided'}</dd>
                   </div>
                 </dl>
-                <div className="rounded-lg border border-border p-5 sm:p-8">
+                <div className="rounded-lg border border-border p-4 sm:p-5">
                    <div>
                      <div className="flex flex-col gap-6">
                        {/* Date and Report Details on the left */}
