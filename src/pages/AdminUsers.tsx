@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/context/AuthContext';
 import MainLayout from '@/components/layout/MainLayout';
@@ -25,7 +24,6 @@ interface UserProfile {
 
 const AdminUsers: React.FC = () => {
   const { user } = useAuth();
-  const navigate = useNavigate();
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [filteredUsers, setFilteredUsers] = useState<UserProfile[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -95,7 +93,8 @@ const AdminUsers: React.FC = () => {
   }, [searchQuery, users]);
 
   const handleUserClick = (userId: string) => {
-    navigate(`/other-person-profile?userId=${userId}`);
+    setHoveredUserId(null);
+    setPreviewUserId(userId);
   };
 
   if (!user) {
@@ -162,8 +161,7 @@ const AdminUsers: React.FC = () => {
                       aria-label={`Open profile preview: ${userProfile.username || userProfile.name || 'Anonymous User'}`}
                       onClick={(event) => {
                         event.stopPropagation();
-                        setHoveredUserId(null);
-                        setPreviewUserId(userProfile.id);
+                        handleUserClick(userProfile.id);
                       }}>
                       <ChevronRight className="h-5 w-5" />
                     </Button>
