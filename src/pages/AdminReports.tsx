@@ -574,7 +574,18 @@ const AdminReports: React.FC = () => {
             </div>
             <div className="min-h-0 overflow-y-auto overscroll-contain px-5 sm:px-8">
               {openReport && (() => { const report = openReport; return (
-<div className="rounded-lg border border-border p-5 sm:p-8">
+<div className="space-y-6">
+                <dl className="space-y-5">
+                  <div>
+                    <dt className="text-base font-medium">Report Type</dt>
+                    <dd className="mt-2 rounded-md border border-border bg-card px-3 py-2.5 text-base capitalize">{(report.displayType || report.type).replace(/_/g, ' ')}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-base font-medium">Description</dt>
+                    <dd className="mt-2 min-h-28 whitespace-pre-wrap break-words rounded-md border border-border bg-card px-3 py-2.5 text-base">{report.displayMessage || report.message || 'Not provided'}</dd>
+                  </div>
+                </dl>
+                <div className="rounded-lg border border-border p-5 sm:p-8">
                    <div>
                      <div className="flex flex-col gap-6">
                        {/* Date and Report Details on the left */}
@@ -816,6 +827,7 @@ const AdminReports: React.FC = () => {
                          </div>
                      </div>
                   </div>
+                </div>
                 </div>
               ); })()}
             </div>
