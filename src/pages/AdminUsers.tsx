@@ -152,7 +152,7 @@ const AdminUsers: React.FC = () => {
   return (
     <>
       <div className="w-full">
-        <Card>
+        <Card className="border-0 shadow-none">
           <CardContent className="pt-6">
             {/* Search */}
             <div className="relative mb-6">
