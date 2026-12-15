@@ -31,9 +31,10 @@ interface UserProfileModalProps {
   userId: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  inline?: boolean;
 }
 
-const UserProfileModal: React.FC<UserProfileModalProps> = ({ userId, open, onOpenChange }) => {
+const UserProfileModal: React.FC<UserProfileModalProps> = ({ userId, open, onOpenChange, inline = false }) => {
   const navigate = useNavigate();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [stats, setStats] = useState<UserStats>({
@@ -146,15 +147,14 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ userId, open, onOpe
 
   if (!open) return null;
 
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
+  const content = (
+      <div className="space-y-4">
+        {inline ? <h3 className="font-semibold">Profile preview</h3> : <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <User className="w-5 h-5" />
             Live Profile Preview
           </DialogTitle>
-        </DialogHeader>
+        </DialogHeader>}
 
         {loading ? (
           <div className="flex justify-center py-8">
@@ -250,7 +250,14 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ userId, open, onOpe
             User not found
           </div>
         )}
-      </DialogContent>
+      </div>
+  );
+
+  if (inline) return content;
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md">{content}</DialogContent>
     </Dialog>
   );
 };

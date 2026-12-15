@@ -13,6 +13,8 @@ import UserSettingsModal from '@/components/admin/UserSettingsModal';
 import UserProfileModal from '@/components/admin/UserProfileModal';
 import { createOrFindSupportConversation } from '@/services/supportConversationService';
 import { toast } from 'sonner';
+import { createPortal } from 'react-dom';
+import { HoverCard, HoverCardTrigger, HoverCardContent } from '@/components/ui/hover-card';
 
 interface UserProfile {
   id: string;
@@ -34,6 +36,7 @@ const AdminUsers: React.FC = () => {
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [hoveredUserId, setHoveredUserId] = useState<string | null>(null);
 
   // Check if user is admin
   useEffect(() => {
@@ -184,12 +187,29 @@ const AdminUsers: React.FC = () => {
                     <span className="shrink-0 w-24 text-sm text-muted-foreground">
                       {format(new Date(userProfile.created_at), 'MMM d, yyyy')}
                     </span>
+                    <HoverCard openDelay={250} closeDelay={150}
+                      open={hoveredUserId === userProfile.id}
+                      onOpenChange={(open) => setHoveredUserId(open ? userProfile.id : null)}>
+                    <HoverCardTrigger asChild>
+                      <button type="button" aria-label={`Preview profile: ${userProfile.username || userProfile.name || 'Anonymous User'}`}
+                        className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     <Avatar className="w-12 h-12">
                       <AvatarImage src={userProfile.avatar_url || ''} />
                       <AvatarFallback>
                         {(userProfile.username || userProfile.name || 'U').charAt(0).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
+                      </button>
+                    </HoverCardTrigger>
+                    {createPortal(
+                      <HoverCardContent side="right" align="start" sideOffset={12}
+                        className="z-[10000] w-[400px] max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto"
+                        onClick={(e) => e.stopPropagation()}>
+                        <UserProfileModal userId={userProfile.id} open={hoveredUserId === userProfile.id}
+                          onOpenChange={() => setHoveredUserId(null)} inline />
+                      </HoverCardContent>, document.body
+                    )}
+                    </HoverCard>
                     
                     <div className="flex-1 min-w-0">
                       <div className="font-medium truncate">
