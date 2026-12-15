@@ -622,14 +622,14 @@ const AdminReports: React.FC = () => {
   }
 
   return (
-      <div className="space-y-6">
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList>
+      <div className="flex h-full min-h-0 flex-col">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex min-h-0 flex-1 flex-col">
+          <TabsList className="shrink-0">
             <TabsTrigger value="open">Open Reports ({reports.filter(r => r.status === 'open').length})</TabsTrigger>
             <TabsTrigger value="resolved">Resolved ({reports.filter(r => r.status === 'resolved').length})</TabsTrigger>
           </TabsList>
 
-          <TabsContent value={activeTab} className="space-y-4">
+          <TabsContent value={activeTab} className="mt-0 min-h-0 flex-1 space-y-4 overflow-y-auto">
             {isLoading ? (
               <div className="space-y-4">
                 {[...Array(3)].map((_, i) => (
