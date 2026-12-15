@@ -18,7 +18,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { AlertCircle, Clock, CheckCircle, X, Flag, Eye, Trash2, ChevronRight } from 'lucide-react';
+import { AlertCircle, Clock, CheckCircle, X, Flag, Eye, Trash2, ChevronRight, Repeat } from 'lucide-react';
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
@@ -570,6 +570,7 @@ const AdminReports: React.FC = () => {
             side="right"
             overlayClassName="z-[10000]"
             className="z-[10000] flex w-full flex-col overflow-hidden bg-background px-0 pb-6 pt-0 sm:max-w-md"
+            closeIcon={<Repeat className="h-4 w-4" />}
           >
             <SheetTitle className="sr-only">Report details</SheetTitle>
             <SheetDescription className="sr-only">Submitted report details and actions.</SheetDescription>
