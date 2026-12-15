@@ -4,7 +4,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/context/AuthContext';
 import MainLayout from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -662,7 +661,6 @@ const AdminReports: React.FC = () => {
                       <ChevronRight className="h-5 w-5 shrink-0 text-primary" />
                       <span className="w-24 shrink-0 text-sm sm:w-32">{format(new Date(report.created_at), "MMM d, yyyy")}</span>
                       <span className="min-w-0 truncate text-sm capitalize text-foreground">{(report.displayType || report.type).replace(/_/g, ' ')}</span>
-                      {report.isSample && <Badge variant="outline">Sample</Badge>}
                       {report.status === 'open' && <span className="ml-auto shrink-0 rounded-sm bg-primary px-1.5 py-0.5 text-xs font-medium text-primary-foreground">New</span>}
                     </Button>
                   </li>

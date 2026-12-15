@@ -33,7 +33,7 @@ async def main():
         React.createElement(AdminReports))));
    }''')
    await expect(page.get_by_role('button',name='Open report',exact=True)).to_have_count(4)
-   await expect(page.get_by_text('Sample',exact=True)).to_have_count(4)
+   await expect(page.get_by_text('Sample',exact=True)).to_have_count(0)
    await page.get_by_role('button',name='Open report',exact=True).first.click()
    await expect(page.get_by_text('This sample profile repeatedly posts the same promotional message in trade chats.',exact=True).first).to_be_visible()
    await page.get_by_role('button',name='Next report',exact=True).click()
