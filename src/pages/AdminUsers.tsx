@@ -7,7 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, Calendar, Settings, Eye, MessageSquare } from 'lucide-react';
+import { Search, Settings, Eye, MessageSquare } from 'lucide-react';
 import { format } from 'date-fns';
 import UserSettingsModal from '@/components/admin/UserSettingsModal';
 import UserProfileModal from '@/components/admin/UserProfileModal';
@@ -181,6 +181,9 @@ const AdminUsers: React.FC = () => {
                     onClick={() => handleUserClick(userProfile.id)}
                     className="flex items-center gap-4 p-4 rounded-lg border cursor-pointer hover:bg-muted/50 transition-colors"
                   >
+                    <span className="shrink-0 w-24 text-sm text-muted-foreground">
+                      {format(new Date(userProfile.created_at), 'MMM d, yyyy')}
+                    </span>
                     <Avatar className="w-12 h-12">
                       <AvatarImage src={userProfile.avatar_url || ''} />
                       <AvatarFallback>
@@ -225,10 +228,6 @@ const AdminUsers: React.FC = () => {
                       >
                         <Settings className="w-4 h-4" />
                       </Button>
-                      <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                        <Calendar className="w-4 h-4" />
-                        <span>{format(new Date(userProfile.created_at), 'MMM d, yyyy')}</span>
-                      </div>
                     </div>
                   </div>
                 ))}
