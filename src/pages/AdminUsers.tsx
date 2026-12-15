@@ -158,7 +158,7 @@ const AdminUsers: React.FC = () => {
                     <span className="shrink-0 w-24 text-sm text-muted-foreground">
                       {format(new Date(userProfile.created_at), 'MMM d, yyyy')}
                     </span>
-                    <div className="ml-auto flex items-center gap-4 min-w-0">
+                    <div className="flex items-center gap-4 min-w-0">
                     <HoverCard openDelay={250} closeDelay={150}
                       open={hoveredUserId === userProfile.id}
                       onOpenChange={(open) => setHoveredUserId(open ? userProfile.id : null)}>
