@@ -26,8 +26,10 @@ const AdminLayout = ({ children, activeTab, onTabChange }: AdminLayoutProps) => 
 
     const handleKeyDown = (event: KeyboardEvent) => {
       const target = event.target instanceof Element ? event.target : null;
+      const tabList = target?.closest('[role="tablist"]');
+      const isAdminTab = tabList && (tabList.getAttribute('aria-label') === 'Admin sections' || contentRef.current?.contains(tabList));
       if (event.code !== 'Space' || event.ctrlKey || event.altKey || event.metaKey ||
-          (target && !target.closest('[role="tablist"][aria-label="Admin sections"]') &&
+          (target && !isAdminTab &&
             target.closest('input, textarea, select, button, a, [contenteditable="true"], [role="combobox"], [role="menu"]')) ||
           document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"]')) return;
 
