@@ -33,11 +33,17 @@ import { ReportModal } from '@/components/profile/ReportModal';
 import { rejectItem, getUserRejectedItems } from '@/services/rejectionService';
 import { useItemsInActiveTrades } from '@/hooks/useItemsInActiveTrades';
 
-const OtherPersonProfile: React.FC = () => {
+interface OtherPersonProfileProps {
+  profileUserId?: string;
+  embedded?: boolean;
+}
+
+const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, embedded = false }) => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
-  const userId = searchParams.get('userId');
+  const userId = profileUserId || searchParams.get('userId');
+  const ProfileLayout = embedded ? React.Fragment : MainLayout;
   
   // State for profile data and loading
   const [profileData, setProfileData] = useState({
@@ -523,7 +529,7 @@ const OtherPersonProfile: React.FC = () => {
   };
   if (isLoading) {
     return (
-      <MainLayout>
+      <ProfileLayout>
         <div className="bg-card rounded-lg shadow-sm overflow-hidden">
           <div className="p-6 animate-pulse">
             <div className="flex items-center gap-4 mb-4">
@@ -539,12 +545,12 @@ const OtherPersonProfile: React.FC = () => {
             </div>
           </div>
         </div>
-      </MainLayout>
+      </ProfileLayout>
     );
   }
 
   return (
-    <MainLayout>
+    <ProfileLayout>
       <div>
         {/* Profile Header with Friend Request Button */}
         <div className="relative">
@@ -687,7 +693,7 @@ const OtherPersonProfile: React.FC = () => {
           {/* Fixed tabs row replaces the in-page row once it reaches the site header. */}
           <div ref={sentinelRef} className="h-px w-full" aria-hidden />
           <div
-            className={`relative sticky top-16 z-[9998] isolate bg-background [overflow-anchor:none] ${tabsStuck ? 'shadow-[0_4px_12px_-8px_hsl(var(--foreground)/0.35)]' : ''}`}
+            className={`relative sticky ${embedded ? 'top-0' : 'top-16'} z-[9998] isolate bg-background [overflow-anchor:none] ${tabsStuck ? 'shadow-[0_4px_12px_-8px_hsl(var(--foreground)/0.35)]' : ''}`}
           >
             <div className="relative">
               <Tabs 
@@ -947,7 +953,7 @@ const OtherPersonProfile: React.FC = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </MainLayout>
+    </ProfileLayout>
   );
 };
 

@@ -12,6 +12,7 @@ import { createPortal } from 'react-dom';
 import { HoverCard, HoverCardTrigger, HoverCardContent } from '@/components/ui/hover-card';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet';
+import OtherPersonProfile from '@/pages/OtherPersonProfile';
 
 interface UserProfile {
   id: string;
@@ -214,8 +215,7 @@ const AdminUsers: React.FC = () => {
           className="z-[10000] w-full overflow-y-auto px-0 pt-12 sm:max-w-[560px]">
           <SheetTitle className="sr-only">User profile</SheetTitle>
           <SheetDescription className="sr-only">Profile details for the selected user.</SheetDescription>
-          <UserProfileModal key={previewUserId} userId={previewUserId} open={!!previewUserId}
-            onOpenChange={(open) => { if (!open) setPreviewUserId(null); }} inline />
+          {previewUserId && <OtherPersonProfile key={previewUserId} profileUserId={previewUserId} embedded />}
         </SheetContent>
       </Sheet>
     </>
