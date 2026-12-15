@@ -756,7 +756,7 @@ const AdminReports: React.FC = () => {
                     </button>
                   </>
                 )}
-                <div className="rounded-lg border border-border p-4 sm:p-5">
+                <div className="border-t border-border pt-5">
                    <div>
                      <div className="flex flex-col gap-6">
                         {/* Profiles column in the middle */}
