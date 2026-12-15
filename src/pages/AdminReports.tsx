@@ -515,14 +515,6 @@ const AdminReports: React.FC = () => {
 
   return (
       <div className="space-y-6">
-        <div className="flex items-center gap-3">
-          <Flag className="w-8 h-8" />
-          <div>
-            <h1 className="text-3xl font-bold">Reports Management</h1>
-            <p className="text-muted-foreground">Review and manage user reports</p>
-          </div>
-        </div>
-
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList>
             <TabsTrigger value="open">Open Reports ({reports.filter(r => r.status === 'open').length})</TabsTrigger>
