@@ -18,7 +18,7 @@ import {
 import { MatchItem } from '@/types/item';
 import { useIsMobile } from '@/hooks/use-mobile';
 import ExploreItemModal from '@/components/items/ExploreItemModal';
-import { otherPersonProfileData, getOtherPersonItems } from '@/data/otherPersonProfileData';
+import { otherPersonProfileData } from '@/data/otherPersonProfileData';
 import OtherProfileTabContent from '@/components/profile/OtherProfileTabContent';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { useSearchParams } from 'react-router-dom';
@@ -175,16 +175,8 @@ const OtherPersonProfile: React.FC = () => {
           console.log('Fetched profile data:', profileData);
           
           // Fetch reviews for this user
-          let reviews = await fetchUserReviews(userId);
+          const reviews = await fetchUserReviews(userId);
           console.log('Fetched reviews:', reviews);
-          // Fall back to sample reviews when the profile has none (e.g. demo profiles)
-          if (reviews.length === 0) {
-            reviews = [
-              { id: 'sample1', reviewer_id: '', user: 'Jessica L.', avatar_url: '', rating: 5, comment: 'Excellent trader! The vintage camera was exactly as described, and meetup was quick and easy.', date: 'April 15, 2025' },
-              { id: 'sample2', reviewer_id: '', user: 'Marcus T.', avatar_url: '', rating: 5, comment: 'Great communication and smooth trade. Would definitely trade again!', date: 'March 28, 2025' },
-              { id: 'sample3', reviewer_id: '', user: 'Sophia R.', avatar_url: '', rating: 4, comment: 'Very satisfied with my trade. Item was in good condition as described.', date: 'February 12, 2025' },
-            ];
-          }
           setUserReviews(reviews);
           
           // Calculate average rating from reviews
@@ -209,9 +201,7 @@ const OtherPersonProfile: React.FC = () => {
         
         if (itemsData) {
           console.log('🔍 JOHN2 PROFILE: Fetched items data:', itemsData);
-          // Fall back to sample items when the profile has none (e.g. demo profiles)
-          const displayItems = itemsData.length > 0 ? itemsData : getOtherPersonItems();
-          setUserItems(displayItems);
+          setUserItems(itemsData);
           
           // Load liked status for each item if user is logged in
           if (currentUser) {
