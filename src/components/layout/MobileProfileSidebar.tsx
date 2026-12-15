@@ -64,6 +64,14 @@ const MobileProfileSidebar = ({ open, onOpenChange }: MobileProfileSidebarProps)
                 <span>Settings</span>
               </Link>
             </Button>
+            {user?.email === 'nadiachibri@gmail.com' && (
+              <Button variant="ghost" className="w-full justify-start h-12" asChild>
+                <Link to="/admin" onClick={() => onOpenChange(false)}>
+                  <BarChart3 className="mr-3 h-5 w-5" />
+                  <span>Admin</span>
+                </Link>
+              </Button>
+            )}
             
             <Button variant="ghost" className="w-full justify-start h-12" asChild>
               <Link to="/customer-support" onClick={() => onOpenChange(false)}>

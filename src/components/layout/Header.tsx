@@ -211,6 +211,13 @@ const Header = () => {
                         Settings
                       </Link>
                     </DropdownMenuItem>
+                    {user.email === 'nadiachibri@gmail.com' && (
+                      <DropdownMenuItem asChild>
+                        <Link to="/admin" className="flex w-full cursor-pointer items-center">
+                          Admin
+                        </Link>
+                      </DropdownMenuItem>
+                    )}
                     {supabaseConfigured && (
                       <>
                         <DropdownMenuSeparator className="bg-border" />
