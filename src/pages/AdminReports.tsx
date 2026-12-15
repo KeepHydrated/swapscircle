@@ -947,6 +947,12 @@ const AdminReports: React.FC = () => {
               open
               aboveReportPanel
               hideActions
+              userProfile={productReport.isSample ? {
+                name: productReport.reported_name || productReport.reported_username || 'Sample trader',
+                username: productReport.reported_username || 'Sample trader',
+                avatar_url: productReport.reported_avatar_url || '',
+                created_at: productReport.created_at,
+              } : undefined}
               item={{
                 id: productReport.item_id || extractItemId(productReport.action_taken) || `sample-item-${productReport.id}`,
                 name: productReport.item_name,
@@ -958,7 +964,7 @@ const AdminReports: React.FC = () => {
                 tags: productReport.item_tags,
                 priceRangeMin: productReport.item_price_min,
                 priceRangeMax: productReport.item_price_max,
-                user_id: productReport.item_owner_id,
+                user_id: productReport.item_owner_id || (productReport.isSample ? productReport.reported_user_id : undefined),
               }}
               images={productReport.item_image_urls || (productReport.item_image_url ? [productReport.item_image_url] : [])}
               onClose={() => setProductReport(null)}

@@ -274,6 +274,18 @@ const ExploreItemModal: React.FC<ExploreItemModalProps> = ({
     const fetchItemDetails = async () => {
       setLoading(true);
       try {
+        // Admin practice products carry their own sample owner; never fetch it as a real account.
+        if (aboveReportPanel && preloadedUserProfile && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.id)) {
+          setFullItem({
+            ...item,
+            price_range_min: item.priceRangeMin,
+            price_range_max: item.priceRangeMax,
+          });
+          setUserProfile(preloadedUserProfile);
+          setUserRating(0);
+          setTradesCompleted(0);
+          return;
+        }
         // If we have pre-loaded user profile (own items), skip API calls
         if (preloadedUserProfile && disableActions) {
           console.log('MODAL DEBUG: Using preloaded data for own item');
