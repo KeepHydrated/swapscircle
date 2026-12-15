@@ -13,6 +13,30 @@ const AdminLayout = ({ children, activeTab, onTabChange }: AdminLayoutProps) => 
   const contentRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
+    const getScroller = () => {
+      const content = contentRef.current;
+      if (!content) return null;
+      return [content, ...content.querySelectorAll<HTMLElement>('*')]
+        .filter((element) => element.clientHeight > 0 &&
+          element.scrollHeight > element.clientHeight + 1 &&
+          /auto|scroll/.test(getComputedStyle(element).overflowY))
+        .filter((element) => element.getBoundingClientRect().height > 0)
+        .sort((a, b) => b.clientHeight * b.clientWidth - a.clientHeight * a.clientWidth)[0];
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (event.code !== 'Space' || event.ctrlKey || event.altKey || event.metaKey ||
+          !target?.closest('[role="tablist"][aria-label="Admin sections"]') ||
+          document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"]')) return;
+
+      // Intercept Space before the tab button consumes it as an activation key.
+      event.preventDefault();
+      event.stopPropagation();
+      const scroller = getScroller();
+      if (scroller) scroller.scrollTop += scroller.clientHeight * 0.9 * (event.shiftKey ? -1 : 1);
+    };
+
     const handleWheel = (event: WheelEvent) => {
       const content = contentRef.current;
       const target = event.target instanceof Element ? event.target : null;
@@ -35,10 +59,7 @@ const AdminLayout = ({ children, activeTab, onTabChange }: AdminLayoutProps) => 
       }
 
       // Reports and Support can own their own scroller inside the active tab.
-      const scroller = [content, ...content.querySelectorAll<HTMLElement>('*')]
-        .filter(isScrollable)
-        .filter((element) => element.getBoundingClientRect().height > 0)
-        .sort((a, b) => b.clientHeight * b.clientWidth - a.clientHeight * a.clientWidth)[0];
+      const scroller = getScroller();
       if (!scroller) return;
       event.preventDefault();
       const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scroller.clientHeight : 1;
@@ -46,7 +67,11 @@ const AdminLayout = ({ children, activeTab, onTabChange }: AdminLayoutProps) => 
     };
 
     document.addEventListener('wheel', handleWheel, { passive: false });
-    return () => document.removeEventListener('wheel', handleWheel);
+    document.addEventListener('keydown', handleKeyDown, true);
+    return () => {
+      document.removeEventListener('wheel', handleWheel);
+      document.removeEventListener('keydown', handleKeyDown, true);
+    };
   }, [activeTab]);
 
   return (
