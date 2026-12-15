@@ -11,6 +11,9 @@ import { blockingService } from '@/services/blockingService';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
+import { useQuery } from '@tanstack/react-query';
+import { Repeat, Star } from 'lucide-react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 interface ItemData {
   id: string;
@@ -42,6 +45,29 @@ const ItemDetails: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'offering' | 'looking'>('offering');
+
+  const { data: ownerInfo, isError: ownerError } = useQuery({
+    queryKey: ['item-owner-info', item?.user_id, isSample, itemId],
+    enabled: !!item && (isSample || !!item.user_id),
+    queryFn: async () => {
+      if (isSample && state?.sampleOwnerProfile) return state.sampleOwnerProfile;
+      const ownerId = item?.user_id;
+      if (!ownerId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ownerId)) return null;
+      const [profile, reviews, trades] = await Promise.all([
+        supabase.from('public_profiles').select('name, username, avatar_url, created_at').eq('id', ownerId).maybeSingle(),
+        supabase.from('reviews').select('rating').eq('reviewee_id', ownerId),
+        supabase.from('trade_conversations').select('id', { count: 'exact', head: true }).eq('status', 'completed').or(`requester_id.eq.${ownerId},owner_id.eq.${ownerId}`),
+      ]);
+      if (profile.error || reviews.error || trades.error) throw profile.error || reviews.error || trades.error;
+      if (!profile.data) return null;
+      const ratings = reviews.data || [];
+      return {
+        ...profile.data,
+        rating: ratings.length ? ratings.reduce((sum, review) => sum + review.rating, 0) / ratings.length : 0,
+        tradesCompleted: trades.count ?? 0,
+      };
+    },
+  });
 
 
   useEffect(() => {
@@ -359,6 +385,40 @@ const ItemDetails: React.FC = () => {
             </CardContent>
           </Card>
         </div>
+        {ownerInfo && (
+          <section aria-label="Item owner" className="mt-6 flex items-center gap-3 border-t border-border bg-muted/30 p-4 sm:gap-4 sm:p-6">
+            <button type="button" aria-label="View item owner's profile" disabled={!item.user_id}
+              onClick={() => navigate(item.user_id === user?.id ? '/profile' : `/other-person-profile?userId=${item.user_id}`)}
+              className="shrink-0 rounded-full">
+              <Avatar className="h-12 w-12 profile-icon-border">
+                <AvatarImage src={ownerInfo.avatar_url || ''} alt={ownerInfo.username || ownerInfo.name || 'Item owner'} />
+                <AvatarFallback className="bg-primary text-primary-foreground font-semibold">
+                  {(ownerInfo.name || ownerInfo.username || 'U').substring(0, 1).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+            </button>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <button type="button" disabled={!item.user_id} className="font-semibold text-foreground text-left break-all"
+                  onClick={() => navigate(item.user_id === user?.id ? '/profile' : `/other-person-profile?userId=${item.user_id}`)}>
+                  {ownerInfo.username || ownerInfo.name || 'Unknown User'}
+                </button>
+                <span className="flex items-center gap-1 text-sm text-muted-foreground">
+                  <Star className="h-4 w-4 fill-yellow-500 text-yellow-500" aria-hidden="true" />
+                  {ownerInfo.rating > 0 ? ownerInfo.rating.toFixed(1) : 'No reviews'}
+                </span>
+              </div>
+              <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                {ownerInfo.created_at && <span>Since {new Date(ownerInfo.created_at).getFullYear()}</span>}
+                <span className="flex items-center gap-1">
+                  <Repeat className="h-3.5 w-3.5" aria-hidden="true" />
+                  {ownerInfo.tradesCompleted} trade{ownerInfo.tradesCompleted !== 1 ? 's' : ''} completed
+                </span>
+              </div>
+            </div>
+          </section>
+        )}
+        {ownerError && <p className="mt-6 text-sm text-muted-foreground">Unable to load owner information.</p>}
       </div>
     </MainLayout>
   );

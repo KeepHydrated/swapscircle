@@ -8,6 +8,7 @@
 - Support fills the available admin pane with constrained grid rows; only its conversation list and messages scroll so the panels and reply input stay stationary.
 - Space on the admin page (including after clicking main or nested content tabs, even when the browser does not focus them) scrolls the active content pane by a page; Shift+Space reverses; focused form fields, buttons and links elsewhere keep native behavior.
 - Sample item detail pages receive display data through router state only for non-UUID IDs; real UUID listings always load from Supabase to keep sample and live data separate.
+- Item detail owner information reads public profiles, reviews and completed trades for real listings; sample routes may carry the popup's owner display data through router state so practice data never overrides a real listing.
 - Admin sample reports are labeled local fixtures; moderation actions on them update local state only so practice cannot affect real accounts or listings.
 - Report product popups use ExploreItemModal; sample products receive local owner details, while real listings retain the normal owner lookup to avoid mixing sample and live profile data.
 - Admin side popups embed OtherPersonProfile with an explicit user ID and no MainLayout, so items and reviews match the actual page without duplicate site navigation.

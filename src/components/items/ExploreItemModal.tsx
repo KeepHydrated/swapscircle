@@ -663,7 +663,10 @@ const ExploreItemModal: React.FC<ExploreItemModalProps> = ({
                           returnUrl: window.location.pathname + window.location.search
                         }));
                         navigate(`/item/${item.id}`, {
-                          state: !isValidUUID ? { sampleItem: { ...item, ...fullItem, id: item.id } } : undefined,
+                          state: !isValidUUID ? {
+                            sampleItem: { ...item, ...fullItem, id: item.id },
+                            sampleOwnerProfile: userProfile ? { ...userProfile, rating: userRating, tradesCompleted } : undefined,
+                          } : undefined,
                         });
                       }}
                     >
