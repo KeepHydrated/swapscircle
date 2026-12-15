@@ -5,7 +5,7 @@ import MainLayout from '@/components/layout/MainLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
-import { Search, ChevronRight } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { format } from 'date-fns';
 import UserProfileModal from '@/components/admin/UserProfileModal';
 import { createPortal } from 'react-dom';
@@ -96,6 +96,19 @@ const AdminUsers: React.FC = () => {
   const handleUserClick = (userId: string) => {
     setHoveredUserId(null);
     setPreviewUserId(userId);
+  };
+
+  const previewUser =
+    filteredUsers.find(u => u.id === previewUserId) ??
+    users.find(u => u.id === previewUserId);
+
+  const goToUser = (delta: number) => {
+    if (!previewUserId || filteredUsers.length < 2) return;
+    const index = filteredUsers.findIndex(u => u.id === previewUserId);
+    const nextIndex = index === -1
+      ? 0
+      : (index + delta + filteredUsers.length) % filteredUsers.length;
+    setPreviewUserId(filteredUsers[nextIndex].id);
   };
 
   if (!user) {
@@ -212,10 +225,43 @@ const AdminUsers: React.FC = () => {
       </div>
       <Sheet open={!!previewUserId} onOpenChange={(open) => { if (!open) setPreviewUserId(null); }}>
         <SheetContent side="right" overlayClassName="z-[10000]"
-          className="z-[10000] w-full overflow-y-auto px-0 pt-12 sm:max-w-[560px]">
+          className="z-[10000] flex w-full flex-col overflow-hidden bg-background px-0 pb-0 pt-0 sm:max-w-[560px]"
+          closeButton={
+            <div className="absolute right-3 top-3 z-10 flex items-center gap-1">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                aria-label="Previous user"
+                disabled={filteredUsers.length < 2}
+                onClick={() => goToUser(-1)}
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                aria-label="Next user"
+                disabled={filteredUsers.length < 2}
+                onClick={() => goToUser(1)}
+              >
+                <ChevronRight className="h-5 w-5" />
+              </Button>
+            </div>
+          }>
           <SheetTitle className="sr-only">User profile</SheetTitle>
           <SheetDescription className="sr-only">Profile details for the selected user.</SheetDescription>
-          {previewUserId && <OtherPersonProfile key={previewUserId} profileUserId={previewUserId} embedded />}
+          <div className="flex shrink-0 items-center gap-2 px-5 py-4 pr-24 sm:px-8 sm:pr-24">
+            <p className="text-sm text-muted-foreground">
+              {previewUser ? `Joined ${format(new Date(previewUser.created_at), 'MMM d, yyyy')}` : ''}
+            </p>
+          </div>
+          <div key={previewUserId} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            {previewUserId && <OtherPersonProfile profileUserId={previewUserId} embedded />}
+          </div>
         </SheetContent>
       </Sheet>
     </>
