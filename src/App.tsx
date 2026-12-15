@@ -158,6 +158,7 @@ const AppContent = () => {
     '/profile',
     '/other-person-profile',
     '/demo-profile',
+    '/admin',
   ].includes(location.pathname);
 
   return (
