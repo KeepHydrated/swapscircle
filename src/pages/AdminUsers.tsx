@@ -7,9 +7,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { format } from 'date-fns';
-import UserProfileModal from '@/components/admin/UserProfileModal';
-import { createPortal } from 'react-dom';
-import { HoverCard, HoverCardTrigger, HoverCardContent } from '@/components/ui/hover-card';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import OtherPersonProfile from '@/pages/OtherPersonProfile';
@@ -30,7 +27,6 @@ const AdminUsers: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [hoveredUserId, setHoveredUserId] = useState<string | null>(null);
   const [previewUserId, setPreviewUserId] = useState<string | null>(null);
 
   // Check if user is admin
@@ -94,7 +90,6 @@ const AdminUsers: React.FC = () => {
   }, [searchQuery, users]);
 
   const handleUserClick = (userId: string) => {
-    setHoveredUserId(null);
     setPreviewUserId(userId);
   };
 
@@ -183,30 +178,13 @@ const AdminUsers: React.FC = () => {
                       {format(new Date(userProfile.created_at), 'MMM d, yyyy')}
                     </span>
                     <div className="flex min-w-0 flex-1 items-center gap-4">
-                    <HoverCard openDelay={250} closeDelay={150}
-                      open={hoveredUserId === userProfile.id}
-                      onOpenChange={(open) => setHoveredUserId(open ? userProfile.id : null)}>
-                    <HoverCardTrigger asChild>
-                      <button type="button" aria-label={`Preview profile: ${userProfile.username || userProfile.name || 'Anonymous User'}`}
-                        className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                    <Avatar className="w-12 h-12">
+                    <Avatar className="w-12 h-12 shrink-0">
                       <AvatarImage src={userProfile.avatar_url || ''} />
                       <AvatarFallback>
                         {(userProfile.username || userProfile.name || 'U').charAt(0).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
-                      </button>
-                    </HoverCardTrigger>
-                    {createPortal(
-                      <HoverCardContent side="right" align="start" sideOffset={12}
-                        className="z-[10000] w-[560px] p-0 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto"
-                        onClick={(e) => e.stopPropagation()}>
-                        <UserProfileModal userId={userProfile.id} open={hoveredUserId === userProfile.id}
-                          onOpenChange={() => setHoveredUserId(null)} inline />
-                      </HoverCardContent>, document.body
-                    )}
-                    </HoverCard>
-                    
+
                     <div className="min-w-0">
                       <div className="font-medium truncate">
                         {userProfile.username || userProfile.name || 'Anonymous User'}
