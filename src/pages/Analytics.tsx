@@ -9,7 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import GeographicDistribution from '@/components/analytics/GeographicDistribution';
 import SEOHelmet from '@/components/SEOHelmet';
 import { Button } from '@/components/ui/button';
-import AdminNav from '@/components/admin/AdminNav';
+import AdminLayout from '@/components/admin/AdminLayout';
 
 const Analytics = () => {
   const navigate = useNavigate();
@@ -307,8 +307,7 @@ const Analytics = () => {
   }
 
   return (
-    <MainLayout>
-      <AdminNav />
+    <AdminLayout>
       <SEOHelmet 
         title="Analytics Dashboard - SwapsCircle Admin"
         description="Comprehensive analytics dashboard for SwapsCircle trading platform. Monitor user growth, trade activity, and platform performance metrics."
@@ -754,7 +753,7 @@ const Analytics = () => {
           </CardContent>
         </Card>
       </div>
-    </MainLayout>
+    </AdminLayout>
   );
 };
 

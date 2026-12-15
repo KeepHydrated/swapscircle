@@ -14,19 +14,18 @@ const AdminNav: React.FC = () => {
   const location = useLocation();
 
   return (
-    <div className="border-b bg-muted/30">
-      <div className="container mx-auto max-w-4xl px-4">
-        <nav className="flex items-center gap-1 overflow-x-auto py-2">
+        <nav aria-label="Admin sections" className="flex items-center gap-1 overflow-x-auto pb-4 md:sticky md:top-0 md:flex-col md:items-stretch md:overflow-visible md:pb-0">
           {adminLinks.map(({ path, label, icon: Icon }) => {
             const isActive = location.pathname === path;
             return (
               <Link
                 key={path}
                 to={path}
+                aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors",
+                  "flex items-center gap-2 px-4 py-3 rounded-lg text-sm whitespace-nowrap transition-colors",
                   isActive
-                    ? "bg-primary text-primary-foreground"
+                    ? "bg-muted text-foreground font-medium"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 )}
               >
@@ -36,8 +35,6 @@ const AdminNav: React.FC = () => {
             );
           })}
         </nav>
-      </div>
-    </div>
   );
 };
 

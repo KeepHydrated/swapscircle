@@ -11,7 +11,7 @@ import { Users, Search, Calendar, Settings, Eye, MessageSquare } from 'lucide-re
 import { format } from 'date-fns';
 import UserSettingsModal from '@/components/admin/UserSettingsModal';
 import UserProfileModal from '@/components/admin/UserProfileModal';
-import AdminNav from '@/components/admin/AdminNav';
+import AdminLayout from '@/components/admin/AdminLayout';
 import { createOrFindSupportConversation } from '@/services/supportConversationService';
 import { toast } from 'sonner';
 
@@ -151,9 +151,8 @@ const AdminUsers: React.FC = () => {
   }
 
   return (
-    <MainLayout>
-      <AdminNav />
-      <div className="container mx-auto p-4 md:p-6 max-w-4xl">
+    <AdminLayout>
+      <div className="w-full">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -260,7 +259,7 @@ const AdminUsers: React.FC = () => {
         open={profileModalOpen}
         onOpenChange={setProfileModalOpen}
       />
-    </MainLayout>
+    </AdminLayout>
   );
 };
 
