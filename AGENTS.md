@@ -3,3 +3,4 @@
 - The other-person profile uses window scrolling so its tabs can remain sticky; Settings uses a viewport-height layout with independently scrolling content to keep navigation stationary; other pages retain the standard MainLayout overflow behavior.
 - Keep posting guidelines in PostingRulesContent shared by the page and posting-form dialog so their rules stay identical.
 - The single `/admin` page uses AdminLayout and AdminNav tabs for Users, Reports, Analytics, and Support, with a constrained desktop sidebar/content grid and compact mobile navigation; legacy admin URLs redirect to their matching tabs without changing permissions or actions.
+- The `/admin` page uses the viewport-height layout (h-dvh, main overflow-hidden) so the header and left tab navigation stay frozen and only the active tab's content scrolls.
