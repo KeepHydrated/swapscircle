@@ -39,6 +39,7 @@ interface ExploreItemModalProps {
   matchedItemImage?: string; // Image of user's matched item to display
   matchedItemId?: string; // ID of user's matched item to pre-select in trade modal
   onHideItem?: (id: string) => void; // Callback when user hides an item
+  aboveReportPanel?: boolean;
 }
 
 interface UserProfile {
@@ -68,6 +69,7 @@ const ExploreItemModal: React.FC<ExploreItemModalProps> = ({
   matchedItemImage,
   matchedItemId,
   onHideItem,
+  aboveReportPanel = false,
 }) => {
   const navigate = useNavigate();
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
@@ -501,7 +503,8 @@ const ExploreItemModal: React.FC<ExploreItemModalProps> = ({
       if (!isOpen) onClose();
     }}>
       <DialogContent
-        className="max-w-4xl w-full md:w-[97vw] h-full md:h-auto p-0 border-0 rounded-none md:rounded-xl bg-transparent shadow-none overflow-y-auto md:overflow-hidden touch-pan-y overscroll-contain"
+        overlayClassName={aboveReportPanel ? 'z-[10002]' : undefined}
+        className={`max-w-4xl w-full md:w-[97vw] h-full md:h-auto p-0 border-0 rounded-none md:rounded-xl bg-transparent shadow-none overflow-y-auto md:overflow-hidden touch-pan-y overscroll-contain ${aboveReportPanel ? 'z-[10002]' : ''}`}
         style={{ WebkitOverflowScrolling: 'touch' }}
         onPointerDownOutside={(e) => {
           // Only allow closing when clicking the dark overlay, not during scrolling

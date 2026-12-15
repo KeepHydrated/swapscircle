@@ -23,6 +23,7 @@ import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { ReportedItemModal } from '@/components/admin/ReportedItemModal';
+import ExploreItemModal from '@/components/items/ExploreItemModal';
 
 interface Report {
   isSample?: boolean;
@@ -49,6 +50,7 @@ interface Report {
   item_owner_avatar_url?: string;
   item_owner_name?: string;
   item_name?: string;
+  item_id?: string;
   item_description?: string;
   item_image_url?: string;
   item_image_urls?: string[];
@@ -138,6 +140,7 @@ const AdminReports: React.FC = () => {
   const [showAcceptDialog, setShowAcceptDialog] = useState(false);
   const [selectedReportForAction, setSelectedReportForAction] = useState<Report | null>(null);
   const [openReport, setOpenReport] = useState<Report | null>(null);
+  const [productReport, setProductReport] = useState<Report | null>(null);
 
   // Extract item ID from action_taken field
   const extractItemId = (actionTaken: string | null): string | null => {
@@ -289,6 +292,7 @@ const AdminReports: React.FC = () => {
              item_owner_avatar_url: itemOwner?.avatar_url,
              item_owner_name: itemOwner?.name,
              item_name: item?.name,
+             item_id: item?.id,
              item_description: item?.description,
              item_image_url: item?.image_url,
              item_image_urls: item?.image_urls,
@@ -717,7 +721,8 @@ const AdminReports: React.FC = () => {
                   </div>
                   {report.item_name && (
                     <div>
-                      <dd className="rounded-md border border-border bg-card p-3">
+                      <dd>
+                        <button type="button" aria-label={`View item: ${report.item_name}`} onClick={() => setProductReport(report)} className="w-full rounded-md border border-border bg-card p-3 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                         <div className="flex gap-3">
                           <div className="h-24 w-24 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
                             {(report.item_image_urls?.[0] || report.item_image_url) ? (
@@ -747,6 +752,7 @@ const AdminReports: React.FC = () => {
                             </div>
                           </div>
                         </div>
+                        </button>
                       </dd>
                     </div>
                   )}
@@ -935,6 +941,29 @@ const AdminReports: React.FC = () => {
               </div>
             )}
           </SheetContent>
+          {productReport && (
+            <ExploreItemModal
+              key={productReport.id}
+              open
+              aboveReportPanel
+              hideActions
+              item={{
+                id: productReport.item_id || extractItemId(productReport.action_taken) || `sample-item-${productReport.id}`,
+                name: productReport.item_name,
+                image: productReport.item_image_urls?.[0] || productReport.item_image_url || '',
+                image_urls: productReport.item_image_urls,
+                description: productReport.item_description,
+                category: productReport.item_category,
+                condition: productReport.item_condition,
+                tags: productReport.item_tags,
+                priceRangeMin: productReport.item_price_min,
+                priceRangeMax: productReport.item_price_max,
+                user_id: productReport.item_owner_id,
+              }}
+              images={productReport.item_image_urls || (productReport.item_image_url ? [productReport.item_image_url] : [])}
+              onClose={() => setProductReport(null)}
+            />
+          )}
         </Sheet>
 
         {/* Reported Item Modal */}
