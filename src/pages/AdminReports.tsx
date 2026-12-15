@@ -712,17 +712,18 @@ const AdminReports: React.FC = () => {
             <div key={openReport?.id} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 sm:px-8">
               {openReport && (() => { const report = openReport; return (
 <div className="space-y-6">
-                <dl className="space-y-5">
+                <dl className="space-y-4">
                   <div>
-                    <dd className="rounded-md border border-border bg-card px-3 py-2.5 text-base capitalize">{(report.displayType || report.type).replace(/_/g, ' ')}</dd>
+                    <dd className="text-base capitalize">{(report.displayType || report.type).replace(/_/g, ' ')}</dd>
                   </div>
                   <div>
-                    <dd className="min-h-28 whitespace-pre-wrap break-words rounded-md border border-border bg-card px-3 py-2.5 text-base">{report.displayMessage || report.message || 'Not provided'}</dd>
+                    <dd className="whitespace-pre-wrap break-words text-base">{report.displayMessage || report.message || 'Not provided'}</dd>
                   </div>
-                  {report.item_name && (
-                    <div>
-                      <dd>
-                        <button type="button" aria-label={`View item: ${report.item_name}`} onClick={() => setProductReport(report)} className="w-full rounded-md border border-border bg-card p-3 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                </dl>
+                {report.item_name && (
+                  <>
+                    <div className="border-t border-border" />
+                    <button type="button" aria-label={`View item: ${report.item_name}`} onClick={() => setProductReport(report)} className="w-full rounded-md text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                         <div className="flex gap-3">
                           <div className="h-24 w-24 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
                             {(report.item_image_urls?.[0] || report.item_image_url) ? (
@@ -752,11 +753,9 @@ const AdminReports: React.FC = () => {
                             </div>
                           </div>
                         </div>
-                        </button>
-                      </dd>
-                    </div>
-                  )}
-                </dl>
+                    </button>
+                  </>
+                )}
                 <div className="rounded-lg border border-border p-4 sm:p-5">
                    <div>
                      <div className="flex flex-col gap-6">
