@@ -913,7 +913,7 @@ const AdminReports: React.FC = () => {
                     )}
                   </div>
                 ) : (
-                  <div className="flex items-center gap-2">
+                  <div className="grid w-full grid-cols-2 items-center gap-2">
                     <Button
                       variant="outline"
                       size="sm"
@@ -921,7 +921,7 @@ const AdminReports: React.FC = () => {
                         setSelectedReportForAction(openReport);
                         setShowDismissDialog(true);
                       }}
-                      className="whitespace-nowrap"
+                      className="w-full justify-center whitespace-nowrap"
                     >
                       Dismiss
                     </Button>
@@ -932,7 +932,7 @@ const AdminReports: React.FC = () => {
                         setSelectedReportForAction(openReport);
                         setShowAcceptDialog(true);
                       }}
-                      className="whitespace-nowrap"
+                      className="w-full justify-center whitespace-nowrap"
                     >
                       Accept
                     </Button>
