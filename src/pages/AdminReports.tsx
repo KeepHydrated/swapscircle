@@ -588,7 +588,7 @@ const AdminReports: React.FC = () => {
           <SheetContent
             side="right"
             overlayClassName="z-[10000]"
-            className="z-[10000] flex w-full flex-col overflow-hidden bg-background px-0 pb-6 pt-0 sm:max-w-md"
+            className="z-[10000] flex w-full flex-col overflow-hidden bg-background px-0 pb-0 pt-0 sm:max-w-md"
             closeButton={
               <div className="absolute right-3 top-3 z-10 flex items-center gap-1">
                 <Button
@@ -621,7 +621,7 @@ const AdminReports: React.FC = () => {
             <div className="flex shrink-0 items-center gap-2 px-5 py-4 pr-24 sm:px-8 sm:pr-24">
               <p className="text-sm text-muted-foreground">Submitted on {openReport ? format(new Date(openReport.created_at), "MMM d, yyyy HH:mm") : ""}</p>
             </div>
-            <div key={openReport?.id} className="min-h-0 overflow-y-auto overscroll-contain px-5 sm:px-8">
+            <div key={openReport?.id} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 sm:px-8">
               {openReport && (() => { const report = openReport; return (
 <div className="space-y-6">
                 <dl className="space-y-5">
@@ -798,65 +798,61 @@ const AdminReports: React.FC = () => {
                             </div>
                           )}
                         </div>
-
-                         {/* Item/Actions column on the right */}
-                         <div className="flex gap-4">
-                           
-                           {/* Action buttons for all open reports */}
-                           {report.status === 'resolved' ? (
-                             <div className="flex flex-col gap-2 min-w-[120px]">
-                               <div className="text-center">
-                                 <div className="text-sm font-medium text-muted-foreground mb-2">Action Taken</div>
-                                 {report.action_taken?.includes('dismissed') ? (
-                                   <div className="inline-flex items-center gap-2 px-3 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium">
-                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                     </svg>
-                                     Dismissed
-                                   </div>
-                                 ) : (
-                                   <div className="inline-flex items-center gap-2 px-3 py-2 bg-red-100 text-red-700 rounded-lg text-sm font-medium">
-                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                                     </svg>
-                                     Accepted
-                                   </div>
-                                 )}
-                               </div>
-                             </div>
-                           ) : (
-                             <div className="flex flex-col gap-2">
-                               <Button
-                                 variant="outline"
-                                 size="sm"
-                                 onClick={() => {
-                                   setSelectedReportForAction(report);
-                                   setShowDismissDialog(true);
-                                 }}
-                                 className="whitespace-nowrap"
-                               >
-                                 Dismiss
-                               </Button>
-                               <Button
-                                 variant="default"
-                                 size="sm"
-                                 onClick={() => {
-                                   setSelectedReportForAction(report);
-                                   setShowAcceptDialog(true);
-                                 }}
-                                 className="whitespace-nowrap"
-                               >
-                                 Accept
-                               </Button>
-                             </div>
-                           )}
-                         </div>
                      </div>
                   </div>
                 </div>
                 </div>
               ); })()}
             </div>
+            {openReport && (
+              <div className="shrink-0 border-t border-border px-5 py-4 sm:px-8">
+                {openReport.status === 'resolved' ? (
+                  <div className="flex items-center gap-3">
+                    <span className="text-sm font-medium text-muted-foreground">Action Taken</span>
+                    {openReport.action_taken?.includes('dismissed') ? (
+                      <div className="inline-flex items-center gap-2 px-3 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                        Dismissed
+                      </div>
+                    ) : (
+                      <div className="inline-flex items-center gap-2 px-3 py-2 bg-red-100 text-red-700 rounded-lg text-sm font-medium">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                        </svg>
+                        Accepted
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setSelectedReportForAction(openReport);
+                        setShowDismissDialog(true);
+                      }}
+                      className="whitespace-nowrap"
+                    >
+                      Dismiss
+                    </Button>
+                    <Button
+                      variant="default"
+                      size="sm"
+                      onClick={() => {
+                        setSelectedReportForAction(openReport);
+                        setShowAcceptDialog(true);
+                      }}
+                      className="whitespace-nowrap"
+                    >
+                      Accept
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
           </SheetContent>
         </Sheet>
 
