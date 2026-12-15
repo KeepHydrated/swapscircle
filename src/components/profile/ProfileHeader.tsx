@@ -27,6 +27,7 @@ interface ProfileHeaderProps {
   userId?: string; // Add userId prop for shareable profile links
   isOwnProfile?: boolean; // Add prop to determine if this is the user's own profile
   menuItems?: { label: string; onClick: () => void; variant?: 'default' | 'destructive' }[];
+  actions?: React.ReactNode;
 }
 
 const ProfileHeader: React.FC<ProfileHeaderProps> = ({ 
@@ -36,7 +37,8 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
   friendCount = 0,
   userId,
   isOwnProfile = false,
-  menuItems = []
+  menuItems = [],
+  actions
 }) => {
   const isMobile = useIsMobile();
   console.log('[ProfileHeader] Component rendered with profile:', profile);
@@ -152,7 +154,7 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                 )}
               </div>
               {/* Action buttons will be rendered here by parent component */}
-              <div id="profile-action-buttons" className="hidden md:flex"></div>
+              {actions ? <div className="flex shrink-0 items-center gap-2 ml-4">{actions}</div> : <div id="profile-action-buttons" className="hidden md:flex"></div>}
             </div>
             <div className="text-sm text-gray-500 mb-2 mt-2 flex justify-start flex-wrap gap-4">
               {profile.location && profile.location.trim() && (

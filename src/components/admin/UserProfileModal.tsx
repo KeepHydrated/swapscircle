@@ -6,6 +6,10 @@ import { supabase } from '@/integrations/supabase/client';
 import { User, MapPin, Calendar, Star, Repeat, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
+import ProfileHeader from '@/components/profile/ProfileHeader';
+import FriendRequestButton from '@/components/profile/FriendRequestButton';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { MoreVertical } from 'lucide-react';
 
 interface UserProfile {
   id: string;
@@ -147,14 +151,53 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ userId, open, onOpe
 
   if (!open) return null;
 
+  if (inline) {
+    return loading ? (
+      <div className="flex justify-center py-8" role="status" aria-label="Loading profile">
+        <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" />
+      </div>
+    ) : profile ? (
+      <ProfileHeader
+        profile={{
+          name: profile.username || profile.name || 'Anonymous',
+          description: profile.bio || 'No bio available',
+          avatar_url: profile.avatar_url || undefined,
+          rating: stats.rating,
+          reviewCount: stats.reviewCount,
+          memberSince: String(getMemberYear() || ''),
+          tradesCompleted: stats.tradesCompleted,
+          location: getLocationDisplay() || '',
+        }}
+        friendCount={stats.friendsCount}
+        userId={userId || undefined}
+        onReviewsClick={handleViewFullProfile}
+        onFriendsClick={handleViewFullProfile}
+        actions={<>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" aria-label="Profile options" className="h-9 w-9">
+                <MoreVertical className="h-5 w-5 text-muted-foreground" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="z-[10001]">
+              <DropdownMenuItem onClick={handleViewFullProfile}>View Full Profile</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => navigator.clipboard.writeText(`${window.location.origin}/other-person-profile?userId=${userId}`)}>Copy Profile Link</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <FriendRequestButton userId={userId!} />
+        </>}
+      />
+    ) : <p className="p-6 text-muted-foreground">User not found</p>;
+  }
+
   const content = (
       <div className="space-y-4">
-        {inline ? <h3 className="font-semibold">Profile preview</h3> : <DialogHeader>
+        <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <User className="w-5 h-5" />
             Live Profile Preview
           </DialogTitle>
-        </DialogHeader>}
+        </DialogHeader>
 
         {loading ? (
           <div className="flex justify-center py-8">
@@ -252,8 +295,6 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ userId, open, onOpe
         )}
       </div>
   );
-
-  if (inline) return content;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
