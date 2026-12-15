@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -34,6 +34,9 @@ interface ItemData {
 const ItemDetails: React.FC = () => {
   const { itemId } = useParams<{ itemId: string }>();
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const sampleItem = state?.sampleItem;
+  const isSample = !!itemId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(itemId);
   const { supabaseConfigured, user } = useAuth();
   const [item, setItem] = useState<ItemData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -45,6 +48,30 @@ const ItemDetails: React.FC = () => {
     const fetchItem = async () => {
       if (!itemId) {
         setError('No item ID provided');
+        setLoading(false);
+        return;
+      }
+
+      setError(null);
+      setLoading(true);
+      if (isSample) {
+        if (sampleItem?.id === itemId) {
+          const photos = sampleItem.image_urls?.length
+            ? sampleItem.image_urls
+            : [sampleItem.image_url || sampleItem.image].filter(Boolean);
+          setItem({
+            ...sampleItem,
+            image_urls: photos,
+            price_range_min: sampleItem.price_range_min ?? sampleItem.priceRangeMin,
+            price_range_max: sampleItem.price_range_max ?? sampleItem.priceRangeMax,
+            looking_for_description: sampleItem.looking_for_description ?? sampleItem.lookingForDescription,
+            looking_for_categories: sampleItem.looking_for_categories ?? sampleItem.lookingForCategories,
+            looking_for_conditions: sampleItem.looking_for_conditions ?? sampleItem.lookingForConditions,
+            looking_for_price_ranges: sampleItem.looking_for_price_ranges ?? sampleItem.lookingForPriceRanges,
+          });
+        } else {
+          setError('Item not found');
+        }
         setLoading(false);
         return;
       }
@@ -93,7 +120,7 @@ const ItemDetails: React.FC = () => {
     };
 
     fetchItem();
-  }, [itemId, supabaseConfigured, user]);
+  }, [itemId, supabaseConfigured, user, isSample, sampleItem]);
 
   if (loading) {
     return (
@@ -151,6 +178,7 @@ const ItemDetails: React.FC = () => {
   return (
     <MainLayout>
       <div className="container mx-auto px-4 py-6 max-w-7xl">
+        {isSample && <Badge variant="secondary" className="mb-4">Sample item</Badge>}
         
         {/* Mobile tab switcher */}
         <div className="md:hidden mb-4 grid grid-cols-2 gap-2 p-1 bg-primary/10 rounded-lg">
@@ -244,7 +272,9 @@ const ItemDetails: React.FC = () => {
               <div>
                 <label className="text-sm font-medium mb-2 block">Estimated Value</label>
                 <div className="p-3 bg-muted rounded-md">
-                  ${item.price_range_min}-${item.price_range_max}
+                  {item.price_range_min != null && item.price_range_max != null
+                    ? `$${item.price_range_min}-$${item.price_range_max}`
+                    : 'Not specified'}
                 </div>
               </div>
             </CardContent>

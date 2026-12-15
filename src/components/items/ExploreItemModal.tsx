@@ -638,20 +638,14 @@ const ExploreItemModal: React.FC<ExploreItemModalProps> = ({
                         const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
                         const isValidUUID = uuidRegex.test(item.id);
                         
-                        if (!isValidUUID) {
-                          toast({
-                            title: "Demo item",
-                            description: "This is a demo item and doesn't have a detail page.",
-                          });
-                          return;
-                        }
-                        
                         // Save modal state to sessionStorage so we can restore it on back navigation
                         sessionStorage.setItem('returnToModal', JSON.stringify({
                           itemId: item.id,
                           returnUrl: window.location.pathname + window.location.search
                         }));
-                        navigate(`/item/${item.id}`);
+                        navigate(`/item/${item.id}`, {
+                          state: !isValidUUID ? { sampleItem: { ...item, ...fullItem, id: item.id } } : undefined,
+                        });
                       }}
                     >
                       <ExternalLink className="w-4 h-4 mr-2" />
