@@ -296,6 +296,7 @@ const DemoProfile: React.FC = () => {
           <ProfileHeader 
             profile={demoProfileData}
             friendCount={demoFriends.length}
+            itemCount={demoItems.length}
             onReviewsClick={() => setActiveTab('reviews')}
             onFriendsClick={() => setActiveTab('friends')}
             isOwnProfile={false}
@@ -312,6 +313,7 @@ const DemoProfile: React.FC = () => {
         <ProfileHeader 
           profile={demoProfileData}
           friendCount={demoFriends.length}
+          itemCount={demoItems.length}
           onReviewsClick={() => setActiveTab('reviews')}
           onFriendsClick={() => setActiveTab('friends')}
           isOwnProfile={false}

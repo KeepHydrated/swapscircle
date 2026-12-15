@@ -221,6 +221,7 @@ const OtherProfile: React.FC = () => {
             avatar_url: profile.avatar_url,
           }}
           friendCount={userFriends.length}
+          itemCount={userItems.length}
           onReviewsClick={() => setActiveTab('reviews')}
           onFriendsClick={() => setActiveTab('friends')}
           userId={userId}

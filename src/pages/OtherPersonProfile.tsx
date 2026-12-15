@@ -551,6 +551,7 @@ const OtherPersonProfile: React.FC = () => {
           <ProfileHeader 
             profile={profileData} 
             friendCount={profileData.friendCount}
+            itemCount={userItems.length}
             onReviewsClick={() => navigateToTab('reviews')}
             userId={userId || undefined}
             isOwnProfile={false}

@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Star, MapPin, Calendar, Users, Repeat, Link, X, Smartphone, User, MoreVertical } from 'lucide-react';
+import { Star, MapPin, Calendar, Users, Repeat, Link, X, Smartphone, User, MoreVertical, Package } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
@@ -21,6 +21,7 @@ interface ProfileHeaderProps {
     tradesCompleted?: number;
     location?: string;
   };
+  itemCount?: number;
   onReviewsClick?: () => void;
   onFriendsClick?: () => void;
   friendCount?: number;
@@ -35,6 +36,7 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
   onReviewsClick, 
   onFriendsClick,
   friendCount = 0,
+  itemCount,
   userId,
   isOwnProfile = false,
   menuItems = [],
@@ -217,6 +219,12 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                 <div className="flex items-center">
                   <Repeat className="h-4 w-4 mr-1" />
                   <span>{profile.tradesCompleted} trade{profile.tradesCompleted !== 1 ? 's' : ''}</span>
+                </div>
+              )}
+              {(itemCount || itemCount === 0) && (
+                <div className="flex items-center">
+                  <Package className="h-4 w-4 mr-1" />
+                  <span>{itemCount} item{itemCount !== 1 ? 's' : ''}</span>
                 </div>
               )}
               {friendCount > 0 && (

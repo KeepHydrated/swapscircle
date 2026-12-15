@@ -170,6 +170,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ userId, open, onOpe
           location: getLocationDisplay() || '',
         }}
         friendCount={stats.friendsCount}
+        itemCount={stats.itemsCount}
         userId={userId || undefined}
         onReviewsClick={handleViewFullProfile}
         onFriendsClick={handleViewFullProfile}

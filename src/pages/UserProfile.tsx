@@ -404,6 +404,7 @@ const UserProfile: React.FC = () => {
           <ProfileHeader 
             profile={profileData}
             friendCount={userFriends.length}
+            itemCount={userItems.length}
             onReviewsClick={() => setActiveTab('reviews')}
             onFriendsClick={() => setActiveTab('friends')}
             userId={userProfile?.id}
@@ -446,6 +447,7 @@ const UserProfile: React.FC = () => {
         <ProfileHeader 
           profile={profileData}
           friendCount={userFriends.length}
+          itemCount={userItems.length}
           onReviewsClick={() => setActiveTab('reviews')}
           onFriendsClick={() => setActiveTab('friends')}
           userId={userProfile?.id}
