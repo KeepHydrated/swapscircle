@@ -1,3 +1,4 @@
+import ItemLikeIcon from '@/components/items/ItemLikeIcon';
 
 import React, { useEffect, useState } from 'react';
 import { Dialog, DialogContent, DialogOverlay, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -374,10 +375,10 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
               </button>
               <button
                 onClick={handleLikeClick}
-                className="w-12 h-12 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-gray-50 transition-colors"
+                className="min-w-12 px-2 gap-1.5 inline-flex items-center w-auto h-12 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-gray-50 transition-colors"
                 aria-label={item.liked ? "Unlike" : "Like"}
               >
-                <Heart
+                <ItemLikeIcon itemId={item.id} liked={item.liked}
                   className={`w-5 h-5 ${item.liked ? "text-red-500" : "text-gray-400"}`}
                   fill={item.liked ? "red" : "none"}
                 />

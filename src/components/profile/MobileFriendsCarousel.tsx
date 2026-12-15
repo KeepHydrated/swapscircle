@@ -4,6 +4,7 @@ import { Heart, X, ExternalLink, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useNavigate } from 'react-router-dom';
+import ItemLikeIcon from '@/components/items/ItemLikeIcon';
 
 interface FriendItem {
   id: string;
@@ -229,8 +230,8 @@ export const MobileFriendsCarousel: React.FC<MobileFriendsCarouselProps> = ({
           
           {/* Swipe indicator overlays */}
           {isDragging && swipeOffset > 50 && (
-            <div className="absolute inset-0 bg-green-500/20 flex items-center justify-center">
-              <Heart className="w-16 h-16 text-green-500" />
+            <div className="absolute inset-0 bg-green-500/20 flex items-center justify-center gap-2">
+              <ItemLikeIcon itemId={currentItem.id} className="w-16 h-16 text-green-500" />
             </div>
           )}
           {isDragging && swipeOffset < -50 && (
@@ -265,9 +266,9 @@ export const MobileFriendsCarousel: React.FC<MobileFriendsCarouselProps> = ({
                 e.stopPropagation();
                 handleSwipeRight();
               }}
-              className="w-16 h-16 rounded-full bg-blue-500 hover:bg-blue-600 shadow-lg border-0"
+              className="w-auto min-w-16 h-16 px-3 gap-1.5 rounded-full bg-blue-500 hover:bg-blue-600 shadow-lg border-0"
             >
-              <Heart className="w-6 h-6 text-white" />
+              <ItemLikeIcon itemId={currentItem.id} className="w-6 h-6 text-white" />
             </Button>
           </div>
         </div>

@@ -1,3 +1,5 @@
+import { refreshItemLikeCounts } from '@/lib/itemLikeCounts';
+import ItemLikeIcon from '@/components/items/ItemLikeIcon';
 import React, { useState, useEffect } from 'react';
 import { Heart, Repeat, Check } from 'lucide-react';
 import MainLayout from '@/components/layout/MainLayout';
@@ -291,6 +293,7 @@ const Likes = () => {
         .delete()
         .eq('user_id', user.id)
         .eq('item_id', itemId);
+      refreshItemLikeCounts();
       
       if (error) throw error;
       setLikedItems(prev => prev.filter(item => item.item_id !== itemId));
@@ -592,10 +595,10 @@ const Likes = () => {
                         e.stopPropagation();
                         handleUnlike(likedItem.item_id);
                       }}
-                      className="w-8 h-8 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-gray-50"
+                      className="min-w-12 px-2 gap-1.5 inline-flex items-center w-auto h-8 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-gray-50"
                       aria-label="Unlike"
                     >
-                      <Heart className="w-4 h-4 text-red-500" fill="red" />
+                      <ItemLikeIcon itemId={likedItem.item_id} liked={true} className="w-4 h-4 text-red-500" fill="red" />
                     </button>
                   </div>
                 </div>

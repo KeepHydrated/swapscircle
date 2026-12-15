@@ -1,3 +1,4 @@
+import ItemLikeIcon from '@/components/items/ItemLikeIcon';
 
 import React, { useState, useEffect } from 'react';
 import { Check, Repeat, Heart } from 'lucide-react';
@@ -230,12 +231,12 @@ const OtherProfileTabContent: React.FC<OtherProfileTabContentProps> = ({
                     {/* Heart button - always visible when liked, hover otherwise */}
                     <button
                       onClick={(e) => handleLikeClick(e, item.id)}
-                      className={`w-8 h-8 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-gray-50 transition-opacity ${
+                      className={`min-w-12 px-2 gap-1.5 w-auto h-8 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-gray-50 transition-opacity ${
                         isLiked ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                       }`}
                       aria-label={isLiked ? "Unlike" : "Like"}
                     >
-                      <Heart 
+                      <ItemLikeIcon itemId={item.id} liked={isLiked}
                         className="w-4 h-4 text-red-500" 
                         fill={isLiked ? "red" : "none"}
                       />

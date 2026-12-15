@@ -1,3 +1,5 @@
+import { refreshItemLikeCounts } from '@/lib/itemLikeCounts';
+import ItemLikeIcon from '@/components/items/ItemLikeIcon';
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
@@ -204,6 +206,7 @@ const SearchPage = () => {
         .delete()
         .eq('user_id', user.id)
         .eq('item_id', itemId);
+      refreshItemLikeCounts();
 
       if (!error) {
         setLikedItemIds(prev => {
@@ -217,6 +220,7 @@ const SearchPage = () => {
       const { error } = await supabase
         .from('liked_items')
         .insert({ user_id: user.id, item_id: itemId });
+      refreshItemLikeCounts();
 
       if (!error) {
         setLikedItemIds(prev => new Set(prev).add(itemId));
@@ -709,12 +713,12 @@ const SearchPage = () => {
                     {/* Heart button - always visible when liked, hover otherwise */}
                     <button
                       onClick={(e) => handleLikeItem(item.id, e)}
-                      className={`w-8 h-8 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-gray-50 transition-opacity ${
+                      className={`min-w-12 px-2 gap-1.5 w-auto h-8 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-gray-50 transition-opacity ${
                         likedItemIds.has(item.id) ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                       }`}
                       aria-label={likedItemIds.has(item.id) ? "Unlike" : "Like"}
                     >
-                      <Heart 
+                      <ItemLikeIcon itemId={item.id} liked={likedItemIds.has(item.id)}
                         className="w-4 h-4 text-red-500" 
                         fill={likedItemIds.has(item.id) ? "red" : "none"}
                       />

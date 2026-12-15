@@ -1,3 +1,4 @@
+import ItemLikeIcon from '@/components/items/ItemLikeIcon';
 import React, { useState } from 'react';
 import { Heart, Repeat } from 'lucide-react';
 
@@ -76,9 +77,9 @@ export const TrendingItemCard: React.FC<TrendingItemCardProps> = ({
           </button>
           <button
             onClick={handleLikeClick}
-            className="w-8 h-8 bg-white hover:bg-gray-50 rounded-full shadow-md flex items-center justify-center transition-colors"
+            className="min-w-12 px-2 gap-1.5 inline-flex items-center w-auto h-8 bg-white hover:bg-gray-50 rounded-full shadow-md flex items-center justify-center transition-colors"
           >
-            <Heart className={`w-4 h-4 text-red-500 ${isLiked ? 'fill-current' : ''}`} />
+            <ItemLikeIcon itemId={item.id} liked={isLiked} className={`w-4 h-4 text-red-500 ${isLiked ? 'fill-current' : ''}`} />
           </button>
         </div>
       </div>

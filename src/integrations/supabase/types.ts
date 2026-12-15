@@ -827,6 +827,30 @@ export type Database = {
         }
         Relationships: []
       }
+      item_like_totals: {
+        Row: {
+          item_id: string
+          like_count: number
+        }
+        ComputedFields: never
+        Insert: {
+          item_id: string
+          like_count?: number
+        }
+        Update: {
+          item_id?: string
+          like_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "item_like_totals_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: true
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       items: {
         Row: {
           category: string | null

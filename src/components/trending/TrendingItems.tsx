@@ -1,3 +1,4 @@
+import { refreshItemLikeCounts } from '@/lib/itemLikeCounts';
 import React, { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { TrendingItemCard } from './TrendingItemCard';
@@ -98,10 +99,12 @@ export const TrendingItems: React.FC = () => {
           .delete()
           .eq('user_id', user.id)
           .eq('item_id', item.id);
+        refreshItemLikeCounts();
       } else {
         await supabase
           .from('liked_items')
           .insert({ user_id: user.id, item_id: item.id });
+        refreshItemLikeCounts();
       }
     } catch (error) {
       // Revert on error

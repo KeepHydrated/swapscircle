@@ -1,3 +1,4 @@
+import ItemLikeIcon from '@/components/items/ItemLikeIcon';
 
 import React from 'react';
 import { Heart } from 'lucide-react';
@@ -43,10 +44,10 @@ const CarouselItemCard: React.FC<CarouselItemCardProps> = ({
           </div>
           
           <div 
-            className="absolute bottom-1 right-1 bg-white rounded-full p-1.5 shadow-md cursor-pointer hover:bg-gray-100"
+            className="min-w-12 px-2 gap-1.5 inline-flex items-center absolute bottom-1 right-1 bg-white rounded-full p-1.5 shadow-md cursor-pointer hover:bg-gray-100"
             onClick={handleHeartClick}
           >
-            <Heart 
+            <ItemLikeIcon itemId={item.id} liked={item.liked}
               className={`h-4 w-4 ${item.liked ? "text-red-500" : "text-gray-400"}`} 
               fill={item.liked ? "red" : "none"} 
             />

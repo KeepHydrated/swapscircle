@@ -1,3 +1,4 @@
+import ItemLikeIcon from '@/components/items/ItemLikeIcon';
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { MatchItem } from '@/types/item';
 import { AdvancedSwipeCard } from '@/components/ui/advanced-swipe-card';
@@ -167,7 +168,7 @@ export const MobileMatchesView: React.FC<MobileMatchesViewProps> = ({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
-                className="flex items-center justify-center w-12 h-12 rounded-full bg-white/90 backdrop-blur-sm hover:bg-white shadow-lg transition-all duration-200 hover:scale-110"
+                className="min-w-12 px-2 gap-1.5 inline-flex items-center flex items-center justify-center w-auto h-12 rounded-full bg-white/90 backdrop-blur-sm hover:bg-white shadow-lg transition-all duration-200 hover:scale-110"
               >
                 <MoreVertical className="h-6 w-6 text-gray-700" />
               </button>
@@ -338,7 +339,7 @@ export const MobileMatchesView: React.FC<MobileMatchesViewProps> = ({
                 variant="default"
                 className="flex-1"
               >
-                <Heart className="h-4 w-4 mr-2" />
+                <ItemLikeIcon itemId={expandedCard.id} liked={likedItems[expandedCard.id]} className="h-4 w-4 mr-2" />
                 Like
               </Button>
             </div>

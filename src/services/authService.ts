@@ -1,3 +1,4 @@
+import { refreshItemLikeCounts } from '@/lib/itemLikeCounts';
 import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { checkForMutualMatch, createMatch } from './mutualMatchingService';
@@ -432,6 +433,7 @@ export const likeItem = async (itemId: string, selectedItemId?: string) => {
         onConflict: 'user_id,item_id',
         ignoreDuplicates: false
       });
+    refreshItemLikeCounts();
 
     if (error) {
       console.error('Error liking item:', error);
@@ -562,6 +564,7 @@ export const unlikeItem = async (itemId: string, selectedItemId?: string) => {
     }
 
     const { error } = await query;
+    refreshItemLikeCounts();
 
     if (error) {
       console.error('Error unliking item:', error);

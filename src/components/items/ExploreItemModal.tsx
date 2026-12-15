@@ -1,3 +1,5 @@
+import { refreshItemLikeCounts } from '@/lib/itemLikeCounts';
+import ItemLikeIcon from '@/components/items/ItemLikeIcon';
 
 import { Flag } from 'lucide-react';
 import { ReportModal } from '@/components/profile/ReportModal';
@@ -80,22 +82,9 @@ const ExploreItemModal: React.FC<ExploreItemModalProps> = ({
   const [tradesCompleted, setTradesCompleted] = useState<number>(0);
   const [showTradeModal, setShowTradeModal] = useState(false);
   const [isLiked, setIsLiked] = useState(liked ?? false);
-  const [likeCount, setLikeCount] = useState<number>(0);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [creatingTrade, setCreatingTrade] = useState(false);
 
-  // Fetch like count for this item
-  useEffect(() => {
-    if (!item?.id || !open) return;
-    const fetchCount = async () => {
-      const { count } = await supabase
-        .from('liked_items')
-        .select('id', { count: 'exact', head: true })
-        .eq('item_id', item.id);
-      setLikeCount(count ?? 0);
-    };
-    fetchCount();
-  }, [item?.id, open, isLiked]);
 
   // Sync isLiked with liked prop from parent
   useEffect(() => {
@@ -148,6 +137,7 @@ const ExploreItemModal: React.FC<ExploreItemModalProps> = ({
         .delete()
         .eq('user_id', currentUserId)
         .eq('item_id', item.id);
+      refreshItemLikeCounts();
 
       if (!error) {
         setIsLiked(false);
@@ -158,6 +148,7 @@ const ExploreItemModal: React.FC<ExploreItemModalProps> = ({
       const { error } = await supabase
         .from('liked_items')
         .insert({ user_id: currentUserId, item_id: item.id });
+      refreshItemLikeCounts();
 
       if (!error) {
         setIsLiked(true);
@@ -736,7 +727,7 @@ const ExploreItemModal: React.FC<ExploreItemModalProps> = ({
                   </button>
                 )}
                 <button
-                  className={`relative w-12 h-12 bg-white rounded-full shadow-md flex items-center justify-center transition-colors ${
+                  className={`min-w-12 px-2 gap-1.5 relative w-auto h-12 bg-white rounded-full shadow-md flex items-center justify-center transition-colors ${
                     disableActions 
                       ? 'cursor-not-allowed' 
                       : 'hover:bg-gray-50 cursor-pointer'
@@ -745,15 +736,10 @@ const ExploreItemModal: React.FC<ExploreItemModalProps> = ({
                   aria-label={isLiked ? "Unlike" : "Like"}
                   disabled={disableActions}
                 >
-                  <Heart
+                  <ItemLikeIcon itemId={item.id} liked={isLiked}
                     className="w-5 h-5 text-red-500"
                     fill={isLiked ? "red" : "none"}
                   />
-                  {likeCount > 0 && (
-                    <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-red-500 text-white text-[11px] font-semibold flex items-center justify-center shadow">
-                      {likeCount}
-                    </span>
-                  )}
                 </button>
               </div>
             )}

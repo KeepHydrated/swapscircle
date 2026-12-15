@@ -1,3 +1,4 @@
+import ItemLikeIcon from '@/components/items/ItemLikeIcon';
 import React, { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Users, Repeat, Heart, Check } from 'lucide-react';
@@ -277,12 +278,12 @@ const FriendsFeedSection: React.FC = () => {
               {/* Heart button - always visible when liked, hover otherwise */}
               <button
                 onClick={(e) => handleLike(item.id, e)}
-                className={`w-8 h-8 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-gray-50 transition-opacity ${
+                className={`min-w-12 px-2 gap-1.5 w-auto h-8 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-gray-50 transition-opacity ${
                   likedItems.has(item.id) ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                 }`}
                 aria-label={likedItems.has(item.id) ? "Unlike" : "Like"}
               >
-                <Heart 
+                <ItemLikeIcon itemId={item.id} liked={likedItems.has(item.id)}
                   className="w-4 h-4 text-red-500" 
                   fill={likedItems.has(item.id) ? "red" : "none"}
                 />

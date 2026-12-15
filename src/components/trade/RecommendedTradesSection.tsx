@@ -1,3 +1,4 @@
+import ItemLikeIcon from '@/components/items/ItemLikeIcon';
 import { useEffect, useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -96,12 +97,12 @@ export const RecommendedTradesSection = () => {
                   className="w-full h-full object-cover"
                 />
                 <button
-                  className="absolute top-3 right-3 w-8 h-8 bg-white hover:bg-gray-50 rounded-full shadow-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="min-w-12 px-2 gap-1.5 inline-flex items-center absolute top-3 right-3 w-auto h-8 bg-white hover:bg-gray-50 rounded-full shadow-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                   onClick={(e) => {
                     e.stopPropagation();
                   }}
                 >
-                  <Heart className="w-4 h-4 text-red-500" />
+                  <ItemLikeIcon itemId={item.id} liked={false} className="w-4 h-4 text-red-500" />
                 </button>
               </div>
               <div className="p-3">

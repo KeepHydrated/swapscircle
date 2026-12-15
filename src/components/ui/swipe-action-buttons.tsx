@@ -1,5 +1,6 @@
 import { Heart, X, Star, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import ItemLikeIcon from '@/components/items/ItemLikeIcon';
 
 interface SwipeActionButtonsProps {
   onDislike: () => void;
@@ -7,6 +8,8 @@ interface SwipeActionButtonsProps {
   onLike: () => void;
   onRewind?: () => void;
   disabled?: boolean;
+  itemId?: string;
+  liked?: boolean;
 }
 
 export const SwipeActionButtons = ({ 
@@ -14,6 +17,8 @@ export const SwipeActionButtons = ({
   onSuperLike, 
   onLike, 
   onRewind,
+  itemId,
+  liked,
   disabled = false 
 }: SwipeActionButtonsProps) => {
   return (
@@ -53,11 +58,11 @@ export const SwipeActionButtons = ({
       <Button
         variant="outline"
         size="icon"
-        className="h-16 w-16 rounded-full border-2 border-like/30 hover:border-like hover:bg-gradient-like hover:shadow-like hover:scale-110 transition-all duration-200 group"
+        className="h-16 w-auto min-w-16 px-3 gap-1.5 rounded-full border-2 border-like/30 hover:border-like hover:bg-gradient-like hover:shadow-like hover:scale-110 transition-all duration-200 group"
         onClick={onLike}
         disabled={disabled}
       >
-        <Heart className="h-7 w-7 text-like group-hover:text-white transition-colors" />
+        <ItemLikeIcon itemId={itemId} liked={liked} className="h-7 w-7 text-like group-hover:text-white transition-colors" />
       </Button>
     </div>
   );

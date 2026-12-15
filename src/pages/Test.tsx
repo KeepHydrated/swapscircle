@@ -1,3 +1,5 @@
+import { refreshItemLikeCounts } from '@/lib/itemLikeCounts';
+import ItemLikeIcon from '@/components/items/ItemLikeIcon';
 import React, { useState, useEffect } from 'react';
 import { Heart, Check } from 'lucide-react';
 import MainLayout from '@/components/layout/MainLayout';
@@ -220,6 +222,7 @@ const Test: React.FC = () => {
         .delete()
         .eq('user_id', user.id)
         .eq('item_id', id);
+      refreshItemLikeCounts();
       
       console.log('[Matches] Unlike result:', { error });
       if (error) {
@@ -232,6 +235,7 @@ const Test: React.FC = () => {
         .from('liked_items')
         .insert({ user_id: user.id, item_id: id, my_item_id: myItemId || null })
         .select();
+      refreshItemLikeCounts();
       
       console.log('[Matches] Like result:', { data, error });
       if (error) {
@@ -400,12 +404,12 @@ const Test: React.FC = () => {
                     e.stopPropagation();
                     handleLike(match.id, match.myItemId);
                   }}
-                  className={`w-8 h-8 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-gray-50 transition-opacity ${
+                  className={`min-w-12 px-2 gap-1.5 w-auto h-8 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-gray-50 transition-opacity ${
                     likedItems.has(match.id) ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                   }`}
                   aria-label={likedItems.has(match.id) ? "Unlike" : "Like"}
                 >
-                  <Heart 
+                  <ItemLikeIcon itemId={match.id} liked={likedItems.has(match.id)}
                     className="w-4 h-4 text-red-500" 
                     fill={likedItems.has(match.id) ? "red" : "none"}
                   />

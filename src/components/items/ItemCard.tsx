@@ -1,3 +1,4 @@
+import ItemLikeIcon from '@/components/items/ItemLikeIcon';
 
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -294,11 +295,11 @@ const ItemCard: React.FC<ItemCardProps> = ({
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <button
-                                className={`flex items-center justify-center ${compact ? 'w-6 h-6' : 'w-8 h-8'} rounded-full bg-white/90 backdrop-blur-sm hover:bg-white shadow-lg transition-all duration-200 hover:scale-110`}
+                                className={`min-w-12 w-auto px-2 gap-1.5 flex items-center justify-center ${compact ? 'h-6' : 'h-8'} rounded-full bg-white/90 backdrop-blur-sm hover:bg-white shadow-lg transition-all duration-200 hover:scale-110`}
                                 aria-label="Like item"
                                 onClick={(e) => handleHeartClick(e)}
                               >
-                                <Heart 
+                                <ItemLikeIcon itemId={id} liked={liked}
                                   className={`${compact ? 'h-3 w-3' : 'h-4 w-4'} transition-colors ${liked ? "text-red-500" : "text-gray-400"}`}
                                   fill={liked ? "red" : "none"}
                                 />
@@ -340,11 +341,11 @@ const ItemCard: React.FC<ItemCardProps> = ({
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <button
-                              className={`flex items-center justify-center ${compact ? 'w-6 h-6' : 'w-8 h-8'} rounded-full bg-white/90 backdrop-blur-sm hover:bg-white shadow-lg transition-all duration-200 hover:scale-110`}
+                              className={`min-w-12 w-auto px-2 gap-1.5 flex items-center justify-center ${compact ? 'h-6' : 'h-8'} rounded-full bg-white/90 backdrop-blur-sm hover:bg-white shadow-lg transition-all duration-200 hover:scale-110`}
                               aria-label="Like item"
                               onClick={(e) => handleHeartClick(e)}
                             >
-                              <Heart 
+                              <ItemLikeIcon itemId={id} liked={liked}
                                 className={`${compact ? 'h-3 w-3' : 'h-4 w-4'} transition-colors ${liked ? "text-red-500" : "text-gray-400"}`}
                                 fill={liked ? "red" : "none"}
                               />

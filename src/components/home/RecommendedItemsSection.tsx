@@ -1,3 +1,5 @@
+import { refreshItemLikeCounts } from '@/lib/itemLikeCounts';
+import ItemLikeIcon from '@/components/items/ItemLikeIcon';
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -248,10 +250,12 @@ const RecommendedItemsSection = () => {
           .delete()
           .eq('user_id', user.id)
           .eq('item_id', itemId);
+        refreshItemLikeCounts();
       } else {
         await supabase
           .from('liked_items')
           .insert({ user_id: user.id, item_id: itemId });
+        refreshItemLikeCounts();
       }
     } catch (error) {
       // Revert on error
@@ -375,9 +379,9 @@ const RecommendedItemsSection = () => {
                       {/* Like button */}
                       <button
                         onClick={(e) => handleLike(item.id, e)}
-                        className="w-8 h-8 bg-white hover:bg-gray-50 rounded-full shadow-md flex items-center justify-center transition-colors"
+                        className="min-w-12 px-2 gap-1.5 inline-flex items-center w-auto h-8 bg-white hover:bg-gray-50 rounded-full shadow-md flex items-center justify-center transition-colors"
                       >
-                        <Heart 
+                        <ItemLikeIcon itemId={item.id} liked={isLiked}
                           className="w-4 h-4 text-red-500" 
                           fill={isLiked ? "red" : "none"}
                         />
