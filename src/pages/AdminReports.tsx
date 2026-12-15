@@ -703,7 +703,6 @@ const AdminReports: React.FC = () => {
             <SheetTitle className="sr-only">Report details</SheetTitle>
             <SheetDescription className="sr-only">Submitted report details and actions.</SheetDescription>
             <div className="flex shrink-0 items-center gap-2 px-5 py-4 pr-24 sm:px-8 sm:pr-24">
-              {openReport?.isSample && <Badge variant="outline">Sample</Badge>}
               <p className="text-sm text-muted-foreground">Submitted on {openReport ? format(new Date(openReport.created_at), "MMM d, yyyy h:mm a") : ""}</p>
             </div>
             <div key={openReport?.id} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 sm:px-8">
