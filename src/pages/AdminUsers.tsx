@@ -155,10 +155,7 @@ const AdminUsers: React.FC = () => {
                     onClick={() => handleUserClick(userProfile.id)}
                     className="flex items-center gap-4 p-4 rounded-lg border cursor-pointer hover:bg-muted/50 transition-colors"
                   >
-                    <span className="shrink-0 w-24 text-sm text-muted-foreground">
-                      {format(new Date(userProfile.created_at), 'MMM d, yyyy')}
-                    </span>
-                    <div className="flex items-center gap-4 min-w-0">
+                    <div className="flex min-w-0 flex-1 items-center gap-4">
                     <HoverCard openDelay={250} closeDelay={150}
                       open={hoveredUserId === userProfile.id}
                       onOpenChange={(open) => setHoveredUserId(open ? userProfile.id : null)}>
@@ -192,7 +189,9 @@ const AdminUsers: React.FC = () => {
                       </div>
                     </div>
                     </div>
-                    
+                    <span className="shrink-0 text-sm text-muted-foreground">
+                      {format(new Date(userProfile.created_at), 'MMM d, yyyy')}
+                    </span>
                   </div>
                 ))}
               </div>
