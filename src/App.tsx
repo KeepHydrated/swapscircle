@@ -131,11 +131,7 @@ const AppRoutes = () => {
           </RequireAuth>
         }
       />
-      <Route path="/admin/users" element={<Navigate to="/admin?tab=users" replace />} />
-      <Route path="/admin/reports" element={<Navigate to="/admin?tab=reports" replace />} />
-      <Route path="/analytics" element={<Navigate to="/admin?tab=analytics" replace />} />
       <Route path="/posting-rules" element={<PostingRules />} />
-      <Route path="/admin-customer-support" element={<Navigate to="/admin?tab=support" replace />} />
       <Route path="/matches" element={<Test />} />
       <Route path="/search" element={<SearchPage />} />
 
