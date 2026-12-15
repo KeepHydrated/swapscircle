@@ -3,11 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/context/AuthContext';
 import MainLayout from '@/components/layout/MainLayout';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Users, Search, Calendar, Settings, Eye, MessageSquare } from 'lucide-react';
+import { Search, Calendar, Settings, Eye, MessageSquare } from 'lucide-react';
 import { format } from 'date-fns';
 import UserSettingsModal from '@/components/admin/UserSettingsModal';
 import UserProfileModal from '@/components/admin/UserProfileModal';
@@ -154,16 +154,7 @@ const AdminUsers: React.FC = () => {
     <AdminLayout>
       <div className="w-full">
         <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Users className="w-5 h-5" />
-              All Registered Users
-              <span className="text-sm font-normal text-muted-foreground ml-2">
-                ({users.length} total)
-              </span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+          <CardContent className="pt-6">
             {/* Search */}
             <div className="relative mb-6">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
