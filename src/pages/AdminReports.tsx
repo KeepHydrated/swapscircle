@@ -619,7 +619,7 @@ const AdminReports: React.FC = () => {
             <SheetTitle className="sr-only">Report details</SheetTitle>
             <SheetDescription className="sr-only">Submitted report details and actions.</SheetDescription>
             <div className="flex shrink-0 items-center gap-2 px-5 py-4 pr-24 sm:px-8 sm:pr-24">
-              <p className="text-sm text-muted-foreground">Submitted on {openReport ? format(new Date(openReport.created_at), "MMM d, yyyy HH:mm") : ""}</p>
+              <p className="text-sm text-muted-foreground">Submitted on {openReport ? format(new Date(openReport.created_at), "MMM d, yyyy h:mm a") : ""}</p>
             </div>
             <div key={openReport?.id} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 sm:px-8">
               {openReport && (() => { const report = openReport; return (
@@ -676,7 +676,7 @@ const AdminReports: React.FC = () => {
                        {/* Date and Report Details on the left */}
                        <div className="w-full">
                          <div className="text-sm text-muted-foreground mb-4">
-                           {format(new Date(report.created_at), "MMM d, yyyy HH:mm")}
+                           {format(new Date(report.created_at), "MMM d, yyyy h:mm a")}
                          </div>
                          
                          {/* Report Details */}
