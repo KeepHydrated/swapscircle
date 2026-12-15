@@ -24,6 +24,7 @@ interface ReportModalProps {
   onClose: () => void;
   reportedUserId: string;
   reportedUsername: string;
+  itemId?: string;
 }
 
 const reportTypes = [
@@ -35,7 +36,7 @@ const reportTypes = [
   { value: "other", label: "Other" },
 ];
 
-export const ReportModal = ({ isOpen, onClose, reportedUserId, reportedUsername }: ReportModalProps) => {
+export const ReportModal = ({ isOpen, onClose, reportedUserId, reportedUsername, itemId }: ReportModalProps) => {
   const { user } = useAuth();
   const [reportType, setReportType] = useState("");
   const [message, setMessage] = useState("");
@@ -70,7 +71,7 @@ export const ReportModal = ({ isOpen, onClose, reportedUserId, reportedUsername 
         .insert({
           reporter_id: user.id,
           type: "general" as const,
-          message: message.trim(),
+          message: itemId ? `[Item report: "${reportedUsername}" (${itemId})] ${message.trim()}` : message.trim(),
         });
 
       if (error) throw error;
@@ -99,7 +100,7 @@ export const ReportModal = ({ isOpen, onClose, reportedUserId, reportedUsername 
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>Report User: {reportedUsername}</DialogTitle>
+          <DialogTitle>{itemId ? "Report Item" : "Report User"}: {reportedUsername}</DialogTitle>
         </DialogHeader>
         
         <form onSubmit={handleSubmit} className="space-y-4">

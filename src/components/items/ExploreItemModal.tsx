@@ -1,4 +1,6 @@
 
+import { Flag } from 'lucide-react';
+import { ReportModal } from '@/components/profile/ReportModal';
 import React, { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogOverlay, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { X, ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Heart, Tag, Shield, DollarSign, Camera, Repeat, MoreVertical, Check, ExternalLink, EyeOff } from "lucide-react";
@@ -69,6 +71,7 @@ const ExploreItemModal: React.FC<ExploreItemModalProps> = ({
   const navigate = useNavigate();
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [fullItem, setFullItem] = useState<any>(null);
+  const [showReportModal, setShowReportModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [userRating, setUserRating] = useState<number>(0);
   const [tradesCompleted, setTradesCompleted] = useState<number>(0);
@@ -667,6 +670,12 @@ const ExploreItemModal: React.FC<ExploreItemModalProps> = ({
                       <EyeOff className="w-4 h-4 mr-2" />
                       Don't show this item again
                     </DropdownMenuItem>
+                    {/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.id) && (
+                      <DropdownMenuItem onClick={() => setShowReportModal(true)}>
+                        <Flag className="w-4 h-4 mr-2" />
+                        Report item
+                      </DropdownMenuItem>
+                    )}
                     {/* Trade for another item - only show when it's a match */}
                     {matchedItemId && (
                       <DropdownMenuItem onClick={() => setShowTradeModal(true)}>
@@ -676,6 +685,13 @@ const ExploreItemModal: React.FC<ExploreItemModalProps> = ({
                     )}
                   </DropdownMenuContent>
                 </DropdownMenu>
+                <ReportModal
+                  isOpen={showReportModal}
+                  onClose={() => setShowReportModal(false)}
+                  reportedUserId={fullItem?.user_id || ''}
+                  reportedUsername={item.name}
+                  itemId={item.id}
+                />
                 {/* Quick Accept button - only show if there's a matched item */}
                 {!disableActions && fullItem?.user_id && matchedItemId && (
                   <button
