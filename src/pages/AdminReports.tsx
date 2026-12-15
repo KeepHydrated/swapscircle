@@ -18,7 +18,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { AlertCircle, Clock, CheckCircle, X, Flag, Eye, Trash2 } from 'lucide-react';
+import { AlertCircle, Clock, CheckCircle, X, Flag, Eye, Trash2, ChevronRight } from 'lucide-react';
+import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { ReportedItemModal } from '@/components/admin/ReportedItemModal';
@@ -67,6 +68,7 @@ const AdminReports: React.FC = () => {
   const [showDismissDialog, setShowDismissDialog] = useState(false);
   const [showAcceptDialog, setShowAcceptDialog] = useState(false);
   const [selectedReportForAction, setSelectedReportForAction] = useState<Report | null>(null);
+  const [openReport, setOpenReport] = useState<Report | null>(null);
 
   // Extract item ID from action_taken field
   const extractItemId = (actionTaken: string | null): string | null => {
@@ -547,12 +549,36 @@ const AdminReports: React.FC = () => {
                 </CardContent>
               </Card>
             ) : (
-              filteredReports.map((report) => (
-                <Card key={report.id}>
-                   <CardHeader>
-                     <div className="flex items-start gap-8">
+              <ul className="space-y-4">
+                {filteredReports.map((report) => (
+                  <li key={report.id} className="flex items-center gap-3 border-b border-border bg-background py-4">
+                    <Button variant="ghost" className="mb-1 h-auto min-w-0 flex-1 justify-start gap-3 px-0 py-2 text-left font-normal text-muted-foreground hover:bg-transparent" aria-label="Open report" onClick={() => setOpenReport(report)}>
+                      <ChevronRight className="h-5 w-5 shrink-0 text-primary" />
+                      <span className="w-24 shrink-0 text-sm sm:w-32">{format(new Date(report.created_at), "MMM d, yyyy")}</span>
+                      <span className="min-w-0 truncate text-sm capitalize text-foreground">{(report.displayType || report.type).replace(/_/g, ' ')}</span>
+                      {report.status === 'open' && <span className="ml-auto shrink-0 rounded-sm bg-primary px-1.5 py-0.5 text-xs font-medium text-primary-foreground">New</span>}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </TabsContent>
+        </Tabs>
+
+        <Sheet open={!!openReport} onOpenChange={(open) => { if (!open) setOpenReport(null); }}>
+          <SheetContent side="right" className="flex w-full flex-col overflow-hidden bg-background px-0 pb-6 pt-0 sm:max-w-2xl">
+            <SheetTitle className="sr-only">Report details</SheetTitle>
+            <SheetDescription className="sr-only">Submitted report details and actions.</SheetDescription>
+            <div className="flex shrink-0 items-center gap-2 px-5 py-4 pr-12 sm:px-8">
+              <p className="text-sm text-muted-foreground">Submitted on {openReport ? format(new Date(openReport.created_at), "MMM d, yyyy HH:mm") : ""}</p>
+            </div>
+            <div className="min-h-0 overflow-y-auto overscroll-contain px-5 sm:px-8">
+              {openReport && (() => { const report = openReport; return (
+<div className="rounded-lg border border-border p-5 sm:p-8">
+                   <div>
+                     <div className="flex flex-col gap-6">
                        {/* Date and Report Details on the left */}
-                       <div className="w-80">
+                       <div className="w-full">
                          <div className="text-sm text-muted-foreground mb-4">
                            {format(new Date(report.created_at), "MMM d, yyyy HH:mm")}
                          </div>
@@ -572,7 +598,7 @@ const AdminReports: React.FC = () => {
                         <div className="flex flex-col items-center gap-4">
                           {/* Reporter Profile */}
                           <div 
-                            className="flex gap-3 items-center cursor-pointer bg-gray-50 p-3 rounded-lg border border-gray-200 w-80"
+                            className="flex gap-3 items-center cursor-pointer bg-gray-50 p-3 rounded-lg border border-gray-200 w-full"
                             onClick={() => handleProfileClick(report.reporter_id)}
                           >
                             <div className="w-11 h-11 rounded-full profile-icon-border cursor-pointer flex items-center justify-center bg-primary text-primary-foreground font-semibold text-sm flex-shrink-0">
@@ -607,7 +633,7 @@ const AdminReports: React.FC = () => {
                            {/* Reported User Profile (for profile reports) */}
                            {report.reported_user_id && (
                              <div 
-                               className="flex gap-3 items-center cursor-pointer bg-red-50 p-3 rounded-lg border border-red-200 w-80"
+                               className="flex gap-3 items-center cursor-pointer bg-red-50 p-3 rounded-lg border border-red-200 w-full"
                                onClick={() => handleProfileClick(report.reported_user_id!)}
                              >
                                <div className="w-11 h-11 rounded-full profile-icon-border cursor-pointer flex items-center justify-center bg-red-600 text-white font-semibold text-sm flex-shrink-0">
@@ -643,7 +669,7 @@ const AdminReports: React.FC = () => {
                            {/* Item Owner Profile (for item reports) */}
                            {report.item_owner_id && (
                             <div 
-                              className="flex gap-3 items-center cursor-pointer bg-blue-50 p-3 rounded-lg border border-blue-200 w-80"
+                              className="flex gap-3 items-center cursor-pointer bg-blue-50 p-3 rounded-lg border border-blue-200 w-full"
                               onClick={() => handleProfileClick(report.item_owner_id!)}
                             >
                               <div className="w-11 h-11 rounded-full profile-icon-border cursor-pointer flex items-center justify-center bg-blue-600 text-white font-semibold text-sm flex-shrink-0">
@@ -681,7 +707,7 @@ const AdminReports: React.FC = () => {
                          <div className="flex gap-4">
                            {/* Item display (for item reports only) */}
                            {extractItemId(report.action_taken) ? (
-                             <div className="bg-white border border-gray-200 rounded-lg p-4 w-96">
+                             <div className="bg-white border border-gray-200 rounded-lg p-4 w-full">
                                <div className="space-y-3">
                                   {/* Item Image and Details Grid */}
                                   <div className="flex gap-4">
@@ -789,12 +815,12 @@ const AdminReports: React.FC = () => {
                            )}
                          </div>
                      </div>
-                  </CardHeader>
-                </Card>
-              ))
-            )}
-          </TabsContent>
-        </Tabs>
+                  </div>
+                </div>
+              ); })()}
+            </div>
+          </SheetContent>
+        </Sheet>
 
         {/* Reported Item Modal */}
         <ReportedItemModal
@@ -824,6 +850,7 @@ const AdminReports: React.FC = () => {
                   }
                   setShowDismissDialog(false);
                   setSelectedReportForAction(null);
+                  setOpenReport(null);
                 }}
               >
                 Dismiss Report
@@ -874,6 +901,7 @@ const AdminReports: React.FC = () => {
                   }
                   setShowAcceptDialog(false);
                   setSelectedReportForAction(null);
+                  setOpenReport(null);
                 }}
                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               >
