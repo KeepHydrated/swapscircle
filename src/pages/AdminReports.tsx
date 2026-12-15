@@ -18,7 +18,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { AlertCircle, Clock, CheckCircle, X, Flag, Eye, Trash2, ChevronRight, Repeat } from 'lucide-react';
+import { AlertCircle, Clock, CheckCircle, X, Flag, Eye, Trash2, ChevronRight, ChevronLeft } from 'lucide-react';
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
@@ -503,6 +503,15 @@ const AdminReports: React.FC = () => {
 
   const filteredReports = reports.filter(report => report.status === activeTab);
 
+  const goToReport = (delta: number) => {
+    if (!openReport || filteredReports.length < 2) return;
+    const index = filteredReports.findIndex(r => r.id === openReport.id);
+    const nextIndex = index === -1
+      ? 0
+      : (index + delta + filteredReports.length) % filteredReports.length;
+    setOpenReport(filteredReports[nextIndex]);
+  };
+
   if (!user) {
     return (
       <MainLayout>
@@ -580,14 +589,39 @@ const AdminReports: React.FC = () => {
             side="right"
             overlayClassName="z-[10000]"
             className="z-[10000] flex w-full flex-col overflow-hidden bg-background px-0 pb-6 pt-0 sm:max-w-md"
-            closeIcon={<Repeat className="h-4 w-4" />}
+            closeButton={
+              <div className="absolute right-3 top-3 z-10 flex items-center gap-1">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8"
+                  aria-label="Previous report"
+                  disabled={filteredReports.length < 2}
+                  onClick={() => goToReport(-1)}
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8"
+                  aria-label="Next report"
+                  disabled={filteredReports.length < 2}
+                  onClick={() => goToReport(1)}
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </Button>
+              </div>
+            }
           >
             <SheetTitle className="sr-only">Report details</SheetTitle>
             <SheetDescription className="sr-only">Submitted report details and actions.</SheetDescription>
-            <div className="flex shrink-0 items-center gap-2 px-5 py-4 pr-12 sm:px-8">
+            <div className="flex shrink-0 items-center gap-2 px-5 py-4 pr-24 sm:px-8 sm:pr-24">
               <p className="text-sm text-muted-foreground">Submitted on {openReport ? format(new Date(openReport.created_at), "MMM d, yyyy HH:mm") : ""}</p>
             </div>
-            <div className="min-h-0 overflow-y-auto overscroll-contain px-5 sm:px-8">
+            <div key={openReport?.id} className="min-h-0 overflow-y-auto overscroll-contain px-5 sm:px-8">
               {openReport && (() => { const report = openReport; return (
 <div className="space-y-6">
                 <dl className="space-y-5">
