@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { adminTabs, type AdminTab } from '@/components/admin/AdminNav';
 import AdminUsers from '@/pages/AdminUsers';
+import AdminItems from '@/pages/AdminItems';
 import AdminReports from '@/pages/AdminReports';
 import Analytics from '@/pages/Analytics';
 import AdminCustomerSupport from '@/pages/AdminCustomerSupport';
@@ -21,6 +22,7 @@ const Admin: React.FC = () => {
   return (
     <AdminLayout activeTab={activeTab} onTabChange={handleTabChange}>
       {activeTab === 'users' && <AdminUsers />}
+      {activeTab === 'items' && <AdminItems />}
       {activeTab === 'reports' && <AdminReports />}
       {activeTab === 'analytics' && <Analytics />}
       {activeTab === 'support' && <AdminCustomerSupport />}

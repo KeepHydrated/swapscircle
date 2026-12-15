@@ -1,11 +1,12 @@
 import React from 'react';
-import { Users, Flag, BarChart3, Headphones } from 'lucide-react';
+import { Users, Package, Flag, BarChart3, Headphones } from 'lucide-react';
 import { TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-export type AdminTab = 'users' | 'reports' | 'analytics' | 'support';
+export type AdminTab = 'users' | 'items' | 'reports' | 'analytics' | 'support';
 
 export const adminTabs = [
   { id: 'users' as const, label: 'Users', icon: Users },
+  { id: 'items' as const, label: 'Items', icon: Package },
   { id: 'reports' as const, label: 'Reports', icon: Flag },
   { id: 'analytics' as const, label: 'Analytics', icon: BarChart3 },
   { id: 'support' as const, label: 'Support', icon: Headphones },
