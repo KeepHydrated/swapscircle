@@ -711,17 +711,14 @@ const AdminReports: React.FC = () => {
 <div className="space-y-6">
                 <dl className="space-y-5">
                   <div>
-                    <dt className="text-base font-medium">Report Type</dt>
-                    <dd className="mt-2 rounded-md border border-border bg-card px-3 py-2.5 text-base capitalize">{(report.displayType || report.type).replace(/_/g, ' ')}</dd>
+                    <dd className="rounded-md border border-border bg-card px-3 py-2.5 text-base capitalize">{(report.displayType || report.type).replace(/_/g, ' ')}</dd>
                   </div>
                   <div>
-                    <dt className="text-base font-medium">Description</dt>
-                    <dd className="mt-2 min-h-28 whitespace-pre-wrap break-words rounded-md border border-border bg-card px-3 py-2.5 text-base">{report.displayMessage || report.message || 'Not provided'}</dd>
+                    <dd className="min-h-28 whitespace-pre-wrap break-words rounded-md border border-border bg-card px-3 py-2.5 text-base">{report.displayMessage || report.message || 'Not provided'}</dd>
                   </div>
                   {report.item_name && (
                     <div>
-                      <dt className="text-base font-medium">Product</dt>
-                      <dd className="mt-2 rounded-md border border-border bg-card p-3">
+                      <dd className="rounded-md border border-border bg-card p-3">
                         <div className="flex gap-3">
                           <div className="h-24 w-24 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
                             {(report.item_image_urls?.[0] || report.item_image_url) ? (
