@@ -44,6 +44,13 @@ async def main():
    await expect(page.get_by_role('tab',name='Open Reports (3)',exact=True)).to_be_visible()
    await page.get_by_role('button',name='Open report',exact=True).first.click()
    await page.get_by_role('button',name='Dismiss',exact=True).click()
+   await expect(page.get_by_role('alertdialog',name='Dismiss Report',exact=True)).to_be_visible()
+   await page.mouse.click(10, 10)
+   await expect(page.get_by_role('alertdialog',name='Dismiss Report',exact=True)).to_have_count(0)
+   await expect(page.get_by_role('dialog',name='Report details',exact=True)).to_be_visible()
+   await expect(page.get_by_role('tab',name='Open Reports (3)',exact=True,include_hidden=True)).to_have_count(1)
+   assert await page.evaluate('window.sampleWrites.length') == 0
+   await page.get_by_role('button',name='Dismiss',exact=True).click()
    await page.get_by_role('button',name='Dismiss Report',exact=True).click()
    await expect(page.get_by_role('tab',name='Open Reports (2)',exact=True)).to_be_visible()
    await page.get_by_role('tab',name='Resolved (2)',exact=True).click()

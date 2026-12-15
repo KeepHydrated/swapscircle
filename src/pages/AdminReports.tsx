@@ -909,7 +909,10 @@ const AdminReports: React.FC = () => {
 
         {/* Dismiss Confirmation Dialog */}
         <AlertDialog open={showDismissDialog} onOpenChange={setShowDismissDialog}>
-          <AlertDialogContent className="z-[10001]" overlayClassName="z-[10001]">
+          <AlertDialogContent className="z-[10001]" overlayClassName="z-[10001]" onOverlayClick={() => {
+            setShowDismissDialog(false);
+            setSelectedReportForAction(null);
+          }}>
             <AlertDialogHeader>
               <AlertDialogTitle>Dismiss Report</AlertDialogTitle>
               <AlertDialogDescription>
