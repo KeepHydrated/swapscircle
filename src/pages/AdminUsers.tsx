@@ -6,13 +6,9 @@ import MainLayout from '@/components/layout/MainLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Search, Settings, Eye, MessageSquare } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { format } from 'date-fns';
-import UserSettingsModal from '@/components/admin/UserSettingsModal';
 import UserProfileModal from '@/components/admin/UserProfileModal';
-import { createOrFindSupportConversation } from '@/services/supportConversationService';
-import { toast } from 'sonner';
 import { createPortal } from 'react-dom';
 import { HoverCard, HoverCardTrigger, HoverCardContent } from '@/components/ui/hover-card';
 
@@ -33,9 +29,6 @@ const AdminUsers: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
-  const [settingsModalOpen, setSettingsModalOpen] = useState(false);
-  const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [hoveredUserId, setHoveredUserId] = useState<string | null>(null);
 
   // Check if user is admin
@@ -100,28 +93,6 @@ const AdminUsers: React.FC = () => {
 
   const handleUserClick = (userId: string) => {
     navigate(`/other-person-profile?userId=${userId}`);
-  };
-
-  const handleViewSettings = (e: React.MouseEvent, userId: string) => {
-    e.stopPropagation();
-    setSelectedUserId(userId);
-    setSettingsModalOpen(true);
-  };
-
-  const handleViewProfile = (e: React.MouseEvent, userId: string) => {
-    e.stopPropagation();
-    setSelectedUserId(userId);
-    setProfileModalOpen(true);
-  };
-
-  const handleMessageUser = async (e: React.MouseEvent, userId: string) => {
-    e.stopPropagation();
-    const conversationId = await createOrFindSupportConversation(userId);
-    if (conversationId) {
-      navigate(`/messages?conversation=${conversationId}`);
-    } else {
-      toast.error('Failed to create support conversation');
-    }
   };
 
   if (!user) {
@@ -220,35 +191,6 @@ const AdminUsers: React.FC = () => {
                       </div>
                     </div>
                     
-                    <div className="flex items-center gap-3 shrink-0">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={(e) => handleMessageUser(e, userProfile.id)}
-                        className="text-muted-foreground hover:text-foreground"
-                        title="Message User"
-                      >
-                        <MessageSquare className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={(e) => handleViewProfile(e, userProfile.id)}
-                        className="text-muted-foreground hover:text-foreground"
-                        title="View Profile"
-                      >
-                        <Eye className="w-4 h-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={(e) => handleViewSettings(e, userProfile.id)}
-                        className="text-muted-foreground hover:text-foreground"
-                        title="View Settings"
-                      >
-                        <Settings className="w-4 h-4" />
-                      </Button>
-                    </div>
                   </div>
                 ))}
               </div>
@@ -257,17 +199,6 @@ const AdminUsers: React.FC = () => {
         </Card>
       </div>
 
-      <UserSettingsModal
-        userId={selectedUserId}
-        open={settingsModalOpen}
-        onOpenChange={setSettingsModalOpen}
-      />
-
-      <UserProfileModal
-        userId={selectedUserId}
-        open={profileModalOpen}
-        onOpenChange={setProfileModalOpen}
-      />
     </>
   );
 };
