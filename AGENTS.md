@@ -7,4 +7,4 @@
 - Sample item detail pages receive display data through router state only for non-UUID IDs; real UUID listings always load from Supabase to keep sample and live data separate.
 - Admin sample reports are labeled local fixtures; moderation actions on them update local state only so practice cannot affect real accounts or listings.
 - Report product popups use ExploreItemModal; sample products receive local owner details, while real listings retain the normal owner lookup to avoid mixing sample and live profile data.
-- Admin avatar hover previews use the shared ProfileHeader through UserProfileModal's inline mode in a portaled HoverCard; pass actions directly to avoid duplicate portal targets and keep the preview identical to the profile header.
+- Admin avatar hover and arrow-triggered side previews reuse ProfileHeader through UserProfileModal's inline mode; pass actions directly to avoid duplicate portal targets and keep both previews identical to the profile header.

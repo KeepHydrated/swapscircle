@@ -6,11 +6,13 @@ import MainLayout from '@/components/layout/MainLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
-import { Search } from 'lucide-react';
+import { Search, ChevronRight } from 'lucide-react';
 import { format } from 'date-fns';
 import UserProfileModal from '@/components/admin/UserProfileModal';
 import { createPortal } from 'react-dom';
 import { HoverCard, HoverCardTrigger, HoverCardContent } from '@/components/ui/hover-card';
+import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 
 interface UserProfile {
   id: string;
@@ -30,6 +32,7 @@ const AdminUsers: React.FC = () => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [hoveredUserId, setHoveredUserId] = useState<string | null>(null);
+  const [previewUserId, setPreviewUserId] = useState<string | null>(null);
 
   // Check if user is admin
   useEffect(() => {
@@ -153,8 +156,20 @@ const AdminUsers: React.FC = () => {
                   <div
                     key={userProfile.id}
                     onClick={() => handleUserClick(userProfile.id)}
-                    className="flex items-center gap-4 border-b border-border bg-background py-4 last:border-b-0 cursor-pointer hover:bg-muted/50 transition-colors"
+                    className="flex items-center gap-3 border-b border-border bg-background py-4 last:border-b-0 cursor-pointer hover:bg-muted/50 transition-colors"
                   >
+                    <Button variant="ghost" size="icon" className="h-5 w-5 shrink-0 p-0 text-primary"
+                      aria-label={`Open profile preview: ${userProfile.username || userProfile.name || 'Anonymous User'}`}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setHoveredUserId(null);
+                        setPreviewUserId(userProfile.id);
+                      }}>
+                      <ChevronRight className="h-5 w-5" />
+                    </Button>
+                    <span className="w-24 shrink-0 text-sm text-muted-foreground sm:w-32">
+                      {format(new Date(userProfile.created_at), 'MMM d, yyyy')}
+                    </span>
                     <div className="flex min-w-0 flex-1 items-center gap-4">
                     <HoverCard openDelay={250} closeDelay={150}
                       open={hoveredUserId === userProfile.id}
@@ -189,9 +204,6 @@ const AdminUsers: React.FC = () => {
                       </div>
                     </div>
                     </div>
-                    <span className="shrink-0 text-sm text-muted-foreground">
-                      {format(new Date(userProfile.created_at), 'MMM d, yyyy')}
-                    </span>
                   </div>
                 ))}
               </div>
@@ -199,7 +211,15 @@ const AdminUsers: React.FC = () => {
           </CardContent>
         </Card>
       </div>
-
+      <Sheet open={!!previewUserId} onOpenChange={(open) => { if (!open) setPreviewUserId(null); }}>
+        <SheetContent side="right" overlayClassName="z-[10000]"
+          className="z-[10000] w-full overflow-y-auto px-0 pt-12 sm:max-w-[560px]">
+          <SheetTitle className="sr-only">User profile</SheetTitle>
+          <SheetDescription className="sr-only">Profile details for the selected user.</SheetDescription>
+          <UserProfileModal key={previewUserId} userId={previewUserId} open={!!previewUserId}
+            onOpenChange={(open) => { if (!open) setPreviewUserId(null); }} inline />
+        </SheetContent>
+      </Sheet>
     </>
   );
 };
