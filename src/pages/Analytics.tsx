@@ -8,6 +8,8 @@ import { useNavigate } from 'react-router-dom';
 import GeographicDistribution from '@/components/analytics/GeographicDistribution';
 import SEOHelmet from '@/components/SEOHelmet';
 import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { format } from 'date-fns';
 
 const Analytics = () => {
   const navigate = useNavigate();
@@ -174,12 +176,11 @@ const Analytics = () => {
             .lt('created_at', thisMonthStart.toISOString())
         ]);
 
-        // Fetch recent users (last 10) with location data
+        // Fetch all users in join order for the overview and Users tab
         const { data: recentUsersData } = await supabase
           .from('profiles')
           .select('id, username, avatar_url, created_at, city, state, location')
-          .order('created_at', { ascending: false })
-          .limit(10);
+          .order('created_at', { ascending: false });
 
         // Fetch all recent items with owner info
         const { data: recentItemsData } = await supabase
@@ -309,9 +310,23 @@ const Analytics = () => {
         description="Comprehensive analytics dashboard for SwapsCircle trading platform. Monitor user growth, trade activity, and platform performance metrics."
         keywords="analytics dashboard, trading platform analytics, user metrics, trade statistics"
       />
-      <div className="space-y-6">
+      <Tabs defaultValue="overview" className="space-y-6">
+        <TabsList className="flex h-auto w-full justify-start gap-6 rounded-none border-b bg-transparent p-0">
+          <TabsTrigger
+            value="overview"
+            className="rounded-none border-b-2 border-transparent px-0 py-3 text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none"
+          >
+            Overview
+          </TabsTrigger>
+          <TabsTrigger
+            value="users"
+            className="rounded-none border-b-2 border-transparent px-0 py-3 text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none"
+          >
+            Users
+          </TabsTrigger>
+        </TabsList>
 
-        
+        <TabsContent value="overview" className="mt-0 space-y-6">
         {/* Page Views Section */}
         <Card>
           <CardHeader>
@@ -418,7 +433,7 @@ const Analytics = () => {
               <p className="text-sm text-muted-foreground">No recent users</p>
             ) : (
               <div className="flex gap-4 overflow-x-auto pb-2">
-                {analytics.recentUsers.map((user, index) => {
+                {analytics.recentUsers.slice(0, 10).map((user, index) => {
                   const colors = [
                     '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444',
                     '#ec4899', '#06b6d4', '#84cc16', '#f97316', '#6366f1'
@@ -748,7 +763,36 @@ const Analytics = () => {
             </ResponsiveContainer>
           </CardContent>
         </Card>
-      </div>
+        </TabsContent>
+
+        <TabsContent value="users" className="mt-0">
+          {analytics.recentUsers.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">No users registered yet.</p>
+          ) : (
+            <div className="space-y-2">
+              {analytics.recentUsers.map((user) => (
+                <button
+                  type="button"
+                  key={user.id}
+                  onClick={() => handleUserClick(user.id)}
+                  className="flex w-full items-center gap-4 rounded-lg border p-4 text-left transition-colors hover:bg-muted/50"
+                >
+                  <Avatar className="h-10 w-10 shrink-0">
+                    <AvatarImage src={user.avatar_url || ''} alt={user.username} />
+                    <AvatarFallback>{user.username.charAt(0).toUpperCase()}</AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-medium">{user.username}</div>
+                    <div className="text-sm text-muted-foreground">
+                      Joined {format(new Date(user.created_at), 'MMM d, yyyy')}
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
     </>
   );
 };
