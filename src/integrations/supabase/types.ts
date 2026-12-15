@@ -3164,6 +3164,13 @@ export type Database = {
           like_count: number
         }[]
       }
+      get_item_like_counts: {
+        Args: { item_ids: string[] }
+        Returns: {
+          item_id: string
+          like_count: number
+        }[]
+      }
       get_moderators: {
         Args: Record<PropertyKey, never>
         Returns: {
