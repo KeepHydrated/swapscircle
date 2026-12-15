@@ -51,6 +51,11 @@ interface Report {
   item_description?: string;
   item_image_url?: string;
   item_image_urls?: string[];
+  item_category?: string;
+  item_condition?: string;
+  item_tags?: string[];
+  item_price_min?: number | null;
+  item_price_max?: number | null;
 }
 
 const AdminReports: React.FC = () => {
@@ -162,7 +167,7 @@ const AdminReports: React.FC = () => {
         if (itemIds.length > 0) {
           const { data: items } = await supabase
             .from('items')
-            .select('id, name, description, user_id, image_url, image_urls')
+            .select('id, name, description, user_id, image_url, image_urls, category, condition, tags, price_range_min, price_range_max')
             .in('id', itemIds);
           
           localItemsData = items || [];
@@ -222,7 +227,12 @@ const AdminReports: React.FC = () => {
              item_name: item?.name,
              item_description: item?.description,
              item_image_url: item?.image_url,
-             item_image_urls: item?.image_urls
+             item_image_urls: item?.image_urls,
+             item_category: item?.category,
+             item_condition: item?.condition,
+             item_tags: item?.tags,
+             item_price_min: item?.price_range_min,
+             item_price_max: item?.price_range_max
           };
         }) || [];
 
@@ -589,6 +599,42 @@ const AdminReports: React.FC = () => {
                     <dt className="text-base font-medium">Description</dt>
                     <dd className="mt-2 min-h-28 whitespace-pre-wrap break-words rounded-md border border-border bg-card px-3 py-2.5 text-base">{report.displayMessage || report.message || 'Not provided'}</dd>
                   </div>
+                  {extractItemId(report.action_taken) && (
+                    <div>
+                      <dt className="text-base font-medium">Product</dt>
+                      <dd className="mt-2 rounded-md border border-border bg-card p-3">
+                        <div className="flex gap-3">
+                          <div className="h-24 w-24 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
+                            {(report.item_image_urls?.[0] || report.item_image_url) ? (
+                              <img
+                                src={report.item_image_urls?.[0] || report.item_image_url}
+                                alt={report.item_name || 'Item'}
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground">No image</div>
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-base font-semibold text-foreground">{report.item_name || 'Item'}</div>
+                            {report.item_description && (
+                              <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{report.item_description}</p>
+                            )}
+                            <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm text-foreground">
+                              <span className="truncate">{report.item_category || '—'}</span>
+                              <span className="truncate">{report.item_tags?.[0] || '—'}</span>
+                              <span className="truncate">{report.item_condition || '—'}</span>
+                              <span className="truncate">
+                                {report.item_price_min != null && report.item_price_max != null
+                                  ? `$${report.item_price_min} - $${report.item_price_max}`
+                                  : 'Not specified'}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </dd>
+                    </div>
+                  )}
                 </dl>
                 <div className="rounded-lg border border-border p-4 sm:p-5">
                    <div>
@@ -721,65 +767,6 @@ const AdminReports: React.FC = () => {
 
                          {/* Item/Actions column on the right */}
                          <div className="flex gap-4">
-                           {/* Item display (for item reports only) */}
-                           {extractItemId(report.action_taken) ? (
-                             <div className="bg-white border border-gray-200 rounded-lg p-4 w-full">
-                               <div className="space-y-3">
-                                  {/* Item Image and Details Grid */}
-                                  <div className="flex gap-4">
-                                    {/* Item Image(s) on the left */}
-                                    <div className="flex-shrink-0">
-                                      {(report.item_image_url || (report.item_image_urls && report.item_image_urls.length > 0)) ? (
-                                        <div className="w-32 h-32 rounded-lg border border-gray-200 overflow-hidden bg-gray-50">
-                                          <img
-                                            src={report.item_image_url || report.item_image_urls?.[0]}
-                                            alt={report.item_name || "Item"}
-                                            className="w-full h-full object-cover"
-                                            onError={(e) => {
-                                              const target = e.target as HTMLImageElement;
-                                              target.style.display = 'none';
-                                              const parent = target.parentElement;
-                                              if (parent) {
-                                                parent.innerHTML = '<div class="w-full h-full flex items-center justify-center text-gray-400 text-xs">No Image</div>';
-                                              }
-                                            }}
-                                          />
-                                        </div>
-                                      ) : (
-                                        <div className="w-32 h-32 rounded-lg border border-gray-200 bg-gray-50 flex items-center justify-center">
-                                          <span className="text-gray-400 text-xs text-center">No Image</span>
-                                        </div>
-                                      )}
-                                    </div>
-                                    
-                                     {/* Item Details on the right */}
-                                     <div className="flex-1 space-y-3">
-                                       {/* Item Name and Description */}
-                                       {report.item_name && (
-                                         <div>
-                                           <div className="text-lg font-semibold text-gray-900 truncate">
-                                             {report.item_name}
-                                           </div>
-                                           {report.item_description && (
-                                             <div className="text-sm text-gray-600 mt-1 line-clamp-2">
-                                               {report.item_description}
-                                             </div>
-                                           )}
-                                         </div>
-                                       )}
-                                       
-                                       {/* Item Details */}
-                                       <div className="grid grid-cols-2 gap-4 text-sm">
-                                         <div className="font-medium text-gray-900">Electronics</div>
-                                         <div className="font-medium text-gray-900">Cameras</div>
-                                         <div className="font-medium text-gray-900">Brand New</div>
-                                         <div className="font-medium text-gray-900">Up to $50</div>
-                                       </div>
-                                     </div>
-                                  </div>
-                                </div>
-                              </div>
-                           ) : null}
                            
                            {/* Action buttons for all open reports */}
                            {report.status === 'resolved' ? (
