@@ -760,23 +760,6 @@ const AdminReports: React.FC = () => {
                 <div className="rounded-lg border border-border p-4 sm:p-5">
                    <div>
                      <div className="flex flex-col gap-6">
-                       {/* Date and Report Details on the left */}
-                       <div className="w-full">
-                         <div className="text-sm text-muted-foreground mb-4">
-                           {format(new Date(report.created_at), "MMM d, yyyy h:mm a")}
-                         </div>
-                         
-                         {/* Report Details */}
-                         <div>
-                           <div className="space-y-3">
-                              <div className="font-semibold text-lg text-gray-900 capitalize">
-                                {(report.displayType || report.type).replace(/_/g, ' ')}
-                              </div>
-                              <p className="text-base text-muted-foreground leading-relaxed">{report.displayMessage || report.message}</p>
-                           </div>
-                         </div>
-                       </div>
-                        
                         {/* Profiles column in the middle */}
                         <div className="flex flex-col items-center gap-4">
                           {/* Reporter Profile */}
