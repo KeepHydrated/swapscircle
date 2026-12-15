@@ -547,7 +547,7 @@ const PostItemNew: React.FC = () => {
             {/* Description */}
             <div className="space-y-2">
               <Label htmlFor="description">Description</Label>
-              <Textarea id="description" value={formData.description} onChange={e => handleInputChange('description', e.target.value)} rows={4} />
+              <Textarea id="description" value={formData.description} onChange={e => handleInputChange('description', e.target.value)} rows={4} className="resize-none" />
             </div>
 
             {/* Category */}
