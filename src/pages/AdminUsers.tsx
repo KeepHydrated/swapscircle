@@ -153,7 +153,7 @@ const AdminUsers: React.FC = () => {
     <>
       <div className="w-full">
         <Card className="border-0 shadow-none">
-          <CardContent className="pt-6">
+          <CardContent className="pt-0">
             {/* Search */}
             <div className="relative mb-6">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
