@@ -203,7 +203,7 @@ const AdminUsers: React.FC = () => {
                     </HoverCardTrigger>
                     {createPortal(
                       <HoverCardContent side="right" align="start" sideOffset={12}
-                        className="z-[10000] w-[760px] p-0 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto"
+                        className="z-[10000] w-[560px] p-0 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto"
                         onClick={(e) => e.stopPropagation()}>
                         <UserProfileModal userId={userProfile.id} open={hoveredUserId === userProfile.id}
                           onOpenChange={() => setHoveredUserId(null)} inline />

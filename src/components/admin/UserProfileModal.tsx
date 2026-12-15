@@ -157,6 +157,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ userId, open, onOpe
         <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" />
       </div>
     ) : profile ? (
+      <div className="[&_.p-6]:p-4 [&_.md\:mr-6]:mr-3 [&_.w-16]:w-12 [&_.h-16]:h-12 [&_h1]:text-lg [&_.text-xl]:text-base [&_.gap-4]:gap-2 [&_.mt-2]:mt-1 [&_.mb-2]:mb-1 [&_p]:mt-2 [&_p]:text-sm [&_p]:leading-snug [&_button]:text-xs [&_button]:h-8 [&_.ml-4]:ml-2">
       <ProfileHeader
         profile={{
           name: profile.username || profile.name || 'Anonymous',
@@ -187,6 +188,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ userId, open, onOpe
           <FriendRequestButton userId={userId!} />
         </>}
       />
+      </div>
     ) : <p className="p-6 text-muted-foreground">User not found</p>;
   }
 
