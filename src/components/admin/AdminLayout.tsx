@@ -27,7 +27,8 @@ const AdminLayout = ({ children, activeTab, onTabChange }: AdminLayoutProps) => 
     const handleKeyDown = (event: KeyboardEvent) => {
       const target = event.target instanceof Element ? event.target : null;
       if (event.code !== 'Space' || event.ctrlKey || event.altKey || event.metaKey ||
-          !target?.closest('[role="tablist"][aria-label="Admin sections"]') ||
+          (target && !target.closest('[role="tablist"][aria-label="Admin sections"]') &&
+            target.closest('input, textarea, select, button, a, [contenteditable="true"], [role="combobox"], [role="menu"]')) ||
           document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"]')) return;
 
       // Intercept Space before the tab button consumes it as an activation key.
