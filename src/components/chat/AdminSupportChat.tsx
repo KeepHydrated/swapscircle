@@ -479,15 +479,11 @@ const AdminSupportChat = () => {
       {/* Conversations List */}
       <Card className="lg:col-span-1 h-[520px] flex flex-col">
         <div className="p-4 border-b">
-          <h2 className="text-lg font-semibold flex items-center gap-2">
-            <MessageCircle className="h-5 w-5" />
-            Support Conversations
-          </h2>
           <p className="text-sm text-muted-foreground">
             {conversations.length} conversations
           </p>
         </div>
-        <ScrollArea className="h-[calc(100%-5rem)]">
+        <ScrollArea className="h-[calc(100%-3.25rem)]">
           <div className="p-2">
             {conversations.map((conversation) => (
               <div
