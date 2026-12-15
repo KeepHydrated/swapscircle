@@ -1,3 +1,4 @@
+import { getOtherPersonItems } from '@/data/otherPersonProfileData';
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createPortal } from 'react-dom';
@@ -102,6 +103,13 @@ const OtherPersonProfile: React.FC = () => {
   useEffect(() => {
     const fetchProfile = async () => {
       if (!userId) {
+        setIsLoading(false);
+        return;
+      }
+
+      // Sample (non-UUID) profiles show sample items only
+      if (!/^[0-9a-f-]{36}$/i.test(userId)) {
+        setUserItems(getOtherPersonItems());
         setIsLoading(false);
         return;
       }
