@@ -60,10 +60,54 @@ interface Report {
 }
 
 const sampleReports: Report[] = [
-  { type: 'spam', message: 'This sample profile repeatedly posts the same promotional message in trade chats.' },
-  { type: 'fraud', message: 'This sample trader asks for payment outside SwapsCircle before agreeing to a swap.' },
-  { type: 'harassment', message: 'This sample trader keeps sending unwanted messages after being asked to stop.' },
-  { type: 'inappropriate_content', message: 'This sample profile contains content that may violate the community guidelines.' },
+  {
+    type: 'spam',
+    message: 'This sample profile repeatedly posts the same promotional message in trade chats.',
+    item_name: 'Retro Polaroid Camera',
+    item_description: 'Fully working Polaroid SX-70 from the early eighties. Comes with a fresh pack of film and the original leather case. Shutter and flash both fire perfectly.',
+    item_image_urls: ['https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=800'],
+    item_category: 'Electronics',
+    item_tags: ['Cameras'],
+    item_condition: 'Like New',
+    item_price_min: 50,
+    item_price_max: 80,
+  },
+  {
+    type: 'fraud',
+    message: 'This sample trader asks for payment outside SwapsCircle before agreeing to a swap.',
+    item_name: 'Vintage Leather Messenger Bag',
+    item_description: 'Hand-stitched full grain leather messenger bag with brass hardware. Fits a 15 inch laptop. Light wear on the corners, strap is solid.',
+    item_image_urls: ['https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=800'],
+    item_category: 'Fashion',
+    item_tags: ['Bags'],
+    item_condition: 'Good',
+    item_price_min: 50,
+    item_price_max: 150,
+  },
+  {
+    type: 'harassment',
+    message: 'This sample trader keeps sending unwanted messages after being asked to stop.',
+    item_name: 'Trek Mountain Bike',
+    item_description: 'Trek Marlin 7, size large. New tires and a recently tuned drivetrain. Great trail bike, selling because I upgraded.',
+    item_image_urls: ['https://images.unsplash.com/photo-1576435728678-68d0fbf94e91?w=800'],
+    item_category: 'Sports',
+    item_tags: ['Bikes'],
+    item_condition: 'Good',
+    item_price_min: 300,
+    item_price_max: 500,
+  },
+  {
+    type: 'inappropriate_content',
+    message: 'This sample profile contains content that may violate the community guidelines.',
+    item_name: 'Vintage Record Player',
+    item_description: 'Belt-driven turntable with a new stylus and a wooden plinth. Plays at 33 and 45 rpm and includes a built-in preamp.',
+    item_image_urls: ['https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800'],
+    item_category: 'Electronics',
+    item_tags: ['Audio'],
+    item_condition: 'Fair',
+    item_price_min: 100,
+    item_price_max: 250,
+  },
 ].map((example, index) => ({
   ...example,
   id: `sample-report-${index + 1}`,
@@ -674,7 +718,7 @@ const AdminReports: React.FC = () => {
                     <dt className="text-base font-medium">Description</dt>
                     <dd className="mt-2 min-h-28 whitespace-pre-wrap break-words rounded-md border border-border bg-card px-3 py-2.5 text-base">{report.displayMessage || report.message || 'Not provided'}</dd>
                   </div>
-                  {extractItemId(report.action_taken) && (
+                  {report.item_name && (
                     <div>
                       <dt className="text-base font-medium">Product</dt>
                       <dd className="mt-2 rounded-md border border-border bg-card p-3">
