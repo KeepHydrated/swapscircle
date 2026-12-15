@@ -489,10 +489,10 @@ const AdminSupportChat = () => {
               <div
                 key={conversation.id}
                 onClick={() => handleConversationSelect(conversation)}
-                className={`p-3 rounded-lg cursor-pointer mb-2 border transition-colors ${
+                className={`p-3 cursor-pointer transition-colors border-b border-border last:border-b-0 ${
                   selectedConversation?.id === conversation.id
-                    ? 'border-primary bg-primary/5'
-                    : 'border-border hover:bg-muted/50'
+                    ? 'bg-primary/5'
+                    : 'hover:bg-muted/50'
                 }`}
               >
                 <div className="flex items-start justify-between">
