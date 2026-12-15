@@ -5,6 +5,7 @@
 - The single `/admin` page uses AdminLayout and AdminNav tabs for Users, Items, Reports, Analytics, and Support, with a constrained desktop sidebar/content grid and compact mobile navigation; there are no separate legacy admin URLs.
 - The `/admin` page uses the viewport-height layout (h-dvh, main overflow-hidden) so the header and left tab navigation stay frozen and only the active tab's content scrolls.
 - AdminLayout forwards wheel scrolling over stationary page areas to the active tab's visible scrolling pane; nested scrollers and open dialogs retain native scrolling to avoid moving the page behind popups.
+- Support fills the available admin pane with constrained grid rows; only its conversation list and messages scroll so the panels and reply input stay stationary.
 - Space on the admin page (including after clicking a tab, even when the browser does not focus it) scrolls the active content pane by a page; Shift+Space reverses; focused form fields, buttons and links elsewhere keep native behavior.
 - Sample item detail pages receive display data through router state only for non-UUID IDs; real UUID listings always load from Supabase to keep sample and live data separate.
 - Admin sample reports are labeled local fixtures; moderation actions on them update local state only so practice cannot affect real accounts or listings.

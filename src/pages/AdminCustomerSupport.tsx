@@ -19,8 +19,8 @@ const AdminCustomerSupport = () => {
   }
 
   return (
-    <div className="bg-background">
-      <div>
+    <div className="h-full min-h-0 overflow-hidden bg-background">
+      <div className="h-full min-h-0">
         <AdminSupportChat />
       </div>
     </div>

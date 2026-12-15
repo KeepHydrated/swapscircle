@@ -86,7 +86,7 @@ const AdminLayout = ({ children, activeTab, onTabChange }: AdminLayoutProps) => 
         <aside className="min-w-0 shrink-0 overflow-y-auto">
           <AdminNav />
         </aside>
-        <TabsContent ref={contentRef} value={activeTab} className="mt-0 min-h-0 min-w-0 flex-1 space-y-6 overflow-y-auto">
+        <TabsContent ref={contentRef} value={activeTab} className={`mt-0 min-h-0 min-w-0 flex-1 space-y-6 ${activeTab === 'support' ? 'overflow-hidden' : 'overflow-y-auto'}`}>
           {children}
         </TabsContent>
       </div>

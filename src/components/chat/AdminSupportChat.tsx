@@ -475,15 +475,15 @@ const AdminSupportChat = () => {
 
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-fit overflow-hidden">
+    <div className="grid h-full min-h-0 grid-cols-1 grid-rows-[minmax(0,1fr)_minmax(0,2fr)] gap-6 overflow-hidden lg:grid-cols-3 lg:grid-rows-[minmax(0,1fr)]">
       {/* Conversations List */}
-      <Card className="lg:col-span-1 h-[520px] flex flex-col">
-        <div className="p-4 border-b">
+      <Card className="lg:col-span-1 min-h-0 overflow-hidden flex flex-col">
+        <div className="shrink-0 p-4 border-b">
           <p className="text-sm text-muted-foreground">
             {conversations.length} conversations
           </p>
         </div>
-        <ScrollArea className="h-[calc(100%-3.25rem)]">
+        <ScrollArea className="min-h-0 flex-1">
           <div className="p-2">
             {conversations.map((conversation) => (
               <div
@@ -519,11 +519,11 @@ const AdminSupportChat = () => {
       </Card>
 
       {/* Chat Interface */}
-      <Card className="lg:col-span-2 flex flex-col h-[520px]">
+      <Card className="lg:col-span-2 min-h-0 overflow-hidden flex flex-col">
         {selectedConversation ? (
-          <div className="flex flex-col h-full">
+          <div className="flex min-h-0 flex-col h-full">
             {/* Profile Header */}
-            <div className="p-6 border-b bg-muted/30">
+            <div className="shrink-0 p-6 border-b bg-muted/30">
               <div className="flex items-center gap-3">
                 <Avatar 
                   className="h-10 w-10 cursor-pointer" 
@@ -619,7 +619,7 @@ const AdminSupportChat = () => {
 
             {/* Input - Only show if conversation is open */}
             {selectedConversation?.status === 'open' ? (
-              <div className="p-4 border-t">
+              <div className="shrink-0 p-4 border-t">
                 <div className="flex gap-2">
                   <Input
                     value={inputValue}
@@ -639,7 +639,7 @@ const AdminSupportChat = () => {
                 </div>
               </div>
             ) : (
-              <div className="p-4 border-t bg-muted/30">
+              <div className="shrink-0 p-4 border-t bg-muted/30">
                 <p className="text-center text-sm text-muted-foreground">
                   This ticket is closed. Customer must start a new conversation for further assistance.
                 </p>
