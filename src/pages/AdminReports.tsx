@@ -25,6 +25,7 @@ import { format } from 'date-fns';
 import { ReportedItemModal } from '@/components/admin/ReportedItemModal';
 
 interface Report {
+  isSample?: boolean;
   id: string;
   reporter_id: string;
   reporter_username: string;
@@ -57,6 +58,25 @@ interface Report {
   item_price_min?: number | null;
   item_price_max?: number | null;
 }
+
+const sampleReports: Report[] = [
+  { type: 'spam', message: 'This sample profile repeatedly posts the same promotional message in trade chats.' },
+  { type: 'fraud', message: 'This sample trader asks for payment outside SwapsCircle before agreeing to a swap.' },
+  { type: 'harassment', message: 'This sample trader keeps sending unwanted messages after being asked to stop.' },
+  { type: 'inappropriate_content', message: 'This sample profile contains content that may violate the community guidelines.' },
+].map((example, index) => ({
+  ...example,
+  id: `sample-report-${index + 1}`,
+  isSample: true,
+  reporter_id: 'sample-user-1',
+  reporter_username: 'Sample reporter',
+  reported_user_id: 'sample-user-2',
+  reported_username: 'Sample trader',
+  status: 'open',
+  created_at: `2026-12-14T${String(22 - index).padStart(2, '0')}:15:00Z`,
+  updated_at: `2026-12-14T${String(22 - index).padStart(2, '0')}:15:00Z`,
+  action_taken: null,
+}));
 
 const AdminReports: React.FC = () => {
   const { user } = useAuth();
@@ -236,7 +256,7 @@ const AdminReports: React.FC = () => {
           };
         }) || [];
 
-        setReports(formattedReports);
+        setReports([...sampleReports, ...formattedReports]);
       } catch (error) {
         console.error('Error fetching reports:', error);
         toast.error('Failed to load reports');
@@ -249,6 +269,12 @@ const AdminReports: React.FC = () => {
   }, [user, isAdmin]);
 
   const updateReportStatus = async (reportId: string, newStatus: Report['status'], actionTaken?: string) => {
+    if (reports.some(report => report.id === reportId && report.isSample)) {
+      setReports(prev => prev.map(report => report.id === reportId
+        ? { ...report, status: newStatus, action_taken: actionTaken || null }
+        : report));
+      return;
+    }
     try {
       const { error } = await supabase
         .from('reports')
@@ -310,6 +336,11 @@ const AdminReports: React.FC = () => {
     
     if (!confirmDelete) return;
 
+    if (reports.some(report => report.id === reportId && report.isSample)) {
+      setReports(prev => prev.filter(report => report.id !== reportId));
+      return;
+    }
+
     try {
       const { error } = await supabase
         .from('reports')
@@ -339,6 +370,10 @@ const AdminReports: React.FC = () => {
 
   // Handle accepting a profile report (ban user progressively)
   const handleAcceptProfileReport = async (report: Report) => {
+    if (report.isSample) {
+      await updateReportStatus(report.id, 'resolved', 'Sample report accepted — no real account was affected.');
+      return;
+    }
     if (!report.reported_user_id) {
       toast.error('No reported user ID found in this report');
       return;
@@ -420,6 +455,10 @@ const AdminReports: React.FC = () => {
 
   // Handle accepting an item report (remove item and send violation notice)
   const handleAcceptItemReport = async (report: Report) => {
+    if (report.isSample) {
+      await updateReportStatus(report.id, 'resolved', 'Sample report accepted — no real listing was affected.');
+      return;
+    }
     const itemId = extractItemId(report.action_taken);
     if (!itemId) {
       toast.error('Cannot find item ID in report');
@@ -575,6 +614,7 @@ const AdminReports: React.FC = () => {
                       <ChevronRight className="h-5 w-5 shrink-0 text-primary" />
                       <span className="w-24 shrink-0 text-sm sm:w-32">{format(new Date(report.created_at), "MMM d, yyyy")}</span>
                       <span className="min-w-0 truncate text-sm capitalize text-foreground">{(report.displayType || report.type).replace(/_/g, ' ')}</span>
+                      {report.isSample && <Badge variant="outline">Sample</Badge>}
                       {report.status === 'open' && <span className="ml-auto shrink-0 rounded-sm bg-primary px-1.5 py-0.5 text-xs font-medium text-primary-foreground">New</span>}
                     </Button>
                   </li>
@@ -619,6 +659,7 @@ const AdminReports: React.FC = () => {
             <SheetTitle className="sr-only">Report details</SheetTitle>
             <SheetDescription className="sr-only">Submitted report details and actions.</SheetDescription>
             <div className="flex shrink-0 items-center gap-2 px-5 py-4 pr-24 sm:px-8 sm:pr-24">
+              {openReport?.isSample && <Badge variant="outline">Sample</Badge>}
               <p className="text-sm text-muted-foreground">Submitted on {openReport ? format(new Date(openReport.created_at), "MMM d, yyyy h:mm a") : ""}</p>
             </div>
             <div key={openReport?.id} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 sm:px-8">
@@ -868,7 +909,7 @@ const AdminReports: React.FC = () => {
 
         {/* Dismiss Confirmation Dialog */}
         <AlertDialog open={showDismissDialog} onOpenChange={setShowDismissDialog}>
-          <AlertDialogContent>
+          <AlertDialogContent className="z-[10001]" overlayClassName="z-[10001]">
             <AlertDialogHeader>
               <AlertDialogTitle>Dismiss Report</AlertDialogTitle>
               <AlertDialogDescription>
@@ -895,11 +936,13 @@ const AdminReports: React.FC = () => {
 
         {/* Accept Confirmation Dialog */}
         <AlertDialog open={showAcceptDialog} onOpenChange={setShowAcceptDialog}>
-          <AlertDialogContent>
+          <AlertDialogContent className="z-[10001]" overlayClassName="z-[10001]">
             <AlertDialogHeader>
               <AlertDialogTitle>Accept Report</AlertDialogTitle>
               <AlertDialogDescription>
-                {selectedReportForAction && extractItemId(selectedReportForAction.action_taken) ? (
+                {selectedReportForAction?.isSample ? (
+                  'Accept this sample report? This is a practice action only; no real users or listings will be affected.'
+                ) : selectedReportForAction && extractItemId(selectedReportForAction.action_taken) ? (
                   <>
                     Are you sure you want to accept this report? This will:
                     <br />• <strong>Permanently delete</strong> the item from the user's profile

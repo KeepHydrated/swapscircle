@@ -5,3 +5,4 @@
 - The single `/admin` page uses AdminLayout and AdminNav tabs for Users, Reports, Analytics, and Support, with a constrained desktop sidebar/content grid and compact mobile navigation; there are no separate legacy admin URLs.
 - The `/admin` page uses the viewport-height layout (h-dvh, main overflow-hidden) so the header and left tab navigation stay frozen and only the active tab's content scrolls.
 - Sample item detail pages receive display data through router state only for non-UUID IDs; real UUID listings always load from Supabase to keep sample and live data separate.
+- Admin sample reports are labeled local fixtures; moderation actions on them update local state only so practice cannot affect real accounts or listings.
