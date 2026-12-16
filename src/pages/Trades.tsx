@@ -344,7 +344,6 @@ const Trades = () => {
                       </button>
                       {theirReview ? (
                         <div className="space-y-1.5">
-                          <p className="text-xs text-muted-foreground">Your review:</p>
                           <div className="flex" aria-label={`${theirReview.rating} out of 5 stars`}>{renderStars(theirReview.rating)}</div>
                           <p className="break-words text-sm leading-relaxed text-muted-foreground">{theirReview.comment || 'No comment provided'}</p>
                         </div>
