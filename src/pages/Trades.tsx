@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useQuery } from '@tanstack/react-query';
@@ -21,7 +20,6 @@ const Trades = () => {
   const [showItemModal, setShowItemModal] = useState(false);
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [currentTradeIndex, setCurrentTradeIndex] = useState(0);
-  const [tabletReviewTab, setTabletReviewTab] = useState<Record<string, 'theirs' | 'yours'>>({});
 
   // Get current user with profile data
   const { data: currentUser } = useQuery({
@@ -132,7 +130,7 @@ const Trades = () => {
     return Array.from({ length: 5 }, (_, i) => (
       <Star 
         key={i} 
-        className={`w-4 h-4 ${i < rating ? 'text-primary fill-current' : 'text-gray-300'}`}
+        className={`w-4 h-4 ${i < rating ? 'text-primary fill-current' : 'text-muted'}`}
       />
     ));
   };
@@ -178,11 +176,11 @@ const Trades = () => {
   if (isLoading) {
     return (
       <MainLayout>
-        <div className="p-6 max-w-7xl mx-auto">
+        <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-10">
           <div className="flex items-center justify-center h-64">
             <div className="text-center">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-              <p className="text-gray-500">Loading your trades...</p>
+              <p className="text-muted-foreground">Loading your trades...</p>
             </div>
           </div>
         </div>
@@ -193,15 +191,15 @@ const Trades = () => {
   if (completedTrades.length === 0) {
     return (
       <MainLayout>
-        <div className="p-6 max-w-7xl mx-auto">
+        <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-10">
           <div className="mb-6 hidden md:block">
-            <h1 className="text-2xl font-bold text-gray-900 mb-2">My Trades</h1>
-            <p className="text-gray-600">Manage your trading activities and conversations</p>
+            <h1 className="text-2xl font-bold text-foreground mb-2">My Trades</h1>
+            <p className="text-muted-foreground">Manage your trading activities and conversations</p>
           </div>
           <Card>
             <CardContent className="p-8 text-center">
-              <h3 className="text-lg font-medium text-gray-900 mb-2">No completed trades</h3>
-              <p className="text-gray-500">You haven't completed any trades yet.</p>
+              <h3 className="text-lg font-medium text-foreground mb-2">No completed trades</h3>
+              <p className="text-muted-foreground">You haven't completed any trades yet.</p>
             </CardContent>
           </Card>
         </div>
@@ -211,12 +209,12 @@ const Trades = () => {
 
   return (
     <MainLayout>
-      <div className="p-6 max-w-7xl mx-auto">
+      <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-10">
         <div className="mb-6 hidden md:block">
           <div className="flex items-center justify-between mb-2">
-            <h1 className="text-2xl font-bold text-gray-900">My Trades</h1>
+            <h1 className="text-2xl font-bold text-foreground">Trade history</h1>
           </div>
-          <p className="text-gray-600">Manage your trading activities and conversations</p>
+          <p className="text-muted-foreground">Manage your trading activities and conversations</p>
         </div>
         
         {/* Mobile navigation - only show if multiple trades */}
@@ -231,7 +229,7 @@ const Trades = () => {
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <span className="text-sm text-gray-500 min-w-[40px] text-center">
+            <span className="text-sm text-muted-foreground min-w-[40px] text-center">
               {currentTradeIndex + 1}/{completedTrades.length}
             </span>
             <Button
@@ -246,7 +244,7 @@ const Trades = () => {
           </div>
         )}
 
-        <div className="space-y-6">
+        <div className="divide-y divide-border">
           {completedTrades.map((trade: any, index: number) => {
             // Determine the other user based on current user ID
             const otherUser = trade.requester_id === currentUser?.id 
@@ -264,199 +262,105 @@ const Trades = () => {
             const yourReview = tradeReviews.find(review => review.reviewee_id === currentUser?.id); // Review left ABOUT you
 
             return (
-              <div 
-                key={trade.id} 
-                className={`flex flex-col md:flex-row gap-4 ${
-                  index === currentTradeIndex ? 'block' : 'hidden md:flex'
-                }`}
+              <section
+                key={trade.id}
+                aria-label={`Trade from ${format(new Date(trade.created_at), 'MMM d, yyyy')}`}
+                className={`py-7 first:pt-2 sm:py-9 ${index === currentTradeIndex ? 'block' : 'hidden md:block'}`}
               >
-                {/* Left side - Trade Details */}
-                <div className="w-full md:w-[45%] md:flex-shrink-0">
-                  <Card>
-                    <CardContent className="p-6">
-                      <div className="flex items-start justify-between mb-4">
-                        <div className="text-sm text-gray-500">
-                          {format(new Date(trade.created_at), 'MMM d, yyyy')}
-                        </div>
-                        <Badge className="bg-primary/10 text-primary hover:bg-primary/10">
-                          Completed
-                        </Badge>
-                      </div>
-
-                      {/* Trade Items */}
-                      <div className="flex items-center justify-center space-x-6 mb-6">
-                        {/* Their Item */}
-                         <div className="flex flex-col items-center">
-                           <img 
-                             src={getItemImage(theirItem)} 
-                             alt={theirItem?.name || 'Item'}
-                             loading="lazy"
-                             className="w-24 h-24 object-cover rounded-lg mb-2 cursor-pointer hover:opacity-80 transition-opacity"
-                             onClick={() => handleItemClick(theirItem)}
-                           />
-                           <span className="text-sm font-medium text-gray-700 text-center max-w-24 truncate">
-                             {theirItem?.name || 'Unknown Item'}
-                           </span>
-                         </div>
-                        
-                        {/* Exchange Arrow */}
-                        <div className="flex items-center justify-center">
-                          <ArrowLeftRight className="w-6 h-6 text-gray-400" />
-                        </div>
-                        
-                         {/* Your Item */}
-                         <div className="flex flex-col items-center">
-                           <img 
-                             src={getItemImage(yourItem)} 
-                             alt={yourItem?.name || 'Item'}
-                             loading="lazy"
-                             className="w-24 h-24 object-cover rounded-lg mb-2 cursor-pointer hover:opacity-80 transition-opacity"
-                             onClick={() => handleItemClick(yourItem)}
-                           />
-                           <span className="text-sm font-medium text-gray-700 text-center max-w-24 truncate">
-                             {yourItem?.name || 'Unknown Item'}
-                           </span>
-                         </div>
-                      </div>
-
-                      {/* Open Chat Button */}
-                      <Button 
-                        variant="outline" 
-                        className="w-full h-10"
-                        onClick={() => handleOpenChat(trade.id)}
-                      >
-                        <MessageCircle className="w-4 h-4 mr-2" />
-                        Open Chat
-                      </Button>
-                    </CardContent>
-                  </Card>
+                <div className="mb-5 flex items-center justify-between gap-4 text-sm text-muted-foreground">
+                  <time dateTime={trade.created_at}>{format(new Date(trade.created_at), 'MMM d, yyyy')}</time>
+                  <span>Completed</span>
                 </div>
 
-                {/* Reviews container */}
-                {(() => {
-                  const activeTab = tabletReviewTab[trade.id] ?? 'theirs';
-                  const showTheirs = activeTab === 'theirs';
-                  const showYours = activeTab === 'yours';
-                  return (
-                    <div className="w-full md:flex-1 md:min-w-0 flex flex-col">
-                      {/* Tablet-only toggle */}
-                      <div className="hidden md:flex lg:hidden mb-3 rounded-md border bg-muted p-1">
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-4 lg:gap-x-10">
+                  <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-6 lg:gap-10">
+                    {[theirItem, yourItem].map((item, itemIndex) => (
+                      <React.Fragment key={itemIndex}>
+                        {itemIndex === 1 && <ArrowLeftRight className="h-5 w-5 shrink-0 text-muted-foreground sm:h-6 sm:w-6" />}
                         <button
                           type="button"
-                          onClick={() => setTabletReviewTab(prev => ({ ...prev, [trade.id]: 'theirs' }))}
-                          className={`flex-1 text-sm font-medium py-1.5 rounded-sm transition-colors ${showTheirs ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'}`}
+                          onClick={() => handleItemClick(item)}
+                          className="flex min-w-0 flex-1 flex-col items-start gap-2 text-left sm:flex-row sm:items-center sm:gap-4"
                         >
-                          Their review
+                          <img
+                            src={getItemImage(item)}
+                            alt={item?.name || 'Item'}
+                            loading="lazy"
+                            className="h-24 w-24 shrink-0 rounded-lg object-cover transition-opacity hover:opacity-80 lg:h-28 lg:w-28"
+                          />
+                          <span className="line-clamp-2 text-sm font-medium text-foreground sm:text-base">
+                            {item?.name || 'Unknown Item'}
+                          </span>
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => setTabletReviewTab(prev => ({ ...prev, [trade.id]: 'yours' }))}
-                          className={`flex-1 text-sm font-medium py-1.5 rounded-sm transition-colors ${showYours ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'}`}
-                        >
-                          Your review
-                        </button>
-                      </div>
+                      </React.Fragment>
+                    ))}
+                  </div>
+                  <Button
+                    variant="link"
+                    className="h-auto w-full shrink-0 justify-start gap-2 px-0 py-2 sm:w-auto"
+                    onClick={() => handleOpenChat(trade.id)}
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    Open Chat
+                  </Button>
+                </div>
 
-                      <div className="flex flex-col lg:flex-row gap-4 flex-1">
-                        {/* Their Review of You */}
-                        <div className={`w-full lg:flex-1 lg:min-w-0 ${showTheirs ? 'block' : 'hidden'} lg:block`}>
-                          <Card className="h-full max-h-[280px]">
-                            <CardContent className="p-4 h-full overflow-y-auto">
-                              <div className="flex items-center space-x-3 mb-3">
-                                <Avatar
-                                  className="h-8 w-8 cursor-pointer"
-                                  onClick={() => otherUser?.id && handleProfileClick(otherUser.id)}
-                                >
-                                  <AvatarImage src={otherUser?.avatar_url} />
-                                  <AvatarFallback className="bg-gray-200 text-gray-600 text-sm">
-                                    {otherUser?.username?.charAt(0).toUpperCase() || 'U'}
-                                  </AvatarFallback>
-                                </Avatar>
-                                <div className="flex-1">
-                                  <span
-                                    className="font-medium text-gray-900 cursor-pointer"
-                                    onClick={() => otherUser?.id && handleProfileClick(otherUser.id)}
-                                  >
-                                    {otherUser?.username || 'Unknown User'}
-                                  </span>
-                                </div>
-                              </div>
-                              {yourReview ? (
-                                <div className="space-y-2">
-                                  <p className="hidden lg:block text-sm text-gray-600">Their review of you:</p>
-                                  <div className="flex items-center space-x-2 mb-2">
-                                    <div className="flex">
-                                      {renderStars(yourReview.rating)}
-                                    </div>
-                                  </div>
-                                  <p className="text-gray-600 text-sm leading-relaxed">
-                                    {yourReview.comment || 'No comment provided'}
-                                  </p>
-                                </div>
-                              ) : (
-                                <p className="text-gray-400 text-sm italic">No review yet</p>
-                              )}
-                            </CardContent>
-                          </Card>
+                <div className="mt-6 grid grid-cols-1 gap-5 sm:mt-7 sm:grid-cols-2 sm:gap-8">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <button type="button" aria-label={`View ${otherUser?.username || 'user'} profile`} onClick={() => otherUser?.id && handleProfileClick(otherUser.id)} className="shrink-0 rounded-full">
+                      <Avatar className="h-10 w-10">
+                        <AvatarImage src={otherUser?.avatar_url} />
+                        <AvatarFallback className="bg-muted text-muted-foreground text-sm">
+                          {otherUser?.username?.charAt(0).toUpperCase() || 'U'}
+                        </AvatarFallback>
+                      </Avatar>
+                    </button>
+                    <div className="min-w-0 space-y-1.5">
+                      <button type="button" className="text-left text-sm font-medium text-foreground" onClick={() => otherUser?.id && handleProfileClick(otherUser.id)}>
+                        {otherUser?.username || 'Unknown User'}
+                      </button>
+                      {yourReview ? (
+                        <div className="space-y-1.5">
+                          <p className="text-xs text-muted-foreground">Their review of you:</p>
+                          <div className="flex" aria-label={`${yourReview.rating} out of 5 stars`}>{renderStars(yourReview.rating)}</div>
+                          <p className="break-words text-sm leading-relaxed text-muted-foreground">{yourReview.comment || 'No comment provided'}</p>
                         </div>
-
-                        {/* Your Review */}
-                        <div className={`w-full lg:flex-1 lg:min-w-0 ${showYours ? 'block' : 'hidden'} lg:block`}>
-                          <Card className="h-full max-h-[280px]">
-                            <CardContent className="p-4 h-full overflow-y-auto">
-                              <div className="flex items-center space-x-3 mb-3">
-                                <Avatar
-                                  className="h-8 w-8 cursor-pointer"
-                                  onClick={handleMyProfileClick}
-                                >
-                                  <AvatarImage src={currentUser?.profile?.avatar_url} />
-                                  <AvatarFallback className="bg-blue-100 text-blue-600 text-sm">
-                                    {currentUser?.profile?.username?.charAt(0).toUpperCase() || 'Y'}
-                                  </AvatarFallback>
-                                </Avatar>
-                                <div className="flex-1">
-                                  <span
-                                    className="font-medium text-gray-900 cursor-pointer"
-                                    onClick={handleMyProfileClick}
-                                  >
-                                    {currentUser?.profile?.username || 'You'}
-                                  </span>
-                                </div>
-                              </div>
-
-                              {theirReview ? (
-                                <div className="space-y-2">
-                                  <p className="hidden lg:block text-sm text-gray-600">Your review:</p>
-                                  <div className="flex items-center space-x-2 mb-2">
-                                    <div className="flex">
-                                      {renderStars(theirReview.rating)}
-                                    </div>
-                                  </div>
-                                  <p className="text-gray-600 text-sm leading-relaxed">
-                                    {theirReview.comment || 'No comment provided'}
-                                  </p>
-                                </div>
-                              ) : (
-                                <div className="space-y-2">
-                                  <p className="text-gray-400 text-sm italic">Leave a review for {otherUser?.username}</p>
-                                  <Button
-                                    variant="outline"
-                                    onClick={() => handleLeaveReview(trade)}
-                                    className="w-full h-10"
-                                  >
-                                    <Star className="w-4 h-4 mr-2" />
-                                    Leave Review
-                                  </Button>
-                                </div>
-                              )}
-                            </CardContent>
-                          </Card>
-                        </div>
-                      </div>
+                      ) : <p className="text-sm italic text-muted-foreground">No review yet</p>}
                     </div>
-                  );
-                })()}
-              </div>
+                  </div>
+
+                  <div className="flex min-w-0 items-start gap-3">
+                    <button type="button" aria-label="View your profile" onClick={handleMyProfileClick} className="shrink-0 rounded-full">
+                      <Avatar className="h-10 w-10">
+                        <AvatarImage src={currentUser?.profile?.avatar_url} />
+                        <AvatarFallback className="bg-primary/10 text-primary text-sm">
+                          {currentUser?.profile?.username?.charAt(0).toUpperCase() || 'Y'}
+                        </AvatarFallback>
+                      </Avatar>
+                    </button>
+                    <div className="min-w-0 space-y-1.5">
+                      <button type="button" className="text-left text-sm font-medium text-foreground" onClick={handleMyProfileClick}>
+                        {currentUser?.profile?.username || 'You'}
+                      </button>
+                      {theirReview ? (
+                        <div className="space-y-1.5">
+                          <p className="text-xs text-muted-foreground">Your review:</p>
+                          <div className="flex" aria-label={`${theirReview.rating} out of 5 stars`}>{renderStars(theirReview.rating)}</div>
+                          <p className="break-words text-sm leading-relaxed text-muted-foreground">{theirReview.comment || 'No comment provided'}</p>
+                        </div>
+                      ) : (
+                        <div className="space-y-1">
+                          <p className="text-sm italic text-muted-foreground">Leave a review for {otherUser?.username}</p>
+                          <Button variant="link" onClick={() => handleLeaveReview(trade)} className="h-auto gap-2 px-0 py-1">
+                            <Star className="h-4 w-4" />
+                            Leave Review
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </section>
             );
           })}
         </div>

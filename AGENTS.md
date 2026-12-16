@@ -14,3 +14,4 @@
 - Admin side popups embed OtherPersonProfile with an explicit user ID and no MainLayout, so items and reviews match the actual page without duplicate site navigation.
 - Every item like control uses ItemLikeIcon and batches aggregate-only count requests; successful like/unlike save paths notify the shared count cache so cards and popups agree without exposing liker identities.
 - Public item_like_totals contains only item IDs and distinct-person totals, maintained by a restricted trigger; get_item_like_counts runs as the caller so public counts require no public access to raw likes.
+- Trade history renders borderless stacked summaries with reviews below and horizontal dividers; keep item, profile, chat and review actions connected to their existing handlers.
