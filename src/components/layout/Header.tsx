@@ -237,10 +237,11 @@ const Header = () => {
                 variant="default" 
                 size="sm" 
                 onClick={handleLogin}
-                className="bg-trademate-blue hover:bg-trademate-blue/90 text-white"
+                aria-label="Log In"
+                className="bg-trademate-blue hover:bg-trademate-blue/90 text-white w-9 px-0 md:w-auto md:px-3"
               >
-                <LogIn className="h-4 w-4 mr-1.5" />
-                Log In
+                <LogIn className="h-4 w-4 md:mr-1.5" />
+                <span className="hidden md:inline">Log In</span>
               </Button>
             )}
           </div>
