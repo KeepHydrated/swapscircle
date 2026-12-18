@@ -317,7 +317,7 @@ export default function BrowseScreen() {
         data={status === "ready" ? items : []}
         keyExtractor={(item) => item.id}
         numColumns={columns}
-        renderItem={({ item }) => <ItemCard item={item} width={width} />}
+        renderItem={({ item }) => <ItemCard item={item} width={width} trail={() => items.map((other) => other.id)} />}
         columnWrapperStyle={columns > 1 ? { gap: space.item } : undefined}
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"

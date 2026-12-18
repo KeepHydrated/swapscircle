@@ -117,6 +117,7 @@ export default function ProfileScreen() {
         <ItemCard
           item={item}
           width={width}
+          trail={() => (profile ? profile.items.map((other) => other.id) : [])}
           {...(editingItems ? { onEdit: () => router.push({ pathname: "/edit-item/[id]", params: { id: item.id } }) } : {})}
         />
       )}

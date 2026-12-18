@@ -1,14 +1,15 @@
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useCallback, useEffect, useState } from "react";
-import { FlatList, ScrollView, Share, Text, useWindowDimensions, View } from "react-native";
+import { memo, useCallback, useEffect, useState } from "react";
+import { FlatList, Pressable, ScrollView, Share, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { HeaderActions } from "@/components/native";
 import { Button } from "@/components/ui/Button";
 import { ZoomTarget } from "@/components/ui/ZoomLink";
-import { noteLiked } from "@/lib/liked-store";
+import { itemTrail } from "@/lib/item-trail";
+import { noteLiked, useLiked } from "@/lib/liked-store";
 import { ApiError, getItem, getItemLiked, setItemLiked, type GetItemOutput } from "@/lib/api.gen";
 import { READABLE_WIDTH } from "@/lib/layout";
 import { valueRange } from "@/lib/listing";
@@ -25,31 +26,29 @@ type State =
 export default function ItemScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const c = useThemeColors();
-  const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
-  const photoWidth = Math.min(window.width, READABLE_WIDTH);
-  const [state, setState] = useState<State>({ status: "loading" });
-  const [photo, setPhoto] = useState(0);
   const { session } = useSession();
-  const [liked, setLiked] = useState(false);
+  // The list this listing was opened from, fixed for the visit so swiping never reshuffles under the finger.
+  const [ids] = useState(() => itemTrail(id));
+  const [index, setIndex] = useState(() => Math.max(0, ids.indexOf(id)));
+  const [loaded, setLoaded] = useState<Record<string, GetItemOutput>>({});
+  const currentId = ids[index] ?? id;
+  const item = loaded[currentId] ?? null;
+  const liked = useLiked(currentId, item?.liked ?? false);
+  const onLoaded = useCallback((next: GetItemOutput) => setLoaded((all) => ({ ...all, [next.id]: next })), []);
 
   useEffect(() => {
-    if (!session || !isBackendAvailable()) {
-      setLiked(false);
-      return;
-    }
+    if (!session || !isBackendAvailable()) return;
     let current = true;
-    getItemLiked({ id })
+    getItemLiked({ id: currentId })
       .then((result) => {
-        if (!current) return;
-        setLiked(result.liked);
-        noteLiked(id, result.liked);
+        if (current) noteLiked(currentId, result.liked);
       })
       .catch(() => {});
     return () => {
       current = false;
     };
-  }, [session, id]);
+  }, [session, currentId]);
 
   const toggleLike = () => {
     if (!session) {
@@ -58,13 +57,72 @@ export default function ItemScreen() {
     }
     const next = !liked;
     // The heart answers at once; a failed save puts it back.
-    setLiked(next);
-    noteLiked(id, next);
-    setItemLiked({ id, liked: next }).catch(() => {
-      setLiked(!next);
-      noteLiked(id, !next);
-    });
+    noteLiked(currentId, next);
+    setItemLiked({ id: currentId, liked: next }).catch(() => noteLiked(currentId, !next));
   };
+
+  return (
+    <View style={{ flex: 1, backgroundColor: c.background }}>
+      {/* Always drawn for the listing in view, so a button never acts on the one swiped away from. */}
+      <HeaderActions
+        overPhoto
+        actions={
+          item
+            ? [
+                // Nobody can like their own listing.
+                ...((item as { mine?: boolean }).mine === true
+                  ? []
+                  : [{ icon: liked ? "heart.fill" : "heart", label: liked ? "Unlike" : "Like", onPress: toggleLike } as const]),
+                {
+                  icon: "square.and.arrow.up",
+                  label: "Share",
+                  onPress: () => void Share.share({ message: `${item.name} on SwapsCircle: ${item.webUrl}`, url: item.webUrl }),
+                },
+              ]
+            : []
+        }
+      />
+      {/* Sideways moves between listings; a listing's own photos change with a tap on the photo's left or right side. */}
+      <FlatList
+        data={ids}
+        keyExtractor={(itemId) => itemId}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        initialScrollIndex={index}
+        getItemLayout={(_, i) => ({ length: window.width, offset: window.width * i, index: i })}
+        initialNumToRender={1}
+        maxToRenderPerBatch={2}
+        windowSize={3}
+        scrollEventThrottle={16}
+        onScroll={(event) => {
+          const next = Math.round(event.nativeEvent.contentOffset.x / window.width);
+          if (next >= 0 && next < ids.length) setIndex(next);
+        }}
+        renderItem={({ item: itemId }) => <ItemPage id={itemId} width={window.width} hero={itemId === id} onLoaded={onLoaded} />}
+      />
+    </View>
+  );
+}
+
+// One listing, a page of the sideways pager.
+const ItemPage = memo(function ItemPage({
+  id,
+  width,
+  hero,
+  onLoaded,
+}: {
+  id: string;
+  width: number;
+  /** The listing the card grew into: its photo is the zoom's target. */
+  hero: boolean;
+  onLoaded: (item: GetItemOutput) => void;
+}) {
+  const c = useThemeColors();
+  const insets = useSafeAreaInsets();
+  const photoWidth = Math.min(width, READABLE_WIDTH);
+  const [state, setState] = useState<State>({ status: "loading" });
+  const [photo, setPhoto] = useState(0);
 
   const load = useCallback(async () => {
     if (!isBackendAvailable()) {
@@ -73,12 +131,14 @@ export default function ItemScreen() {
     }
     setState({ status: "loading" });
     try {
-      setState({ status: "ready", item: await getItem({ id }) });
+      const item = await getItem({ id });
+      setState({ status: "ready", item });
+      onLoaded(item);
     } catch (error) {
       const gone = error instanceof ApiError && (error.status === 404 || error.status === 400);
       setState({ status: gone ? "missing" : "failed" });
     }
-  }, [id]);
+  }, [id, onLoaded]);
 
   useEffect(() => {
     void load();
@@ -87,58 +147,55 @@ export default function ItemScreen() {
   const item = state.status === "ready" ? state.item : null;
   const value = item ? valueRange(item.priceMin, item.priceMax) : null;
   const wants = item ? [...item.wants, ...item.wantsConditions, ...item.wantsPriceRanges] : [];
+  const photos = item ? item.imageUrls : [];
+  const heroStyle = { width: photoWidth, height: photoWidth, alignSelf: "center" as const, backgroundColor: c.muted };
+  const picture = (
+    <>
+      {photos.length > 0 ? (
+        <Image
+          source={{ uri: photos[photo] ?? photos[0] }}
+          contentFit="cover"
+          transition={150}
+          accessibilityLabel={`Photo ${photo + 1} of ${photos.length}`}
+          style={{ width: photoWidth, height: photoWidth }}
+        />
+      ) : state.status === "ready" ? (
+        <View className="flex-1 items-center justify-center">
+          <SymbolView {...symbolProps("photo")} size={40} tintColor={c.mutedForeground} />
+        </View>
+      ) : null}
+      {photos.length > 1 ? (
+        <View style={StyleSheet.absoluteFill} className="flex-row">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Previous photo"
+            accessibilityState={{ disabled: photo === 0 }}
+            onPress={() => setPhoto((current) => Math.max(0, current - 1))}
+            className="flex-1"
+          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Next photo"
+            accessibilityState={{ disabled: photo === photos.length - 1 }}
+            onPress={() => setPhoto((current) => Math.min(photos.length - 1, current + 1))}
+            className="flex-1"
+          />
+        </View>
+      ) : null}
+    </>
+  );
 
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="never"
-      style={{ backgroundColor: c.background }}
+      style={{ width, backgroundColor: c.background }}
       contentContainerStyle={{ paddingBottom: insets.bottom + space.group }}
     >
-      {item ? (
-        <HeaderActions
-          overPhoto
-          actions={[
-            // Nobody can like their own listing.
-            ...((item as { mine?: boolean }).mine === true
-              ? []
-              : [{ icon: liked ? "heart.fill" : "heart", label: liked ? "Unlike" : "Like", onPress: toggleLike } as const]),
-            {
-              icon: "square.and.arrow.up",
-              label: "Share",
-              onPress: () => void Share.share({ message: `${item.name} on SwapsCircle: ${item.webUrl}`, url: item.webUrl }),
-            },
-          ]}
-        />
-      ) : null}
-      <ZoomTarget style={{ width: photoWidth, height: photoWidth, alignSelf: "center", backgroundColor: c.muted }}>
-        {item && item.imageUrls.length > 0 ? (
-          <FlatList
-            data={item.imageUrls}
-            keyExtractor={(url, index) => `${index}-${url}`}
-            horizontal
-            pagingEnabled
-            showsHorizontalScrollIndicator={false}
-            onMomentumScrollEnd={(event) => setPhoto(Math.round(event.nativeEvent.contentOffset.x / photoWidth))}
-            renderItem={({ item: url, index }) => (
-              <Image
-                source={{ uri: url }}
-                contentFit="cover"
-                transition={200}
-                accessibilityLabel={`Photo ${index + 1} of ${item.imageUrls.length}`}
-                style={{ width: photoWidth, height: photoWidth }}
-              />
-            )}
-          />
-        ) : state.status === "ready" ? (
-          <View className="flex-1 items-center justify-center">
-            <SymbolView {...symbolProps("photo")} size={40} tintColor={c.mutedForeground} />
-          </View>
-        ) : null}
-      </ZoomTarget>
+      {hero ? <ZoomTarget style={heroStyle}>{picture}</ZoomTarget> : <View style={heroStyle}>{picture}</View>}
 
-      {item && item.imageUrls.length > 1 ? (
-        <View className="flex-row justify-center gap-stack pt-item" accessibilityLabel={`Photo ${photo + 1} of ${item.imageUrls.length}`}>
-          {item.imageUrls.map((url, index) => (
+      {photos.length > 1 ? (
+        <View className="flex-row justify-center gap-stack pt-item" accessibilityLabel={`Photo ${photo + 1} of ${photos.length}`}>
+          {photos.map((url, index) => (
             <View
               key={`${index}-${url}`}
               className={index === photo ? "bg-primary" : "bg-border"}
@@ -216,7 +273,7 @@ export default function ItemScreen() {
       </View>
     </ScrollView>
   );
-}
+});
 
 function Message({ title, body, children }: { title: string; body: string; children?: React.ReactNode }) {
   return (

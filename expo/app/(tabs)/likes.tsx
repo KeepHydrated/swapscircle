@@ -48,7 +48,9 @@ export default function LikesScreen() {
       data={session && state.status === "ready" ? state.data : []}
       keyExtractor={(item) => item.id}
       numColumns={columns}
-      renderItem={({ item }) => <ItemCard item={item} width={width} />}
+      renderItem={({ item }) => (
+        <ItemCard item={item} width={width} trail={() => (state.status === "ready" ? state.data.map((other) => other.id) : [])} />
+      )}
       columnWrapperStyle={columns > 1 ? { gap: space.item } : undefined}
       contentInsetAdjustmentBehavior="automatic"
       style={{ backgroundColor: c.background }}

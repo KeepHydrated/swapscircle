@@ -5,6 +5,7 @@ import { Pressable, Text, View } from "react-native";
 
 import { ZoomLink } from "@/components/ui/ZoomLink";
 import { setItemLiked, type ListItemsOutput } from "@/lib/api.gen";
+import { setItemTrail } from "@/lib/item-trail";
 import { noteLiked, useLiked } from "@/lib/liked-store";
 import { useSession } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
@@ -15,7 +16,18 @@ export type Listing = ListItemsOutput["items"][number];
 // One listing in the grid: its photo and its name, with a heart that is always there and fills in once liked,
 // except on the signed-in person's own listings.
 // `onEdit` adds a pencil, for the owner's own listings.
-export function ItemCard({ item, width, onEdit }: { item: Listing; width: number; onEdit?: () => void }) {
+// `trail` names the list the card sits in, so the listing's page can swipe on to its neighbours.
+export function ItemCard({
+  item,
+  width,
+  onEdit,
+  trail,
+}: {
+  item: Listing;
+  width: number;
+  onEdit?: () => void;
+  trail?: () => string[];
+}) {
   const c = useThemeColors();
   const dark = useAppColorScheme() === "dark";
   // Read loosely: an older saved backend sends no `mine`.
@@ -33,7 +45,13 @@ export function ItemCard({ item, width, onEdit }: { item: Listing; width: number
     setItemLiked({ id: item.id, liked: next }).catch(() => noteLiked(item.id, !next));
   };
   return (
-    <View style={{ width }}>
+    <View style={{ width }} 
+      // Seen before the tap reaches the link, with a finger or a mouse, and never claims the touch.
+      onStartShouldSetResponderCapture={() => {
+        if (trail) setItemTrail(trail());
+        return false;
+      }}
+    >
     <ZoomLink
       href={{ pathname: "/item/[id]", params: { id: item.id } }}
       style={{ width }}
