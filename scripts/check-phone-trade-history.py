@@ -27,6 +27,10 @@ async def main():
         # a missing review says "No review yet" under its label
         await expect(txt("Your review")).to_have_count(2); await expect(txt("umba's review")).to_be_visible()
         await expect(pg.get_by_test_id("no-review").filter(visible=True)).to_have_count(2)
+        # each review sits under its person's items: theirs under "You got", yours under "You gave"
+        first=pg.get_by_test_id("completed-trade").filter(visible=True).first
+        ys=[(await first.get_by_text(t,exact=True).first.bounding_box())["y"] for t in ["You got","Itamar's review","You gave","Your review"]]
+        assert ys==sorted(ys) and len(set(ys))==4, ys
         await pg.screenshot(path="/tmp/trade-history.png")
         r=await ctx.request.get("http://localhost:8080/api/public/me/trades"); assert r.status==401, r.status
         print("OK",errs); await b.close()

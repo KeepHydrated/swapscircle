@@ -23,7 +23,7 @@ function day(iso: string | null): string | null {
   return Number.isNaN(time.getTime()) ? null : `${MONTHS[time.getMonth()]} ${time.getDate()}, ${time.getFullYear()}`;
 }
 
-// The signed-in person's finished trades: the items above, both reviews below, a thin line between trades.
+// The signed-in person's finished trades: each person's items with their review under them, a thin line between trades.
 export default function TradeHistoryScreen() {
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
@@ -88,10 +88,11 @@ function TradeRow({ trade }: { trade: Trade }) {
         </Text>
         {date ? <Text className="text-[13px] leading-[18px] text-muted-foreground">{date}</Text> : null}
       </View>
+      {/* Each person's review sits under the items that were theirs. */}
       <Items label="You got" items={trade.theirItems} />
+      <Review label={`${trade.otherName}'s review`} review={trade.theirReview} />
       <Items label="You gave" items={trade.myItems} />
       <Review label="Your review" review={trade.myReview} />
-      <Review label={`${trade.otherName}'s review`} review={trade.theirReview} />
       <Pressable
         accessibilityRole="button"
         onPress={() => router.push({ pathname: "/chat/[id]", params: { id: trade.id, name: trade.otherName } })}
