@@ -31,7 +31,7 @@ export default function UserProfileScreen() {
 
   const header = profile ? (
     <View className="pb-margin">
-      <View className="flex-row items-center gap-item">
+      <View className="flex-row items-start gap-item">
         <Avatar name={profile.name} url={profile.avatarUrl} size={64} />
         <View className="flex-1 gap-inline">
           <Text accessibilityRole="header" className="text-[22px] font-bold leading-7 text-foreground" numberOfLines={1}>
