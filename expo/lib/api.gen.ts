@@ -126,6 +126,8 @@ export interface GetItemOutput {
   subcategory: string | null;
   webUrl: string;
   myItemId: string | null;
+  myItemName: string | null;
+  myItemImageUrl: string | null;
   owner: {
     userId: string;
     name: string;
