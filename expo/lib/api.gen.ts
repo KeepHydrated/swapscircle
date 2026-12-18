@@ -126,6 +126,15 @@ export interface GetItemOutput {
   subcategory: string | null;
   webUrl: string;
   myItemId: string | null;
+  owner: {
+    userId: string;
+    name: string;
+    avatarUrl: string | null;
+    rating: number | null;
+    reviewCount: number;
+    memberSince: number | null;
+    tradesCompleted: number;
+  } | null;
 }
 /** One published listing with its photos and what its owner wants in return. */
 export function getItem(input: GetItemInput): Promise<GetItemOutput> {

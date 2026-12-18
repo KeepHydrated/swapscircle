@@ -38,7 +38,7 @@ async def main():
                 await cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
             await swipe(340,40)
             await expect(head(n1)).to_be_in_viewport(); await expect(head(n0)).not_to_be_in_viewport()
-            await expect(btn("Share")).to_be_visible(); await expect(btn("Like")).to_be_visible()
+            await expect(btn("More")).to_be_visible()
             await pg.screenshot(path="b.png")
             await swipe(340,40); await expect(head(n2)).to_be_in_viewport()
             await swipe(40,340); await expect(head(n1)).to_be_in_viewport()

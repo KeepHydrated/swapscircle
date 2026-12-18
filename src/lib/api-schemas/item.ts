@@ -19,6 +19,18 @@ export const ItemSummary = z.object({
 });
 
 // A listing's own page.
+// Who listed an item, as the strip under a listing shows them.
+export const ItemOwner = z.object({
+  userId: z.uuid(),
+  name: z.string(),
+  avatarUrl: z.string().nullable(),
+  // The average of their reviews, or null when nobody has reviewed them.
+  rating: z.number().nullable(),
+  reviewCount: z.number(),
+  memberSince: z.number().nullable(),
+  tradesCompleted: z.number(),
+});
+
 export const ItemDetail = ItemSummary.extend({
   description: z.string().nullable(),
   imageUrls: z.array(z.string()),
@@ -30,6 +42,8 @@ export const ItemDetail = ItemSummary.extend({
   webUrl: z.string(),
   // The signed-in person's own listing this one matches both ways, or null when it is no match.
   myItemId: z.uuid().nullable(),
+  // Null when the listing has no owner on record or their profile is gone.
+  owner: ItemOwner.nullable(),
 });
 
 export interface ItemRow {

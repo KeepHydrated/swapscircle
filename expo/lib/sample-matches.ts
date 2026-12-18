@@ -56,5 +56,6 @@ export function sampleDetail(id: string): GetItemOutput | null {
     wantsDescription: null,
     subcategory: more.subcategory,
     webUrl: "",
+    owner: null,
   };
 }

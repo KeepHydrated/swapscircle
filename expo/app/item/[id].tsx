@@ -5,6 +5,7 @@ import { memo, useCallback, useEffect, useState } from "react";
 import { FlatList, Pressable, ScrollView, Share, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Avatar } from "@/components/app/Avatar";
 import { HeaderActions } from "@/components/native";
 import type { HeaderMenuItem } from "@/components/native/types";
 import { Button } from "@/components/ui/Button";
@@ -37,6 +38,8 @@ export default function ItemScreen() {
   const [ids] = useState(() => itemTrail(id));
   const [index, setIndex] = useState(() => Math.max(0, ids.indexOf(id)));
   const [loaded, setLoaded] = useState<Record<string, GetItemOutput>>({});
+  // Each listing's page is exactly as tall as the screen, so it scrolls up and down on its own.
+  const [height, setHeight] = useState(window.height);
   const currentId = ids[index] ?? id;
   const item = loaded[currentId] ?? null;
   const liked = useLiked(currentId, item?.liked ?? false);
@@ -148,7 +151,7 @@ export default function ItemScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.background }}>
+    <View style={{ flex: 1, backgroundColor: c.background }} onLayout={(event) => setHeight(event.nativeEvent.layout.height)}>
       {/* Always drawn for the listing in view, so a button never acts on the one swiped away from. */}
       <HeaderActions
         overPhoto
@@ -200,7 +203,7 @@ export default function ItemScreen() {
           const next = Math.round(event.nativeEvent.contentOffset.x / window.width);
           if (next >= 0 && next < ids.length) setIndex(next);
         }}
-        renderItem={({ item: itemId }) => <ItemPage id={itemId} width={window.width} hero={itemId === id} onLoaded={onLoaded} />}
+        renderItem={({ item: itemId }) => <ItemPage id={itemId} width={window.width} height={height} hero={itemId === id} onLoaded={onLoaded} />}
       />
     </View>
   );
@@ -217,11 +220,13 @@ const isMatch = (item: GetItemOutput) => matchId(item) !== null;
 const ItemPage = memo(function ItemPage({
   id,
   width,
+  height,
   hero,
   onLoaded,
 }: {
   id: string;
   width: number;
+  height: number;
   /** The listing the card grew into: its photo is the zoom's target. */
   hero: boolean;
   onLoaded: (item: GetItemOutput) => void;
@@ -263,6 +268,8 @@ const ItemPage = memo(function ItemPage({
   const value = item ? valueRange(item.priceMin, item.priceMax) : null;
   const wants = item ? [...item.wants, ...item.wantsConditions, ...item.wantsPriceRanges] : [];
   const photos = item ? item.imageUrls : [];
+  // Read loosely: an older saved backend sends no owner.
+  const owner = item ? ((item as { owner?: ItemOwner | null }).owner ?? null) : null;
   const heroStyle = { width: photoWidth, height: photoWidth, alignSelf: "center" as const, backgroundColor: c.muted };
   const picture = (
     <>
@@ -303,7 +310,8 @@ const ItemPage = memo(function ItemPage({
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="never"
-      style={{ width, backgroundColor: c.background }}
+      testID="item-scroll"
+      style={{ width, height, backgroundColor: c.background }}
       contentContainerStyle={{ paddingBottom: insets.bottom + space.group }}
     >
       {hero ? <ZoomTarget style={heroStyle}>{picture}</ZoomTarget> : <View style={heroStyle}>{picture}</View>}
@@ -388,12 +396,64 @@ const ItemPage = memo(function ItemPage({
                 ) : null}
               </View>
             ) : null}
+
+            {owner ? <Owner owner={owner} mine={isMine(item)} /> : null}
           </>
         ) : null}
       </View>
     </ScrollView>
   );
 });
+
+type ItemOwner = NonNullable<GetItemOutput["owner"]>;
+
+// Who listed it, under a thin line at the bottom like the website's listing page; a tap opens their profile.
+function Owner({ owner, mine }: { owner: ItemOwner; mine: boolean }) {
+  const c = useThemeColors();
+  const standing = [
+    owner.memberSince ? `Since ${owner.memberSince}` : null,
+    `${owner.tradesCompleted} ${owner.tradesCompleted === 1 ? "trade" : "trades"} completed`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const body = (
+    <>
+      <Avatar name={owner.name} url={owner.avatarUrl} size={48} />
+      <View className="flex-1 gap-[2px]">
+        <Text className="text-[17px] font-semibold leading-[22px] text-foreground" numberOfLines={1}>
+          {owner.name}
+        </Text>
+        <View className="flex-row items-center gap-inline">
+          <SymbolView {...symbolProps("star.fill")} size={14} tintColor={c.primary} />
+          <Text className="flex-1 text-[15px] leading-5 text-muted-foreground">
+            {owner.rating === null ? "No reviews" : `${owner.rating.toFixed(1)} (${owner.reviewCount})`}
+          </Text>
+        </View>
+        <Text className="text-[15px] leading-5 text-muted-foreground">{standing}</Text>
+      </View>
+    </>
+  );
+  return (
+    <View className="mt-group border-t border-border pt-margin">
+      {mine ? (
+        <View testID="item-owner" className="flex-row items-center gap-item">
+          {body}
+        </View>
+      ) : (
+        <Pressable
+          testID="item-owner"
+          accessibilityRole="button"
+          accessibilityLabel={`${owner.name}'s profile`}
+          onPress={() => router.push({ pathname: "/user/[id]", params: { id: owner.userId, name: owner.name } })}
+          className="min-h-[48px] flex-row items-center gap-item active:opacity-60"
+        >
+          {body}
+          <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />
+        </Pressable>
+      )}
+    </View>
+  );
+}
 
 function Message({ title, body, children }: { title: string; body: string; children?: React.ReactNode }) {
   return (
