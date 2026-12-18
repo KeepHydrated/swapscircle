@@ -50,10 +50,12 @@ async def main():
         # trade
         await mi("Trade for another item").click()
         await expect(pg.get_by_text("What would you offer")).to_have_count(0)
-        # their items come first, with the listing you came from already picked; more of theirs can be added
+        # your items come first; their items have the listing you came from already picked, and more can be added
         tab=lambda n: pg.get_by_role("tab",name=n,exact=True).filter(visible=True)
         box=lambda n: pg.get_by_role("checkbox",name=n,exact=True).filter(visible=True)
-        await expect(tab("Their items (1)")).to_be_visible(); await expect(box("Old Lamp")).to_have_count(0)
+        await expect(box("Old Lamp")).to_be_visible(); await expect(btn("Pick an item to offer")).to_be_disabled()
+        await pg.screenshot(path="trade-first.png")
+        await tab("Their items (1)").click(); await expect(box("Old Lamp")).to_have_count(0)
         await expect(box(NAME).get_by_test_id("picked")).to_have_count(1); await expect(box("Their Desk").get_by_test_id("picked")).to_have_count(0)
         await box("Their Desk").click(); await expect(tab("Their items (2)")).to_be_visible()
         await pg.screenshot(path="trade-theirs.png")

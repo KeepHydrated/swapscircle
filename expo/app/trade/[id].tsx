@@ -20,8 +20,8 @@ import { useLoaded } from "@/lib/use-loaded";
 type Choice = { id: string; name: string; imageUrl: string | null };
 type Side = "theirs" | "mine";
 
-// Suggesting a trade: the listing you came from is already picked among the other person's items, and you can
-// add more of theirs; then pick which of your own items to offer, and the trade chat opens.
+// Suggesting a trade: pick which of your own items to offer first. The listing you came from is already picked
+// among the other person's items, where you can add more of theirs; then the trade chat opens.
 export default function TradeScreen() {
   const { id } = useLocalSearchParams<{ id: string; name?: string }>();
   const c = useThemeColors();
@@ -39,8 +39,8 @@ export default function TradeScreen() {
   const theirsState = useLoaded(loadTheirs, Boolean(session)).state;
   const theirs: Choice[] | null = session && theirsState.status === "ready" && theirsState.data.length > 0 ? theirsState.data : null;
   const [wanted, setWanted] = useState<string[]>([id]);
-  // Their items come first: you already know your own.
-  const [tab, setTab] = useState<Side>("theirs");
+  // Your items come first: picking what to offer is the one thing a suggestion needs.
+  const [tab, setTab] = useState<Side>("mine");
   const side: Side = theirs ? tab : "mine";
 
   const toggle = (itemId: string) => {
@@ -118,8 +118,8 @@ export default function TradeScreen() {
             <View style={readable} className="w-full pb-stack">
               <SegmentedControl<Side>
                 options={[
-                  { label: `Their items (${wanted.length})`, value: "theirs" },
                   { label: `Your items (${picked.length})`, value: "mine" },
+                  { label: `Their items (${wanted.length})`, value: "theirs" },
                 ]}
                 value={side}
                 onChange={setTab}
