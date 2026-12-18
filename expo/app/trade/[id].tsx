@@ -208,7 +208,7 @@ export default function TradeScreen() {
                     ? "Pick an item you want"
                     : picked.length === 0
                       ? "Pick an item to offer"
-                      : `Suggest trade with ${picked.length} ${picked.length === 1 ? "item" : "items"}`}
+                      : "Suggest trade"}
               </Button>
             )}
           </View>

@@ -86,7 +86,7 @@ async def main():
         await tab("Their items (2)").click(); await box(NAME).click(); await box("Their Desk").click()
         await expect(btn("Pick an item you want")).to_be_disabled()
         await box(NAME).click(); await box("Their Desk").click()
-        await btn("Suggest trade with 1 item").click()
+        await btn("Suggest trade").click()
         import re; await expect(pg).to_have_url(re.compile(f"/chat/{CONV}"))
         assert sent["trade"]=={"offeredItemIds":[MINE],"wantedItemIds":[DESK]}, sent
         await pg.go_back()
