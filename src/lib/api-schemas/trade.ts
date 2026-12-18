@@ -124,6 +124,8 @@ export const TradeReview = z.object({ rating: z.number(), comment: z.string() })
 // One finished trade as the phone's trade history shows it.
 export const CompletedTrade = z.object({
   id: z.uuid(),
+  // Whose profile the row opens.
+  otherUserId: z.uuid(),
   otherName: z.string(),
   otherAvatarUrl: z.string().nullable(),
   completedAt: z.iso.datetime({ offset: true }).nullable(),

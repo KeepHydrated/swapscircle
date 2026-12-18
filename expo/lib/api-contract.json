@@ -972,6 +972,189 @@
       }
     },
     {
+      "name": "getUserProfile",
+      "method": "GET",
+      "path": "/api/public/users/$id",
+      "file": "src/routes/api/public/users.$id.ts",
+      "summary": "Another person's public profile, standing and the listings they have up for trade.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "avatarUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "memberSince": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tradesCompleted": {
+            "type": "number"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reviewCount": {
+            "type": "number"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "imageUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "category": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "condition": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "priceMin": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "priceMax": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "wants": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "liked": {
+                  "type": "boolean"
+                },
+                "mine": {
+                  "type": "boolean"
+                },
+                "likeCount": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "imageUrl",
+                "category",
+                "condition",
+                "priceMin",
+                "priceMax",
+                "wants",
+                "liked",
+                "mine",
+                "likeCount"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "name",
+          "avatarUrl",
+          "bio",
+          "memberSince",
+          "tradesCompleted",
+          "rating",
+          "reviewCount",
+          "items"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "hideItem",
       "method": "POST",
       "path": "/api/public/me/hidden-items",
@@ -1727,6 +1910,11 @@
                   "format": "uuid",
                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
                 },
+                "otherUserId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
                 "otherName": {
                   "type": "string"
                 },
@@ -1865,6 +2053,7 @@
               },
               "required": [
                 "id",
+                "otherUserId",
                 "otherName",
                 "otherAvatarUrl",
                 "completedAt",
@@ -2816,7 +3005,7 @@
     "src/lib/api-schemas/profile.ts": "sha256:45783f54c9892aff71890f6a447859be6faa5d07703e8b39c329fe6062c1f8d1",
     "src/lib/api-schemas/report.ts": "sha256:be7abafb4210019aec05d748cfd7a3187c54a5c13c2a33fb09222445afbee869",
     "src/lib/api-schemas/settings.ts": "sha256:3d9aa9806d9ba29059eae8c8ea69566afd06be2facded601d214b9d6636f5197",
-    "src/lib/api-schemas/trade.ts": "sha256:627f4cdc2b0f19bbe22c02c2d8ab2e67c0fc4e7cba1a28fca2f94b760ddba272",
+    "src/lib/api-schemas/trade.ts": "sha256:fb238bc77a894a02d871f1435eea7a427e742e6dffd33677021d57395f4acb86",
     "src/lib/liked-items.server.ts": "sha256:ae78e5593812bf6694f365a91c1cc4894a2f73f0426b3d1cd792c0207da16379",
     "src/lib/own-matchable-items.server.ts": "sha256:8f0ffc796204e9b5c1a8f6b6c0d0f10a38f41d6f9f4c1d5ea97e422f32289e4b",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
@@ -2843,7 +3032,8 @@
     "src/routes/api/public/me.likes.ts": "sha256:144b3466a92bbce3390af035e0787ef2da93ca5f0286ba65f1f2361201219737",
     "src/routes/api/public/me.matches.ts": "sha256:a8a41a4a2eb7a3b1452f753d1373d9d971466df8884f1e863f5007347b50570f",
     "src/routes/api/public/me.profile.ts": "sha256:ae2007f5983152a46620e0266309560a08aa1d3dc8abc2280521cfc81da781e4",
-    "src/routes/api/public/me.trades.ts": "sha256:fe0b9665f8b219f8cab85ce003b89828d00e31ac09ad8e516a072763f2ca947f",
+    "src/routes/api/public/me.trades.ts": "sha256:4572af42be923f005ddbc56aa44a1600e77e027c751cc781fbc2bd5aa6b99d3d",
+    "src/routes/api/public/users.$id.ts": "sha256:80753f1ffc880345e302491a76ab498399d29e6b4cc0f8e7dc373742db6529b9",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }
 }

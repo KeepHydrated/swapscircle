@@ -47,6 +47,7 @@ import { Route as ApiPublicMeLikesRouteImport } from './routes/api/public/me.lik
 import { Route as ApiPublicMeMatchesRouteImport } from './routes/api/public/me.matches'
 import { Route as ApiPublicMeProfileRouteImport } from './routes/api/public/me.profile'
 import { Route as ApiPublicMeTradesRouteImport } from './routes/api/public/me.trades'
+import { Route as ApiPublicUsersIdRouteImport } from './routes/api/public/users.$id'
 import { Route as ApiPublicConversationsIdMessagesRouteImport } from './routes/api/public/conversations.$id.messages'
 import { Route as ApiPublicItemsIdLikeRouteImport } from './routes/api/public/items.$id.like'
 import { Route as ApiPublicItemsIdOwnerItemsRouteImport } from './routes/api/public/items.$id.owner-items'
@@ -249,6 +250,11 @@ const ApiPublicMeTradesRoute = ApiPublicMeTradesRouteImport.update({
   path: '/api/public/me/trades',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicUsersIdRoute = ApiPublicUsersIdRouteImport.update({
+  id: '/api/public/users/$id',
+  path: '/api/public/users/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicConversationsIdMessagesRoute =
   ApiPublicConversationsIdMessagesRouteImport.update({
     id: '/messages',
@@ -333,6 +339,7 @@ export interface FileRoutesByFullPath {
   '/api/public/me/matches': typeof ApiPublicMeMatchesRoute
   '/api/public/me/profile': typeof ApiPublicMeProfileRoute
   '/api/public/me/trades': typeof ApiPublicMeTradesRoute
+  '/api/public/users/$id': typeof ApiPublicUsersIdRoute
   '/api/public/conversations/$id/messages': typeof ApiPublicConversationsIdMessagesRoute
   '/api/public/items/$id/like': typeof ApiPublicItemsIdLikeRoute
   '/api/public/items/$id/owner-items': typeof ApiPublicItemsIdOwnerItemsRoute
@@ -381,6 +388,7 @@ export interface FileRoutesByTo {
   '/api/public/me/matches': typeof ApiPublicMeMatchesRoute
   '/api/public/me/profile': typeof ApiPublicMeProfileRoute
   '/api/public/me/trades': typeof ApiPublicMeTradesRoute
+  '/api/public/users/$id': typeof ApiPublicUsersIdRoute
   '/api/public/conversations/$id/messages': typeof ApiPublicConversationsIdMessagesRoute
   '/api/public/items/$id/like': typeof ApiPublicItemsIdLikeRoute
   '/api/public/items/$id/owner-items': typeof ApiPublicItemsIdOwnerItemsRoute
@@ -430,6 +438,7 @@ export interface FileRoutesById {
   '/api/public/me/matches': typeof ApiPublicMeMatchesRoute
   '/api/public/me/profile': typeof ApiPublicMeProfileRoute
   '/api/public/me/trades': typeof ApiPublicMeTradesRoute
+  '/api/public/users/$id': typeof ApiPublicUsersIdRoute
   '/api/public/conversations/$id/messages': typeof ApiPublicConversationsIdMessagesRoute
   '/api/public/items/$id/like': typeof ApiPublicItemsIdLikeRoute
   '/api/public/items/$id/owner-items': typeof ApiPublicItemsIdOwnerItemsRoute
@@ -480,6 +489,7 @@ export interface FileRouteTypes {
     | '/api/public/me/matches'
     | '/api/public/me/profile'
     | '/api/public/me/trades'
+    | '/api/public/users/$id'
     | '/api/public/conversations/$id/messages'
     | '/api/public/items/$id/like'
     | '/api/public/items/$id/owner-items'
@@ -528,6 +538,7 @@ export interface FileRouteTypes {
     | '/api/public/me/matches'
     | '/api/public/me/profile'
     | '/api/public/me/trades'
+    | '/api/public/users/$id'
     | '/api/public/conversations/$id/messages'
     | '/api/public/items/$id/like'
     | '/api/public/items/$id/owner-items'
@@ -576,6 +587,7 @@ export interface FileRouteTypes {
     | '/api/public/me/matches'
     | '/api/public/me/profile'
     | '/api/public/me/trades'
+    | '/api/public/users/$id'
     | '/api/public/conversations/$id/messages'
     | '/api/public/items/$id/like'
     | '/api/public/items/$id/owner-items'
@@ -624,6 +636,7 @@ export interface RootRouteChildren {
   ApiPublicMeMatchesRoute: typeof ApiPublicMeMatchesRoute
   ApiPublicMeProfileRoute: typeof ApiPublicMeProfileRoute
   ApiPublicMeTradesRoute: typeof ApiPublicMeTradesRoute
+  ApiPublicUsersIdRoute: typeof ApiPublicUsersIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -894,6 +907,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMeTradesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/users/$id': {
+      id: '/api/public/users/$id'
+      path: '/api/public/users/$id'
+      fullPath: '/api/public/users/$id'
+      preLoaderRoute: typeof ApiPublicUsersIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/conversations/$id/messages': {
       id: '/api/public/conversations/$id/messages'
       path: '/messages'
@@ -1071,6 +1091,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMeMatchesRoute: ApiPublicMeMatchesRoute,
   ApiPublicMeProfileRoute: ApiPublicMeProfileRoute,
   ApiPublicMeTradesRoute: ApiPublicMeTradesRoute,
+  ApiPublicUsersIdRoute: ApiPublicUsersIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

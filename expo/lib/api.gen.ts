@@ -240,6 +240,37 @@ export function getTradeDetails(input: GetTradeDetailsInput): Promise<GetTradeDe
   return api.get<GetTradeDetailsOutput>(`/api/public/conversations/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface GetUserProfileInput {
+  id: string;
+}
+export interface GetUserProfileOutput {
+  name: string;
+  avatarUrl: string | null;
+  bio: string | null;
+  memberSince: number | null;
+  tradesCompleted: number;
+  rating: number | null;
+  reviewCount: number;
+  items: {
+    id: string;
+    name: string;
+    imageUrl: string | null;
+    category: string | null;
+    condition: string | null;
+    priceMin: number | null;
+    priceMax: number | null;
+    wants: string[];
+    liked: boolean;
+    mine: boolean;
+    likeCount: number;
+  }[];
+}
+/** Another person's public profile, standing and the listings they have up for trade. */
+export function getUserProfile(input: GetUserProfileInput): Promise<GetUserProfileOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetUserProfileOutput>(`/api/public/users/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface HideItemInput {
   itemId: string;
 }
@@ -395,6 +426,7 @@ export function listMessages(input: ListMessagesInput): Promise<ListMessagesOutp
 export interface ListMyCompletedTradesOutput {
   trades: {
     id: string;
+    otherUserId: string;
     otherName: string;
     otherAvatarUrl: string | null;
     completedAt: string | null;

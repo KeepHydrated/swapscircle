@@ -108,13 +108,33 @@ function TradeRow({ trade, onOpen: open }: { trade: Trade; onOpen: (view: Panel[
   const date = day(trade.completedAt);
   const names = (items: Trade["myItems"]) => items.map((item) => item.name).join(", ");
   const swap = [names(trade.theirItems), names(trade.myItems)].filter(Boolean).join(" for ");
+  // A backend saved before profiles could be opened sends no ID; the name then just isn't tappable.
+  const userId = (trade as { otherUserId?: string }).otherUserId;
+  const who = (
+    <>
+      <Avatar name={trade.otherName} url={trade.otherAvatarUrl} size={40} />
+      <Text testID="trade-person" className="flex-1 text-[17px] font-semibold leading-[22px] text-foreground" numberOfLines={1}>
+        {trade.otherName}
+      </Text>
+    </>
+  );
   const thumbs = [...trade.theirItems, ...trade.myItems].slice(0, 4);
   return (
     <View testID="completed-trade" className="py-margin">
-      {/* Their picture on the left, the date on the right at its vertical middle. */}
+      {/* Their picture and name open their profile; the date sits on the right at the picture's vertical middle. */}
       <View className="flex-row items-center gap-item">
-        <Avatar name={trade.otherName} url={trade.otherAvatarUrl} size={40} />
-        <View className="flex-1" />
+        {userId ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${trade.otherName}'s profile`}
+            onPress={() => router.push({ pathname: "/user/[id]", params: { id: userId, name: trade.otherName } })}
+            className="min-h-[44px] flex-1 flex-row items-center gap-item active:opacity-60"
+          >
+            {who}
+          </Pressable>
+        ) : (
+          <View className="flex-1 flex-row items-center gap-item">{who}</View>
+        )}
         {date ? <Text testID="trade-date" className="text-[13px] leading-[18px] text-muted-foreground">{date}</Text> : null}
       </View>
       {/* The preview: the swapped items' photos and names on one line. */}

@@ -6,7 +6,7 @@ exp=int(time.time())+3600
 jwt=f'{b64({"alg":"HS256","typ":"JWT"})}.{b64({"sub":UID,"exp":exp,"role":"authenticated","aud":"authenticated"})}.x'
 sess={"access_token":jwt,"refresh_token":"r","token_type":"bearer","expires_in":3600,"expires_at":exp,"user":{"id":UID,"aud":"authenticated","role":"authenticated","email":"t@example.com","app_metadata":{},"user_metadata":{},"created_at":"2026-01-01T00:00:00Z"}}
 item=lambda i,n: {"id":f"7777777{i}-7777-4777-8777-777777777777","name":n,"imageUrl":None}
-trade=lambda i,who,mine,theirs: {"id":f"66666666-6666-4666-8666-66666666666{i}","otherName":who,"otherAvatarUrl":"https://picsum.photos/seed/av/100","completedAt":"2026-12-10T18:00:00.000Z","theirItems":[item(1,"Guitar")],"myItems":[item(2,"Old Lamp")],"myReview":mine,"theirReview":theirs}
+trade=lambda i,who,mine,theirs: {"id":f"66666666-6666-4666-8666-66666666666{i}","otherUserId":f"5555555{i}-5555-4555-8555-555555555555","otherName":who,"otherAvatarUrl":"https://picsum.photos/seed/av/100","completedAt":"2026-12-10T18:00:00.000Z","theirItems":[item(1,"Guitar")],"myItems":[item(2,"Old Lamp")],"myReview":mine,"theirReview":theirs}
 trades={"trades":[trade(1,"Itamar",{"rating":5,"comment":"Great trade"},{"rating":4,"comment":"Fast and friendly"}),trade(2,"umba",None,None)]}
 J=lambda r,d,s=200: r.fulfill(status=s,content_type="application/json",body=json.dumps(d))
 async def main():
@@ -23,6 +23,16 @@ async def main():
         await expect(pg.get_by_test_id("completed-trade").filter(visible=True)).to_have_count(2)
         await expect(txt("Trade with Itamar")).to_have_count(0); await expect(pg.get_by_test_id("trade-date").filter(visible=True).first).to_be_visible()
         await expect(txt("Dec 10, 2026")).to_have_count(2)
+        # the person's name sits beside their picture, and tapping it opens their profile
+        await expect(pg.get_by_test_id("trade-person").filter(visible=True)).to_have_text(["Itamar","umba"])
+        card={"id":"88888888-8888-4888-8888-888888888888","name":"Her Bike","imageUrl":None,"category":"Sports & Outdoors","condition":"Good","priceMin":None,"priceMax":None,"wants":[],"liked":False,"mine":False,"likeCount":3}
+        await pg.route("**/api/public/users/55555551-*",lambda r: J(r,{"name":"Itamar","avatarUrl":None,"bio":"Trades bikes","memberSince":2026,"tradesCompleted":1,"rating":4.5,"reviewCount":2,"items":[card]}))
+        await pg.get_by_role("button",name="Itamar's profile",exact=True).filter(visible=True).click()
+        await pg.wait_for_url("**/user/55555551-5555-4555-8555-555555555555*")
+        await expect(txt("Trades bikes")).to_be_visible(); await expect(txt("4.5 (2)")).to_be_visible(); await expect(txt("Since 2026 · 1 trade")).to_be_visible()
+        await expect(txt("Her Bike")).to_be_visible()
+        await pg.screenshot(path="/tmp/user-profile.png")
+        await pg.go_back(); await expect(pg.get_by_test_id("completed-trade").filter(visible=True)).to_have_count(2)
         # each row is a preview with Trades, Reviews and Go to chat on one line; details open in a sheet
         first=pg.get_by_test_id("completed-trade").filter(visible=True).first
         await expect(pg.get_by_test_id("trade-preview").filter(visible=True)).to_have_count(2)
@@ -55,5 +65,6 @@ async def main():
         await btn("Go to chat").click()
         await pg.wait_for_url("**/chat/66666666-6666-4666-8666-666666666661*")
         r=await ctx.request.get("http://localhost:8080/api/public/me/trades"); assert r.status==401, r.status
+        r=await ctx.request.get("http://localhost:8080/api/public/users/55555551-5555-4555-8555-555555555555"); assert r.status==401, r.status
         print("OK",errs); await b.close()
 asyncio.run(main())

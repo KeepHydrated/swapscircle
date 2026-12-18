@@ -69,6 +69,7 @@ export const Route = createFileRoute("/api/public/me/trades")({
               const profile = profileById.get(otherId);
               return {
                 id: row.id,
+                otherUserId: otherId,
                 otherName: profile?.username || profile?.name || "SwapsCircle member",
                 otherAvatarUrl: profile?.avatar_url ?? null,
                 completedAt: isoOrNull(row.completed_at ?? row.updated_at),
