@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
+import { SymbolView } from "expo-symbols";
 
 import { ItemCard, ItemCardSkeleton, type Listing } from "@/components/listings/ItemCard";
 import { Button } from "@/components/ui/Button";
@@ -8,6 +9,7 @@ import { listItemCategories, listItems } from "@/lib/api.gen";
 import { tick } from "@/lib/haptics";
 import { useColumns } from "@/lib/layout";
 import { isBackendAvailable } from "@/lib/lovable-api";
+import { symbolProps } from "@/lib/symbols";
 import { useTabScreenPadding } from "@/lib/tab-screen";
 import { space, useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -106,17 +108,28 @@ export default function BrowseScreen() {
   const filtered = search.trim().length > 0 || category !== null;
   const header = (
     <View>
-      <Input
-        value={search}
-        onChangeText={setSearch}
-        placeholder="Search listings"
-        accessibilityLabel="Search listings"
-        returnKeyType="search"
-        autoCapitalize="none"
-        autoCorrect={false}
-        clearButtonMode="while-editing"
-        className="mb-item"
-      />
+      <View className="mb-item justify-center">
+        <Input
+          value={search}
+          onChangeText={setSearch}
+          placeholder="Search listings"
+          accessibilityLabel="Search listings"
+          returnKeyType="search"
+          autoCapitalize="none"
+          autoCorrect={false}
+          className={search.length > 0 ? "pr-[44px]" : undefined}
+        />
+        {search.length > 0 ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Clear search"
+            onPress={() => setSearch("")}
+            className="absolute right-0 h-[44px] w-[44px] items-center justify-center active:opacity-60"
+          >
+            <SymbolView {...symbolProps("xmark")} size={18} tintColor={c.mutedForeground} />
+          </Pressable>
+        ) : null}
+      </View>
       {categories.length > 0 ? (
         <ScrollView
           horizontal
