@@ -4,20 +4,17 @@ import { Text, View } from "react-native";
 
 import { ZoomLink } from "@/components/ui/ZoomLink";
 import type { ListItemsOutput } from "@/lib/api.gen";
-import { valueRange } from "@/lib/listing";
 import { symbolProps } from "@/lib/symbols";
 import { hairline, radius, useAppColorScheme, useThemeColors } from "@/lib/theme";
 
 export type Listing = ListItemsOutput["items"][number];
 
-// One listing in the grid: its photo, its name and value.
+// One listing in the grid: its photo and its name.
 export function ItemCard({ item, width }: { item: Listing; width: number }) {
   const c = useThemeColors();
   const dark = useAppColorScheme() === "dark";
-  const value = valueRange(item.priceMin, item.priceMax);
-  const label = [item.name, value].filter(Boolean).join(", ");
   return (
-    <ZoomLink href={{ pathname: "/item/[id]", params: { id: item.id } }} style={{ width }} accessibilityLabel={label}>
+    <ZoomLink href={{ pathname: "/item/[id]", params: { id: item.id } }} style={{ width }} accessibilityLabel={item.name}>
       <View
         style={{
           width,
@@ -41,11 +38,6 @@ export function ItemCard({ item, width }: { item: Listing; width: number }) {
         <Text className="text-[15px] font-semibold leading-5 text-foreground" numberOfLines={2}>
           {item.name}
         </Text>
-        {value ? (
-          <Text className="text-[15px] leading-5 text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
-            {value}
-          </Text>
-        ) : null}
       </View>
     </ZoomLink>
   );
