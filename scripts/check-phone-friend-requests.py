@@ -53,7 +53,11 @@ async def main():
         await pg.get_by_role("button",name="Accept Aneesha D",exact=True).click()
         await expect(pg.get_by_test_id("friend-request")).to_have_count(0)
         assert state["calls"][-1]==("PATCH",{"accept":True}), state["calls"]
-        await pg.get_by_test_id("side-panel-scrim").click(position={"x":10,"y":400}); await expect(link).to_have_count(0)
+        await pg.get_by_test_id("side-panel-scrim").click(position={"x":10,"y":400})
+        # the link stays at zero and still opens the (empty) list
+        zero=pg.get_by_role("button",name="0 friend requests",exact=True).filter(visible=True)
+        await expect(zero).to_be_visible(); await pg.screenshot(path="/tmp/friend-requests-zero.png",clip={"x":0,"y":0,"width":390,"height":200})
+        await zero.click(); await expect(pg.get_by_text("No friend requests",exact=True)).to_be_visible()
         # the real routes refuse a caller who isn't signed in
         for m,u in [("post",f"users/{OTHER}/friendship"),("patch",f"users/{OTHER}/friendship"),("delete",f"users/{OTHER}/friendship"),("get","me/friend-requests")]:
             r=await getattr(ctx.request,m)(f"http://localhost:8080/api/public/{u}"); assert r.status==401,(m,u,r.status)

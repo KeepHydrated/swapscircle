@@ -29,7 +29,8 @@ export default function ProfileScreen() {
   const profile = session && state.status === "ready" ? state.data : null;
   // A backend saved before friend counts existed sends none; the line stays off until it does.
   const friendCount = (profile as { friendCount?: number } | null)?.friendCount;
-  const requestCount = (profile as { friendRequestCount?: number } | null)?.friendRequestCount ?? 0;
+  // Shown even at zero, so people know where requests arrive; off only for an older saved backend that sends no count.
+  const requestCount = (profile as { friendRequestCount?: number } | null)?.friendRequestCount;
   const hasItems = Boolean(profile && profile.items.length > 0);
 
   const gear = (
@@ -80,7 +81,7 @@ export default function ProfileScreen() {
                     </Text>
                   </Pressable>
                 )}
-                {requestCount > 0 ? (
+                {requestCount === undefined ? null : (
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={`${requestCount} friend ${requestCount === 1 ? "request" : "requests"}`}
@@ -88,10 +89,10 @@ export default function ProfileScreen() {
                     className="min-h-[44px] justify-center active:opacity-60"
                   >
                     <Text className="text-[15px] font-semibold leading-5 text-primary">
-                      {requestCount} {requestCount === 1 ? "request" : "requests"}
+                      {requestCount} friend {requestCount === 1 ? "request" : "requests"}
                     </Text>
                   </Pressable>
-                ) : null}
+                )}
               </View>
             </View>
             {gear}
