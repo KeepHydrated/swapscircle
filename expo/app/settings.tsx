@@ -4,7 +4,9 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { LogInNotice } from "@/components/app/Notice";
+import { SegmentedControl } from "@/components/native/SegmentedControl";
 import { Button } from "@/components/ui/Button";
+import { setAppearance, useAppearance, type Appearance } from "@/lib/appearance";
 import { forgetLikes } from "@/lib/liked-store";
 import { screenHeader } from "@/lib/screen-header";
 import { signOut, useSession } from "@/lib/supabase-auth";
@@ -21,6 +23,7 @@ export default function SettingsScreen() {
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
   const { session, loading } = useSession();
+  const appearance = useAppearance();
 
   const logOut = () => {
     forgetLikes();
@@ -51,6 +54,18 @@ export default function SettingsScreen() {
               <SymbolView {...symbolProps("chevron.right")} size={20} tintColor={c.mutedForeground} />
             </Pressable>
           ))}
+          <View testID="appearance" className="gap-stack border-b border-border py-[14px]">
+            <Text className="text-[17px] leading-[22px] text-foreground">Appearance</Text>
+            <SegmentedControl<Appearance>
+              options={[
+                { label: "Phone setting", value: "system" },
+                { label: "Light", value: "light" },
+                { label: "Dark", value: "dark" },
+              ]}
+              value={appearance}
+              onChange={setAppearance}
+            />
+          </View>
           <Pressable accessibilityRole="button" onPress={() => router.push("/privacy")} className={row}>
             <Text className="flex-1 text-[17px] leading-[22px] text-foreground">Privacy policy</Text>
             <SymbolView {...symbolProps("chevron.right")} size={20} tintColor={c.mutedForeground} />
