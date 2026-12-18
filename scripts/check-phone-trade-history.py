@@ -30,6 +30,7 @@ async def main():
         btn=lambda n: first.get_by_role("button",name=n,exact=True)
         ys={round((await btn(n).bounding_box())["y"]) for n in ["Trades","Reviews","Go to chat"]}
         assert len(ys)==1, ys
+        await expect(pg.get_by_test_id("chat-arrow").filter(visible=True)).to_have_count(2)
         await pg.screenshot(path="/tmp/trade-history.png")
         await btn("Trades").click()
         sheet=pg.get_by_test_id("trade-sheet-items").filter(visible=True)

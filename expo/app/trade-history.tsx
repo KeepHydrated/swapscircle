@@ -1,5 +1,6 @@
 import { Image } from "expo-image";
 import { router, Stack } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { useCallback, useEffect } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -11,6 +12,7 @@ import { Button } from "@/components/ui/Button";
 import { listMyCompletedTrades } from "@/lib/api.gen";
 import { screenHeader } from "@/lib/screen-header";
 import { useSession } from "@/lib/supabase-auth";
+import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 import { rememberTrades } from "@/lib/trade-history-store";
 import { useLoaded } from "@/lib/use-loaded";
@@ -116,16 +118,24 @@ function TradeRow({ trade }: { trade: Trade }) {
         <Action label="Trades" onPress={() => open("trades")} />
         <Action label="Reviews" onPress={() => open("reviews")} />
         <View className="flex-1" />
-        <Action label="Go to chat" onPress={() => router.push({ pathname: "/chat/[id]", params: { id: trade.id, name: trade.otherName } })} />
+        <Action arrow label="Go to chat" onPress={() => router.push({ pathname: "/chat/[id]", params: { id: trade.id, name: trade.otherName } })} />
       </View>
     </View>
   );
 }
 
-function Action({ label, onPress }: { label: string; onPress: () => void }) {
+// `arrow` marks the one action that leaves this page.
+function Action({ label, onPress, arrow }: { label: string; onPress: () => void; arrow?: boolean }) {
+  const c = useThemeColors();
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} className="min-h-[44px] min-w-[44px] justify-center active:opacity-60">
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      className="min-h-[44px] min-w-[44px] flex-row items-center gap-[4px] active:opacity-60"
+    >
       <Text className="text-[15px] font-semibold leading-5 text-primary">{label}</Text>
+      {arrow ? <SymbolView testID="chat-arrow" {...symbolProps("chevron.right")} size={14} tintColor={c.primary} /> : null}
     </Pressable>
   );
 }
