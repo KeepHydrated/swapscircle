@@ -1,21 +1,35 @@
 import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
-import { Text, View } from "react-native";
+import { router } from "expo-router";
+import { Pressable, Text, View } from "react-native";
 
 import { ZoomLink } from "@/components/ui/ZoomLink";
-import type { ListItemsOutput } from "@/lib/api.gen";
-import { useLiked } from "@/lib/liked-store";
+import { setItemLiked, type ListItemsOutput } from "@/lib/api.gen";
+import { noteLiked, useLiked } from "@/lib/liked-store";
+import { useSession } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
 import { hairline, radius, useAppColorScheme, useThemeColors } from "@/lib/theme";
 
 export type Listing = ListItemsOutput["items"][number];
 
-// One listing in the grid: its photo and its name, with a filled heart once the person liked it.
+// One listing in the grid: its photo and its name, with a heart that is always there and fills in once liked.
 export function ItemCard({ item, width }: { item: Listing; width: number }) {
   const c = useThemeColors();
   const dark = useAppColorScheme() === "dark";
   const liked = useLiked(item.id, item.liked);
+  const { session } = useSession();
+  const toggleLike = () => {
+    if (!session) {
+      router.push("/login");
+      return;
+    }
+    const next = !liked;
+    // The heart answers at once; a failed save puts it back.
+    noteLiked(item.id, next);
+    setItemLiked({ id: item.id, liked: next }).catch(() => noteLiked(item.id, !next));
+  };
   return (
+    <View style={{ width }}>
     <ZoomLink
       href={{ pathname: "/item/[id]", params: { id: item.id } }}
       style={{ width }}
@@ -39,14 +53,6 @@ export function ItemCard({ item, width }: { item: Listing; width: number }) {
             <SymbolView {...symbolProps("photo")} size={28} tintColor={c.mutedForeground} />
           </View>
         )}
-        {liked ? (
-          <View
-            testID="liked-heart"
-            className="absolute right-[8px] top-[8px] h-[32px] w-[32px] items-center justify-center rounded-full bg-card"
-          >
-            <SymbolView {...symbolProps("heart.fill")} size={18} tintColor={c.destructive} />
-          </View>
-        ) : null}
       </View>
       <View className="gap-inline pt-stack">
         <Text className="text-[15px] font-semibold leading-5 text-foreground" numberOfLines={2}>
@@ -54,6 +60,24 @@ export function ItemCard({ item, width }: { item: Listing; width: number }) {
         </Text>
       </View>
     </ZoomLink>
+      {/* Beside the link, not inside it, so a tap on the heart never opens the listing. */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={liked ? `Unlike ${item.name}` : `Like ${item.name}`}
+        accessibilityState={{ selected: liked }}
+        testID={liked ? "liked-heart" : "like-heart"}
+        onPress={toggleLike}
+        className="absolute right-[2px] top-[2px] h-[44px] w-[44px] items-center justify-center active:opacity-70"
+      >
+        <View className="h-[32px] w-[32px] items-center justify-center rounded-full bg-card">
+          <SymbolView
+            {...symbolProps(liked ? "heart.fill" : "heart")}
+            size={18}
+            tintColor={liked ? c.destructive : c.foreground}
+          />
+        </View>
+      </Pressable>
+    </View>
   );
 }
 
