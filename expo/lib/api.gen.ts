@@ -139,6 +139,7 @@ export interface ListMessagesOutput {
   messages: {
     id: string;
     text: string;
+    imageUrls: string[];
     mine: boolean;
     sentAt: string | null;
   }[];
@@ -151,15 +152,20 @@ export function listMessages(input: ListMessagesInput): Promise<ListMessagesOutp
 
 export interface SendMessageInput {
   id: string;
-  text: string;
+  text?: string;
+  /**
+   * @maxItems 3
+   */
+  photos?: string[];
 }
 export interface SendMessageOutput {
   id: string;
   text: string;
+  imageUrls: string[];
   mine: boolean;
   sentAt: string | null;
 }
-/** Sends a message in one of the signed-in person's trade chats. */
+/** Sends a message, with text, photos or both, in one of the signed-in person's trade chats. */
 export function sendMessage(input: SendMessageInput): Promise<SendMessageOutput> {
   const { id, ...rest } = input;
   return api.post<SendMessageOutput>(`/api/public/conversations/${encodeURIComponent(String(id))}/messages`, rest);

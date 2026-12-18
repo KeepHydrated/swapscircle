@@ -29,7 +29,15 @@
       "expo-web-browser",
       "expo-image",
       "expo-font",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "SwapsCircle opens your photo library so you can send a photo of an item in a trade chat.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
     ],
     "android": {
       "package": "app.p197cafe874c14d96adfbf6a92436ceae"
