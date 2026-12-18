@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { friendIds } from "@/lib/api-schemas/profile";
+import { canRequestFriend, friendIds, friendshipFrom } from "@/lib/api-schemas/profile";
 
 describe("who counts as a friend", () => {
   it("counts the other person whichever of the two sent the request, each once", () => {
@@ -13,5 +13,31 @@ describe("who counts as a friend", () => {
   });
   it("ignores a request with nobody on the other side", () => {
     expect(friendIds([{ requester_id: "me", recipient_id: null }], "me")).toEqual([]);
+  });
+});
+
+describe("where two people stand", () => {
+  const row = (requester_id: string, recipient_id: string, status: string) => ({ requester_id, recipient_id, status });
+  it("is friends once a request between them was accepted, whoever sent it", () => {
+    expect(friendshipFrom([row("ann", "me", "accepted")], "me")).toBe("friends");
+  });
+  it("tells a request I sent from one sent to me", () => {
+    expect(friendshipFrom([row("me", "ann", "pending")], "me")).toBe("requested");
+    expect(friendshipFrom([row("ann", "me", "pending")], "me")).toBe("incoming");
+  });
+  it("treats a declined request as no tie, so either may ask again", () => {
+    expect(friendshipFrom([row("me", "ann", "rejected")], "me")).toBe("none");
+    expect(friendshipFrom([], "me")).toBe("none");
+  });
+});
+
+describe("who may send a friend request", () => {
+  it("allows it only when there is no tie yet", () => {
+    expect(canRequestFriend("me", "ann", "none", false)).toBe(true);
+    for (const tie of ["requested", "incoming", "friends"] as const) expect(canRequestFriend("me", "ann", tie, false)).toBe(false);
+  });
+  it("never to yourself and never across a block", () => {
+    expect(canRequestFriend("me", "me", "none", false)).toBe(false);
+    expect(canRequestFriend("me", "ann", "none", true)).toBe(false);
   });
 });

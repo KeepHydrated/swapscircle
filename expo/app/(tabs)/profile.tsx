@@ -5,6 +5,7 @@ import { SymbolView } from "expo-symbols";
 import { FlatList, Pressable, Text, View, type FlatListInstance } from "react-native";
 
 import { Avatar } from "@/components/app/Avatar";
+import { FriendRequestsPanel } from "@/components/app/FriendRequestsPanel";
 import { FriendsPanel } from "@/components/app/FriendsPanel";
 import { LogInNotice, Notice } from "@/components/app/Notice";
 import { ItemCard } from "@/components/listings/ItemCard";
@@ -23,10 +24,12 @@ export default function ProfileScreen() {
   const { columns, width } = useColumns(150, space.item, space.inset);
   const { session, loading } = useSession();
   const [friendsOpen, setFriendsOpen] = useState(false);
+  const [requestsOpen, setRequestsOpen] = useState(false);
   const { state, reload } = useLoaded(getMyProfile, Boolean(session));
   const profile = session && state.status === "ready" ? state.data : null;
   // A backend saved before friend counts existed sends none; the line stays off until it does.
   const friendCount = (profile as { friendCount?: number } | null)?.friendCount;
+  const requestCount = (profile as { friendRequestCount?: number } | null)?.friendRequestCount ?? 0;
   const hasItems = Boolean(profile && profile.items.length > 0);
 
   const gear = (
@@ -64,18 +67,32 @@ export default function ProfileScreen() {
                   .filter(Boolean)
                   .join(" · ")}
               </Text>
-              {friendCount === undefined ? null : (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`${friendCount} ${friendCount === 1 ? "friend" : "friends"}`}
-                  onPress={() => setFriendsOpen(true)}
-                  className="min-h-[44px] justify-center self-start active:opacity-60"
-                >
-                  <Text className="text-[15px] font-semibold leading-5 text-primary">
-                    {friendCount} {friendCount === 1 ? "friend" : "friends"}
-                  </Text>
-                </Pressable>
-              )}
+              <View className="flex-row flex-wrap gap-x-item">
+                {friendCount === undefined ? null : (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`${friendCount} ${friendCount === 1 ? "friend" : "friends"}`}
+                    onPress={() => setFriendsOpen(true)}
+                    className="min-h-[44px] justify-center active:opacity-60"
+                  >
+                    <Text className="text-[15px] font-semibold leading-5 text-primary">
+                      {friendCount} {friendCount === 1 ? "friend" : "friends"}
+                    </Text>
+                  </Pressable>
+                )}
+                {requestCount > 0 ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`${requestCount} friend ${requestCount === 1 ? "request" : "requests"}`}
+                    onPress={() => setRequestsOpen(true)}
+                    className="min-h-[44px] justify-center active:opacity-60"
+                  >
+                    <Text className="text-[15px] font-semibold leading-5 text-primary">
+                      {requestCount} {requestCount === 1 ? "request" : "requests"}
+                    </Text>
+                  </Pressable>
+                ) : null}
+              </View>
             </View>
             {gear}
           </View>
@@ -125,6 +142,7 @@ export default function ProfileScreen() {
   return (
     <>
     <FriendsPanel open={friendsOpen} onClose={() => setFriendsOpen(false)} />
+    <FriendRequestsPanel open={requestsOpen} onClose={() => setRequestsOpen(false)} onAnswered={() => void reload()} />
     <FlatList
       ref={list}
       key={columns}

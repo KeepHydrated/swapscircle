@@ -35,6 +35,19 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface AnswerFriendRequestInput {
+  id: string;
+  accept: boolean;
+}
+export interface AnswerFriendRequestOutput {
+  friendship: "none" | "requested" | "incoming" | "friends" | "__unknown__";
+}
+/** Accepts or declines the friend request someone sent the signed-in person. */
+export function answerFriendRequest(input: AnswerFriendRequestInput): Promise<AnswerFriendRequestOutput> {
+  const { id, ...rest } = input;
+  return api.patch<AnswerFriendRequestOutput>(`/api/public/users/${encodeURIComponent(String(id))}/friendship`, rest).then((data) => _knownEnums(data, {"props":{"friendship":{"enum":["none","requested","incoming","friends"]}}}) as AnswerFriendRequestOutput);
+}
+
 export interface CreateMyItemInput {
   name: string;
   description: string;
@@ -208,6 +221,7 @@ export interface GetMyProfileOutput {
   rating: number | null;
   reviewCount: number;
   friendCount: number;
+  friendRequestCount: number;
   items: {
     id: string;
     name: string;
@@ -265,6 +279,7 @@ export interface GetUserProfileOutput {
   rating: number | null;
   reviewCount: number;
   friendCount: number;
+  friendship: ("none" | "requested" | "incoming" | "friends" | "__unknown__") | null;
   items: {
     id: string;
     name: string;
@@ -282,7 +297,7 @@ export interface GetUserProfileOutput {
 /** Another person's public profile, standing and the listings they have up for trade. */
 export function getUserProfile(input: GetUserProfileInput): Promise<GetUserProfileOutput> {
   const { id, ...rest } = input;
-  return api.get<GetUserProfileOutput>(`/api/public/users/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+  return api.get<GetUserProfileOutput>(`/api/public/users/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"friendship":{"anyOf":{"string":{"enum":["none","requested","incoming","friends"]}}}}}) as GetUserProfileOutput);
 }
 
 export interface HideItemInput {
@@ -469,6 +484,18 @@ export function listMyCompletedTrades(): Promise<ListMyCompletedTradesOutput> {
   return api.get<ListMyCompletedTradesOutput>(`/api/public/me/trades`);
 }
 
+export interface ListMyFriendRequestsOutput {
+  requests: {
+    userId: string;
+    name: string;
+    avatarUrl: string | null;
+  }[];
+}
+/** The people whose friend requests wait for the signed-in person's answer. */
+export function listMyFriendRequests(): Promise<ListMyFriendRequestsOutput> {
+  return api.get<ListMyFriendRequestsOutput>(`/api/public/me/friend-requests`);
+}
+
 export interface ListMyFriendsOutput {
   friends: {
     userId: string;
@@ -537,6 +564,18 @@ export function listUserFriends(input: ListUserFriendsInput): Promise<ListUserFr
   return api.get<ListUserFriendsOutput>(`/api/public/users/${encodeURIComponent(String(id))}/friends` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface RemoveFriendshipInput {
+  id: string;
+}
+export interface RemoveFriendshipOutput {
+  friendship: "none" | "requested" | "incoming" | "friends" | "__unknown__";
+}
+/** Takes back a friend request the signed-in person sent, or ends a friendship. */
+export function removeFriendship(input: RemoveFriendshipInput): Promise<RemoveFriendshipOutput> {
+  const { id, ...rest } = input;
+  return api.delete<RemoveFriendshipOutput>(`/api/public/users/${encodeURIComponent(String(id))}/friendship` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"friendship":{"enum":["none","requested","incoming","friends"]}}}) as RemoveFriendshipOutput);
+}
+
 export interface ReportItemInput {
   id: string;
   reason: "inappropriate_content" | "spam" | "harassment" | "fraud" | "fake_profile" | "other";
@@ -549,6 +588,18 @@ export interface ReportItemOutput {
 export function reportItem(input: ReportItemInput): Promise<ReportItemOutput> {
   const { id, ...rest } = input;
   return api.post<ReportItemOutput>(`/api/public/items/${encodeURIComponent(String(id))}/report`, rest);
+}
+
+export interface RequestFriendInput {
+  id: string;
+}
+export interface RequestFriendOutput {
+  friendship: "none" | "requested" | "incoming" | "friends" | "__unknown__";
+}
+/** Sends someone a friend request from the signed-in person. */
+export function requestFriend(input: RequestFriendInput): Promise<RequestFriendOutput> {
+  const { id, ...rest } = input;
+  return api.post<RequestFriendOutput>(`/api/public/users/${encodeURIComponent(String(id))}/friendship`, rest).then((data) => _knownEnums(data, {"props":{"friendship":{"enum":["none","requested","incoming","friends"]}}}) as RequestFriendOutput);
 }
 
 export interface SendMessageInput {

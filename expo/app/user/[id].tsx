@@ -5,11 +5,12 @@ import { FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Avatar } from "@/components/app/Avatar";
+import { FriendActions } from "@/components/app/FriendActions";
 import { FriendsPanel } from "@/components/app/FriendsPanel";
 import { LogInNotice, Notice } from "@/components/app/Notice";
 import { ItemCard } from "@/components/listings/ItemCard";
 import { Button } from "@/components/ui/Button";
-import { getUserProfile } from "@/lib/api.gen";
+import { getUserProfile, type GetUserProfileOutput } from "@/lib/api.gen";
 import { useColumns } from "@/lib/layout";
 import { screenHeader } from "@/lib/screen-header";
 import { useSession } from "@/lib/supabase-auth";
@@ -30,6 +31,8 @@ export default function UserProfileScreen() {
   const profile = session && state.status === "ready" ? state.data : null;
   // A backend saved before friends were shown sends no count; the line then just isn't drawn.
   const friendCount = (profile as { friendCount?: number } | null)?.friendCount;
+  // Missing from an older saved backend, and null on your own profile or across a block: no friend action then.
+  const friendship = (profile as { friendship?: GetUserProfileOutput["friendship"] } | null)?.friendship;
 
   const header = profile ? (
     <View className="pb-margin">
@@ -65,6 +68,7 @@ export default function UserProfileScreen() {
         </View>
       </View>
       {profile.bio ? <Text className="pt-item text-[15px] leading-5 text-foreground">{profile.bio}</Text> : null}
+      {friendship ? <FriendActions userId={id} friendship={friendship} onChanged={() => void reload()} /> : null}
     </View>
   ) : undefined;
 

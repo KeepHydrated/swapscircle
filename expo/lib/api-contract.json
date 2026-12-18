@@ -3,6 +3,51 @@
   "unknownEnumValue": "__unknown__",
   "operations": [
     {
+      "name": "answerFriendRequest",
+      "method": "PATCH",
+      "path": "/api/public/users/$id/friendship",
+      "file": "src/routes/api/public/users.$id.friendship.ts",
+      "summary": "Accepts or declines the friend request someone sent the signed-in person.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "accept": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "accept"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "friendship": {
+            "type": "string",
+            "enum": [
+              "none",
+              "requested",
+              "incoming",
+              "friends"
+            ]
+          }
+        },
+        "required": [
+          "friendship"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "createMyItem",
       "method": "POST",
       "path": "/api/public/me/items",
@@ -830,6 +875,9 @@
           "friendCount": {
             "type": "number"
           },
+          "friendRequestCount": {
+            "type": "number"
+          },
           "items": {
             "type": "array",
             "items": {
@@ -937,6 +985,7 @@
           "rating",
           "reviewCount",
           "friendCount",
+          "friendRequestCount",
           "items"
         ],
         "additionalProperties": false
@@ -1161,6 +1210,22 @@
           "friendCount": {
             "type": "number"
           },
+          "friendship": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "requested",
+                  "incoming",
+                  "friends"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "items": {
             "type": "array",
             "items": {
@@ -1266,6 +1331,7 @@
           "rating",
           "reviewCount",
           "friendCount",
+          "friendship",
           "items"
         ],
         "additionalProperties": false
@@ -2190,6 +2256,57 @@
       }
     },
     {
+      "name": "listMyFriendRequests",
+      "method": "GET",
+      "path": "/api/public/me/friend-requests",
+      "file": "src/routes/api/public/me.friend-requests.ts",
+      "summary": "The people whose friend requests wait for the signed-in person's answer.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "requests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "avatarUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "userId",
+                "name",
+                "avatarUrl"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "requests"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listMyFriends",
       "method": "GET",
       "path": "/api/public/me/friends",
@@ -2508,6 +2625,47 @@
       }
     },
     {
+      "name": "removeFriendship",
+      "method": "DELETE",
+      "path": "/api/public/users/$id/friendship",
+      "file": "src/routes/api/public/users.$id.friendship.ts",
+      "summary": "Takes back a friend request the signed-in person sent, or ends a friendship.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "friendship": {
+            "type": "string",
+            "enum": [
+              "none",
+              "requested",
+              "incoming",
+              "friends"
+            ]
+          }
+        },
+        "required": [
+          "friendship"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "reportItem",
       "method": "POST",
       "path": "/api/public/items/$id/report",
@@ -2556,6 +2714,47 @@
         },
         "required": [
           "reported"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "requestFriend",
+      "method": "POST",
+      "path": "/api/public/users/$id/friendship",
+      "file": "src/routes/api/public/users.$id.friendship.ts",
+      "summary": "Sends someone a friend request from the signed-in person.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "friendship": {
+            "type": "string",
+            "enum": [
+              "none",
+              "requested",
+              "incoming",
+              "friends"
+            ]
+          }
+        },
+        "required": [
+          "friendship"
         ],
         "additionalProperties": false
       }
@@ -3183,11 +3382,12 @@
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/item.ts": "sha256:e5bee998acfaa6f73e8cc6b7d525b510eb2607cf47f576ab1a925122e00cab93",
     "src/lib/api-schemas/match.ts": "sha256:580b75a7d5977dfe54fb1cbfc3e383cab07426df9141f2b9209b008a7ea4e89b",
-    "src/lib/api-schemas/profile.ts": "sha256:45783f54c9892aff71890f6a447859be6faa5d07703e8b39c329fe6062c1f8d1",
+    "src/lib/api-schemas/profile.ts": "sha256:bba94f5d300dcf68ff1d927b95d2253d40d366863aad0f8a9f4065c838ed9f48",
     "src/lib/api-schemas/report.ts": "sha256:be7abafb4210019aec05d748cfd7a3187c54a5c13c2a33fb09222445afbee869",
     "src/lib/api-schemas/settings.ts": "sha256:3d9aa9806d9ba29059eae8c8ea69566afd06be2facded601d214b9d6636f5197",
     "src/lib/api-schemas/trade.ts": "sha256:1e9bdfcd0bee250ddc8b190fe6e326b258d3a6e20a0a4732b03c9c21b4cfa4da",
     "src/lib/friends.server.ts": "sha256:b680c788c274605edb6c24bdf9519ad7f5ceb5a55f4723fa6413dfb7b7f650df",
+    "src/lib/friendship.server.ts": "sha256:97a2f34af027944c19c1ef38b4dcafd978287643634aee4a9a99528b764f9fc5",
     "src/lib/liked-items.server.ts": "sha256:ae78e5593812bf6694f365a91c1cc4894a2f73f0426b3d1cd792c0207da16379",
     "src/lib/own-matchable-items.server.ts": "sha256:8f0ffc796204e9b5c1a8f6b6c0d0f10a38f41d6f9f4c1d5ea97e422f32289e4b",
     "src/lib/profile-standing.server.ts": "sha256:f325ebd44d04e93f4d5b8bb14bf3c9e8956331dc874700a6f7422b0ded682eac",
@@ -3206,6 +3406,7 @@
     "src/routes/api/public/me.blocked.$userId.ts": "sha256:5f22bde0fc1ce76c4d8e745c5a1b9d08ec693b450d4df9b1127c80e8b6ab4ea3",
     "src/routes/api/public/me.blocked.ts": "sha256:74b51acdefd3957abe76d6c882702a8d7b5a4267d03020d44142478dc0f502cc",
     "src/routes/api/public/me.conversations.ts": "sha256:e8180c0aa651ff02b55d04d97a10ca9c49f6d3c09202e3fc23e59530303dc13f",
+    "src/routes/api/public/me.friend-requests.ts": "sha256:63de9370e02157d5ff125994d08df774d8802e52d5ffdb685af4ef8c2044a971",
     "src/routes/api/public/me.friends.ts": "sha256:fe8346de0b5cdbd15ab8302acb0802b99a8f71d7250f5db75a531d5a7980f89b",
     "src/routes/api/public/me.hidden-items.$id.ts": "sha256:0aa9d82145682b5faa0db5db64921a6ad0ba43b8a80781620b0fe383a16eab95",
     "src/routes/api/public/me.hidden-items.ts": "sha256:212d5a1120912bd5bebcc0d626abeb1a31dd863fbbbd02c859c59b98ad3c0baf",
@@ -3214,10 +3415,11 @@
     "src/routes/api/public/me.items.ts": "sha256:db16f89df57ec3074d84622e067e09fcaa130b2c4ce06e7c0c6b146231f54b64",
     "src/routes/api/public/me.likes.ts": "sha256:144b3466a92bbce3390af035e0787ef2da93ca5f0286ba65f1f2361201219737",
     "src/routes/api/public/me.matches.ts": "sha256:a8a41a4a2eb7a3b1452f753d1373d9d971466df8884f1e863f5007347b50570f",
-    "src/routes/api/public/me.profile.ts": "sha256:ae2007f5983152a46620e0266309560a08aa1d3dc8abc2280521cfc81da781e4",
+    "src/routes/api/public/me.profile.ts": "sha256:cc1f39eb41b086be3000b29f5585fceba4b1bf6e83393b0fa0acd1c3c1e43940",
     "src/routes/api/public/me.trades.ts": "sha256:4572af42be923f005ddbc56aa44a1600e77e027c751cc781fbc2bd5aa6b99d3d",
     "src/routes/api/public/users.$id.friends.ts": "sha256:41c17403beeffbe2253bb395fc6d4dc5c60d70d1b1e437b647d8ad559d7e8fe1",
-    "src/routes/api/public/users.$id.ts": "sha256:829c49b55a56992734ddb79c316cdecc1d86101b2f545648a38904ff08b6d29a",
+    "src/routes/api/public/users.$id.friendship.ts": "sha256:7b9347f0f71696655c328cd2e97f57a431f5cb36a11985dbe981c782dd7cb05c",
+    "src/routes/api/public/users.$id.ts": "sha256:6a57e1f2322e5d05fdfdf7e5abac1591d6dfd17d7d456818eecae54fcde1cd2e",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }
 }

@@ -42,3 +42,24 @@ export function friendIds(
   const ids = rows.map((row) => (row.requester_id === userId ? row.recipient_id : row.requester_id));
   return [...new Set(ids.filter((id): id is string => Boolean(id) && id !== userId))];
 }
+
+// Where the signed-in person stands with someone else: no tie, a request they sent that waits for an answer,
+// a request that person sent them, or friends.
+export const Friendship = z.enum(["none", "requested", "incoming", "friends"]);
+export type Friendship = z.infer<typeof Friendship>;
+
+type FriendRequestRow = { requester_id: string | null; recipient_id: string | null; status: string | null };
+
+// The friendship the rows between two people amount to. A declined request counts as no tie, so either may ask again.
+export function friendshipFrom(rows: readonly FriendRequestRow[], me: string): Friendship {
+  if (rows.some((row) => row.status === "accepted")) return "friends";
+  const waiting = rows.filter((row) => row.status === "pending");
+  if (waiting.some((row) => row.recipient_id === me)) return "incoming";
+  if (waiting.some((row) => row.requester_id === me)) return "requested";
+  return "none";
+}
+
+// Whether a friend request may be sent: never to yourself, never across a block, and only when there is no tie yet.
+export function canRequestFriend(me: string, other: string, friendship: Friendship, blocked: boolean): boolean {
+  return me !== other && !blocked && friendship === "none";
+}
