@@ -37,9 +37,9 @@ export function Review({ label, review }: { label: string; review: Trade["myRevi
   // A missing review says so, like the website, so nobody wonders whether it failed to load.
   if (!review) {
     return (
-      <View className="gap-stack">
-        <Text className="text-[13px] leading-[18px] text-muted-foreground">{label}</Text>
-        <Text testID="no-review" className="text-[15px] italic leading-5 text-muted-foreground">
+      <View className="gap-item">
+        <Text className="text-[13px] font-semibold uppercase leading-[18px] tracking-wide text-muted-foreground">{label}</Text>
+        <Text testID="no-review" className="text-[17px] italic leading-[22px] text-muted-foreground">
           No review yet
         </Text>
       </View>
@@ -47,14 +47,14 @@ export function Review({ label, review }: { label: string; review: Trade["myRevi
   }
   const stars = Math.max(0, Math.min(5, Math.round(review.rating)));
   return (
-    <View className="gap-stack">
-      <Text className="text-[13px] leading-[18px] text-muted-foreground">{label}</Text>
+    <View className="gap-item">
+      <Text className="text-[13px] font-semibold uppercase leading-[18px] tracking-wide text-muted-foreground">{label}</Text>
       <View accessibilityLabel={`${stars} out of 5 stars`} className="flex-row gap-[2px]">
         {Array.from({ length: 5 }, (_, i) => (
-          <SymbolView key={i} {...symbolProps("star.fill")} size={15} tintColor={i < stars ? c.primary : c.border} />
+          <SymbolView key={i} {...symbolProps("star.fill")} size={18} tintColor={i < stars ? c.primary : c.border} />
         ))}
       </View>
-      {review.comment ? <Text className="text-[15px] leading-5 text-foreground">{review.comment}</Text> : null}
+      {review.comment ? <Text className="text-[17px] leading-[22px] text-foreground">{review.comment}</Text> : null}
     </View>
   );
 }
