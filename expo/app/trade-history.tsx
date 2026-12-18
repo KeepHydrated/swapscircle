@@ -140,16 +140,16 @@ function TradeRow({ trade, onOpen: open }: { trade: Trade; onOpen: (view: Panel[
         )}
         {date ? <Text testID="trade-date" className="text-[13px] leading-[18px] text-muted-foreground">{date}</Text> : null}
       </View>
-      {/* One row: a photo of your side and one of theirs, each with how many items that side traded at its bottom right,
-          then the actions. It wraps instead of squeezing when the phone is narrow or the text is large. */}
-      <View testID="trade-row" className="flex-row flex-wrap items-center gap-x-stack pt-item">
-        <View testID="trade-preview" accessibilityLabel={swap} className="flex-row items-center gap-[12px] pr-[6px]">
+      {/* A photo of your side and one of theirs, each with how many items that side traded at its bottom right;
+          the actions get a row of their own underneath. */}
+      <View className="pt-item">
+        <View testID="trade-preview" accessibilityLabel={swap} className="flex-row items-center gap-margin pb-[6px]">
           {sides.map((side) => (
-            <View key={side.key} testID={`trade-side-${side.key}`} accessibilityLabel={`${side.label}: ${side.items.length}`} style={{ width: 44, height: 44 }}>
+            <View key={side.key} testID={`trade-side-${side.key}`} accessibilityLabel={`${side.label}: ${side.items.length}`} style={{ width: 56, height: 56 }}>
               <Image
                 source={side.items[0]?.imageUrl ? { uri: side.items[0].imageUrl } : undefined}
                 contentFit="cover"
-                style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: c.muted }}
+                style={{ width: 56, height: 56, borderRadius: 12, backgroundColor: c.muted }}
               />
               <View
                 className="absolute -bottom-[6px] -right-[6px] min-w-[22px] items-center justify-center rounded-full bg-primary px-[5px]"
@@ -162,10 +162,12 @@ function TradeRow({ trade, onOpen: open }: { trade: Trade; onOpen: (view: Panel[
             </View>
           ))}
         </View>
+        <View testID="trade-row" className="flex-row flex-wrap items-center gap-x-margin">
         <Action label="Trades" onPress={() => open("trades")} />
         <Action label="Reviews" onPress={() => open("reviews")} />
         <View className="ml-auto">
           <Action arrow label="Go to chat" onPress={() => router.push({ pathname: "/chat/[id]", params: { id: trade.id, name: trade.otherName } })} />
+        </View>
         </View>
       </View>
     </View>
@@ -182,7 +184,7 @@ function Action({ label, onPress, arrow }: { label: string; onPress: () => void;
       onPress={onPress}
       className="min-h-[44px] min-w-[44px] flex-row items-center gap-[4px] active:opacity-60"
     >
-      <Text className="text-[14px] font-semibold leading-5 text-primary">{label}</Text>
+      <Text className="text-[15px] font-semibold leading-5 text-primary">{label}</Text>
       {arrow ? <SymbolView testID="chat-arrow" {...symbolProps("arrow.up.right")} size={14} tintColor={c.primary} /> : null}
     </Pressable>
   );
