@@ -6,7 +6,7 @@ exp=int(time.time())+3600
 jwt=f'{b64({"alg":"HS256","typ":"JWT"})}.{b64({"sub":UID,"exp":exp,"role":"authenticated","aud":"authenticated"})}.x'
 sess={"access_token":jwt,"refresh_token":"r","token_type":"bearer","expires_in":3600,"expires_at":exp,"user":{"id":UID,"aud":"authenticated","role":"authenticated","email":"t@example.com","app_metadata":{},"user_metadata":{},"created_at":"2026-01-01T00:00:00Z"}}
 item=lambda i,n: {"id":f"7777777{i}-7777-4777-8777-777777777777","name":n,"imageUrl":f"https://picsum.photos/seed/{i}/200"}
-details={"id":CID,"otherName":"Itamar","status":"pending","theirItems":[item(1,"Guitar")],"myItems":[item(2,"Old Lamp"),item(3,"Desk Chair")]}
+details={"id":CID,"otherName":"Itamar","otherAvatarUrl":"https://picsum.photos/seed/9/100","status":"pending","theirItems":[item(1,"Guitar")],"myItems":[item(2,"Old Lamp"),item(3,"Desk Chair")]}
 J=lambda r,d,s=200: r.fulfill(status=s,content_type="application/json",body=json.dumps(d))
 async def main():
     async with async_playwright() as p:
@@ -20,6 +20,10 @@ async def main():
         await pg.route(f"**/api/public/conversations/{CID}?*",lambda r: J(r,details))
         await pg.goto(f"http://localhost:8081/chat/{CID}?name=Itamar")
         await expect(pg.get_by_text("Hello there").filter(visible=True)).to_be_visible()
+        # the heading shows the person's picture beside their name
+        who=pg.get_by_test_id("chat-person").filter(visible=True)
+        await expect(who.get_by_text("Itamar",exact=True)).to_be_visible(); await expect(who.get_by_role("img",name="Itamar")).to_be_visible()
+        await pg.screenshot(path="/tmp/chat-person.png",clip={"x":0,"y":0,"width":390,"height":120})
         await btn("Trade details").click()
         await expect(pg.get_by_text("Itamar's items").filter(visible=True)).to_be_visible()
         for n in ["Guitar","Old Lamp","Desk Chair"]: await expect(btn(n)).to_be_visible()

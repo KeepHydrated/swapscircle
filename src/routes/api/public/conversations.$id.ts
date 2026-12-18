@@ -34,7 +34,7 @@ export const Route = createFileRoute("/api/public/conversations/$id")({
           const [profile, items] = await Promise.all([
             supabase
               .from("public_profiles")
-              .select("id, name, username")
+              .select("id, name, username, avatar_url")
               .eq("id", iAmRequester ? row.owner_id : row.requester_id)
               .maybeSingle(),
             allIds.length > 0
@@ -54,6 +54,7 @@ export const Route = createFileRoute("/api/public/conversations/$id")({
             otherName: row.is_support
               ? "SwapsCircle Support"
               : profile.data?.username || profile.data?.name || "SwapsCircle member",
+            otherAvatarUrl: row.is_support ? null : (profile.data?.avatar_url ?? null),
             status: row.status,
             theirItems: side(theirIds),
             myItems: side(myIds),

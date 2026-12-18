@@ -108,6 +108,8 @@ export const TradeItem = z.object({ id: z.uuid(), name: z.string(), imageUrl: z.
 export const TradeDetails = z.object({
   id: z.uuid(),
   otherName: z.string(),
+  // The other person's picture for the chat's heading; support chats have none.
+  otherAvatarUrl: z.string().nullable(),
   status: z.string().nullable(),
   theirItems: z.array(TradeItem),
   myItems: z.array(TradeItem),

@@ -1,15 +1,16 @@
 import { Image } from "expo-image";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Avatar } from "@/components/app/Avatar";
 import { Notice } from "@/components/app/Notice";
 import { TradeDetails } from "@/components/app/TradeDetails";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { listMessages, sendMessage, type ListMessagesOutput } from "@/lib/api.gen";
+import { getTradeDetails, listMessages, sendMessage, type ListMessagesOutput } from "@/lib/api.gen";
 import { pickPhoto, photoPickerAvailable, type PickedPhoto } from "@/lib/photo-picker";
 import { useSession } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
@@ -45,6 +46,21 @@ export default function ChatScreen() {
   const [photoNote, setPhotoNote] = useState<string | null>(null);
   // The info button swaps the chat for what is being traded, and back.
   const [details, setDetails] = useState(false);
+  // The heading's picture and name; the name passed in shows at once, with its first letter until the picture arrives.
+  const [person, setPerson] = useState<{ name: string; avatarUrl: string | null }>({ name: name ?? "Chat", avatarUrl: null });
+  useEffect(() => {
+    if (!session) return;
+    let current = true;
+    getTradeDetails({ id })
+      // Read loosely: an older saved backend sends no picture.
+      .then((trade) => {
+        if (current) setPerson({ name: trade.otherName, avatarUrl: (trade as { otherAvatarUrl?: string | null }).otherAvatarUrl ?? null });
+      })
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [id, session]);
 
   const deliver = async (entry: Pending) => {
     setPending((list) => list.map((item) => (item.key === entry.key ? { ...item, failed: false } : item)));
@@ -100,7 +116,15 @@ export default function ChatScreen() {
       <Stack.Screen
         options={{
           headerShown: true,
-          title: name ?? "Chat",
+          title: person.name,
+          headerTitle: () => (
+            <View testID="chat-person" className="flex-row items-center gap-stack">
+              <Avatar name={person.name} url={person.avatarUrl} size={32} />
+              <Text className="text-[17px] font-semibold leading-[22px] text-foreground" numberOfLines={1}>
+                {person.name}
+              </Text>
+            </View>
+          ),
           headerShadowVisible: false,
           headerBackButtonDisplayMode: "minimal",
           headerStyle: Platform.OS === "web" ? { backgroundColor: c.background } : undefined,
