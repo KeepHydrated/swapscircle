@@ -102,7 +102,8 @@ export default function BrowseScreen() {
     listItemCategories()
       .then((result) => {
         setCategories(result.categories);
-        setSubcategories(result.subcategories);
+        // A backend saved before sub-categories existed leaves them out.
+        setSubcategories((result as { subcategories?: Subcategories }).subcategories ?? {});
       })
       .catch(() => setCategories([]));
   }, []);
