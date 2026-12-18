@@ -29,6 +29,18 @@ async def main():
         await pg.screenshot(path="/tmp/trade-details.png",clip={"x":0,"y":0,"width":390,"height":520})
         await btn("Back to chat").click()
         await expect(pg.get_by_text("Hello there").filter(visible=True)).to_be_visible(); await expect(btn("Send")).to_be_visible()
+        # a pending trade has no link; a finished one links to the trade history at the far right
+        await expect(pg.get_by_test_id("trade-history-link")).to_have_count(0)
+        details["status"]="completed"
+        await pg.route("**/api/public/me/trades*",lambda r: J(r,{"trades":[]}))
+        await btn("Trade details").click()
+        link=pg.get_by_test_id("trade-history-link").filter(visible=True)
+        await expect(link).to_be_visible()
+        box=await link.bounding_box(); lab=await pg.get_by_text("Trade completed",exact=True).filter(visible=True).bounding_box()
+        assert box["x"]+box["width"]>=370 and box["height"]>=44 and abs((box["y"]+box["height"]/2)-(lab["y"]+lab["height"]/2))<2, (box,lab)
+        await pg.screenshot(path="/tmp/trade-details-done.png",clip={"x":0,"y":0,"width":390,"height":300})
+        await link.click()
+        await pg.wait_for_url("**/trade-history")
         # the real route refuses a caller who isn't signed in
         r=await ctx.request.get(f"http://localhost:8080/api/public/conversations/{CID}?input="+json.dumps({"id":CID}))
         assert r.status==401, r.status

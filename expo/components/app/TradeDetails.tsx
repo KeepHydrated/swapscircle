@@ -1,5 +1,6 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { useCallback } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -7,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Notice } from "@/components/app/Notice";
 import { Button } from "@/components/ui/Button";
 import { getTradeDetails, type GetTradeDetailsOutput } from "@/lib/api.gen";
+import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 import { useLoaded } from "@/lib/use-loaded";
 
@@ -60,7 +62,24 @@ export function TradeDetails({ id }: { id: string }) {
       style={{ backgroundColor: c.background }}
       contentContainerStyle={{ padding: space.inset, paddingBottom: insets.bottom + space.inset, gap: space.margin }}
     >
-      {label ? <Text className="text-[15px] leading-5 text-muted-foreground">{label}</Text> : null}
+      {label ? (
+        <View className="flex-row items-center gap-item">
+          <Text className="flex-1 text-[15px] leading-5 text-muted-foreground">{label}</Text>
+          {/* A finished trade links to its place in the trade history, where its reviews are. */}
+          {status === "completed" ? (
+            <Pressable
+              testID="trade-history-link"
+              accessibilityRole="link"
+              accessibilityLabel="Trade history"
+              onPress={() => router.push("/trade-history")}
+              className="min-h-[44px] min-w-[44px] flex-row items-center gap-[4px] active:opacity-60"
+            >
+              <Text className="text-[14px] font-semibold leading-5 text-primary">Trade history</Text>
+              <SymbolView {...symbolProps("arrow.up.right")} size={14} tintColor={c.primary} />
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
       <Side title={`${otherName}'s items`} items={theirItems} />
       <View className="h-hairline bg-border" />
       <Side title="Your items" items={myItems} />
