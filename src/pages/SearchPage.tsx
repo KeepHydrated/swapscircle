@@ -3,7 +3,7 @@ import ItemLikeIcon from '@/components/items/ItemLikeIcon';
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from '@/lib/router-compat';
 import MainLayout from '@/components/layout/MainLayout';
-import { Search, ChevronDown, X, Repeat, Heart, Users, Check } from 'lucide-react';
+import { Search, ChevronDown, X, Repeat, Heart, Users, Check, RotateCcw } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
@@ -381,6 +381,23 @@ const SearchPage = () => {
           {/* Filters Section */}
           <div className="mb-8 border-b border-border -mx-6">
             <div className="flex gap-3 overflow-x-auto pb-4 px-6">
+              {/* Reset the filter tabs, keeping the search text */}
+              <Button
+                variant="outline"
+                aria-label="Clear filters"
+                title="Clear filters"
+                onClick={() => {
+                  setSelectedCategories([]);
+                  setSelectedSubcategories({});
+                  setSelectedConditions([]);
+                  setSelectedPriceRanges([]);
+                  setFriendsOnly(false);
+                }}
+                className="shrink-0 rounded-full border-2 border-border px-4 py-5 hover:bg-accent"
+              >
+                <RotateCcw className="h-4 w-4" />
+              </Button>
+
               {/* Friends Only Toggle */}
               <Button 
                 variant="outline"
