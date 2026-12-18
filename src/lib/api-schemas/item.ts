@@ -87,18 +87,18 @@ export function priceRangeFilter(ranges: readonly PriceRange[]): string {
     .join(",");
 }
 
-// The sub-categories a person picks from when posting a listing, by category.
+// The sub-categories of each category, the same lists as the website's search filters.
 export const ITEM_SUBCATEGORIES: Record<string, readonly string[]> = {
-  Electronics: ["Cameras", "Computers", "Audio Equipment", "TVs", "Gaming Consoles", "Mobile Devices", "Other Electronics"],
-  "Home & Garden": ["Power Tools", "Furniture", "Party Supplies", "Kitchen Appliances", "Gardening Equipment", "Home Decor", "Other Home Items"],
-  "Sports & Outdoors": ["Camping Gear", "Bikes", "Winter Sports", "Water Sports", "Fitness Equipment", "Team Sports", "Other Sports Gear"],
-  Clothing: ["Formal Wear", "Costumes", "Accessories", "Designer Items", "Special Occasion", "Casual Wear", "Other Clothing"],
-  Business: ["Office Equipment", "Event Spaces", "Projectors", "Conference Equipment", "Office Furniture", "Business Services", "Other Business Items"],
-  Entertainment: ["Musical Instruments", "Party Equipment", "Board Games", "Video Games", "Movies & Music", "Books", "Other Entertainment Items"],
-  Collectibles: ["Trading Cards", "Toys", "Vintage Items", "Memorabilia", "Comics", "Stamps", "Coins", "Vinyl Records", "Antiques", "Other Collectibles"],
-  "Books & Media": ["Books", "Movies", "Music", "Magazines", "E-books", "Audiobooks", "Other Media"],
-  "Tools & Equipment": ["Power Tools", "Hand Tools", "Construction Equipment", "Workshop Tools", "Measuring Tools", "Safety Equipment", "Other Tools"],
-  Food: ["Beverages", "Snacks", "Specialty Foods", "Baking Supplies", "Condiments", "Health Foods", "International Foods", "Other Food Items"],
+  Electronics: ["Phones", "Laptops", "Tablets", "Cameras", "Audio", "Gaming", "Wearables"],
+  "Home & Garden": ["Furniture", "Decor", "Kitchen", "Bedding", "Garden Tools", "Outdoor"],
+  "Sports & Outdoors": ["Exercise", "Camping", "Cycling", "Water Sports", "Winter Sports"],
+  Clothing: ["Men", "Women", "Kids", "Shoes", "Accessories", "Jewelry"],
+  Business: ["Office Supplies", "Equipment", "Software", "Services"],
+  Entertainment: ["Movies", "Music", "Games", "Books", "Toys"],
+  Collectibles: ["Art", "Antiques", "Cards", "Coins", "Memorabilia"],
+  "Books & Media": ["Books", "Magazines", "CDs", "DVDs", "Vinyl"],
+  "Tools & Equipment": ["Power Tools", "Hand Tools", "Machinery", "Safety Equipment"],
+  Food: ["Fresh Produce", "Packaged Goods", "Beverages", "Snacks", "Specialty"],
 };
 
 // Only the categories that have sub-categories chosen; an empty choice narrows nothing.
