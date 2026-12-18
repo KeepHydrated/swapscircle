@@ -131,7 +131,8 @@ export function FloatingTabBar({
                   accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
                   onPress={onPress}
                   style={{
-                    minWidth: 76,
+                    // Five or more places share a phone's width, so each gets a narrower button.
+                    minWidth: routes.length > 4 ? 60 : 76,
                     minHeight: 44,
                     paddingHorizontal: 14,
                     borderRadius: (BAR_HEIGHT - 8) / 2,

@@ -13,6 +13,7 @@ import { pickPhoto, photoPickerAvailable } from "@/lib/photo-picker";
 import { symbolProps } from "@/lib/symbols";
 import { radius, space, useThemeColors } from "@/lib/theme";
 import { useLoaded } from "@/lib/use-loaded";
+import { cn } from "@/lib/utils";
 
 export type ItemFormValues = CreateMyItemInput;
 type Condition = ItemFormValues["condition"];
@@ -53,6 +54,8 @@ export function ItemForm({
   const [wantsDescription, setWantsDescription] = useState(initial?.wantsDescription ?? "");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // One set of choices is open at a time, so the form stays short.
+  const [open, setOpen] = useState<string | null>(null);
 
   if (state.status === "failed") {
     return (
@@ -150,22 +153,51 @@ export function ItemForm({
   };
 
   const label = "pb-inline text-[13px] font-semibold leading-[18px] text-muted-foreground";
-  const heading = "pt-item text-[20px] font-bold leading-[25px] text-foreground";
-  const choices = <T extends string>(all: readonly T[], on: (value: T) => boolean, press: (value: T) => void) => (
-    <View className="flex-row flex-wrap gap-stack">
-      {all.map((value) => (
-        <Chip
-          key={value}
-          label={value}
-          selected={on(value)}
-          onPress={() => {
-            tick();
-            press(value);
-          }}
-        />
-      ))}
-    </View>
-  );
+  const heading = "text-[20px] font-bold leading-[25px] text-foreground";
+  // A field that shows what is chosen and opens its choices underneath when tapped.
+  const select = <T extends string>(
+    id: string,
+    title: string,
+    all: readonly T[],
+    chosen: readonly T[],
+    press: (value: T) => void,
+    many: boolean,
+  ) => {
+    const expanded = open === id;
+    return (
+      <View>
+        <Text className={label}>{title}</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={chosen.length > 0 ? `${title}: ${chosen.join(", ")}` : `${title}: choose`}
+          accessibilityState={{ expanded }}
+          onPress={() => setOpen(expanded ? null : id)}
+          className="min-h-[44px] flex-row items-center gap-inline rounded-control bg-input px-4 py-3 active:opacity-80"
+        >
+          <Text className={cn("flex-1 text-base", chosen.length > 0 ? "text-foreground" : "text-muted-foreground")} numberOfLines={1}>
+            {chosen.length > 0 ? chosen.join(", ") : many ? "Choose one or more" : "Choose"}
+          </Text>
+          <SymbolView {...symbolProps(expanded ? "chevron.up" : "chevron.down")} size={18} tintColor={c.mutedForeground} />
+        </Pressable>
+        {expanded ? (
+          <View className="flex-row flex-wrap gap-stack pt-stack">
+            {all.map((value) => (
+              <Chip
+                key={value}
+                label={value}
+                selected={chosen.includes(value)}
+                onPress={() => {
+                  tick();
+                  press(value);
+                  if (!many) setOpen(null);
+                }}
+              />
+            ))}
+          </View>
+        ) : null}
+      </View>
+    );
+  };
 
   return (
     <View className="gap-item">
@@ -208,14 +240,15 @@ export function ItemForm({
               className="items-center justify-center rounded-control bg-secondary active:opacity-80"
               style={{ width: TILE, height: TILE }}
             >
-              <SymbolView {...symbolProps("plus")} size={28} tintColor={c.foreground} />
+              <SymbolView {...symbolProps("camera")} size={24} tintColor={c.mutedForeground} />
+              <Text className="pt-inline text-[13px] leading-[18px] text-muted-foreground">Add photo</Text>
             </Pressable>
           ) : null}
         </ScrollView>
       </View>
       <View>
         <Text className={label}>Name</Text>
-        <Input value={name} onChangeText={setName} accessibilityLabel="Name" maxLength={100} />
+        <Input value={name} onChangeText={setName} accessibilityLabel="Name" placeholder="What is it?" maxLength={100} />
       </View>
       <View>
         <Text className={label}>Description</Text>
@@ -223,58 +256,32 @@ export function ItemForm({
           value={description}
           onChangeText={setDescription}
           accessibilityLabel="Description"
+          placeholder="Its story, size, and anything worth knowing"
           multiline
           maxLength={2000}
           textAlignVertical="top"
           className="min-h-[96px]"
         />
       </View>
-      <View>
-        <Text className={label}>Category</Text>
-        {choices(categories, (value) => value === category, setCategory)}
-      </View>
-      <View>
-        <Text className={label}>Condition</Text>
-        {choices(CONDITIONS, (value) => value === condition, setCondition)}
-      </View>
-      <View>
-        <Text className={label}>Value</Text>
-        {choices(PRICES, (value) => value === price, setPrice)}
-      </View>
+      {select("category", "Category", categories, category ? [category] : [], setCategory, false)}
+      {select("condition", "Condition", CONDITIONS, condition ? [condition] : [], setCondition, false)}
+      {select("value", "Value", PRICES, price ? [price] : [], setPrice, false)}
 
-      <Text accessibilityRole="header" className={heading}>
-        What you'd like in return
-      </Text>
-      <View>
-        <Text className={label}>Categories</Text>
-        {choices(
-          state.data.categories,
-          (value) => wantsCategories.includes(value),
-          (value) => setWantsCategories((list) => toggled(list, value)),
-        )}
+      <View className="mt-item border-t border-border pt-item">
+        <Text accessibilityRole="header" className={heading}>
+          What you'd like in return
+        </Text>
       </View>
-      <View>
-        <Text className={label}>Condition</Text>
-        {choices(
-          CONDITIONS,
-          (value) => wantsConditions.includes(value),
-          (value) => setWantsConditions((list) => toggled(list, value)),
-        )}
-      </View>
-      <View>
-        <Text className={label}>Value</Text>
-        {choices(
-          PRICES,
-          (value) => wantsPrices.includes(value),
-          (value) => setWantsPrices((list) => toggled(list, value)),
-        )}
-      </View>
+      {select("wantsCategories", "Categories", state.data.categories, wantsCategories, (value) => setWantsCategories((list) => toggled(list, value)), true)}
+      {select("wantsConditions", "Condition", CONDITIONS, wantsConditions, (value) => setWantsConditions((list) => toggled(list, value)), true)}
+      {select("wantsValue", "Value", PRICES, wantsPrices, (value) => setWantsPrices((list) => toggled(list, value)), true)}
       <View>
         <Text className={label}>Anything else (optional)</Text>
         <Input
           value={wantsDescription}
           onChangeText={setWantsDescription}
           accessibilityLabel="Anything else you'd like in return"
+          placeholder="Something specific you're hoping for"
           multiline
           maxLength={1000}
           textAlignVertical="top"
