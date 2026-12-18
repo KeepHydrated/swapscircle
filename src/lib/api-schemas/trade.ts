@@ -52,10 +52,17 @@ export function jpegBytes(base64: string): Uint8Array | null {
 export const MAX_OFFERED_ITEMS = 10;
 
 // A trade suggestion from the phone: the listing wanted, and the signed-in person's own items offered for it.
+// `wantedItemIds` adds more of the same owner's listings to the one in `id`.
 export const TradeOffer = z.object({
   id: z.uuid(),
   offeredItemIds: z.array(z.uuid()).min(1).max(MAX_OFFERED_ITEMS),
+  wantedItemIds: z.array(z.uuid()).max(MAX_OFFERED_ITEMS).optional(),
 });
+
+// Everything asked for in a trade suggestion: the listing itself first, then the extras, each once.
+export function wantedItemIds(offer: { id: string; wantedItemIds?: readonly string[] | undefined }): string[] {
+  return [...new Set([offer.id, ...(offer.wantedItemIds ?? [])])];
+}
 
 /**
  * Why a trade suggestion is refused, or null when it may go ahead: the listing must exist and belong to someone
@@ -68,6 +75,10 @@ export function tradeOfferProblem(offer: {
   offeredIds: readonly string[];
   /** The ids, among the offered ones, that are the sender's own published listings. */
   ownedIds: readonly string[];
+  /** More listings asked for along with the wanted one. */
+  extraWantedIds?: readonly string[];
+  /** The ids, among the extra wanted ones, that are the same owner's visible listings. */
+  ownerListedIds?: readonly string[];
 }): { status: number; message: string } | null {
   if (!offer.targetOwnerId) return { status: 404, message: "Item not found" };
   if (offer.targetOwnerId === offer.viewerId) return { status: 403, message: "You can't trade for your own listing" };
@@ -75,13 +86,19 @@ export function tradeOfferProblem(offer: {
   if (offered.size === 0) return { status: 400, message: "Offer at least one item" };
   const owned = new Set(offer.ownedIds);
   if ([...offered].some((id) => !owned.has(id))) return { status: 400, message: "You can only offer your own listings" };
+  const listed = new Set(offer.ownerListedIds ?? []);
+  if ((offer.extraWantedIds ?? []).some((id) => !listed.has(id))) {
+    return { status: 400, message: "You can only ask for listings from the same person" };
+  }
   return null;
 }
 
 // The first chat message of a trade suggestion, worded as the website words it.
-export function tradeOfferMessage(offeredNames: readonly string[], targetName: string): string {
+export function tradeOfferMessage(offeredNames: readonly string[], targetName: string | readonly string[]): string {
   const word = offeredNames.length === 1 ? "item" : "items";
-  return `Hi! I'm interested in trading my ${word} (${offeredNames.join(", ")}) for your ${targetName}. Let me know if you're interested!`;
+  const wanted = typeof targetName === "string" ? [targetName] : targetName;
+  const theirs = wanted.length === 1 ? wanted[0] : `items (${wanted.join(", ")})`;
+  return `Hi! I'm interested in trading my ${word} (${offeredNames.join(", ")}) for your ${theirs}. Let me know if you're interested!`;
 }
 
 // One item in a trade, as the phone's trade details show it.

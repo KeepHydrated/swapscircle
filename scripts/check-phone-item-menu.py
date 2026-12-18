@@ -28,6 +28,8 @@ async def main():
         await pg.route("**/api/public/items/*/like*",lambda r: J(r,{"liked":False}))
         async def trade(r): sent["trade"]=r.request.post_data_json; await J(r,{"conversationId":CONV,"otherName":"itamar"})
         await pg.route("**/api/public/items/*/trade",trade)
+        DESK="77777777-7777-4777-8777-777777777777"
+        await pg.route("**/api/public/items/*/owner-items*",lambda r: J(r,{"items":[{"id":ID,"name":NAME,"imageUrl":PIC},{"id":DESK,"name":"Their Desk","imageUrl":PIC}]}))
         async def report(r): sent["report"]=r.request.post_data_json; await J(r,{"reported":True})
         await pg.route("**/api/public/items/*/report",report)
         async def hide(r):
@@ -47,13 +49,26 @@ async def main():
         await pg.screenshot(path="menu.png")
         # trade
         await mi("Trade for another item").click()
-        await expect(btn("Pick an item to offer")).to_be_visible()
         await expect(pg.get_by_text("What would you offer")).to_have_count(0)
-        await pg.get_by_role("checkbox",name="Old Lamp").click()
+        # their items come first, with the listing you came from already picked; more of theirs can be added
+        tab=lambda n: pg.get_by_role("tab",name=n,exact=True).filter(visible=True)
+        box=lambda n: pg.get_by_role("checkbox",name=n,exact=True).filter(visible=True)
+        await expect(tab("Their items (1)")).to_be_visible(); await expect(box("Old Lamp")).to_have_count(0)
+        await expect(box(NAME).get_by_test_id("picked")).to_have_count(1); await expect(box("Their Desk").get_by_test_id("picked")).to_have_count(0)
+        await box("Their Desk").click(); await expect(tab("Their items (2)")).to_be_visible()
+        await pg.screenshot(path="trade-theirs.png")
+        await btn("Next: your items").click()
+        await expect(tab("Your items (0)")).to_be_visible(); await expect(box("Old Lamp")).to_be_visible(); await expect(box("Their Desk")).to_have_count(0)
+        await expect(btn("Pick an item to offer")).to_be_disabled()
+        await box("Old Lamp").click()
         await pg.screenshot(path="trade.png")
+        # with none of theirs picked, nothing can be sent
+        await tab("Their items (2)").click(); await box(NAME).click(); await box("Their Desk").click()
+        await expect(btn("Pick an item you want")).to_be_disabled()
+        await box(NAME).click(); await box("Their Desk").click()
         await btn("Suggest trade with 1 item").click()
         import re; await expect(pg).to_have_url(re.compile(f"/chat/{CONV}"))
-        assert sent["trade"]=={"offeredItemIds":[MINE]}, sent
+        assert sent["trade"]=={"offeredItemIds":[MINE],"wantedItemIds":[DESK]}, sent
         await pg.go_back()
         # report
         await btn("More").click(); await mi("Report item").click()

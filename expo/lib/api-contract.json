@@ -2061,6 +2061,70 @@
       }
     },
     {
+      "name": "listOwnerItems",
+      "method": "GET",
+      "path": "/api/public/items/$id/owner-items",
+      "file": "src/routes/api/public/items.$id.owner-items.ts",
+      "summary": "A listing and its owner's other visible listings, the listing itself first, for choosing what to trade for.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "imageUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "imageUrl"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "reportItem",
       "method": "POST",
       "path": "/api/public/items/$id/report",
@@ -2248,6 +2312,15 @@
           },
           "offeredItemIds": {
             "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+            }
+          },
+          "wantedItemIds": {
             "maxItems": 10,
             "type": "array",
             "items": {
@@ -2730,7 +2803,7 @@
     "src/lib/api-schemas/profile.ts": "sha256:45783f54c9892aff71890f6a447859be6faa5d07703e8b39c329fe6062c1f8d1",
     "src/lib/api-schemas/report.ts": "sha256:be7abafb4210019aec05d748cfd7a3187c54a5c13c2a33fb09222445afbee869",
     "src/lib/api-schemas/settings.ts": "sha256:3d9aa9806d9ba29059eae8c8ea69566afd06be2facded601d214b9d6636f5197",
-    "src/lib/api-schemas/trade.ts": "sha256:e644afeb5e3b87010cdb5d4420b2f93dbe91ed17b93e38a1ca2660d48564846c",
+    "src/lib/api-schemas/trade.ts": "sha256:627f4cdc2b0f19bbe22c02c2d8ab2e67c0fc4e7cba1a28fca2f94b760ddba272",
     "src/lib/liked-items.server.ts": "sha256:ae78e5593812bf6694f365a91c1cc4894a2f73f0426b3d1cd792c0207da16379",
     "src/lib/own-matchable-items.server.ts": "sha256:8f0ffc796204e9b5c1a8f6b6c0d0f10a38f41d6f9f4c1d5ea97e422f32289e4b",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
@@ -2739,8 +2812,9 @@
     "src/routes/api/public/item-categories.ts": "sha256:0f218d6b09a77f2e2411805a2042a64370040522169274dbd3d457acb09f52bb",
     "src/routes/api/public/item-form-options.ts": "sha256:dc8162de55b9455ef1e593da09241c99b2251642fa1595cbdd539c954a386b6e",
     "src/routes/api/public/items.$id.like.ts": "sha256:819fa4d5c01d98fddd5e80577aa3b403498e7276efa9b4a10906555648da48d7",
+    "src/routes/api/public/items.$id.owner-items.ts": "sha256:57ecaecaf8b85d23b36359e8cf47b352942433661a6bdc922859263b36ba20e9",
     "src/routes/api/public/items.$id.report.ts": "sha256:4dbaf5723c56c1be89cca79bec6af4cbfbcc291c41744065d9312e2a6c9ef19d",
-    "src/routes/api/public/items.$id.trade.ts": "sha256:30f08be94837dea647d61f3655d383e57d3bf8396d134e75ad87826c5b9222c4",
+    "src/routes/api/public/items.$id.trade.ts": "sha256:865ee8d900cff8bba09e9bd5820bdc1b01ae1a8015612fd51f4fd9879924bdc8",
     "src/routes/api/public/items.$id.ts": "sha256:60f12394cc52c70363429142dfd119a7bc66cf5270ff412e0d7dbf088c00b39b",
     "src/routes/api/public/items.ts": "sha256:eb9a7c334a8c374ebf0685f4cb0f1d2aa71e3158fd262a746f51d027f826baf3",
     "src/routes/api/public/me.account.ts": "sha256:a1f5fd84d6662ed77107ca1bcdfe8599e9205e2dda3824692dc079f3afdab53f",

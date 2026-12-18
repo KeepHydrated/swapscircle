@@ -458,6 +458,22 @@ export function listMyMatches(): Promise<ListMyMatchesOutput> {
   return api.get<ListMyMatchesOutput>(`/api/public/me/matches`);
 }
 
+export interface ListOwnerItemsInput {
+  id: string;
+}
+export interface ListOwnerItemsOutput {
+  items: {
+    id: string;
+    name: string;
+    imageUrl: string | null;
+  }[];
+}
+/** A listing and its owner's other visible listings, the listing itself first, for choosing what to trade for. */
+export function listOwnerItems(input: ListOwnerItemsInput): Promise<ListOwnerItemsOutput> {
+  const { id, ...rest } = input;
+  return api.get<ListOwnerItemsOutput>(`/api/public/items/${encodeURIComponent(String(id))}/owner-items` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface ReportItemInput {
   id: string;
   reason: "inappropriate_content" | "spam" | "harassment" | "fraud" | "fake_profile" | "other";
@@ -513,6 +529,10 @@ export interface SuggestTradeInput {
    * @maxItems 10
    */
   offeredItemIds: string[];
+  /**
+   * @maxItems 10
+   */
+  wantedItemIds?: string[];
 }
 export interface SuggestTradeOutput {
   conversationId: string;

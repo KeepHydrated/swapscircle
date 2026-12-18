@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiError, apiHandlers, apiPost } from "@/lib/api-route";
-import { TradeOffer, tradeOfferMessage, tradeOfferProblem } from "@/lib/api-schemas/trade";
+import { TradeOffer, tradeOfferMessage, tradeOfferProblem, wantedItemIds } from "@/lib/api-schemas/trade";
 
 export const Route = createFileRoute("/api/public/items/$id/trade")({
   server: {
@@ -14,7 +14,9 @@ export const Route = createFileRoute("/api/public/items/$id/trade")({
         output: z.object({ conversationId: z.uuid(), otherName: z.string() }),
         handler: async ({ input, supabase, userId }) => {
           const offeredIds = [...new Set(input.offeredItemIds)];
-          const [target, offered] = await Promise.all([
+          const wantedIds = wantedItemIds(input);
+          const extraIds = wantedIds.slice(1);
+          const [target, offered, extras] = await Promise.all([
             supabase
               .from("items")
               .select("id, name, user_id")
@@ -28,14 +30,26 @@ export const Route = createFileRoute("/api/public/items/$id/trade")({
               .in("id", offeredIds)
               .eq("user_id", userId)
               .eq("status", "published"),
+            extraIds.length > 0
+              ? supabase
+                  .from("items")
+                  .select("id, name, user_id")
+                  .in("id", extraIds)
+                  .eq("status", "published")
+                  .eq("is_hidden", false)
+              : Promise.resolve({ data: [], error: null }),
           ]);
           if (target.error) throw target.error;
           if (offered.error) throw offered.error;
+          if (extras.error) throw extras.error;
+          const targetOwner = target.data?.user_id ?? null;
           const problem = tradeOfferProblem({
             viewerId: userId,
             targetOwnerId: target.data?.user_id ?? null,
             offeredIds,
             ownedIds: offered.data.map((item) => item.id),
+            extraWantedIds: extraIds,
+            ownerListedIds: extras.data.filter((item) => item.user_id === targetOwner).map((item) => item.id),
           });
           if (problem || !target.data) throw apiError(problem?.status ?? 404, problem?.message ?? "Item not found");
           const ownerId = target.data.user_id;
@@ -65,7 +79,7 @@ export const Route = createFileRoute("/api/public/items/$id/trade")({
               requester_item_id: offeredIds[0] ?? null,
               requester_item_ids: offeredIds,
               owner_item_id: input.id,
-              owner_item_ids: [input.id],
+              owner_item_ids: wantedIds,
               status: "pending",
             })
             .select("id")
@@ -76,7 +90,10 @@ export const Route = createFileRoute("/api/public/items/$id/trade")({
           const message = await supabase.from("trade_messages").insert({
             conversation_id: created.data.id,
             sender_id: userId,
-            message: tradeOfferMessage(names, target.data.name),
+            message: tradeOfferMessage(names, [
+              target.data.name,
+              ...extraIds.map((id) => extras.data.find((item) => item.id === id)?.name ?? "item"),
+            ]),
           });
           if (message.error) throw message.error;
           return { conversationId: created.data.id, otherName };

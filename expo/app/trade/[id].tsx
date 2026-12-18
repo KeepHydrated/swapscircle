@@ -6,8 +6,9 @@ import { FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Notice } from "@/components/app/Notice";
+import { SegmentedControl } from "@/components/native/SegmentedControl";
 import { Button } from "@/components/ui/Button";
-import { ApiError, getMyProfile, suggestTrade, type GetMyProfileOutput } from "@/lib/api.gen";
+import { ApiError, getMyProfile, listOwnerItems, suggestTrade } from "@/lib/api.gen";
 import { readable, useColumns } from "@/lib/layout";
 import { screenHeader } from "@/lib/screen-header";
 import { useSession } from "@/lib/supabase-auth";
@@ -15,9 +16,12 @@ import { symbolProps } from "@/lib/symbols";
 import { hairline, radius, space, useThemeColors } from "@/lib/theme";
 import { useLoaded } from "@/lib/use-loaded";
 
-type MyItem = GetMyProfileOutput["items"][number];
+// A listing on either side of the trade, as its tile shows it.
+type Choice = { id: string; name: string; imageUrl: string | null };
+type Side = "theirs" | "mine";
 
-// Suggesting a trade: pick which of your own items to offer for the listing, then the trade chat opens.
+// Suggesting a trade: the listing you came from is already picked among the other person's items, and you can
+// add more of theirs; then pick which of your own items to offer, and the trade chat opens.
 export default function TradeScreen() {
   const { id } = useLocalSearchParams<{ id: string; name?: string }>();
   const c = useThemeColors();
@@ -29,19 +33,37 @@ export default function TradeScreen() {
   const [picked, setPicked] = useState<string[]>([]);
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const items: MyItem[] = session && state.status === "ready" ? state.data : [];
+  const items: Choice[] = session && state.status === "ready" ? state.data : [];
+  // The other person's listings. When they don't load, the page offers for the one listing, as before.
+  const loadTheirs = useCallback(async () => (await listOwnerItems({ id })).items, [id]);
+  const theirsState = useLoaded(loadTheirs, Boolean(session)).state;
+  const theirs: Choice[] | null = session && theirsState.status === "ready" && theirsState.data.length > 0 ? theirsState.data : null;
+  const [wanted, setWanted] = useState<string[]>([id]);
+  // Their items come first: you already know your own.
+  const [tab, setTab] = useState<Side>("theirs");
+  const side: Side = theirs ? tab : "mine";
 
   const toggle = (itemId: string) => {
     setProblem(null);
     setPicked((current) => (current.includes(itemId) ? current.filter((other) => other !== itemId) : [...current, itemId]));
   };
 
+  const toggleWanted = (itemId: string) => {
+    setProblem(null);
+    setWanted((current) => (current.includes(itemId) ? current.filter((other) => other !== itemId) : [...current, itemId]));
+  };
+
   const send = async () => {
-    if (picked.length === 0 || sending) return;
+    const first = wanted[0];
+    if (picked.length === 0 || !first || sending) return;
     setSending(true);
     setProblem(null);
     try {
-      const trade = await suggestTrade({ id, offeredItemIds: picked });
+      const trade = await suggestTrade({
+        id: first,
+        offeredItemIds: picked,
+        ...(wanted.length > 1 ? { wantedItemIds: wanted.slice(1) } : {}),
+      });
       // The chat takes this screen's place, so Back returns to the listing.
       router.replace({ pathname: "/chat/[id]", params: { id: trade.conversationId, name: trade.otherName } });
     } catch (error) {
@@ -56,6 +78,8 @@ export default function TradeScreen() {
       setSending(false);
     }
   };
+
+  const blocked = picked.length === 0 || wanted.length === 0 || sending;
 
   const empty = loading ? undefined : !session ? (
     <Notice title="Log in to suggest a trade" body="Your items appear here once you are logged in.">
@@ -87,8 +111,22 @@ export default function TradeScreen() {
       <Stack.Screen options={screenHeader(c, "Suggest a trade")} />
       <FlatList
         key={columns}
-        data={items}
+        data={side === "theirs" && theirs ? theirs : items}
         numColumns={columns}
+        ListHeaderComponent={
+          theirs ? (
+            <View style={readable} className="w-full pb-stack">
+              <SegmentedControl<Side>
+                options={[
+                  { label: `Their items (${wanted.length})`, value: "theirs" },
+                  { label: `Your items (${picked.length})`, value: "mine" },
+                ]}
+                value={side}
+                onChange={setTab}
+              />
+            </View>
+          ) : undefined
+        }
         keyExtractor={(item) => item.id}
         contentInsetAdjustmentBehavior="automatic"
         style={{ flex: 1 }}
@@ -96,13 +134,13 @@ export default function TradeScreen() {
         contentContainerStyle={{ paddingHorizontal: space.margin, paddingTop: space.item, paddingBottom: space.group, gap: space.item, flexGrow: 1 }}
         ListEmptyComponent={empty}
         renderItem={({ item }) => {
-          const on = picked.includes(item.id);
+          const on = (side === "theirs" ? wanted : picked).includes(item.id);
           return (
             <Pressable
               accessibilityRole="checkbox"
               accessibilityLabel={item.name}
               accessibilityState={{ checked: on }}
-              onPress={() => toggle(item.id)}
+              onPress={() => (side === "theirs" ? toggleWanted(item.id) : toggle(item.id))}
               style={{ width }}
               className="active:opacity-80"
             >
@@ -125,7 +163,7 @@ export default function TradeScreen() {
                   </View>
                 )}
                 {on ? (
-                  <View className="absolute right-[6px] top-[6px] h-[24px] w-[24px] items-center justify-center rounded-full bg-primary">
+                  <View testID="picked" className="absolute right-[6px] top-[6px] h-[24px] w-[24px] items-center justify-center rounded-full bg-primary">
                     <SymbolView {...symbolProps("checkmark")} size={14} tintColor={c.primaryForeground} />
                   </View>
                 ) : null}
@@ -137,7 +175,7 @@ export default function TradeScreen() {
           );
         }}
       />
-      {items.length > 0 ? (
+      {items.length > 0 || theirs ? (
         <View
           style={{
             paddingHorizontal: space.margin,
@@ -154,18 +192,25 @@ export default function TradeScreen() {
                 {problem}
               </Text>
             ) : null}
-            <Button
-              disabled={picked.length === 0 || sending}
-              accessibilityState={{ disabled: picked.length === 0 || sending }}
-              className={picked.length === 0 || sending ? "opacity-50" : undefined}
-              onPress={() => void send()}
-            >
-              {sending
-                ? "Sending…"
-                : picked.length === 0
-                  ? "Pick an item to offer"
-                  : `Suggest trade with ${picked.length} ${picked.length === 1 ? "item" : "items"}`}
-            </Button>
+            {side === "theirs" && wanted.length > 0 && picked.length === 0 ? (
+              // Nothing of yours is picked yet: the button leads on to your own items.
+              <Button onPress={() => setTab("mine")}>Next: your items</Button>
+            ) : (
+              <Button
+                disabled={blocked}
+                accessibilityState={{ disabled: blocked }}
+                className={blocked ? "opacity-50" : undefined}
+                onPress={() => void send()}
+              >
+                {sending
+                  ? "Sending…"
+                  : wanted.length === 0
+                    ? "Pick an item you want"
+                    : picked.length === 0
+                      ? "Pick an item to offer"
+                      : `Suggest trade with ${picked.length} ${picked.length === 1 ? "item" : "items"}`}
+              </Button>
+            )}
           </View>
         </View>
       ) : null}
