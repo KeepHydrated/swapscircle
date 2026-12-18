@@ -25,6 +25,13 @@ async def main():
         await expect(pg.get_by_text("Aneesha D",exact=True).filter(visible=True)).to_be_visible()
         await expect(pg.get_by_text("Itamar",exact=True).filter(visible=True)).to_be_visible()
         await pg.screenshot(path="/tmp/friends-list.png",clip={"x":0,"y":0,"width":390,"height":300})
+        # the list is a panel over the profile, not another page; a friend opens their profile
+        assert "/friends" not in pg.url, pg.url
+        await expect(pg.get_by_test_id("side-panel")).to_be_visible()
+        await pg.route("**/api/public/users/44444444-*",lambda r: J(r,{"name":"Aneesha D","avatarUrl":None,"bio":None,"memberSince":2025,"tradesCompleted":0,"rating":None,"reviewCount":0,"friendCount":1,"items":[]}))
+        await pg.get_by_role("button",name="Aneesha D's profile",exact=True).click()
+        await pg.wait_for_url("**/user/44444444-4444-4444-8444-444444444441*")
+        await expect(pg.get_by_text("Back to profile",exact=True).filter(visible=True)).to_be_visible()
         # the real route refuses a caller who isn't signed in
         r=await ctx.request.get("http://localhost:8080/api/public/me/friends"); assert r.status==401, r.status
         print("OK",errs); await b.close()

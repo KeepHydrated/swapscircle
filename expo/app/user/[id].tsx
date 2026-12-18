@@ -1,10 +1,11 @@
-import { router, Stack, useLocalSearchParams } from "expo-router";
+import { Stack, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Avatar } from "@/components/app/Avatar";
+import { FriendsPanel } from "@/components/app/FriendsPanel";
 import { LogInNotice, Notice } from "@/components/app/Notice";
 import { ItemCard } from "@/components/listings/ItemCard";
 import { Button } from "@/components/ui/Button";
@@ -23,6 +24,7 @@ export default function UserProfileScreen() {
   const { id, from } = useLocalSearchParams<{ id: string; name?: string; from?: string }>();
   const { columns, width } = useColumns(150, space.item, space.inset);
   const { session, loading } = useSession();
+  const [friendsOpen, setFriendsOpen] = useState(false);
   const load = useCallback(() => getUserProfile({ id }), [id]);
   const { state, reload } = useLoaded(load, Boolean(session));
   const profile = session && state.status === "ready" ? state.data : null;
@@ -52,7 +54,7 @@ export default function UserProfileScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`${friendCount} ${friendCount === 1 ? "friend" : "friends"}`}
-              onPress={() => router.push({ pathname: "/friends", params: { userId: id, name: profile.name } })}
+              onPress={() => setFriendsOpen(true)}
               className="min-h-[44px] justify-center self-start active:opacity-60"
             >
               <Text className="text-[15px] font-semibold leading-5 text-primary">
@@ -110,6 +112,7 @@ export default function UserProfileScreen() {
         ListHeaderComponent={header}
         ListEmptyComponent={empty}
       />
+      <FriendsPanel open={friendsOpen} onClose={() => setFriendsOpen(false)} userId={id} />
     </>
   );
 }

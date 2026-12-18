@@ -6,6 +6,7 @@ import MainLayout from '@/components/layout/MainLayout';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ProfileHeader from '@/components/profile/ProfileHeader';
 import FriendRequestButton from '@/components/profile/FriendRequestButton';
+import FriendsSheet from '@/components/profile/FriendsSheet';
 import { ReportButton } from '@/components/profile/ReportButton';
 import BlockUserButton from '@/components/profile/BlockUserButton';
 import { Star, UserX, MoreVertical, Calendar, Repeat, ChevronUp } from 'lucide-react';
@@ -200,6 +201,10 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
             averageRating = Math.round((totalRating / reviews.length) * 10) / 10;
           }
           
+          // Accepted friends only, counted through the database function signed-in people may call.
+          const { data: friendIds } = await supabase.rpc('get_user_friend_ids', { target_user: userId });
+          const friendTotal = new Set((friendIds ?? []).filter((id) => id && id !== userId)).size;
+
           setProfileData({
             name: profileData.username || profileData.name || 'Unknown User',
             description: profileData.bio || 'No bio available',
@@ -208,7 +213,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
             tradesCompleted: 0,
             location: profileData.location || '',
             memberSince: new Date(profileData.created_at).getFullYear().toString(),
-            friendCount: 0, // Show 0 friends until we implement real friends
+            friendCount: friendTotal,
             avatar_url: profileData.avatar_url ?? undefined
           });
         }
@@ -257,6 +262,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
   const [reportModal, setReportModal] = useState<{ id: string; name: string } | null>(null);
   const [showReportModal, setShowReportModal] = useState(false);
   const [showBlockDialog, setShowBlockDialog] = useState(false);
+  const [showFriends, setShowFriends] = useState(false);
   // Track index of the popup item among visible items for navigation arrows
   const [currentPopupIndex, setCurrentPopupIndex] = useState<number>(0);
 
@@ -557,6 +563,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
           <ProfileHeader 
             profile={profileData} 
             friendCount={profileData.friendCount}
+            onFriendsClick={() => setShowFriends(true)}
             itemCount={userItems.length}
             onReviewsClick={() => navigateToTab('reviews')}
             userId={userId || undefined}
@@ -877,6 +884,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
       />
 
       {/* Block Dialog triggered from 3-dots menu */}
+      {userId && <FriendsSheet userId={userId} open={showFriends} onOpenChange={setShowFriends} />}
       <AlertDialog open={showBlockDialog} onOpenChange={setShowBlockDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>

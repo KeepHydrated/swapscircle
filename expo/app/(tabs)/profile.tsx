@@ -1,10 +1,11 @@
 import { router } from "expo-router";
 import { useJumpToTop } from "@/lib/use-jump-to-top";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { SymbolView } from "expo-symbols";
 import { FlatList, Pressable, Text, View, type FlatListInstance } from "react-native";
 
 import { Avatar } from "@/components/app/Avatar";
+import { FriendsPanel } from "@/components/app/FriendsPanel";
 import { LogInNotice, Notice } from "@/components/app/Notice";
 import { ItemCard } from "@/components/listings/ItemCard";
 import { Button } from "@/components/ui/Button";
@@ -21,6 +22,7 @@ export default function ProfileScreen() {
   const padding = useTabScreenPadding();
   const { columns, width } = useColumns(150, space.item, space.inset);
   const { session, loading } = useSession();
+  const [friendsOpen, setFriendsOpen] = useState(false);
   const { state, reload } = useLoaded(getMyProfile, Boolean(session));
   const profile = session && state.status === "ready" ? state.data : null;
   // A backend saved before friend counts existed sends none; the line stays off until it does.
@@ -66,7 +68,7 @@ export default function ProfileScreen() {
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={`${friendCount} ${friendCount === 1 ? "friend" : "friends"}`}
-                  onPress={() => router.push("/friends")}
+                  onPress={() => setFriendsOpen(true)}
                   className="min-h-[44px] justify-center self-start active:opacity-60"
                 >
                   <Text className="text-[15px] font-semibold leading-5 text-primary">
@@ -121,6 +123,8 @@ export default function ProfileScreen() {
   useJumpToTop(list);
 
   return (
+    <>
+    <FriendsPanel open={friendsOpen} onClose={() => setFriendsOpen(false)} />
     <FlatList
       ref={list}
       key={columns}
@@ -143,5 +147,6 @@ export default function ProfileScreen() {
       ListHeaderComponent={header}
       ListEmptyComponent={empty}
     />
+    </>
   );
 }
