@@ -1,6 +1,6 @@
-import { router } from "expo-router";
+import { router, useScrollToTop } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, type ScrollViewInstance, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, type ScrollViewInstance, Text, View, type FlatListInstance } from "react-native";
 import { SymbolView } from "expo-symbols";
 import { useShown } from "@/lib/hidden-store";
 
@@ -324,9 +324,14 @@ export default function BrowseScreen() {
       <Notice title="No listings yet" body="Items people put up for trade appear here." />
     );
 
+  // Tapping this page's icon in the bottom bar again brings the list back to the top.
+  const list = useRef<FlatListInstance>(null);
+  useScrollToTop(list);
+
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.background }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <FlatList
+        ref={list}
         key={columns}
         data={status === "ready" ? shown : []}
         keyExtractor={(item) => item.id}

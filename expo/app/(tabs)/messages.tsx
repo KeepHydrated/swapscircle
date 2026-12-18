@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
-import { router } from "expo-router";
-import { useCallback } from "react";
-import { FlatList, Pressable, Text, View } from "react-native";
+import { router, useScrollToTop } from "expo-router";
+import { useCallback, useRef } from "react";
+import { FlatList, Pressable, Text, View, type FlatListInstance } from "react-native";
 
 import { Avatar } from "@/components/app/Avatar";
 import { LogInNotice, Notice } from "@/components/app/Notice";
@@ -45,8 +45,13 @@ export default function MessagesScreen() {
     <Notice title="No messages yet" body="A chat starts when you or someone else suggests a trade." />
   );
 
+  // Tapping this page's icon in the bottom bar again brings the list back to the top.
+  const list = useRef<FlatListInstance>(null);
+  useScrollToTop(list);
+
   return (
     <FlatList
+      ref={list}
       data={session && state.status === "ready" ? state.data : []}
       keyExtractor={(conversation) => conversation.id}
       renderItem={({ item }) => <Row conversation={item} />}

@@ -1,6 +1,6 @@
-import { router } from "expo-router";
-import { useCallback } from "react";
-import { FlatList, View } from "react-native";
+import { router, useScrollToTop } from "expo-router";
+import { useCallback, useRef } from "react";
+import { FlatList, View, type FlatListInstance } from "react-native";
 import { useShown } from "@/lib/hidden-store";
 
 import { LogInNotice, Notice } from "@/components/app/Notice";
@@ -45,8 +45,13 @@ export default function LikesScreen() {
     </Notice>
   );
 
+  // Tapping this page's icon in the bottom bar again brings the list back to the top.
+  const list = useRef<FlatListInstance>(null);
+  useScrollToTop(list);
+
   return (
     <FlatList
+      ref={list}
       key={columns}
       data={shown}
       keyExtractor={(item) => item.id}

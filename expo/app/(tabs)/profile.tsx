@@ -1,7 +1,7 @@
-import { router } from "expo-router";
-import { useState } from "react";
+import { router, useScrollToTop } from "expo-router";
+import { useState, useRef } from "react";
 import { SymbolView } from "expo-symbols";
-import { FlatList, Pressable, Text, View } from "react-native";
+import { FlatList, Pressable, Text, View, type FlatListInstance } from "react-native";
 
 import { Avatar } from "@/components/app/Avatar";
 import { LogInNotice, Notice } from "@/components/app/Notice";
@@ -117,8 +117,13 @@ export default function ProfileScreen() {
     </Notice>
   );
 
+  // Tapping this page's icon in the bottom bar again brings the list back to the top.
+  const list = useRef<FlatListInstance>(null);
+  useScrollToTop(list);
+
   return (
     <FlatList
+      ref={list}
       key={columns}
       data={profile ? profile.items : []}
       extraData={editingItems}
