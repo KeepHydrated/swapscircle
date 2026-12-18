@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import { router, Stack } from "expo-router";
 import { useCallback } from "react";
-import { FlatList, View } from "react-native";
+import { FlatList, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { LogInNotice, Notice } from "@/components/app/Notice";
@@ -13,6 +13,7 @@ import { useColumns } from "@/lib/layout";
 import { screenHeader } from "@/lib/screen-header";
 import { useSession } from "@/lib/supabase-auth";
 import { space, useThemeColors } from "@/lib/theme";
+import { SAMPLE_MATCHES } from "@/lib/sample-matches";
 import { useLoaded } from "@/lib/use-loaded";
 
 // Other people's listings that fit one of yours, and whose owners asked for something like it.
@@ -25,6 +26,28 @@ export default function MatchesScreen() {
   const ready = session && state.status === "ready" ? state.data : null;
   // Without the listings just hidden on this phone.
   const shown = useShown(ready ? ready.matches : []);
+
+  // Until there is a real match, examples show what the page looks like. Real matches are never mixed with them.
+  const samples = ready !== null && ready.matches.length === 0;
+  const rows = samples ? SAMPLE_MATCHES : shown;
+  const sampleNote = samples ? (
+    <View className="gap-stack pb-item">
+      <Text testID="sample-note" className="text-[15px] leading-5 text-muted-foreground">
+        {ready.hasListings
+          ? "You have no matches yet. These are samples: your real matches appear here when someone's listing fits yours and yours fits theirs."
+          : "These are samples. Post an item, and your real matches appear here when someone's listing fits yours and yours fits theirs."}
+      </Text>
+      <View className="flex-row">
+        {ready.hasListings ? (
+          <Button variant="tinted" onPress={() => router.navigate("/")}>
+            Browse listings
+          </Button>
+        ) : (
+          <Button onPress={() => router.navigate("/post")}>Post an item</Button>
+        )}
+      </View>
+    </View>
+  ) : undefined;
 
   const empty = loading ? undefined : !session ? (
     <LogInNotice title="Your matches live here" body="Log in to see listings that fit what you're trading." />
@@ -57,12 +80,13 @@ export default function MatchesScreen() {
       <Stack.Screen options={screenHeader(c, "Matches")} />
       <FlatList
         key={columns}
-        data={shown}
+        data={rows}
+        ListHeaderComponent={sampleNote}
         keyExtractor={(item) => item.id}
         numColumns={columns}
         renderItem={({ item }) => (
           <View>
-            <ItemCard item={item} width={width} trail={() => shown.map((other) => other.id)} />
+            <ItemCard item={item} width={width} sample={samples} trail={() => shown.map((other) => other.id)} />
             {/* Your own listing it matches, in the corner as on the website. */}
             <View
               pointerEvents="none"

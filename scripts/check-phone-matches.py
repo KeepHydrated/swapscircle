@@ -47,7 +47,17 @@ async def main():
         # someone with nothing posted is pointed to posting
         box["matches"]=[]; box["hasListings"]=False
         await pg.goto("http://localhost:8081/matches")
-        await expect(txt("Post an item to get matches")).to_be_visible()
+        # with no real matches, labeled samples show what the page looks like; they can't be liked, traded or opened
+        await expect(pg.get_by_test_id("sample-note").filter(visible=True)).to_contain_text("These are samples. Post an item")
+        await expect(pg.get_by_test_id("sample-badge").filter(visible=True)).to_have_count(4)
+        await expect(pg.get_by_test_id("matched-with").filter(visible=True)).to_have_count(4)
+        await expect(pg.get_by_test_id("like-heart")).to_have_count(0); await expect(pg.get_by_test_id("trade-match")).to_have_count(0)
+        await expect(pg.get_by_role("link")).to_have_count(0)
+        await expect(pg.get_by_role("button",name="Post an item",exact=True).filter(visible=True)).to_be_visible()
+        await pg.screenshot(path="/tmp/sample-matches.png")
+        box["hasListings"]=True
+        await pg.goto("http://localhost:8081/matches")
+        await expect(pg.get_by_test_id("sample-note").filter(visible=True)).to_contain_text("You have no matches yet")
         await pg.goto("http://localhost:8081/"); await expect(pg.get_by_role("button",name="Matches",exact=True).filter(visible=True)).to_be_visible(); await pg.screenshot(path="/tmp/browse-m.png",clip={"x":0,"y":0,"width":390,"height":200})
         r=await ctx.request.get("http://localhost:8080/api/public/me/matches"); assert r.status==401, r.status
         print("OK",errs); await b.close()

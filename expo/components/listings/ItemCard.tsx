@@ -23,11 +23,14 @@ export function ItemCard({
   width,
   onEdit,
   trail,
+  sample = false,
 }: {
   item: Listing;
   width: number;
   onEdit?: () => void;
   trail?: () => string[];
+  /** An example, not a real listing: it says so, and it can't be opened, liked or traded for. */
+  sample?: boolean;
 }) {
   const c = useThemeColors();
   const dark = useAppColorScheme() === "dark";
@@ -89,6 +92,11 @@ export function ItemCard({
             <SymbolView {...symbolProps("photo")} size={28} tintColor={c.mutedForeground} />
           </View>
         )}
+        {sample ? (
+          <View pointerEvents="none" testID="sample-badge" className="absolute bottom-[8px] left-[8px] rounded-full bg-card px-[10px] py-[4px]">
+            <Text className="text-[12px] font-semibold text-foreground">Sample</Text>
+          </View>
+        ) : null}
         {/* A phone has no hover, so while editing every photo is dimmed and says what a tap does. */}
         {onEdit ? (
           <View
@@ -116,7 +124,11 @@ export function ItemCard({
         return false;
       }}
     >
-    {onEdit ? (
+    {sample ? (
+      <View accessible accessibilityLabel={`Sample: ${item.name}`} style={{ width }}>
+        {content}
+      </View>
+    ) : onEdit ? (
       // While editing, the whole card opens the item for editing.
       <Pressable
         accessibilityRole="button"
@@ -138,7 +150,7 @@ export function ItemCard({
       </ZoomLink>
     )}
       {/* Beside the link, not inside it, so a tap on the heart never opens the listing. Your own listings have none. */}
-      {mine ? null : (
+      {mine || sample ? null : (
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${liked ? "Unlike" : "Like"} ${item.name}, ${likes} ${likes === 1 ? "like" : "likes"}`}
@@ -163,7 +175,7 @@ export function ItemCard({
       </Pressable>
       )}
       {/* A phone has no hover, so the trade button is always there, under the heart. */}
-      {mine || onEdit ? null : (
+      {mine || onEdit || sample ? null : (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={matchedWith ? `Trade for ${item.name}` : `Suggest a trade for ${item.name}`}
