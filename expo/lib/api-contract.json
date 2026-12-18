@@ -1430,6 +1430,38 @@
                 },
                 "likeCount": {
                   "type": "number"
+                },
+                "myItemId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "myItemName": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "myItemImageUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -1443,7 +1475,10 @@
                 "wants",
                 "liked",
                 "mine",
-                "likeCount"
+                "likeCount",
+                "myItemId",
+                "myItemName",
+                "myItemImageUrl"
               ],
               "additionalProperties": false
             }
@@ -2691,12 +2726,13 @@
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/item.ts": "sha256:a3ae2c501097653d8f50fa2d24b6f546cf3469555965d1fc46fed5cd8cdec060",
-    "src/lib/api-schemas/match.ts": "sha256:b2a0cf8b4d89df734b22707280759825f39c9a0d0137042c2b41c59ebe68cb6b",
+    "src/lib/api-schemas/match.ts": "sha256:580b75a7d5977dfe54fb1cbfc3e383cab07426df9141f2b9209b008a7ea4e89b",
     "src/lib/api-schemas/profile.ts": "sha256:45783f54c9892aff71890f6a447859be6faa5d07703e8b39c329fe6062c1f8d1",
     "src/lib/api-schemas/report.ts": "sha256:be7abafb4210019aec05d748cfd7a3187c54a5c13c2a33fb09222445afbee869",
     "src/lib/api-schemas/settings.ts": "sha256:3d9aa9806d9ba29059eae8c8ea69566afd06be2facded601d214b9d6636f5197",
     "src/lib/api-schemas/trade.ts": "sha256:e644afeb5e3b87010cdb5d4420b2f93dbe91ed17b93e38a1ca2660d48564846c",
     "src/lib/liked-items.server.ts": "sha256:ae78e5593812bf6694f365a91c1cc4894a2f73f0426b3d1cd792c0207da16379",
+    "src/lib/own-matchable-items.server.ts": "sha256:8f0ffc796204e9b5c1a8f6b6c0d0f10a38f41d6f9f4c1d5ea97e422f32289e4b",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/conversations.$id.messages.ts": "sha256:242539717b8db75480ebac67454ca44a4ba2fc8a3773fb0ea1714aef52e00dad",
     "src/routes/api/public/conversations.$id.ts": "sha256:d747e64de9d60f83cf7c497fee693f307a54358cb17442b9f34dd2189a00c384",
@@ -2706,7 +2742,7 @@
     "src/routes/api/public/items.$id.report.ts": "sha256:4dbaf5723c56c1be89cca79bec6af4cbfbcc291c41744065d9312e2a6c9ef19d",
     "src/routes/api/public/items.$id.trade.ts": "sha256:30f08be94837dea647d61f3655d383e57d3bf8396d134e75ad87826c5b9222c4",
     "src/routes/api/public/items.$id.ts": "sha256:60f12394cc52c70363429142dfd119a7bc66cf5270ff412e0d7dbf088c00b39b",
-    "src/routes/api/public/items.ts": "sha256:c48d92268ba40dd0ee5c1dd20b7942fa074a77945d200fb8e795eb4ddeb92b58",
+    "src/routes/api/public/items.ts": "sha256:eb9a7c334a8c374ebf0685f4cb0f1d2aa71e3158fd262a746f51d027f826baf3",
     "src/routes/api/public/me.account.ts": "sha256:a1f5fd84d6662ed77107ca1bcdfe8599e9205e2dda3824692dc079f3afdab53f",
     "src/routes/api/public/me.blocked.$userId.ts": "sha256:5f22bde0fc1ce76c4d8e745c5a1b9d08ec693b450d4df9b1127c80e8b6ab4ea3",
     "src/routes/api/public/me.blocked.ts": "sha256:74b51acdefd3957abe76d6c882702a8d7b5a4267d03020d44142478dc0f502cc",

@@ -69,3 +69,15 @@ export function fitsWishes(offered: MatchSide, wanted: MatchSide): boolean {
 
 // A match goes both ways: each listing is something the other's owner asked for.
 export const isMatch = (mine: MatchSide, theirs: MatchSide): boolean => fitsWishes(theirs, mine) && fitsWishes(mine, theirs);
+
+// A listing in Browse: when it fits one of the signed-in person's own listings both ways, it names that listing.
+export const BrowseItem = ItemSummary.extend({
+  myItemId: z.uuid().nullable(),
+  myItemName: z.string().nullable(),
+  myItemImageUrl: z.string().nullable(),
+});
+
+/** The person's own listing a listing matches: the first that fits both ways, or none. */
+export function matchingOwnItem<Own extends MatchSide>(myItems: Own[], theirs: MatchSide): Own | null {
+  return myItems.find((own) => isMatch(own, theirs)) ?? null;
+}

@@ -28,18 +28,30 @@ async def main():
         async def tr(r): sent.append(r.request.post_data_json); await J(r,{"conversationId":"99999999-9999-4999-8999-999999999999","otherName":"Sam"})
         await pg.route("**/api/public/items/*/trade",tr)
         await pg.route("**/api/public/conversations/**",lambda r: J(r,{"messages":[]}))
-        await expect(pg.get_by_test_id("trade-match").filter(visible=True)).to_have_count(2)
+        # the trade button is hidden until the pointer is over the card
+        await expect(pg.get_by_test_id("trade-match")).to_have_count(0)
+        await txt("Guitar").hover()
+        await expect(pg.get_by_test_id("trade-match").filter(visible=True)).to_have_count(1)
         await expect(pg.get_by_test_id("trade-suggest")).to_have_count(0)
         await pg.screenshot(path="/tmp/matches.png",clip={"x":0,"y":0,"width":390,"height":420})
         await pg.get_by_role("button",name="Trade for Guitar",exact=True).filter(visible=True).click()
         await pg.wait_for_url("**/chat/**")
         assert sent[0]["offeredItemIds"]==["88888888-8888-4888-8888-888888888888"], sent
         # an ordinary listing offers the two arrows, which open the pick-your-items page
-        plain={k:v for k,v in m(3,"Camera").items() if not k.startswith("my")}
+        plain={**m(3,"Camera"),"myItemId":None,"myItemName":None,"myItemImageUrl":None}; hit={**m(4,"Drum Kit"),"likeCount":0}
         await pg.unroute("**/api/public/items?*")
-        await pg.route("**/api/public/items?*",lambda r: J(r,{"items":[plain],"nextOffset":None}))
+        await pg.route("**/api/public/items?*",lambda r: J(r,{"items":[plain,hit],"nextOffset":None}))
         await pg.route("**/api/public/me/profile*",lambda r: J(r,{"items":[]}))
         await pg.goto("http://localhost:8081/")
+        # in Browse only the matching listing carries the circle of your item; arrows and check appear on hover
+        await expect(txt("Camera")).to_be_visible()
+        await expect(pg.get_by_test_id("matched-with").filter(visible=True)).to_have_count(1)
+        await expect(pg.get_by_test_id("trade-suggest")).to_have_count(0); await expect(pg.get_by_test_id("trade-match")).to_have_count(0)
+        await txt("Drum Kit").hover()
+        await expect(pg.get_by_role("button",name="Trade for Drum Kit",exact=True).filter(visible=True)).to_be_visible()
+        await txt("Camera").hover()
+        await expect(pg.get_by_test_id("trade-match")).to_have_count(0)
+        await pg.screenshot(path="/tmp/browse-hover.png",clip={"x":0,"y":120,"width":390,"height":300})
         await pg.get_by_role("button",name="Suggest a trade for Camera",exact=True).filter(visible=True).click()
         await pg.wait_for_url("**/trade/**")
         await pg.goto("http://localhost:8081/matches"); await expect(txt("Guitar")).to_be_visible()
@@ -62,3 +74,4 @@ async def main():
         r=await ctx.request.get("http://localhost:8080/api/public/me/matches"); assert r.status==401, r.status
         print("OK",errs); await b.close()
 asyncio.run(main())
+

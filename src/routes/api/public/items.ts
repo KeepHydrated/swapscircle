@@ -5,14 +5,16 @@ import { apiGet, apiHandlers } from "@/lib/api-route";
 import {
   chosenSubcategories,
   ITEM_CONDITIONS,
-  ItemSummary,
+  itemPhotos,
   matchesSubcategories,
   PRICE_RANGES,
   priceRangeFilter,
   toItemSummary,
 } from "@/lib/api-schemas/item";
+import { BrowseItem, matchingOwnItem } from "@/lib/api-schemas/match";
 import { withoutHidden } from "@/lib/api-schemas/settings";
 import { likeCounts, likedItemIds } from "@/lib/liked-items.server";
+import { ownMatchableItems } from "@/lib/own-matchable-items.server";
 
 const PAGE_SIZE = 30;
 // A sub-category lives inside a listing's tags, so those matches are picked out here, from at most this many rows.
@@ -37,7 +39,7 @@ export const Route = createFileRoute("/api/public/items")({
           friendsOnly: z.boolean().optional(),
           offset: z.number().int().min(0).max(5000).optional(),
         }),
-        output: z.object({ items: z.array(ItemSummary), nextOffset: z.number().nullable() }),
+        output: z.object({ items: z.array(BrowseItem), nextOffset: z.number().nullable() }),
         handler: async ({ input, supabase, userId }) => {
           const offset = input.offset ?? 0;
           let friendIds: string[] | null = null;
@@ -57,7 +59,7 @@ export const Route = createFileRoute("/api/public/items")({
           let query = supabase
             .from("items")
             .select(
-              "id, name, image_url, image_urls, category, condition, price_range_min, price_range_max, looking_for_categories, tags, user_id",
+              "id, name, description, image_url, image_urls, category, condition, price_range_min, price_range_max, looking_for_categories, looking_for_conditions, looking_for_description, looking_for_price_ranges, tags, user_id, is_available",
             )
             .eq("status", "published")
             .eq("is_hidden", false)
@@ -96,8 +98,24 @@ export const Route = createFileRoute("/api/public/items")({
           const page = withoutHidden(rows.slice(0, PAGE_SIZE), hiddenIds);
           const liked = await likedItemIds(supabase, userId, page.map((item) => item.id));
           const counts = await likeCounts(supabase, page.map((item) => item.id));
+          // Signed in, a listing that fits one of your own both ways names it, by the same rules as the Matches page.
+          const own = userId && page.length > 0 ? await ownMatchableItems(supabase, userId) : null;
           return {
-            items: page.map((item) => toItemSummary(item, liked.has(item.id), userId, counts.get(item.id))),
+            items: page.map((item) => {
+              const canMatch =
+                own !== null &&
+                item.user_id !== userId &&
+                item.is_available !== false &&
+                !own.inTrade.has(item.id) &&
+                !(item.user_id && own.blockedIds.has(item.user_id));
+              const myItem = canMatch ? matchingOwnItem(own.myItems, item) : null;
+              return {
+                ...toItemSummary(item, liked.has(item.id), userId, counts.get(item.id)),
+                myItemId: myItem?.id ?? null,
+                myItemName: myItem?.name ?? null,
+                myItemImageUrl: myItem ? (itemPhotos(myItem)[0] ?? null) : null,
+              };
+            }),
             nextOffset: rows.length > PAGE_SIZE ? offset + PAGE_SIZE : null,
           };
         },

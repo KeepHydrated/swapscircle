@@ -342,6 +342,9 @@ export interface ListItemsOutput {
     liked: boolean;
     mine: boolean;
     likeCount: number;
+    myItemId: string | null;
+    myItemName: string | null;
+    myItemImageUrl: string | null;
   }[];
   nextOffset: number | null;
 }

@@ -1,4 +1,3 @@
-import { Image } from "expo-image";
 import { router, Stack } from "expo-router";
 import { useCallback } from "react";
 import { FlatList, Text, View } from "react-native";
@@ -85,31 +84,7 @@ export default function MatchesScreen() {
         keyExtractor={(item) => item.id}
         numColumns={columns}
         renderItem={({ item }) => (
-          <View>
-            <ItemCard item={item} width={width} sample={samples} trail={() => shown.map((other) => other.id)} />
-            {/* Your own listing it matches, in the corner as on the website. */}
-            <View
-              pointerEvents="none"
-              testID="matched-with"
-              accessibilityLabel={`Matches your ${item.myItemName}`}
-              style={{
-                position: "absolute",
-                top: 8,
-                left: 8,
-                width: 40,
-                height: 40,
-                borderRadius: 20,
-                overflow: "hidden",
-                borderWidth: 2,
-                borderColor: c.background,
-                backgroundColor: c.muted,
-              }}
-            >
-              {item.myItemImageUrl ? (
-                <Image source={{ uri: item.myItemImageUrl }} contentFit="cover" style={{ width: "100%", height: "100%" }} />
-              ) : null}
-            </View>
-          </View>
+          <ItemCard item={item} width={width} sample={samples} trail={() => shown.map((other) => other.id)} />
         )}
         columnWrapperStyle={columns > 1 ? { gap: space.item } : undefined}
         contentInsetAdjustmentBehavior="automatic"

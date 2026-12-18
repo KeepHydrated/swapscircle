@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { fitsWishes, isMatch, wantedPriceRange, type MatchSide } from "@/lib/api-schemas/match";
+import { fitsWishes, isMatch, matchingOwnItem, wantedPriceRange, type MatchSide } from "@/lib/api-schemas/match";
 
 const side = (over: Partial<MatchSide>): MatchSide => ({
   name: "Thing",
@@ -36,5 +36,12 @@ describe("matches", () => {
     expect(wantedPriceRange("$100-$300")).toEqual({ min: 100, max: 300 });
     expect(wantedPriceRange("0-50")).toEqual({ min: 0, max: 50 });
     expect(wantedPriceRange("$500+")).toEqual({ min: 500, max: Number.POSITIVE_INFINITY });
+  });
+  it("names the first of your listings a Browse listing matches, or none", () => {
+    const wantsMusic = { ...lamp, looking_for_categories: ["Entertainment"] };
+    const wantsPhones = { ...lamp, name: "Second lamp", looking_for_categories: ["Electronics"] };
+    expect(matchingOwnItem([wantsPhones, wantsMusic], guitar)).toBe(wantsMusic);
+    expect(matchingOwnItem([wantsPhones], guitar)).toBeNull();
+    expect(matchingOwnItem([], guitar)).toBeNull();
   });
 });

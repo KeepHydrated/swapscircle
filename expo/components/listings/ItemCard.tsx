@@ -2,7 +2,7 @@ import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { ZoomLink } from "@/components/ui/ZoomLink";
 import { setItemLiked, suggestTrade, type ListItemsOutput } from "@/lib/api.gen";
@@ -12,7 +12,8 @@ import { useSession } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
 import { hairline, radius, useAppColorScheme, useThemeColors } from "@/lib/theme";
 
-export type Listing = ListItemsOutput["items"][number];
+// Any list's listing; Browse and Matches also name the listing of yours it matches, read loosely below.
+export type Listing = Omit<ListItemsOutput["items"][number], "myItemId" | "myItemName" | "myItemImageUrl">;
 
 // One listing in the grid: its photo and its name, with a heart that is always there and fills in once liked,
 // except on the signed-in person's own listings.
@@ -52,7 +53,12 @@ export function ItemCard({
   };
   // A match carries the listing of yours it fits: the check offers that one straight away.
   // Any other listing gets the two arrows, which open the page for choosing what to offer.
-  const matchedWith = (item as { myItemId?: string }).myItemId;
+  const match = item as { myItemId?: string | null; myItemName?: string | null; myItemImageUrl?: string | null };
+  const matchedWith = match.myItemId ?? undefined;
+  // With a mouse the trade button appears while the pointer is over the card. A phone has no hover, so there it stays.
+  const canHover = Platform.OS === "web";
+  const [hovered, setHovered] = useState(false);
+  const hover = canHover ? { onMouseEnter: () => setHovered(true), onMouseLeave: () => setHovered(false) } : {};
   const [trading, setTrading] = useState(false);
   const pickItems = () => router.push({ pathname: "/trade/[id]", params: { id: item.id, name: item.name } });
   const trade = () => {
@@ -92,6 +98,30 @@ export function ItemCard({
             <SymbolView {...symbolProps("photo")} size={28} tintColor={c.mutedForeground} />
           </View>
         )}
+        {/* A match carries the listing of yours it fits, in the bottom right corner. */}
+        {matchedWith ? (
+          <View
+            pointerEvents="none"
+            testID="matched-with"
+            accessibilityLabel={`Matches your ${match.myItemName ?? "item"}`}
+            style={{
+              position: "absolute",
+              right: 8,
+              bottom: 8,
+              width: 40,
+              height: 40,
+              borderRadius: 20,
+              overflow: "hidden",
+              borderWidth: 2,
+              borderColor: c.background,
+              backgroundColor: c.muted,
+            }}
+          >
+            {match.myItemImageUrl ? (
+              <Image source={{ uri: match.myItemImageUrl }} contentFit="cover" style={{ width: "100%", height: "100%" }} />
+            ) : null}
+          </View>
+        ) : null}
         {sample ? (
           <View pointerEvents="none" testID="sample-badge" className="absolute bottom-[8px] left-[8px] rounded-full bg-card px-[10px] py-[4px]">
             <Text className="text-[12px] font-semibold text-foreground">Sample</Text>
@@ -117,7 +147,7 @@ export function ItemCard({
     </>
   );
   return (
-    <View style={{ width }} 
+    <View style={{ width }} {...hover}
       // Seen before the tap reaches the link, with a finger or a mouse, and never claims the touch.
       onStartShouldSetResponderCapture={() => {
         if (trail) setItemTrail(trail());
@@ -174,8 +204,8 @@ export function ItemCard({
         </View>
       </Pressable>
       )}
-      {/* A phone has no hover, so the trade button is always there, under the heart. */}
-      {mine || onEdit || sample ? null : (
+      {/* Under the heart: the check on a match, the two arrows on anything else. */}
+      {mine || onEdit || sample || (canHover && !hovered) ? null : (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={matchedWith ? `Trade for ${item.name}` : `Suggest a trade for ${item.name}`}
