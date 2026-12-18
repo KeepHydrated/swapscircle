@@ -14,5 +14,5 @@
 - [x] Connect live listings (account link installed; the phone preview picks it up once this save is live).
 - [x] Bottom bar with Browse, Likes, Messages and Profile; log in, liking a listing, trade chat.
 - [ ] Check the signed-in phone pages with a real account — blocked because no test login is available here.
-- [ ] Posting an item, suggesting and finalizing trades, sign-up and account deletion on the phone.
+- [ ] Posting an item, suggesting and finalizing trades and sign-up on the phone.
 - [ ] Before store submission: privacy policy screen and public privacy/deletion pages.
