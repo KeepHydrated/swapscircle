@@ -13,7 +13,7 @@ export function Items({ label, items }: { label: string; items: Trade["myItems"]
   const c = useThemeColors();
   if (items.length === 0) return null;
   return (
-    <View className="gap-stack">
+    <View className="gap-item">
       <Text className="text-[13px] font-semibold uppercase leading-[18px] tracking-wide text-muted-foreground">{label}</Text>
       {items.map((item) => (
         <View key={item.id} className="flex-row items-center gap-item">

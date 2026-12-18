@@ -89,7 +89,7 @@ export default function TradeHistoryScreen() {
             <Review label="Your review" review={panel.trade.myReview} />
           </View>
         ) : (
-          <View testID="trade-sheet-items" className="gap-group">
+          <View testID="trade-sheet-items" className="gap-pause">
             <Items label="You got" items={panel.trade.theirItems} />
             <Items label="You gave" items={panel.trade.myItems} />
           </View>
