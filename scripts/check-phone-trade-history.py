@@ -55,7 +55,7 @@ async def main():
         await btn("Reviews").click()
         sheet=pg.get_by_test_id("trade-sheet-reviews").filter(visible=True)
         await expect(sheet.get_by_text("Great trade",exact=True)).to_be_visible(); await expect(sheet.get_by_text("Fast and friendly",exact=True)).to_be_visible()
-        await expect(sheet.get_by_text("Itamar's review",exact=True)).to_be_visible()
+        await expect(sheet.get_by_text("Their review",exact=True)).to_be_visible()
         await pg.get_by_test_id("side-panel-scrim").click(position={"x":10,"y":400})
         await expect(sheet).to_have_count(0)
         await pg.get_by_test_id("completed-trade").filter(visible=True).nth(1).get_by_role("button",name="Reviews",exact=True).click()
