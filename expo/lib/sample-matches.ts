@@ -30,6 +30,14 @@ export const SAMPLE_MATCHES: Match[] = [
   sample(4, "Instant Camera", "Electronics", "photo-1526170375885-4d8ecf77b99f", "Wrist Watch", "photo-1522312346375-d1a52e2b99b3", 1),
 ];
 
+// Made-up people behind the samples; their id is not a real account, so their strip opens nothing.
+const OWNERS: Record<string, { name: string; rating: number | null; reviewCount: number; memberSince: number; tradesCompleted: number }> = {
+  "sample-1": { name: "Maya R", rating: 4.8, reviewCount: 6, memberSince: 2025, tradesCompleted: 7 },
+  "sample-2": { name: "Jordan P", rating: 5, reviewCount: 2, memberSince: 2026, tradesCompleted: 2 },
+  "sample-3": { name: "Sofia L", rating: null, reviewCount: 0, memberSince: 2026, tradesCompleted: 0 },
+  "sample-4": { name: "Devon K", rating: 4.5, reviewCount: 4, memberSince: 2025, tradesCompleted: 5 },
+};
+
 const DETAILS: Record<string, { description: string; subcategory: string; priceMin: number; priceMax: number; wants: string[] }> = {
   "sample-1": { description: "A sample listing: a 16-channel mixing console in working order.", subcategory: "Audio", priceMin: 250, priceMax: 500, wants: ["Electronics"] },
   "sample-2": { description: "A sample listing: a keyless smart lock with its mounting kit.", subcategory: "Wearables", priceMin: 50, priceMax: 100, wants: ["Clothing"] },
@@ -43,6 +51,7 @@ export const isSampleId = (id: string) => id.startsWith("sample-");
 export function sampleDetail(id: string): GetItemOutput | null {
   const match = SAMPLE_MATCHES.find((item) => item.id === id);
   const more = DETAILS[id];
+  const person = OWNERS[id];
   if (!match || !more) return null;
   return {
     ...match,
@@ -56,6 +65,6 @@ export function sampleDetail(id: string): GetItemOutput | null {
     wantsDescription: null,
     subcategory: more.subcategory,
     webUrl: "",
-    owner: null,
+    owner: person ? { userId: `sample-owner-${id}`, avatarUrl: null, ...person } : null,
   };
 }

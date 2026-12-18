@@ -97,6 +97,12 @@ async def main():
         await pg.get_by_role("menuitem",name="Report item",exact=True).click()
         await expect(pg.get_by_text("This is a sample match, so there is nothing to report.").filter(visible=True)).to_be_visible()
         assert pg.url.endswith("/item/sample-1"), pg.url
+        # the made-up owner sits at the bottom like on a real listing, and opens nothing
+        who=pg.get_by_role("button",name="Maya R's profile",exact=True).filter(visible=True)
+        await expect(who).to_contain_text("Maya R"); await expect(who).to_contain_text("4.8 (6)"); await expect(who).to_contain_text("Since 2025 · 7 trades completed")
+        await who.scroll_into_view_if_needed(); await who.click()
+        await expect(pg.get_by_text("This is a sample match, so there's no profile to open.").filter(visible=True)).to_be_visible()
+        assert pg.url.endswith("/item/sample-1"), pg.url
         await pg.screenshot(path="/tmp/sample-page.png")
         assert asked==[] and saved==[], (asked,saved)
         await pg.goto("http://localhost:8081/"); await expect(pg.get_by_role("button",name="Matches",exact=True).filter(visible=True)).to_be_visible(); await pg.screenshot(path="/tmp/browse-m.png",clip={"x":0,"y":0,"width":390,"height":200})

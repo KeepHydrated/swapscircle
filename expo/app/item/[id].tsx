@@ -397,7 +397,7 @@ const ItemPage = memo(function ItemPage({
               </View>
             ) : null}
 
-            {owner ? <Owner owner={owner} mine={isMine(item)} /> : null}
+            {owner ? <Owner owner={owner} mine={isMine(item)} sample={isSampleId(item.id)} /> : null}
           </>
         ) : null}
       </View>
@@ -408,7 +408,8 @@ const ItemPage = memo(function ItemPage({
 type ItemOwner = NonNullable<GetItemOutput["owner"]>;
 
 // Who listed it, under a thin line at the bottom like the website's listing page; a tap opens their profile.
-function Owner({ owner, mine }: { owner: ItemOwner; mine: boolean }) {
+function Owner({ owner, mine, sample }: { owner: ItemOwner; mine: boolean; sample: boolean }) {
+  const toast = useToast();
   const c = useThemeColors();
   const standing = [
     owner.memberSince ? `Since ${owner.memberSince}` : null,
@@ -444,7 +445,11 @@ function Owner({ owner, mine }: { owner: ItemOwner; mine: boolean }) {
           testID="item-owner"
           accessibilityRole="button"
           accessibilityLabel={`${owner.name}'s profile`}
-          onPress={() => router.push({ pathname: "/user/[id]", params: { id: owner.userId, name: owner.name, from: "item" } })}
+          onPress={() =>
+            sample
+              ? toast.show({ message: "This is a sample match, so there's no profile to open." })
+              : router.push({ pathname: "/user/[id]", params: { id: owner.userId, name: owner.name, from: "item" } })
+          }
           className="min-h-[48px] flex-row items-center gap-item active:opacity-60"
         >
           {body}
