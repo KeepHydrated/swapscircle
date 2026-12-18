@@ -12,6 +12,8 @@ export const ItemSummary = z.object({
   wants: z.array(z.string()),
   // Whether the signed-in person liked it; false for everyone else.
   liked: z.boolean(),
+  // Whether the signed-in person owns it: their own listings carry no heart.
+  mine: z.boolean(),
 });
 
 // A listing's own page.
@@ -36,6 +38,7 @@ export interface ItemRow {
   price_range_min: number | null;
   price_range_max: number | null;
   looking_for_categories: string[] | null;
+  user_id?: string | null;
 }
 
 // Older listings keep their photo only in the single field.
@@ -45,7 +48,13 @@ export function itemPhotos(row: Pick<ItemRow, "image_url" | "image_urls">): stri
   return row.image_url ? [row.image_url] : [];
 }
 
-export function toItemSummary(row: ItemRow, liked = false): z.input<typeof ItemSummary> {
+// Nobody can like their own listing.
+export function isOwnItem(ownerId: string | null | undefined, viewerId: string | null | undefined): boolean {
+  return Boolean(ownerId && viewerId && ownerId === viewerId);
+}
+
+export function toItemSummary(row: ItemRow, liked = false, viewerId: string | null = null): z.input<typeof ItemSummary> {
+  const mine = isOwnItem(row.user_id, viewerId);
   return {
     id: row.id,
     name: row.name,
@@ -55,7 +64,8 @@ export function toItemSummary(row: ItemRow, liked = false): z.input<typeof ItemS
     priceMin: row.price_range_min,
     priceMax: row.price_range_max,
     wants: row.looking_for_categories ?? [],
-    liked,
+    liked: liked && !mine,
+    mine,
   };
 }
 

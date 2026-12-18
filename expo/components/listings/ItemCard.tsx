@@ -12,12 +12,15 @@ import { hairline, radius, useAppColorScheme, useThemeColors } from "@/lib/theme
 
 export type Listing = ListItemsOutput["items"][number];
 
-// One listing in the grid: its photo and its name, with a heart that is always there and fills in once liked.
+// One listing in the grid: its photo and its name, with a heart that is always there and fills in once liked,
+// except on the signed-in person's own listings.
 // `onEdit` adds a pencil, for the owner's own listings.
 export function ItemCard({ item, width, onEdit }: { item: Listing; width: number; onEdit?: () => void }) {
   const c = useThemeColors();
   const dark = useAppColorScheme() === "dark";
-  const liked = useLiked(item.id, item.liked);
+  // Read loosely: an older saved backend sends no `mine`.
+  const mine = (item as { mine?: boolean }).mine === true;
+  const liked = useLiked(item.id, item.liked) && !mine;
   const { session } = useSession();
   const toggleLike = () => {
     if (!session) {
@@ -61,7 +64,8 @@ export function ItemCard({ item, width, onEdit }: { item: Listing; width: number
         </Text>
       </View>
     </ZoomLink>
-      {/* Beside the link, not inside it, so a tap on the heart never opens the listing. */}
+      {/* Beside the link, not inside it, so a tap on the heart never opens the listing. Your own listings have none. */}
+      {mine ? null : (
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={liked ? `Unlike ${item.name}` : `Like ${item.name}`}
@@ -80,6 +84,7 @@ export function ItemCard({ item, width, onEdit }: { item: Listing; width: number
           />
         </View>
       </Pressable>
+      )}
       {onEdit ? (
         <Pressable
           accessibilityRole="button"

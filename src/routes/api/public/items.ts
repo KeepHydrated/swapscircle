@@ -56,7 +56,7 @@ export const Route = createFileRoute("/api/public/items")({
           let query = supabase
             .from("items")
             .select(
-              "id, name, image_url, image_urls, category, condition, price_range_min, price_range_max, looking_for_categories, tags",
+              "id, name, image_url, image_urls, category, condition, price_range_min, price_range_max, looking_for_categories, tags, user_id",
             )
             .eq("status", "published")
             .eq("is_hidden", false)
@@ -83,7 +83,7 @@ export const Route = createFileRoute("/api/public/items")({
           const page = rows.slice(0, PAGE_SIZE);
           const liked = await likedItemIds(supabase, userId, page.map((item) => item.id));
           return {
-            items: page.map((item) => toItemSummary(item, liked.has(item.id))),
+            items: page.map((item) => toItemSummary(item, liked.has(item.id), userId)),
             nextOffset: rows.length > PAGE_SIZE ? offset + PAGE_SIZE : null,
           };
         },

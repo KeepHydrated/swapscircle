@@ -116,6 +116,7 @@ export interface GetItemOutput {
   priceMax: number | null;
   wants: string[];
   liked: boolean;
+  mine: boolean;
   description: string | null;
   imageUrls: string[];
   wantsConditions: string[];
@@ -203,6 +204,7 @@ export interface GetMyProfileOutput {
     priceMax: number | null;
     wants: string[];
     liked: boolean;
+    mine: boolean;
   }[];
 }
 /** The signed-in person's own profile, standing and published listings. */
@@ -298,6 +300,7 @@ export interface ListItemsOutput {
     priceMax: number | null;
     wants: string[];
     liked: boolean;
+    mine: boolean;
   }[];
   nextOffset: number | null;
 }
@@ -317,6 +320,7 @@ export interface ListLikedItemsOutput {
     priceMax: number | null;
     wants: string[];
     liked: boolean;
+    mine: boolean;
   }[];
 }
 /** The listings the signed-in person liked, the newest like first. */

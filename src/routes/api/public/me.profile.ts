@@ -37,7 +37,7 @@ export const Route = createFileRoute("/api/public/me/profile")({
               .or(`requester_id.eq.${userId},owner_id.eq.${userId}`),
             supabase
               .from("items")
-              .select("id, name, image_url, image_urls, category, condition, price_range_min, price_range_max, looking_for_categories")
+              .select("id, name, image_url, image_urls, category, condition, price_range_min, price_range_max, looking_for_categories, user_id")
               .eq("user_id", userId)
               .eq("status", "published")
               .order("created_at", { ascending: false })
@@ -60,7 +60,7 @@ export const Route = createFileRoute("/api/public/me/profile")({
             tradesCompleted: trades.count ?? 0,
             rating: ratings.length > 0 ? ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length : null,
             reviewCount: ratings.length,
-            items: items.data.map((item) => toItemSummary(item, liked.has(item.id))),
+            items: items.data.map((item) => toItemSummary(item, liked.has(item.id), userId)),
           };
         },
       }),

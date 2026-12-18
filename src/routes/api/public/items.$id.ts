@@ -18,7 +18,7 @@ export const Route = createFileRoute("/api/public/items/$id")({
           const { data, error } = await supabase
             .from("items")
             .select(
-              "id, name, description, image_url, image_urls, category, condition, price_range_min, price_range_max, looking_for_categories, looking_for_conditions, looking_for_price_ranges, looking_for_description, tags",
+              "id, name, description, image_url, image_urls, category, condition, price_range_min, price_range_max, looking_for_categories, looking_for_conditions, looking_for_price_ranges, looking_for_description, tags, user_id",
             )
             .eq("id", input.id)
             .eq("status", "published")
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/api/public/items/$id")({
           if (!data) throw apiError(404, "Item not found");
           const site = process.env["LOVABLE_SITE_URL"] ?? new URL(request.url).origin;
           return {
-            ...toItemSummary(data, (await likedItemIds(supabase, userId, [data.id])).has(data.id)),
+            ...toItemSummary(data, (await likedItemIds(supabase, userId, [data.id])).has(data.id), userId),
             description: data.description,
             imageUrls: itemPhotos(data),
             wantsConditions: data.looking_for_conditions ?? [],

@@ -97,7 +97,10 @@ export default function ItemScreen() {
       {item ? (
         <HeaderActions
           actions={[
-            { icon: liked ? "heart.fill" : "heart", label: liked ? "Unlike" : "Like", onPress: toggleLike },
+            // Nobody can like their own listing.
+            ...((item as { mine?: boolean }).mine === true
+              ? []
+              : [{ icon: liked ? "heart.fill" : "heart", label: liked ? "Unlike" : "Like", onPress: toggleLike } as const]),
             {
               icon: "square.and.arrow.up",
               label: "Share",
