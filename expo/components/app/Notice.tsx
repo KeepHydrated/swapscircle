@@ -17,10 +17,11 @@ export function Notice({ title, body, children }: { title: string; body: string;
   );
 }
 
-export function LogInNotice({ title, body }: { title: string; body: string }) {
+export function LogInNotice({ title, body, children }: { title: string; body: string; children?: ReactNode }) {
   return (
     <Notice title={title} body={body}>
       <Button onPress={() => router.push("/login")}>Log in</Button>
+      {children}
     </Notice>
   );
 }

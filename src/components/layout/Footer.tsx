@@ -12,7 +12,7 @@ const Footer: React.FC = () => {
       <div className="container mx-auto px-6 py-4">
         <div className="flex items-center justify-between text-sm text-muted-foreground">
           <div className="flex items-center gap-6">
-            <Link to="/posting-rules" className="hover:text-foreground transition-colors">
+            <Link to="/privacy" className="hover:text-foreground transition-colors">
               Privacy
             </Link>
             <Link to="/posting-rules" className="hover:text-foreground transition-colors">

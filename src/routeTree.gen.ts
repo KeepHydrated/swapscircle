@@ -21,6 +21,7 @@ import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as OtherPersonProfileRouteImport } from './routes/other-person-profile'
 import { Route as PostItemRouteImport } from './routes/post-item'
 import { Route as PostingRulesRouteImport } from './routes/posting-rules'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SettingsRouteImport } from './routes/settings'
@@ -108,6 +109,11 @@ const PostItemRoute = PostItemRouteImport.update({
 const PostingRulesRoute = PostingRulesRouteImport.update({
   id: '/posting-rules',
   path: '/posting-rules',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -269,6 +275,7 @@ export interface FileRoutesByFullPath {
   '/other-person-profile': typeof OtherPersonProfileRoute
   '/post-item': typeof PostItemRoute
   '/posting-rules': typeof PostingRulesRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
@@ -311,6 +318,7 @@ export interface FileRoutesByTo {
   '/other-person-profile': typeof OtherPersonProfileRoute
   '/post-item': typeof PostItemRoute
   '/posting-rules': typeof PostingRulesRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
@@ -354,6 +362,7 @@ export interface FileRoutesById {
   '/other-person-profile': typeof OtherPersonProfileRoute
   '/post-item': typeof PostItemRoute
   '/posting-rules': typeof PostingRulesRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
@@ -398,6 +407,7 @@ export interface FileRouteTypes {
     | '/other-person-profile'
     | '/post-item'
     | '/posting-rules'
+    | '/privacy'
     | '/profile'
     | '/search'
     | '/settings'
@@ -440,6 +450,7 @@ export interface FileRouteTypes {
     | '/other-person-profile'
     | '/post-item'
     | '/posting-rules'
+    | '/privacy'
     | '/profile'
     | '/search'
     | '/settings'
@@ -482,6 +493,7 @@ export interface FileRouteTypes {
     | '/other-person-profile'
     | '/post-item'
     | '/posting-rules'
+    | '/privacy'
     | '/profile'
     | '/search'
     | '/settings'
@@ -525,6 +537,7 @@ export interface RootRouteChildren {
   OtherPersonProfileRoute: typeof OtherPersonProfileRoute
   PostItemRoute: typeof PostItemRoute
   PostingRulesRoute: typeof PostingRulesRoute
+  PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
   SearchRoute: typeof SearchRoute
   SettingsRoute: typeof SettingsRoute
@@ -632,6 +645,13 @@ declare module '@tanstack/react-router' {
       path: '/posting-rules'
       fullPath: '/posting-rules'
       preLoaderRoute: typeof PostingRulesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -909,6 +929,7 @@ const rootRouteChildren: RootRouteChildren = {
   OtherPersonProfileRoute: OtherPersonProfileRoute,
   PostItemRoute: PostItemRoute,
   PostingRulesRoute: PostingRulesRoute,
+  PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
   SearchRoute: SearchRoute,
   SettingsRoute: SettingsRoute,

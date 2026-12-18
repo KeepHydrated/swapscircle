@@ -99,6 +99,14 @@ export default function LoginScreen() {
           <Text className="text-center text-[13px] leading-[18px] text-muted-foreground">
             New to SwapsCircle? Create your account at swapscircle.com.
           </Text>
+          {/* Shown before any account detail is entered, where both stores look for it. */}
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => router.push("/privacy")}
+            className="min-h-[44px] items-center justify-center active:opacity-60"
+          >
+            <Text className="text-[15px] leading-5 text-primary">Privacy policy</Text>
+          </Pressable>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

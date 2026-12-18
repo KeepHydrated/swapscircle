@@ -4,6 +4,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { LogInNotice } from "@/components/app/Notice";
+import { Button } from "@/components/ui/Button";
 import { forgetLikes } from "@/lib/liked-store";
 import { screenHeader } from "@/lib/screen-header";
 import { signOut, useSession } from "@/lib/supabase-auth";
@@ -36,7 +37,11 @@ export default function SettingsScreen() {
     >
       <Stack.Screen options={screenHeader(c, "Settings")} />
       {loading ? null : !session ? (
-        <LogInNotice title="Log in to see your settings" body="Your settings appear once you are logged in." />
+        <LogInNotice title="Log in to see your settings" body="Your settings appear once you are logged in.">
+          <Button variant="ghost" onPress={() => router.push("/privacy")}>
+            Privacy policy
+          </Button>
+        </LogInNotice>
       ) : (
         <View>
           {pages.map((page) => (
@@ -45,6 +50,10 @@ export default function SettingsScreen() {
               <SymbolView {...symbolProps("chevron.right")} size={20} tintColor={c.mutedForeground} />
             </Pressable>
           ))}
+          <Pressable accessibilityRole="button" onPress={() => router.push("/privacy")} className={row}>
+            <Text className="flex-1 text-[17px] leading-[22px] text-foreground">Privacy policy</Text>
+            <SymbolView {...symbolProps("chevron.right")} size={20} tintColor={c.mutedForeground} />
+          </Pressable>
           <Pressable accessibilityRole="button" onPress={logOut} className={row}>
             <Text className="flex-1 text-[17px] leading-[22px] text-foreground">Log out</Text>
           </Pressable>
