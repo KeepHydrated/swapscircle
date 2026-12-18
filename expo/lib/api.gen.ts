@@ -380,6 +380,24 @@ export function setItemLiked(input: SetItemLikedInput): Promise<SetItemLikedOutp
   return api.put<SetItemLikedOutput>(`/api/public/items/${encodeURIComponent(String(id))}/like`, rest);
 }
 
+export interface SuggestTradeInput {
+  id: string;
+  /**
+   * @minItems 1
+   * @maxItems 10
+   */
+  offeredItemIds: string[];
+}
+export interface SuggestTradeOutput {
+  conversationId: string;
+  otherName: string;
+}
+/** Offers the signed-in person's own items for a listing and opens the trade chat with its owner. */
+export function suggestTrade(input: SuggestTradeInput): Promise<SuggestTradeOutput> {
+  const { id, ...rest } = input;
+  return api.post<SuggestTradeOutput>(`/api/public/items/${encodeURIComponent(String(id))}/trade`, rest);
+}
+
 export interface UnblockPersonInput {
   userId: string;
 }

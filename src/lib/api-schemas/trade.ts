@@ -45,3 +45,39 @@ export function jpegBytes(base64: string): Uint8Array | null {
     return null;
   }
 }
+
+// The most items one person can offer in a single trade suggestion.
+export const MAX_OFFERED_ITEMS = 10;
+
+// A trade suggestion from the phone: the listing wanted, and the signed-in person's own items offered for it.
+export const TradeOffer = z.object({
+  id: z.uuid(),
+  offeredItemIds: z.array(z.uuid()).min(1).max(MAX_OFFERED_ITEMS),
+});
+
+/**
+ * Why a trade suggestion is refused, or null when it may go ahead: the listing must exist and belong to someone
+ * else, and every offered item must be one of the sender's own published listings.
+ */
+export function tradeOfferProblem(offer: {
+  viewerId: string;
+  /** The wanted listing's owner, or null when the listing is gone. */
+  targetOwnerId: string | null;
+  offeredIds: readonly string[];
+  /** The ids, among the offered ones, that are the sender's own published listings. */
+  ownedIds: readonly string[];
+}): { status: number; message: string } | null {
+  if (!offer.targetOwnerId) return { status: 404, message: "Item not found" };
+  if (offer.targetOwnerId === offer.viewerId) return { status: 403, message: "You can't trade for your own listing" };
+  const offered = new Set(offer.offeredIds);
+  if (offered.size === 0) return { status: 400, message: "Offer at least one item" };
+  const owned = new Set(offer.ownedIds);
+  if ([...offered].some((id) => !owned.has(id))) return { status: 400, message: "You can only offer your own listings" };
+  return null;
+}
+
+// The first chat message of a trade suggestion, worded as the website words it.
+export function tradeOfferMessage(offeredNames: readonly string[], targetName: string): string {
+  const word = offeredNames.length === 1 ? "item" : "items";
+  return `Hi! I'm interested in trading my ${word} (${offeredNames.join(", ")}) for your ${targetName}. Let me know if you're interested!`;
+}

@@ -1583,6 +1583,58 @@
       }
     },
     {
+      "name": "suggestTrade",
+      "method": "POST",
+      "path": "/api/public/items/$id/trade",
+      "file": "src/routes/api/public/items.$id.trade.ts",
+      "summary": "Offers the signed-in person's own items for a listing and opens the trade chat with its owner.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "offeredItemIds": {
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "offeredItemIds"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "otherName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "conversationId",
+          "otherName"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "unblockPerson",
       "method": "DELETE",
       "path": "/api/public/me/blocked/$userId",
@@ -2028,13 +2080,14 @@
     "src/lib/api-schemas/item.ts": "sha256:516ca629748789cb4d3069b8828c2ee0409587918fc873cec6468c06a2a76dd1",
     "src/lib/api-schemas/profile.ts": "sha256:52db50436b0b315794c7591b4ad122415814488e0f6f1da41d5593c982fa960e",
     "src/lib/api-schemas/settings.ts": "sha256:ea6ef9925af67c398aa27bf6f1f7092175b3f800da4eaf99016c78b4df4ee1fa",
-    "src/lib/api-schemas/trade.ts": "sha256:9c2841cc8461e7d1ebf148dfc9ad75b5a583e70ffd4029f1426a533ba7d3a146",
+    "src/lib/api-schemas/trade.ts": "sha256:dc06c17fabcbfb2c51d9727a9bea9de76908e8fce626ae3a05c1e1aebcdd059d",
     "src/lib/liked-items.server.ts": "sha256:0455087e9eb4b75f88ab3c4ee7cb63ccf06e04135de474fb576d47c7ab6c274a",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/conversations.$id.messages.ts": "sha256:242539717b8db75480ebac67454ca44a4ba2fc8a3773fb0ea1714aef52e00dad",
     "src/routes/api/public/item-categories.ts": "sha256:0f218d6b09a77f2e2411805a2042a64370040522169274dbd3d457acb09f52bb",
     "src/routes/api/public/item-form-options.ts": "sha256:dc8162de55b9455ef1e593da09241c99b2251642fa1595cbdd539c954a386b6e",
     "src/routes/api/public/items.$id.like.ts": "sha256:819fa4d5c01d98fddd5e80577aa3b403498e7276efa9b4a10906555648da48d7",
+    "src/routes/api/public/items.$id.trade.ts": "sha256:30f08be94837dea647d61f3655d383e57d3bf8396d134e75ad87826c5b9222c4",
     "src/routes/api/public/items.$id.ts": "sha256:df0c1b8be7af5020d0ffd707a3896cebed0427c5c0525b9dfc8a001695536da6",
     "src/routes/api/public/items.ts": "sha256:d54faefd4c0c89df985c0262c69d79c4769166533b48bc30ec0443c44d29388b",
     "src/routes/api/public/me.account.ts": "sha256:a1f5fd84d6662ed77107ca1bcdfe8599e9205e2dda3824692dc079f3afdab53f",

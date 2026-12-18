@@ -11,12 +11,12 @@ import { ZoomTarget } from "@/components/ui/ZoomLink";
 import { itemTrail } from "@/lib/item-trail";
 import { noteLiked, useLiked } from "@/lib/liked-store";
 import { ApiError, getItem, getItemLiked, setItemLiked, type GetItemOutput } from "@/lib/api.gen";
-import { READABLE_WIDTH } from "@/lib/layout";
+import { READABLE_WIDTH, readable } from "@/lib/layout";
 import { valueRange } from "@/lib/listing";
 import { isBackendAvailable } from "@/lib/lovable-api";
 import { useSession } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
-import { space, useThemeColors } from "@/lib/theme";
+import { hairline, space, useThemeColors } from "@/lib/theme";
 
 type State =
   | { status: "loading" }
@@ -27,6 +27,7 @@ export default function ItemScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const c = useThemeColors();
   const window = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const { session } = useSession();
   // The list this listing was opened from, fixed for the visit so swiping never reshuffles under the finger.
   const [ids] = useState(() => itemTrail(id));
@@ -61,6 +62,17 @@ export default function ItemScreen() {
     setItemLiked({ id: currentId, liked: next }).catch(() => noteLiked(currentId, !next));
   };
 
+  // Someone else's listing can be traded for; your own cannot.
+  const tradable = item !== null && !isMine(item);
+  const suggestTrade = () => {
+    if (!item) return;
+    if (!session) {
+      router.push("/login");
+      return;
+    }
+    router.push({ pathname: "/trade/[id]", params: { id: item.id, name: item.name } });
+  };
+
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
       {/* Always drawn for the listing in view, so a button never acts on the one swiped away from. */}
@@ -70,7 +82,7 @@ export default function ItemScreen() {
           item
             ? [
                 // Nobody can like their own listing.
-                ...((item as { mine?: boolean }).mine === true
+                ...(isMine(item)
                   ? []
                   : [{ icon: liked ? "heart.fill" : "heart", label: liked ? "Unlike" : "Like", onPress: toggleLike } as const]),
                 {
@@ -85,6 +97,7 @@ export default function ItemScreen() {
       {/* Sideways moves between listings; a listing's own photos change with a tap on the photo's left or right side. */}
       <FlatList
         data={ids}
+        style={{ flex: 1 }}
         keyExtractor={(itemId) => itemId}
         horizontal
         pagingEnabled
@@ -101,9 +114,29 @@ export default function ItemScreen() {
         }}
         renderItem={({ item: itemId }) => <ItemPage id={itemId} width={window.width} hero={itemId === id} onLoaded={onLoaded} />}
       />
+      {/* Within thumb reach, and always for the listing in view. */}
+      {tradable ? (
+        <View
+          style={{
+            paddingHorizontal: space.margin,
+            paddingTop: space.item,
+            paddingBottom: insets.bottom + space.item,
+            borderTopWidth: hairline,
+            borderTopColor: c.border,
+            backgroundColor: c.background,
+          }}
+        >
+          <View style={readable}>
+            <Button onPress={suggestTrade}>Suggest a trade</Button>
+          </View>
+        </View>
+      ) : null}
     </View>
   );
 }
+
+// Read loosely: an older saved backend sends no `mine`.
+const isMine = (item: GetItemOutput) => (item as { mine?: boolean }).mine === true;
 
 // One listing, a page of the sideways pager.
 const ItemPage = memo(function ItemPage({
@@ -145,6 +178,8 @@ const ItemPage = memo(function ItemPage({
   }, [load]);
 
   const item = state.status === "ready" ? state.item : null;
+  // The trade bar sits under someone else's listing and owns the bottom edge there.
+  const bottomEdge = item && !isMine(item) ? 0 : insets.bottom;
   const value = item ? valueRange(item.priceMin, item.priceMax) : null;
   const wants = item ? [...item.wants, ...item.wantsConditions, ...item.wantsPriceRanges] : [];
   const photos = item ? item.imageUrls : [];
@@ -189,7 +224,7 @@ const ItemPage = memo(function ItemPage({
     <ScrollView
       contentInsetAdjustmentBehavior="never"
       style={{ width, backgroundColor: c.background }}
-      contentContainerStyle={{ paddingBottom: insets.bottom + space.group }}
+      contentContainerStyle={{ paddingBottom: bottomEdge + space.group }}
     >
       {hero ? <ZoomTarget style={heroStyle}>{picture}</ZoomTarget> : <View style={heroStyle}>{picture}</View>}
 
