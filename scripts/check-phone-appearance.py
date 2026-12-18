@@ -26,6 +26,10 @@ async def main():
         await sw.click()
         await expect(sw).not_to_be_checked()
         await expect(html).not_to_have_class("dark")
+        # Log out and Delete account sit in their own group, set apart from the rows above.
+        ab=await pg.get_by_test_id("appearance").filter(visible=True).bounding_box(); gb=await pg.get_by_test_id("account-actions").filter(visible=True).bounding_box()
+        assert gb["y"]-(ab["y"]+ab["height"])>=40,(ab,gb)
+        await expect(pg.get_by_test_id("account-actions").filter(visible=True).get_by_text("Delete account",exact=True)).to_be_visible()
         await pg.screenshot(path="/tmp/browser/appearance/light.png")
         await pg.reload()
         await expect(sw).not_to_be_checked()
