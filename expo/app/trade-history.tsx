@@ -2,7 +2,7 @@ import { Image } from "expo-image";
 import { router, Stack } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useCallback, useState } from "react";
-import { FlatList, Pressable, Text, View } from "react-native";
+import { FlatList, Platform, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Avatar } from "@/components/app/Avatar";
@@ -10,7 +10,9 @@ import { LogInNotice, Notice } from "@/components/app/Notice";
 import { SidePanel } from "@/components/app/SidePanel";
 import { Items, Review, type Trade } from "@/components/app/TradeParts";
 import { Button } from "@/components/ui/Button";
+import { useToast } from "@/components/ui/Toast";
 import { listMyCompletedTrades } from "@/lib/api.gen";
+import { isSampleTrade, SAMPLE_TRADES } from "@/lib/sample-trades";
 import { screenHeader } from "@/lib/screen-header";
 import { useSession } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
@@ -34,7 +36,9 @@ export default function TradeHistoryScreen() {
   const { session, loading } = useSession();
   const load = useCallback(async () => (await listMyCompletedTrades()).trades, []);
   const { state, reload } = useLoaded(load, Boolean(session));
-  const trades = session && state.status === "ready" ? state.data : [];
+  const real = session && state.status === "ready" ? state.data : [];
+  // The preview fills the list out with labelled samples after the real trades; the installed app shows only real ones.
+  const trades = Platform.OS === "web" && session && state.status === "ready" ? [...real, ...SAMPLE_TRADES] : real;
   // The side panel keeps its last content while it slides away.
   const [panel, setPanel] = useState<Panel | null>(null);
   const [open, setOpen] = useState(false);
@@ -105,6 +109,9 @@ function Separator() {
 
 function TradeRow({ trade, onOpen: open }: { trade: Trade; onOpen: (view: Panel["view"]) => void }) {
   const c = useThemeColors();
+  const toast = useToast();
+  const sample = isSampleTrade(trade.id);
+  const noSample = () => toast.show({ message: "This is a sample trade, so there's nothing to open." });
   const date = day(trade.completedAt);
   const names = (items: Trade["myItems"]) => items.map((item) => item.name).join(", ");
   const swap = [names(trade.theirItems), names(trade.myItems)].filter(Boolean).join(" for ");
@@ -113,9 +120,14 @@ function TradeRow({ trade, onOpen: open }: { trade: Trade; onOpen: (view: Panel[
   const who = (
     <>
       <Avatar name={trade.otherName} url={trade.otherAvatarUrl} size={40} />
-      <Text testID="trade-person" className="flex-1 text-[17px] font-semibold leading-[22px] text-foreground" numberOfLines={1}>
+      <Text testID="trade-person" className="shrink text-[17px] font-semibold leading-[22px] text-foreground" numberOfLines={1}>
         {trade.otherName}
       </Text>
+      {sample ? (
+        <View testID="sample-badge" className="rounded-full bg-muted px-[8px] py-[2px]">
+          <Text className="text-[12px] font-semibold leading-[16px] text-muted-foreground">Sample</Text>
+        </View>
+      ) : null}
     </>
   );
   const sides = [
@@ -123,14 +135,14 @@ function TradeRow({ trade, onOpen: open }: { trade: Trade; onOpen: (view: Panel[
     { key: "theirs", label: "Their items", items: trade.theirItems },
   ].filter((side) => side.items.length > 0);
   return (
-    <View testID="completed-trade" className="py-margin">
+    <View testID={sample ? "sample-trade" : "completed-trade"} className="py-margin">
       {/* Their picture and name open their profile; the date sits on the right at the picture's vertical middle. */}
       <View className="flex-row items-center gap-item">
         {userId ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`${trade.otherName}'s profile`}
-            onPress={() => router.push({ pathname: "/user/[id]", params: { id: userId, name: trade.otherName } })}
+            onPress={() => (sample ? noSample() : router.push({ pathname: "/user/[id]", params: { id: userId, name: trade.otherName } }))}
             className="min-h-[44px] flex-1 flex-row items-center gap-item active:opacity-60"
           >
             {who}
@@ -166,7 +178,7 @@ function TradeRow({ trade, onOpen: open }: { trade: Trade; onOpen: (view: Panel[
         <Action label="Trades" onPress={() => open("trades")} />
         <Action label="Reviews" onPress={() => open("reviews")} />
         <View className="ml-auto">
-          <Action arrow label="Go to chat" onPress={() => router.push({ pathname: "/chat/[id]", params: { id: trade.id, name: trade.otherName } })} />
+          <Action arrow label="Go to chat" onPress={() => (sample ? noSample() : router.push({ pathname: "/chat/[id]", params: { id: trade.id, name: trade.otherName } }))} />
         </View>
         </View>
       </View>

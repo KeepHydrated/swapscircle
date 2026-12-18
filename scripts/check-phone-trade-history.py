@@ -24,7 +24,7 @@ async def main():
         await expect(txt("Trade with Itamar")).to_have_count(0); await expect(pg.get_by_test_id("trade-date").filter(visible=True).first).to_be_visible()
         await expect(txt("Dec 10, 2026")).to_have_count(2)
         # the person's name sits beside their picture, and tapping it opens their profile
-        await expect(pg.get_by_test_id("trade-person").filter(visible=True)).to_have_text(["Itamar","umba"])
+        await expect(pg.get_by_test_id("trade-person").filter(visible=True)).to_have_text(["Itamar","umba","Maya R","Jordan P","Sofia L","Devon K"])
         card={"id":"88888888-8888-4888-8888-888888888888","name":"Her Bike","imageUrl":None,"category":"Sports & Outdoors","condition":"Good","priceMin":None,"priceMax":None,"wants":[],"liked":False,"mine":False,"likeCount":3}
         await pg.route("**/api/public/users/55555551-**",lambda r: J(r,{"name":"Itamar","avatarUrl":None,"bio":"Trades bikes","memberSince":2026,"tradesCompleted":1,"rating":4.5,"reviewCount":2,"friendCount":2,"items":[card]}) if "/friends" not in r.request.url else J(r,{"friends":[{"userId":"66666666-6666-4666-8666-666666666661","name":"Aneesha D","avatarUrl":None},{"userId":"66666666-6666-4666-8666-666666666662","name":"Zed","avatarUrl":None}]}))
         await pg.get_by_role("button",name="Itamar's profile",exact=True).filter(visible=True).click()
@@ -45,7 +45,7 @@ async def main():
         await pg.go_back(); await expect(pg.get_by_test_id("completed-trade").filter(visible=True)).to_have_count(2)
         # each row is a preview with Trades, Reviews and Go to chat on one line; details open in a sheet
         first=pg.get_by_test_id("completed-trade").filter(visible=True).first
-        await expect(pg.get_by_test_id("trade-preview").filter(visible=True)).to_have_count(2)
+        await expect(first.get_by_test_id("trade-preview")).to_have_count(1)
         await expect(txt("Guitar for Old Lamp")).to_have_count(0); await expect(pg.get_by_text("items traded")).to_have_count(0); await expect(pg.get_by_test_id("trade-count-mine").first).to_have_text("1"); await expect(pg.get_by_test_id("trade-count-theirs").first).to_have_text("1"); await pg.screenshot(path="/tmp/trade-preview.png"); 
         # the three actions sit on a row of their own, under the photos
         pb=await pg.get_by_test_id("trade-preview").first.bounding_box(); cb=await pg.get_by_role("button",name="Go to chat",exact=True).first.bounding_box(); tb=await pg.get_by_role("button",name="Trades",exact=True).first.bounding_box()
@@ -55,7 +55,15 @@ async def main():
         btn=lambda n: first.get_by_role("button",name=n,exact=True)
         ys={round((await btn(n).bounding_box())["y"]) for n in ["Trades","Reviews","Go to chat"]}
         assert len(ys)==1, ys
-        await expect(pg.get_by_test_id("chat-arrow").filter(visible=True)).to_have_count(2)
+        await expect(first.get_by_test_id("chat-arrow")).to_have_count(1)
+        # the preview adds labelled sample trades after the real ones; they open panels but no profile or chat
+        samples=pg.get_by_test_id("sample-trade").filter(visible=True)
+        await expect(samples).to_have_count(4); await expect(pg.get_by_test_id("sample-badge").filter(visible=True)).to_have_count(4)
+        await expect(pg.get_by_test_id("completed-trade").filter(visible=True).get_by_test_id("sample-badge")).to_have_count(0)
+        await expect(samples.first.get_by_test_id("trade-count-mine")).to_have_text("2")
+        await samples.first.get_by_role("button",name="Go to chat",exact=True).click()
+        await expect(pg.get_by_text("This is a sample trade, so there's nothing to open.").filter(visible=True)).to_be_visible()
+        assert pg.url.endswith("/trade-history"), pg.url
         await pg.screenshot(path="/tmp/trade-history.png")
         await btn("Trades").click()
         sheet=pg.get_by_test_id("trade-sheet-items").filter(visible=True)
