@@ -1,4 +1,4 @@
-import { Stack } from "expo-router";
+import { router, Stack } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -10,16 +10,28 @@ import { AnchoredMenu } from "./AnchoredMenu";
 import type { HeaderAction, HeaderActionsProps } from "./types";
 
 // Stack.Toolbar draws nothing on Android for an SF Symbol, so the actions go in `headerRight` as top app bar buttons.
-export function HeaderActions({ actions, tint }: HeaderActionsProps) {
+export function HeaderActions({ actions, tint, overPhoto = false }: HeaderActionsProps) {
   const c = useThemeColors();
   const color = tint ?? c.foreground;
   return (
     <Stack.Screen
       options={{
+        ...(overPhoto
+          ? {
+              headerLeft: () => (
+                <ActionButton
+                  action={{ icon: "chevron.left", android: "arrow_back", label: "Back", onPress: () => (router.canGoBack() ? router.back() : router.replace("/")) }}
+                  color={color}
+                  ripple={c.muted}
+                  surface={c.card}
+                />
+              ),
+            }
+          : {}),
         headerRight: () => (
           <View style={{ flexDirection: "row", alignItems: "center" }}>
             {actions.map((action) => (
-              <ActionButton key={action.label} action={action} color={color} ripple={c.muted} />
+              <ActionButton key={action.label} action={action} color={color} ripple={c.muted} {...(overPhoto ? { surface: c.card } : {})} />
             ))}
           </View>
         ),
@@ -28,7 +40,7 @@ export function HeaderActions({ actions, tint }: HeaderActionsProps) {
   );
 }
 
-function ActionButton({ action, color, ripple }: { action: HeaderAction; color: string; ripple: string }) {
+function ActionButton({ action, color, ripple, surface }: { action: HeaderAction; color: string; ripple: string; surface?: string }) {
   const [open, setOpen] = useState(false);
   const overflow = action.menu && /^ellipsis(\.circle)?$/.test(action.icon);
   const android = action.android ?? (overflow ? "more_vert" : materialSymbol(action.icon));
@@ -42,7 +54,12 @@ function ActionButton({ action, color, ripple }: { action: HeaderAction; color: 
       style={{ minWidth: 48, height: 48, paddingHorizontal: android ? 0 : 12, alignItems: "center", justifyContent: "center" }}
       className="active:opacity-60"
     >
-      {android ? (
+      {android && surface ? (
+        // A filled circle keeps the icon readable over a light or a dark photo.
+        <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: surface, alignItems: "center", justifyContent: "center" }}>
+          <SymbolView {...symbolProps(action.icon, { android })} size={20} tintColor={color} />
+        </View>
+      ) : android ? (
         <SymbolView {...symbolProps(action.icon, { android })} size={24} tintColor={color} />
       ) : (
         <Text style={{ fontSize: 14, fontWeight: "500", color }}>{action.label}</Text>

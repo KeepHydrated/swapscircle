@@ -96,6 +96,7 @@ export default function ItemScreen() {
     >
       {item ? (
         <HeaderActions
+          overPhoto
           actions={[
             // Nobody can like their own listing.
             ...((item as { mine?: boolean }).mine === true

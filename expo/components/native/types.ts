@@ -112,6 +112,8 @@ export interface ToggleProps {
   disabled?: boolean;
   /** The track color when on; defaults to the theme's primary. */
   tint?: string;
+  /** Over a photo: each icon, and the back arrow, sits on a round surface so it shows on any picture. */
+  overPhoto?: boolean;
 }
 
 export interface SwipeAction<T> {
@@ -187,4 +189,6 @@ export interface HeaderActionsProps {
   actions: HeaderAction[];
   /** Icon color; defaults to the theme's foreground. */
   tint?: string;
+  /** Over a photo: each icon, and the back arrow, sits on a round surface so it shows on any picture. */
+  overPhoto?: boolean;
 }
