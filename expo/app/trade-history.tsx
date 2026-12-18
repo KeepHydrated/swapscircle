@@ -118,8 +118,10 @@ function TradeRow({ trade, onOpen: open }: { trade: Trade; onOpen: (view: Panel[
       </Text>
     </>
   );
-  const traded = trade.theirItems.length + trade.myItems.length;
-  const thumbs = [...trade.theirItems, ...trade.myItems].slice(0, 4);
+  const sides = [
+    { key: "mine", label: "Your items", items: trade.myItems },
+    { key: "theirs", label: "Their items", items: trade.theirItems },
+  ].filter((side) => side.items.length > 0);
   return (
     <View testID="completed-trade" className="py-margin">
       {/* Their picture and name open their profile; the date sits on the right at the picture's vertical middle. */}
@@ -138,21 +140,25 @@ function TradeRow({ trade, onOpen: open }: { trade: Trade; onOpen: (view: Panel[
         )}
         {date ? <Text testID="trade-date" className="text-[13px] leading-[18px] text-muted-foreground">{date}</Text> : null}
       </View>
-      {/* The preview: the swapped items' photos and how many items changed hands, no names. */}
-      <View testID="trade-preview" accessibilityLabel={swap} className="flex-row items-center gap-item pt-item">
-        <View className="flex-row gap-[6px]">
-          {thumbs.map((item) => (
+      {/* The preview: one photo of your side, then one of theirs, each with how many items that side traded at its bottom right. */}
+      <View testID="trade-preview" accessibilityLabel={swap} className="flex-row items-center gap-stack pt-item">
+        {sides.map((side) => (
+          <View key={side.key} testID={`trade-side-${side.key}`} accessibilityLabel={`${side.label}: ${side.items.length}`} style={{ width: 56, height: 56 }}>
             <Image
-              key={item.id}
-              source={item.imageUrl ? { uri: item.imageUrl } : undefined}
+              source={side.items[0]?.imageUrl ? { uri: side.items[0].imageUrl } : undefined}
               contentFit="cover"
               style={{ width: 56, height: 56, borderRadius: 12, backgroundColor: c.muted }}
             />
-          ))}
-        </View>
-        <Text testID="trade-count" className="flex-1 text-[15px] leading-5 text-muted-foreground" numberOfLines={1}>
-          {traded} {traded === 1 ? "item" : "items"} traded
-        </Text>
+            <View
+              className="absolute -bottom-[6px] -right-[6px] min-w-[22px] items-center justify-center rounded-full bg-primary px-[5px]"
+              style={{ height: 22, borderWidth: 2, borderColor: c.background }}
+            >
+              <Text testID={`trade-count-${side.key}`} className="text-[12px] font-semibold leading-[16px] text-primary-foreground">
+                {side.items.length}
+              </Text>
+            </View>
+          </View>
+        ))}
       </View>
       <View className="flex-row items-center gap-margin pt-stack">
         <Action label="Trades" onPress={() => open("trades")} />
