@@ -29,6 +29,10 @@ import { Route as EditItemItemIdRouteImport } from './routes/edit-item.$itemId'
 import { Route as ItemItemIdRouteImport } from './routes/item.$itemId'
 import { Route as NotificationsIndexRouteImport } from './routes/notifications.index'
 import { Route as NotificationsIdRouteImport } from './routes/notifications.$id'
+import { Route as ApiPublicItemCategoriesRouteImport } from './routes/api/public/item-categories'
+import { Route as ApiPublicItemsRouteImport } from './routes/api/public/items'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicItemsIdRouteImport } from './routes/api/public/items.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -130,6 +134,26 @@ const NotificationsIdRoute = NotificationsIdRouteImport.update({
   path: '/notifications/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicItemCategoriesRoute = ApiPublicItemCategoriesRouteImport.update({
+  id: '/api/public/item-categories',
+  path: '/api/public/item-categories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicItemsRoute = ApiPublicItemsRouteImport.update({
+  id: '/api/public/items',
+  path: '/api/public/items',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicItemsIdRoute = ApiPublicItemsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicItemsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -152,6 +176,10 @@ export interface FileRoutesByFullPath {
   '/item/$itemId': typeof ItemItemIdRoute
   '/notifications/$id': typeof NotificationsIdRoute
   '/notifications/': typeof NotificationsIndexRoute
+  '/api/public/item-categories': typeof ApiPublicItemCategoriesRoute
+  '/api/public/items': typeof ApiPublicItemsRouteWithChildren
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/items/$id': typeof ApiPublicItemsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -174,6 +202,10 @@ export interface FileRoutesByTo {
   '/item/$itemId': typeof ItemItemIdRoute
   '/notifications/$id': typeof NotificationsIdRoute
   '/notifications': typeof NotificationsIndexRoute
+  '/api/public/item-categories': typeof ApiPublicItemCategoriesRoute
+  '/api/public/items': typeof ApiPublicItemsRouteWithChildren
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/items/$id': typeof ApiPublicItemsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -197,6 +229,10 @@ export interface FileRoutesById {
   '/item/$itemId': typeof ItemItemIdRoute
   '/notifications/$id': typeof NotificationsIdRoute
   '/notifications/': typeof NotificationsIndexRoute
+  '/api/public/item-categories': typeof ApiPublicItemCategoriesRoute
+  '/api/public/items': typeof ApiPublicItemsRouteWithChildren
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/items/$id': typeof ApiPublicItemsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -221,6 +257,10 @@ export interface FileRouteTypes {
     | '/item/$itemId'
     | '/notifications/$id'
     | '/notifications/'
+    | '/api/public/item-categories'
+    | '/api/public/items'
+    | '/api/public/version'
+    | '/api/public/items/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -243,6 +283,10 @@ export interface FileRouteTypes {
     | '/item/$itemId'
     | '/notifications/$id'
     | '/notifications'
+    | '/api/public/item-categories'
+    | '/api/public/items'
+    | '/api/public/version'
+    | '/api/public/items/$id'
   id:
     | '__root__'
     | '/'
@@ -265,6 +309,10 @@ export interface FileRouteTypes {
     | '/item/$itemId'
     | '/notifications/$id'
     | '/notifications/'
+    | '/api/public/item-categories'
+    | '/api/public/items'
+    | '/api/public/version'
+    | '/api/public/items/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -288,6 +336,9 @@ export interface RootRouteChildren {
   ItemItemIdRoute: typeof ItemItemIdRoute
   NotificationsIdRoute: typeof NotificationsIdRoute
   NotificationsIndexRoute: typeof NotificationsIndexRoute
+  ApiPublicItemCategoriesRoute: typeof ApiPublicItemCategoriesRoute
+  ApiPublicItemsRoute: typeof ApiPublicItemsRouteWithChildren
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -432,8 +483,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NotificationsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/item-categories': {
+      id: '/api/public/item-categories'
+      path: '/api/public/item-categories'
+      fullPath: '/api/public/item-categories'
+      preLoaderRoute: typeof ApiPublicItemCategoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/items': {
+      id: '/api/public/items'
+      path: '/api/public/items'
+      fullPath: '/api/public/items'
+      preLoaderRoute: typeof ApiPublicItemsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/items/$id': {
+      id: '/api/public/items/$id'
+      path: '/$id'
+      fullPath: '/api/public/items/$id'
+      preLoaderRoute: typeof ApiPublicItemsIdRouteImport
+      parentRoute: typeof ApiPublicItemsRoute
+    }
   }
 }
+
+interface ApiPublicItemsRouteChildren {
+  ApiPublicItemsIdRoute: typeof ApiPublicItemsIdRoute
+}
+
+const ApiPublicItemsRouteChildren: ApiPublicItemsRouteChildren = {
+  ApiPublicItemsIdRoute: ApiPublicItemsIdRoute,
+}
+
+const ApiPublicItemsRouteWithChildren = ApiPublicItemsRoute._addFileChildren(
+  ApiPublicItemsRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -456,6 +547,9 @@ const rootRouteChildren: RootRouteChildren = {
   ItemItemIdRoute: ItemItemIdRoute,
   NotificationsIdRoute: NotificationsIdRoute,
   NotificationsIndexRoute: NotificationsIndexRoute,
+  ApiPublicItemCategoriesRoute: ApiPublicItemCategoriesRoute,
+  ApiPublicItemsRoute: ApiPublicItemsRouteWithChildren,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

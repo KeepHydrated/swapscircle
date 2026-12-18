@@ -18,3 +18,4 @@
 - The app runs on TanStack Start: page components stay in src/pages and thin files in src/routes mount them (with RequireAuth where the page needs sign-in); navigation imports come from @/lib/router-compat so existing call sites keep working.
 - The root route renders the app shell inside ClientOnly because pages read browser storage and sign-in state while rendering; only the head tags are server-rendered.
 - Server-side logic the app calls lives in src/lib/*.functions.ts; functions that need the Supabase service-role key stay as Supabase Edge Functions because that key is not stored in Lovable.
+- The phone app lives in expo/ (Expo Router, NativeWind) and reads and writes only through zod-declared operations in src/routes/api/public/ via the generated expo/lib/api.gen.ts, so installed builds keep working when tables change.

@@ -1,13 +1,17 @@
 {
   "expo": {
-    "name": "swapscircle",
+    "name": "SwapsCircle",
     "slug": "p197cafe874c14d96adfbf6a92436ceae",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "p197cafe874c14d96adfbf6a92436ceae",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
@@ -24,7 +28,8 @@
       "expo-status-bar",
       "expo-web-browser",
       "expo-image",
-      "expo-font"
+      "expo-font",
+      "expo-secure-store"
     ],
     "android": {
       "package": "app.p197cafe874c14d96adfbf6a92436ceae"
