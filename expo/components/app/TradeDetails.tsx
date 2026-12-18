@@ -70,11 +70,11 @@ export function TradeDetails({ id }: { id: string }) {
             <Pressable
               testID="trade-history-link"
               accessibilityRole="link"
-              accessibilityLabel="Trade history"
+              accessibilityLabel="View trade"
               onPress={() => router.push("/trade-history")}
               className="min-h-[44px] min-w-[44px] flex-row items-center gap-[4px] active:opacity-60"
             >
-              <Text className="text-[14px] font-semibold leading-5 text-primary">Trade history</Text>
+              <Text className="text-[14px] font-semibold leading-5 text-primary">View trade</Text>
               <SymbolView {...symbolProps("arrow.up.right")} size={14} tintColor={c.primary} />
             </Pressable>
           ) : null}
