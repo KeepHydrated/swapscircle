@@ -56,3 +56,33 @@ export function toItemSummary(row: ItemRow, liked = false): z.input<typeof ItemS
     liked,
   };
 }
+
+// The filters Browse offers, the same choices as the website's search.
+export const ITEM_CONDITIONS = ["New", "Like New", "Good", "Fair", "Poor"] as const;
+export const PRICE_RANGES = ["$0-50", "$50-100", "$100-250", "$250-500", "$500+"] as const;
+export type PriceRange = (typeof PRICE_RANGES)[number];
+
+const priceBounds: Record<PriceRange, [number, number | null]> = {
+  "$0-50": [0, 50],
+  "$50-100": [50, 100],
+  "$100-250": [100, 250],
+  "$250-500": [250, 500],
+  "$500+": [500, null],
+};
+
+// Whether a listing's starting value falls in a range; a range's top belongs to the next range up.
+export function inPriceRange(priceMin: number | null, range: PriceRange): boolean {
+  if (priceMin === null) return false;
+  const [low, high] = priceBounds[range];
+  return priceMin >= low && (high === null || priceMin < high);
+}
+
+// The same rule as inPriceRange, written as a database filter over several ranges.
+export function priceRangeFilter(ranges: readonly PriceRange[]): string {
+  return ranges
+    .map((range) => {
+      const [low, high] = priceBounds[range];
+      return high === null ? `price_range_min.gte.${low}` : `and(price_range_min.gte.${low},price_range_min.lt.${high})`;
+    })
+    .join(",");
+}

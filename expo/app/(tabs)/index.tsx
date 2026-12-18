@@ -1,20 +1,31 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { router } from "expo-router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { SymbolView } from "expo-symbols";
 
 import { ItemCard, ItemCardSkeleton, type Listing } from "@/components/listings/ItemCard";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { listItemCategories, listItems } from "@/lib/api.gen";
+import { listItemCategories, listItems, type ListItemsInput } from "@/lib/api.gen";
 import { tick } from "@/lib/haptics";
 import { useColumns } from "@/lib/layout";
 import { isBackendAvailable } from "@/lib/lovable-api";
+import { useSession } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
 import { useTabScreenPadding } from "@/lib/tab-screen";
 import { space, useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 type Status = "loading" | "ready" | "failed" | "unavailable";
+type Conditions = NonNullable<ListItemsInput["conditions"]>;
+type Prices = NonNullable<ListItemsInput["priceRanges"]>;
+type Menu = "condition" | "price" | "category";
+
+// The same choices as the website's search filters.
+const CONDITIONS: Conditions = ["New", "Like New", "Good", "Fair", "Poor"];
+const PRICES: Prices = ["$0-50", "$50-100", "$100-250", "$250-500", "$500+"];
+
+const toggled = <T,>(list: T[], value: T): T[] => (list.includes(value) ? list.filter((other) => other !== value) : [...list, value]);
 
 export default function BrowseScreen() {
   const c = useThemeColors();
@@ -27,10 +38,27 @@ export default function BrowseScreen() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [categories, setCategories] = useState<string[]>([]);
-  const [category, setCategory] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [conditions, setConditions] = useState<Conditions>([]);
+  const [prices, setPrices] = useState<Prices>([]);
+  const [friendsOnly, setFriendsOnly] = useState(false);
+  const [menu, setMenu] = useState<Menu | null>(null);
+  const { session } = useSession();
   const [search, setSearch] = useState("");
   // Only the newest request may fill the screen: a slow earlier one must not overwrite it.
   const request = useRef(0);
+  // Friends only means nothing without an account, so signing out switches it off.
+  const friends = friendsOnly && Boolean(session);
+  const filters = useMemo<ListItemsInput>(
+    () => ({
+      ...(search.trim() ? { search: search.trim() } : {}),
+      ...(picked.length > 0 ? { categories: picked } : {}),
+      ...(conditions.length > 0 ? { conditions } : {}),
+      ...(prices.length > 0 ? { priceRanges: prices } : {}),
+      ...(friends ? { friendsOnly: true } : {}),
+    }),
+    [search, picked, conditions, prices, friends],
+  );
 
   const load = useCallback(
     async (mode: "replace" | "refresh") => {
@@ -41,10 +69,7 @@ export default function BrowseScreen() {
       const id = ++request.current;
       if (mode === "replace") setStatus("loading");
       try {
-        const page = await listItems({
-          ...(search.trim() ? { search: search.trim() } : {}),
-          ...(category ? { category } : {}),
-        });
+        const page = await listItems(filters);
         if (id !== request.current) return;
         setItems(page.items);
         setNextOffset(page.nextOffset);
@@ -55,7 +80,7 @@ export default function BrowseScreen() {
         if (mode === "replace") setStatus("failed");
       }
     },
-    [search, category],
+    [filters],
   );
 
   useEffect(() => {
@@ -76,11 +101,7 @@ export default function BrowseScreen() {
     const id = request.current;
     setLoadingMore(true);
     try {
-      const page = await listItems({
-        offset: nextOffset,
-        ...(search.trim() ? { search: search.trim() } : {}),
-        ...(category ? { category } : {}),
-      });
+      const page = await listItems({ ...filters, offset: nextOffset });
       if (id !== request.current) return;
       setItems((current) => {
         const seen = new Set(current.map((item) => item.id));
@@ -92,7 +113,7 @@ export default function BrowseScreen() {
     } finally {
       setLoadingMore(false);
     }
-  }, [nextOffset, loadingMore, status, search, category]);
+  }, [nextOffset, loadingMore, status, filters]);
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -100,12 +121,36 @@ export default function BrowseScreen() {
     setRefreshing(false);
   }, [load]);
 
-  const pick = (name: string | null) => {
+  const openMenu = (name: Menu) => {
     tick();
-    setCategory(name);
+    setMenu((current) => (current === name ? null : name));
+  };
+  const toggleFriends = () => {
+    if (!session) {
+      router.push("/login");
+      return;
+    }
+    tick();
+    setFriendsOnly((on) => !on);
+  };
+  const clearFilters = () => {
+    setSearch("");
+    setPicked([]);
+    setConditions([]);
+    setPrices([]);
+    setFriendsOnly(false);
+    setMenu(null);
   };
 
-  const filtered = search.trim().length > 0 || category !== null;
+  const filtered = Object.keys(filters).length > 0;
+  const options =
+    menu === "condition"
+      ? CONDITIONS.map((name) => ({ name, on: conditions.includes(name), press: () => setConditions((list) => toggled(list, name)) }))
+      : menu === "price"
+        ? PRICES.map((name) => ({ name, on: prices.includes(name), press: () => setPrices((list) => toggled(list, name)) }))
+        : menu === "category"
+          ? categories.map((name) => ({ name, on: picked.includes(name), press: () => setPicked((list) => toggled(list, name)) }))
+          : [];
   const header = (
     <View>
       <View className="mb-item justify-center">
@@ -130,19 +175,34 @@ export default function BrowseScreen() {
           </Pressable>
         ) : null}
       </View>
-      {categories.length > 0 ? (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingHorizontal: space.inset, gap: space.stack }}
-          style={{ marginHorizontal: -space.inset, marginBottom: space.item }}
-        >
-          <Chip label="All" selected={category === null} onPress={() => pick(null)} />
-          {categories.map((name) => (
-            <Chip key={name} label={name} selected={category === name} onPress={() => pick(name)} />
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingHorizontal: space.inset, gap: space.stack }}
+        style={{ marginHorizontal: -space.inset, marginBottom: space.item }}
+      >
+        <Chip label="Friends only" icon="person.2" selected={friends} onPress={toggleFriends} />
+        <Chip label="Condition" count={conditions.length} expanded={menu === "condition"} onPress={() => openMenu("condition")} />
+        <Chip label="Price" count={prices.length} expanded={menu === "price"} onPress={() => openMenu("price")} />
+        {categories.length > 0 ? (
+          <Chip label="Category" count={picked.length} expanded={menu === "category"} onPress={() => openMenu("category")} />
+        ) : null}
+      </ScrollView>
+      {menu ? (
+        <View className="mb-item flex-row flex-wrap gap-stack">
+          {options.map((option) => (
+            <Chip
+              key={option.name}
+              label={option.name}
+              selected={option.on}
+              onPress={() => {
+                tick();
+                option.press();
+              }}
+            />
           ))}
-        </ScrollView>
+        </View>
       ) : null}
     </View>
   );
@@ -164,10 +224,7 @@ export default function BrowseScreen() {
       <Notice title="Nothing matches" body="No listings fit this search right now.">
         <Button
           variant="tinted"
-          onPress={() => {
-            setSearch("");
-            setCategory(null);
-          }}
+          onPress={clearFilters}
         >
           Show all listings
         </Button>
@@ -206,20 +263,43 @@ export default function BrowseScreen() {
   );
 }
 
-function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+// A filter pill: filled while it narrows the list, with a count and an arrow when it opens a set of choices.
+function Chip({
+  label,
+  selected,
+  onPress,
+  icon,
+  count,
+  expanded,
+}: {
+  label: string;
+  selected?: boolean;
+  onPress: () => void;
+  icon?: "person.2";
+  count?: number;
+  expanded?: boolean;
+}) {
+  const c = useThemeColors();
+  const on = selected ?? (count ?? 0) > 0;
+  const tint = on ? c.primaryForeground : c.foreground;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ selected }}
+      accessibilityLabel={count ? `${label}, ${count} chosen` : label}
+      accessibilityState={expanded === undefined ? { selected: on } : { selected: on, expanded }}
       onPress={onPress}
       className={cn(
-        "min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-4 active:opacity-80",
-        selected ? "bg-primary" : "bg-secondary",
+        "min-h-[44px] min-w-[44px] flex-row items-center justify-center gap-inline rounded-full px-4 active:opacity-80",
+        on ? "bg-primary" : "bg-secondary",
       )}
     >
-      <Text className={cn("text-[15px]", selected ? "font-semibold text-primary-foreground" : "text-foreground")}>
-        {label}
+      {icon ? <SymbolView {...symbolProps(icon)} size={18} tintColor={tint} /> : null}
+      <Text className={cn("text-[15px]", on ? "font-semibold text-primary-foreground" : "text-foreground")}>
+        {count ? `${label} (${count})` : label}
       </Text>
+      {expanded === undefined ? null : (
+        <SymbolView {...symbolProps(expanded ? "chevron.up" : "chevron.down")} size={18} tintColor={tint} />
+      )}
     </Pressable>
   );
 }

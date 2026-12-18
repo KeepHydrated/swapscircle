@@ -161,6 +161,19 @@ export function listItemCategories(): Promise<ListItemCategoriesOutput> {
 export interface ListItemsInput {
   search?: string;
   category?: string;
+  /**
+   * @maxItems 30
+   */
+  categories?: string[];
+  /**
+   * @maxItems 5
+   */
+  conditions?: ("New" | "Like New" | "Good" | "Fair" | "Poor")[];
+  /**
+   * @maxItems 5
+   */
+  priceRanges?: ("$0-50" | "$50-100" | "$100-250" | "$250-500" | "$500+")[];
+  friendsOnly?: boolean;
   offset?: number;
 }
 export interface ListItemsOutput {
@@ -177,7 +190,7 @@ export interface ListItemsOutput {
   }[];
   nextOffset: number | null;
 }
-/** Published listings, newest first, optionally narrowed by a search text or category. */
+/** Published listings, newest first, optionally narrowed by search text, category, condition, value or friends. */
 export function listItems(input: ListItemsInput = {}): Promise<ListItemsOutput> {
   return api.get<ListItemsOutput>(`/api/public/items` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
