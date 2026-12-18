@@ -104,7 +104,8 @@ export default function TradeHistoryScreen() {
 }
 
 function Separator() {
-  return <View className="h-hairline bg-border" />;
+  // A full pixel: the hairline was too faint to read as a divider between trades.
+  return <View testID="trade-divider" className="h-[1px] bg-border" />;
 }
 
 function TradeRow({ trade, onOpen: open }: { trade: Trade; onOpen: (view: Panel["view"]) => void }) {

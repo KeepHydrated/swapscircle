@@ -64,6 +64,9 @@ async def main():
         await samples.first.get_by_role("button",name="Go to chat",exact=True).click()
         await expect(pg.get_by_text("This is a sample trade, so there's nothing to open.").filter(visible=True)).to_be_visible()
         assert pg.url.endswith("/trade-history"), pg.url
+        # a visible line sits between every two trades
+        lines=pg.get_by_test_id("trade-divider").filter(visible=True)
+        await expect(lines).to_have_count(5); assert (await lines.first.bounding_box())["height"]>=1
         await pg.screenshot(path="/tmp/trade-history.png")
         await btn("Trades").click()
         sheet=pg.get_by_test_id("trade-sheet-items").filter(visible=True)
