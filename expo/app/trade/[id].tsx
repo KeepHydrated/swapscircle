@@ -19,7 +19,7 @@ type MyItem = GetMyProfileOutput["items"][number];
 
 // Suggesting a trade: pick which of your own items to offer for the listing, then the trade chat opens.
 export default function TradeScreen() {
-  const { id, name } = useLocalSearchParams<{ id: string; name?: string }>();
+  const { id } = useLocalSearchParams<{ id: string; name?: string }>();
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
   const { session, loading } = useSession();
@@ -93,14 +93,7 @@ export default function TradeScreen() {
         contentInsetAdjustmentBehavior="automatic"
         style={{ flex: 1 }}
         columnWrapperStyle={columns > 1 ? { gap: space.item } : undefined}
-        contentContainerStyle={{ paddingHorizontal: space.margin, paddingBottom: space.group, gap: space.item, flexGrow: 1 }}
-        ListHeaderComponent={
-          items.length > 0 ? (
-            <Text accessibilityRole="header" className="pb-stack pt-stack text-[22px] font-bold leading-7 text-foreground">
-              {name ? `What would you offer for ${name}?` : "What would you offer?"}
-            </Text>
-          ) : undefined
-        }
+        contentContainerStyle={{ paddingHorizontal: space.margin, paddingTop: space.item, paddingBottom: space.group, gap: space.item, flexGrow: 1 }}
         ListEmptyComponent={empty}
         renderItem={({ item }) => {
           const on = picked.includes(item.id);

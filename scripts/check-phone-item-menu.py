@@ -47,8 +47,8 @@ async def main():
         await pg.screenshot(path="menu.png")
         # trade
         await mi("Trade for another item").click()
-        await expect(pg.get_by_text(f"What would you offer for {NAME}?")).to_be_visible()
         await expect(btn("Pick an item to offer")).to_be_visible()
+        await expect(pg.get_by_text("What would you offer")).to_have_count(0)
         await pg.get_by_role("checkbox",name="Old Lamp").click()
         await pg.screenshot(path="trade.png")
         await btn("Suggest trade with 1 item").click()
