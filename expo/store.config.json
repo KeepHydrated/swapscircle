@@ -1,0 +1,35 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "SwapsCircle: Trade Items",
+        "subtitle": "Swap goods with people nearby",
+        "description": "Turn the things you no longer use into things you want.\n\nSwapsCircle is a simple way to trade items with other people. Post what you have, say what you want in return, and start a conversation with someone who is interested.\n\nPut an item up for trade\nAdd your item and describe what you would like to get in return. You can edit your listings whenever you need to.\n\nBrowse and save favorites\nLook through listings from other members and tap the like button on the ones you love, so they are easy to find again.\n\nSuggest a trade\nPick one of your own items to offer and send your proposal. Each listing shows what the owner wants in return.\n\nChat before you swap\nTalk through the details in your trade chats and agree on the swap together.\n\nYour profile, your rules\nSet a username, a short bio, and your ZIP code. Block people you do not want to hear from, hide items you do not want to see, and report anything that does not look right.\n\nYou stay in control of your account, with log out and account deletion available in settings.\n\nDownload SwapsCircle and start your first swap.",
+        "keywords": [
+          "barter",
+          "exchange",
+          "marketplace",
+          "secondhand",
+          "preloved",
+          "declutter",
+          "local",
+          "listings",
+          "chat",
+          "used",
+          "thrift"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "SwapsCircle: Trade Items",
+        "shortDescription": "Post items, browse listings, and swap with people near you through chat.",
+        "fullDescription": "SwapsCircle is a trading app for people who would rather swap than buy. Post something you no longer need, describe what you would like in return, and find someone who wants to make a deal.\n\nPost items for trade\nAdd a listing with a photo and a note about what you want in return. If your plans change, tap the pencil on an item to edit it at any time.\n\nBrowse listings and save likes\nScroll through what other members are offering. Tap to like the listings that catch your eye, and come back to them later from your likes tab.\n\nSuggest a swap\nOpen a listing, check what the owner wants in return, and offer one of your own items. Each proposal goes straight to the other person.\n\nChat to agree on details\nEvery trade has its own conversation, so you can ask questions, compare options, and settle on the exchange. If a message fails to send, you can tap it to try again.\n\nA profile that fits you\nChoose a username, write a short bio, and add your ZIP code so trading partners know roughly where you are. Notifications help you keep up with replies.\n\nSafety and control\nBlock people you do not want to hear from, hide listings you would rather not see, and send a report when something seems wrong. In settings you can log out or delete your account whenever you like.\n\nIf you want to declutter, find something new, or give your belongings a second life, this marketplace for bartering makes it easy to start. Create an account and post your first item today."
+      }
+    }
+  }
+}
