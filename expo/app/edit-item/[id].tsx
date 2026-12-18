@@ -23,7 +23,7 @@ export default function EditItemScreen() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.background }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-      <Stack.Screen options={screenHeader(c, "Update your item")} />
+      <Stack.Screen options={screenHeader(c, "Back to your items")} />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -53,7 +53,7 @@ export default function EditItemScreen() {
             onSave={async (values) => {
               await updateMyItem({ id, ...values });
               if (router.canGoBack()) router.back();
-              else router.replace("/profile");
+              else router.replace("/edit-items");
             }}
           />
         )}
