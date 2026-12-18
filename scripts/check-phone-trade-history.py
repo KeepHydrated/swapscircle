@@ -21,7 +21,7 @@ async def main():
         await pg.goto("http://localhost:8081/settings")
         await pg.get_by_role("button",name="Trade history").filter(visible=True).click()
         await expect(pg.get_by_test_id("completed-trade").filter(visible=True)).to_have_count(2)
-        await expect(txt("Trade with Itamar")).to_be_visible(); await expect(txt("Trade with umba")).to_be_visible()
+        await expect(txt("Trade with Itamar")).to_have_count(0); await expect(pg.get_by_test_id("trade-date").filter(visible=True).first).to_be_visible()
         await expect(txt("Dec 10, 2026")).to_have_count(2)
         await expect(txt("Great trade")).to_be_visible(); await expect(txt("Fast and friendly")).to_be_visible()
         # a missing review says "No review yet" under its label

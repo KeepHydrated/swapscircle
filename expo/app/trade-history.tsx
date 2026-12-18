@@ -83,15 +83,11 @@ function TradeRow({ trade }: { trade: Trade }) {
   const date = day(trade.completedAt);
   return (
     <View testID="completed-trade" className="py-group">
-      {/* Who the trade was with, their picture first. */}
+      {/* Their picture on the left, the date on the right at its vertical middle. */}
       <View className="flex-row items-center gap-item">
         <Avatar name={trade.otherName} url={trade.otherAvatarUrl} size={40} />
-        <View className="flex-1">
-          <Text className="text-[17px] font-semibold leading-[22px] text-foreground" numberOfLines={1}>
-            Trade with {trade.otherName}
-          </Text>
-          {date ? <Text className="text-[13px] leading-[18px] text-muted-foreground">{date}</Text> : null}
-        </View>
+        <View className="flex-1" />
+        {date ? <Text testID="trade-date" className="text-[13px] leading-[18px] text-muted-foreground">{date}</Text> : null}
       </View>
       {/* Each side is one tight block, its review under its items, with a wider gap between the two sides. */}
       <View className="gap-stack pt-margin">
