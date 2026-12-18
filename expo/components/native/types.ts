@@ -176,6 +176,8 @@ interface HeaderButton {
   label: string;
   /** Material Symbol for Android and web when `lib/symbols` has no twin for `icon`. */
   android?: AndroidSymbol;
+  /** A number shown with the icon, such as a listing's likes. */
+  count?: number;
 }
 
 /**

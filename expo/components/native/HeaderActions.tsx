@@ -56,11 +56,36 @@ function ActionButton({ action, color, ripple, surface }: { action: HeaderAction
     >
       {android && surface ? (
         // A filled circle keeps the icon readable over a light or a dark photo.
-        <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: surface, alignItems: "center", justifyContent: "center" }}>
-          <SymbolView {...symbolProps(action.icon, { android })} size={20} tintColor={color} />
+        <View
+          style={{
+            minWidth: 36,
+            height: 36,
+            borderRadius: 18,
+            paddingHorizontal: action.count === undefined ? 0 : 10,
+            gap: 4,
+            flexDirection: "row",
+            backgroundColor: surface,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          {/* Keyed so the icon remounts: swapped in place, a filled glyph can stay blank on web. */}
+          <SymbolView key={String(action.icon)} {...symbolProps(action.icon, { android })} size={20} tintColor={color} />
+          {action.count === undefined ? null : (
+            <Text testID="header-count" style={{ fontSize: 14, fontWeight: "600", color, fontVariant: ["tabular-nums"] }}>
+              {action.count}
+            </Text>
+          )}
         </View>
       ) : android ? (
-        <SymbolView {...symbolProps(action.icon, { android })} size={24} tintColor={color} />
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+          <SymbolView {...symbolProps(action.icon, { android })} size={24} tintColor={color} />
+          {action.count === undefined ? null : (
+            <Text testID="header-count" style={{ fontSize: 14, fontWeight: "600", color, fontVariant: ["tabular-nums"] }}>
+              {action.count}
+            </Text>
+          )}
+        </View>
       ) : (
         <Text style={{ fontSize: 14, fontWeight: "500", color }}>{action.label}</Text>
       )}

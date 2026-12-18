@@ -20,6 +20,12 @@ export function HeaderActions({ actions, tint }: HeaderActionsProps) {
               </Stack.Toolbar.MenuAction>
             ))}
           </Stack.Toolbar.Menu>
+        ) : action.count !== undefined ? (
+          // The number rides on the icon as the toolbar's own badge.
+          <Stack.Toolbar.Button key={action.label} accessibilityLabel={action.label} tintColor={tint} onPress={action.onPress}>
+            <Stack.Toolbar.Icon sf={action.icon} />
+            <Stack.Toolbar.Badge>{String(action.count)}</Stack.Toolbar.Badge>
+          </Stack.Toolbar.Button>
         ) : (
           <Stack.Toolbar.Button
             key={action.label}

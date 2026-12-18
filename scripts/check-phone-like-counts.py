@@ -32,7 +32,13 @@ async def main():
         detail={**it(1,"Guitar",False,2),"description":"Six strings","imageUrls":[],"wantsConditions":[],"wantsPriceRanges":[],"wantsDescription":None,"subcategory":None,"webUrl":"https://swapscircle.com/item/1"}
         await pg.route("**/api/public/items/7777777*",lambda r: r.fallback() if r.request.url.endswith("/like") else J(r,detail))
         await pg.goto("http://localhost:8081/item/77777771-7777-4777-8777-777777777777")
-        await expect(pg.get_by_test_id("item-like-count").filter(visible=True)).to_contain_text("2 likes")
+        # the number sits beside the heart at the top, not in the details below
+        await expect(pg.get_by_test_id("item-like-count")).to_have_count(0)
+        top=lambda n: pg.get_by_role("button",name=n,exact=True).filter(visible=True)
+        await expect(top("Like, 2 likes").get_by_test_id("header-count")).to_have_text("2")
+        await top("Like, 2 likes").click()
+        await expect(top("Unlike, 3 likes").get_by_test_id("header-count")).to_have_text("3")
+        await pg.screenshot(path="/tmp/item-top-likes.png",clip={"x":0,"y":0,"width":390,"height":480})
         # the real backend sends a count with every listing
         r=await ctx.request.get("http://localhost:8080/api/public/items"); items=(await r.json())["items"]
         assert all(isinstance(i["likeCount"],int) for i in items), items[:2]

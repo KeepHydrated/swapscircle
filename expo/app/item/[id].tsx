@@ -39,6 +39,8 @@ export default function ItemScreen() {
   const currentId = ids[index] ?? id;
   const item = loaded[currentId] ?? null;
   const liked = useLiked(currentId, item?.liked ?? false);
+  // Read loosely: an older saved backend sends no count.
+  const likes = shownLikeCount((item as { likeCount?: number } | undefined)?.likeCount, item?.liked ?? false, liked);
   const onLoaded = useCallback((next: GetItemOutput) => setLoaded((all) => ({ ...all, [next.id]: next })), []);
 
   useEffect(() => {
@@ -125,7 +127,14 @@ export default function ItemScreen() {
                 // Nobody can like their own listing.
                 ...(isMine(item)
                   ? []
-                  : [{ icon: liked ? "heart.fill" : "heart", label: liked ? "Unlike" : "Like", onPress: toggleLike } as const]),
+                  : [
+                      {
+                        icon: liked ? "heart.fill" : "heart",
+                        label: `${liked ? "Unlike" : "Like"}, ${likes} ${likes === 1 ? "like" : "likes"}`,
+                        count: likes,
+                        onPress: toggleLike,
+                      } as const,
+                    ]),
                 { icon: "ellipsis.circle", label: "More", menu: menu(item) },
               ]
             : []
@@ -294,7 +303,6 @@ const ItemPage = memo(function ItemPage({
                 {[item.category, item.subcategory].filter(Boolean).join(" · ")}
               </Text>
             ) : null}
-            <LikeCount item={item} />
             {item.description ? (
               <Text className="pt-inset text-[17px] leading-[24px] text-foreground">{item.description}</Text>
             ) : null}
@@ -336,22 +344,6 @@ function Message({ title, body, children }: { title: string; body: string; child
       </Text>
       <Text className="text-center text-[15px] leading-5 text-muted-foreground">{body}</Text>
       {children ? <View className="mt-item">{children}</View> : null}
-    </View>
-  );
-}
-
-// The header's heart is a bare icon, so its count sits with the listing's details.
-function LikeCount({ item }: { item: GetItemOutput }) {
-  const c = useThemeColors();
-  const mine = (item as { mine?: boolean }).mine === true;
-  const liked = useLiked(item.id, item.liked) && !mine;
-  const likes = shownLikeCount((item as { likeCount?: number }).likeCount, item.liked && !mine, liked);
-  return (
-    <View testID="item-like-count" className="flex-row items-center gap-[6px] pt-stack">
-      <SymbolView key={liked ? "on" : "off"} {...symbolProps(liked ? "heart.fill" : "heart")} size={16} tintColor={liked ? c.destructive : c.mutedForeground} />
-      <Text className="text-[15px] leading-5 text-muted-foreground">
-        {likes} {likes === 1 ? "like" : "likes"}
-      </Text>
     </View>
   );
 }
