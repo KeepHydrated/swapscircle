@@ -35,12 +35,12 @@ export function SidePanel({ open, title, onClose, children }: { open: boolean; t
 
   return (
     <Modal visible={shown} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
-      <Animated.View style={[StyleSheet.absoluteFill, scrim]} className="bg-black/50">
-        <Pressable accessibilityLabel="Close" testID="side-panel-scrim" onPress={onClose} style={StyleSheet.absoluteFill} />
+      <Animated.View style={[StyleSheet.absoluteFill, scrim]}>
+        <Pressable accessibilityLabel="Close" testID="side-panel-scrim" onPress={onClose} style={StyleSheet.absoluteFill} className="bg-black/50" />
       </Animated.View>
       <Animated.View
         testID="side-panel"
-        style={[{ position: "absolute", top: 0, bottom: 0, right: 0, width, backgroundColor: c.background }, panel]}
+        style={[{ position: "absolute", top: 0, bottom: 0, right: 0, width, backgroundColor: c.background, borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: c.border }, panel]}
       >
         <View style={{ paddingTop: insets.top + space.stack, paddingLeft: space.margin, paddingRight: space.stack }} className="flex-row items-center">
           <Text accessibilityRole="header" className="flex-1 text-[20px] font-bold leading-[25px] text-foreground" numberOfLines={1}>
