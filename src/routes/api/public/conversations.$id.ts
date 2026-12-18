@@ -55,6 +55,7 @@ export const Route = createFileRoute("/api/public/conversations/$id")({
               ? "SwapsCircle Support"
               : profile.data?.username || profile.data?.name || "SwapsCircle member",
             otherAvatarUrl: row.is_support ? null : (profile.data?.avatar_url ?? null),
+            otherUserId: row.is_support ? null : (profile.data?.id ?? null),
             status: row.status,
             theirItems: side(theirIds),
             myItems: side(myIds),
