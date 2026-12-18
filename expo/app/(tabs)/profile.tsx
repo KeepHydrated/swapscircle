@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useJumpToTop } from "@/lib/use-jump-to-top";
-import { useState, useRef } from "react";
+import { useRef } from "react";
 import { SymbolView } from "expo-symbols";
 import { FlatList, Pressable, Text, View, type FlatListInstance } from "react-native";
 
@@ -23,12 +23,9 @@ export default function ProfileScreen() {
   const { session, loading } = useSession();
   const { state, reload } = useLoaded(getMyProfile, Boolean(session));
   const profile = session && state.status === "ready" ? state.data : null;
-  // Edit items switches the Edit labels on; they stay off otherwise so the cards read as plain listings.
-  const [editing, setEditing] = useState(false);
   // A backend saved before friend counts existed sends none; the line stays off until it does.
   const friendCount = (profile as { friendCount?: number } | null)?.friendCount;
   const hasItems = Boolean(profile && profile.items.length > 0);
-  const editingItems = editing && hasItems;
 
   const gear = (
     <Pressable
@@ -86,8 +83,9 @@ export default function ProfileScreen() {
               Edit profile
             </Button>
             {hasItems ? (
-              <Button variant={editingItems ? "default" : "tinted"} className="flex-1" onPress={() => setEditing((on) => !on)}>
-                {editingItems ? "Turn off edit mode" : "Edit items"}
+              // Its own page, one listing per row, so scrolling the grid never opens an edit by accident.
+              <Button variant="tinted" className="flex-1" onPress={() => router.push("/edit-items")}>
+                Edit items
               </Button>
             ) : null}
           </View>
@@ -127,16 +125,10 @@ export default function ProfileScreen() {
       ref={list}
       key={columns}
       data={profile ? profile.items : []}
-      extraData={editingItems}
       keyExtractor={(item) => item.id}
       numColumns={columns}
       renderItem={({ item }) => (
-        <ItemCard
-          item={item}
-          width={width}
-          trail={() => (profile ? profile.items.map((other) => other.id) : [])}
-          {...(editingItems ? { onEdit: () => router.push({ pathname: "/edit-item/[id]", params: { id: item.id } }) } : {})}
-        />
+        <ItemCard item={item} width={width} trail={() => (profile ? profile.items.map((other) => other.id) : [])} />
       )}
       columnWrapperStyle={columns > 1 ? { gap: space.item } : undefined}
       contentInsetAdjustmentBehavior="automatic"

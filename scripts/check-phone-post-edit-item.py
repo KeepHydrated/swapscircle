@@ -80,14 +80,18 @@ async def main():
             await pg.goto("http://localhost:8081/post"); await head("Add photos of your item"); await expect(btn("Add a photo")).to_be_visible(); await expect(btn("Remove photo 1")).to_have_count(0)
             # edit from the profile
             await pg.goto("http://localhost:8081/profile")
-            # the pencils only show after Edit items is tapped, and Done hides them again
+            # Edit items opens its own page with one listing per row; the cards on the profile never turn into edit buttons
             await expect(btn("Edit profile")).to_be_visible(); await expect(btn("Edit Old Lamp")).to_have_count(0)
-            await btn("Edit items").click(); await expect(btn("Edit Old Lamp")).to_be_visible()
+            await btn("Edit items").click(); await expect(pg).to_have_url("http://localhost:8081/edit-items")
+            rows=pg.get_by_test_id("edit-item-row").filter(visible=True); await expect(rows.first).to_be_visible()
+            boxes=[await rows.nth(i).bounding_box() for i in range(await rows.count())]
+            assert all(b["width"]>300 for b in boxes) and all(boxes[i+1]["y"]>=boxes[i]["y"]+boxes[i]["height"]-1 for i in range(len(boxes)-1)), boxes
             await pg.screenshot(path="/tmp/edit-items.png",clip={"x":0,"y":0,"width":390,"height":560})
-            await btn("Turn off edit mode").click(); await expect(btn("Edit Old Lamp")).to_have_count(0)
-            await btn("Edit items").click()
-            # anywhere on the photo opens editing, not only the pencil
-            box=await pg.get_by_test_id("edit-item-card").filter(visible=True).first.bounding_box(); await pg.mouse.click(box["x"]+box["width"]*0.7, box["y"]+box["width"]*0.7)
+            # a tap on the row's photo or name does nothing; only its Edit button opens the form
+            row=rows.filter(has_text="Old Lamp"); await row.get_by_text("Old Lamp",exact=True).click()
+            await expect(pg).to_have_url("http://localhost:8081/edit-items")
+            eb=await btn("Edit Old Lamp").bounding_box(); assert eb["height"]>=44 and eb["width"]>=44, eb
+            await btn("Edit Old Lamp").click()
             await expect(pg).to_have_url(f"http://localhost:8081/edit-item/{IID}")
             await expect(pg.get_by_label("Name",exact=True).filter(visible=True)).to_have_value("Old Lamp")
             await expect(btn("Category: Fashion")).to_be_visible()
@@ -97,7 +101,8 @@ async def main():
             await pg.screenshot(path="edit.png")
             await pg.get_by_label("Name",exact=True).filter(visible=True).fill("Brass Lamp")
             await btn("Save changes").click()
-            await expect(pg).to_have_url("http://localhost:8081/profile")
+            # saving goes back to the list of items, ready for the next edit
+            await expect(pg).to_have_url("http://localhost:8081/edit-items"); await expect(pg.get_by_test_id("edit-item-row").filter(visible=True).first).to_be_visible()
             put=[s for s in seen if s[0]=="PUT"][-1][1]
             assert put["name"]=="Brass Lamp" and put["category"]=="Fashion" and put["photoUrls"]==[PIC] and put["wantsPriceRanges"]==["$0-50"] and put["subcategory"]=="" and put["wantsSubcategories"]=={"Electronics":["TVs"]}, put
             assert not errs, errs
