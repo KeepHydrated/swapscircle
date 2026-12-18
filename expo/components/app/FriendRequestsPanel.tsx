@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { useCallback, useState } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
 
@@ -8,6 +9,8 @@ import { SidePanel } from "@/components/app/SidePanel";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { answerFriendRequest, listMyFriendRequests } from "@/lib/api.gen";
+import { symbolProps } from "@/lib/symbols";
+import { useThemeColors } from "@/lib/theme";
 import { isSampleFriend, SAMPLE_FRIEND_REQUESTS } from "@/lib/sample-friends";
 import { useLoaded } from "@/lib/use-loaded";
 
@@ -18,6 +21,7 @@ export function FriendRequestsPanel({ open, onClose, onAnswered }: { open: boole
   const [answered, setAnswered] = useState<string[]>([]);
   const [failed, setFailed] = useState(false);
   const toast = useToast();
+  const c = useThemeColors();
   // The preview fills the list out with labelled samples after the real requests; the installed app shows only real ones.
   const all = state.status === "ready" ? (Platform.OS === "web" ? [...state.data, ...SAMPLE_FRIEND_REQUESTS] : state.data) : [];
   const waiting = all.filter((person) => !answered.includes(person.userId));
@@ -42,7 +46,7 @@ export function FriendRequestsPanel({ open, onClose, onAnswered }: { open: boole
       {failed ? <Text className="pb-stack text-[13px] leading-[18px] text-destructive">That didn't go through. Check your connection and try again.</Text> : null}
       {waiting.length > 0 ? (
         waiting.map((person) => (
-          <View key={person.userId} testID="friend-request" className="gap-stack border-b border-border py-item">
+          <View key={person.userId} testID="friend-request" className="min-h-[64px] flex-row items-center gap-stack border-b border-border">
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`${person.name}'s profile`}
@@ -51,26 +55,38 @@ export function FriendRequestsPanel({ open, onClose, onAnswered }: { open: boole
                 if (isSampleFriend(person.userId)) return toast.show({ message: "This is a sample request, so there's no profile to open." });
                 router.push({ pathname: "/user/[id]", params: { id: person.userId, name: person.name, from: "profile" } });
               }}
-              className="min-h-[48px] flex-row items-center gap-item active:opacity-60"
+              className="min-h-[44px] flex-1 flex-row items-center gap-item active:opacity-60"
             >
-              <Avatar name={person.name} url={person.avatarUrl} size={48} />
-              <Text className="shrink text-[17px] leading-[22px] text-foreground" numberOfLines={1}>
-                {person.name}
-              </Text>
-              {isSampleFriend(person.userId) ? (
-                <View testID="sample-badge" className="rounded-full bg-muted px-[8px] py-[2px]">
-                  <Text className="text-[12px] font-semibold leading-[16px] text-muted-foreground">Sample</Text>
-                </View>
-              ) : null}
+              <Avatar name={person.name} url={person.avatarUrl} size={40} />
+              <View className="flex-1">
+                <Text className="text-[16px] leading-[21px] text-foreground" numberOfLines={1}>
+                  {person.name}
+                </Text>
+                {isSampleFriend(person.userId) ? (
+                  <Text testID="sample-badge" className="text-[12px] leading-[16px] text-muted-foreground">
+                    Sample
+                  </Text>
+                ) : null}
+              </View>
             </Pressable>
-            <View className="flex-row gap-stack">
-              <Button className="flex-1" accessibilityLabel={`Accept ${person.name}`} onPress={() => void answer(person.userId, true)}>
-                Accept
-              </Button>
-              <Button variant="tinted" className="flex-1" accessibilityLabel={`Decline ${person.name}`} onPress={() => void answer(person.userId, false)}>
-                Decline
-              </Button>
-            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Accept ${person.name}`}
+              onPress={() => void answer(person.userId, true)}
+              className="min-h-[44px] justify-center active:opacity-60"
+            >
+              <View className="rounded-full bg-primary px-[14px] py-[7px]">
+                <Text className="text-[14px] font-semibold leading-[18px] text-primary-foreground">Accept</Text>
+              </View>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Decline ${person.name}`}
+              onPress={() => void answer(person.userId, false)}
+              className="min-h-[44px] min-w-[44px] items-center justify-center active:opacity-60"
+            >
+              <SymbolView {...symbolProps("xmark")} size={18} tintColor={c.mutedForeground} />
+            </Pressable>
           </View>
         ))
       ) : state.status === "ready" ? (
