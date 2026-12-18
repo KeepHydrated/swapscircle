@@ -44,7 +44,7 @@ export const ItemDetail = ItemSummary.extend({
   myItemId: z.uuid().nullable(),
   myItemName: z.string().nullable(),
   myItemImageUrl: z.string().nullable(),
-  // Null when the listing has no owner on record or their profile is gone.
+  // Null when the listing has no owner on record or the caller is signed out; a signed-in caller sees an owner without saved profile details under a stand-in name.
   owner: ItemOwner.nullable(),
 });
 

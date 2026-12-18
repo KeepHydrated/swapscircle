@@ -35,7 +35,7 @@ export const Route = createFileRoute("/api/public/items/$id")({
           const own = userId && data.user_id !== userId && data.is_available !== false ? await ownMatchableItems(supabase, userId) : null;
           const canMatch = own !== null && !own.inTrade.has(data.id) && !(data.user_id && own.blockedIds.has(data.user_id));
           const myItem = canMatch ? matchingOwnItem(own.myItems, data) : null;
-          const standing = data.user_id ? await profileStanding(supabase, data.user_id) : null;
+          const standing = data.user_id ? await profileStanding(supabase, data.user_id, Boolean(userId)) : null;
           return {
             owner:
               standing && data.user_id
