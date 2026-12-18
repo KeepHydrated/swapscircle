@@ -70,7 +70,9 @@ export function ItemCard({ item, width }: { item: Listing; width: number }) {
         className="absolute right-[2px] top-[2px] h-[44px] w-[44px] items-center justify-center active:opacity-70"
       >
         <View className="h-[32px] w-[32px] items-center justify-center rounded-full bg-card">
+          {/* Keyed so the icon remounts: swapped in place, the filled glyph stays blank in Quick view. */}
           <SymbolView
+            key={liked ? "on" : "off"}
             {...symbolProps(liked ? "heart.fill" : "heart")}
             size={18}
             tintColor={liked ? c.destructive : c.foreground}
