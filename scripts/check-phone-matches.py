@@ -65,6 +65,14 @@ async def main():
         await expect(pg.get_by_test_id("matched-with").filter(visible=True)).to_have_count(4)
         await expect(pg.get_by_test_id("like-heart")).to_have_count(0); await expect(pg.get_by_test_id("trade-match")).to_have_count(0)
         await expect(pg.get_by_role("link")).to_have_count(0)
+        # a sample match shows the check on hover, never the arrows, and sends nothing
+        await pg.get_by_label("Sample: Mixing Console",exact=True).filter(visible=True).hover()
+        await expect(pg.get_by_test_id("trade-match").filter(visible=True)).to_have_count(1)
+        await expect(pg.get_by_test_id("trade-suggest")).to_have_count(0)
+        await pg.get_by_test_id("trade-match").filter(visible=True).click()
+        await expect(pg.get_by_text("This is a sample match, so no trade was sent.").filter(visible=True)).to_be_visible()
+        assert "/matches" in pg.url, pg.url
+        await pg.screenshot(path="/tmp/sample-check.png",clip={"x":0,"y":0,"width":390,"height":520})
         await expect(pg.get_by_role("button",name="Post an item",exact=True).filter(visible=True)).to_be_visible()
         await pg.screenshot(path="/tmp/sample-matches.png")
         box["hasListings"]=True

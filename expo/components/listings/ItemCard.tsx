@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
+import { useToast } from "@/components/ui/Toast";
 import { ZoomLink } from "@/components/ui/ZoomLink";
 import { setItemLiked, suggestTrade, type ListItemsOutput } from "@/lib/api.gen";
 import { setItemTrail } from "@/lib/item-trail";
@@ -30,7 +31,7 @@ export function ItemCard({
   width: number;
   onEdit?: () => void;
   trail?: () => string[];
-  /** An example, not a real listing: it says so, and it can't be opened, liked or traded for. */
+  /** An example, not a real listing: it says so, and it can't be opened or liked, and its match button sends nothing. */
   sample?: boolean;
 }) {
   const c = useThemeColors();
@@ -61,7 +62,13 @@ export function ItemCard({
   const hover = canHover ? { onMouseEnter: () => setHovered(true), onMouseLeave: () => setHovered(false) } : {};
   const [trading, setTrading] = useState(false);
   const pickItems = () => router.push({ pathname: "/trade/[id]", params: { id: item.id, name: item.name } });
+  const toast = useToast();
   const trade = () => {
+    // A sample shows the match button, but there is nobody to send a trade to.
+    if (sample) {
+      toast.show({ message: "This is a sample match, so no trade was sent." });
+      return;
+    }
     if (!session) {
       router.push("/login");
       return;
@@ -205,7 +212,7 @@ export function ItemCard({
       </Pressable>
       )}
       {/* Under the heart: the check on a match, the two arrows on anything else. */}
-      {mine || onEdit || sample || (canHover && !hovered) ? null : (
+      {mine || onEdit || (canHover && !hovered) ? null : (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={matchedWith ? `Trade for ${item.name}` : `Suggest a trade for ${item.name}`}
