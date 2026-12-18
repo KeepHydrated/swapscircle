@@ -62,6 +62,13 @@ export interface CreateMyItemInput {
    */
   wantsPriceRanges: ("$0-50" | "$50-100" | "$100-250" | "$250-500" | "$500+")[];
   wantsDescription?: string;
+  subcategory?: string;
+  wantsSubcategories?: {
+    /**
+     * @maxItems 30
+     */
+    [k: string]: string[] | undefined;
+  };
 }
 export interface CreateMyItemOutput {
   id: string;
@@ -75,6 +82,13 @@ export interface CreateMyItemOutput {
   wantsConditions: string[];
   wantsPriceRanges: string[];
   wantsDescription: string;
+  subcategory: string;
+  wantsSubcategories: {
+    /**
+     * @maxItems 30
+     */
+    [k: string]: string[] | undefined;
+  };
 }
 /** Posts a new listing for the signed-in person. */
 export function createMyItem(input: CreateMyItemInput): Promise<CreateMyItemOutput> {
@@ -118,8 +132,11 @@ export function getItem(input: GetItemInput): Promise<GetItemOutput> {
 export interface GetItemFormOptionsOutput {
   categories: string[];
   maxPhotos: number;
+  subcategories: {
+    [k: string]: string[] | undefined;
+  };
 }
-/** The categories a listing can be posted in and how many photos it can have. */
+/** The categories and sub-categories a listing can be posted in and how many photos it can have. */
 export function getItemFormOptions(): Promise<GetItemFormOptionsOutput> {
   return api.get<GetItemFormOptionsOutput>(`/api/public/item-form-options`);
 }
@@ -151,6 +168,13 @@ export interface GetMyItemOutput {
   wantsConditions: string[];
   wantsPriceRanges: string[];
   wantsDescription: string;
+  subcategory: string;
+  wantsSubcategories: {
+    /**
+     * @maxItems 30
+     */
+    [k: string]: string[] | undefined;
+  };
 }
 /** One of the signed-in person's own published listings, as the edit form starts from it. */
 export function getMyItem(input: GetMyItemInput): Promise<GetMyItemOutput> {
@@ -402,6 +426,13 @@ export interface UpdateMyItemInput {
    */
   wantsPriceRanges: ("$0-50" | "$50-100" | "$100-250" | "$250-500" | "$500+")[];
   wantsDescription?: string;
+  subcategory?: string;
+  wantsSubcategories?: {
+    /**
+     * @maxItems 30
+     */
+    [k: string]: string[] | undefined;
+  };
   id: string;
 }
 export interface UpdateMyItemOutput {
@@ -416,6 +447,13 @@ export interface UpdateMyItemOutput {
   wantsConditions: string[];
   wantsPriceRanges: string[];
   wantsDescription: string;
+  subcategory: string;
+  wantsSubcategories: {
+    /**
+     * @maxItems 30
+     */
+    [k: string]: string[] | undefined;
+  };
 }
 /** Saves changes to one of the signed-in person's own published listings. */
 export function updateMyItem(input: UpdateMyItemInput): Promise<UpdateMyItemOutput> {

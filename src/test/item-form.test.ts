@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { categoryAllowed, itemColumns, ItemForm, photosAllowed, priceRangeOf, shownPriceRanges } from "@/lib/api-schemas/item";
+import { categoryAllowed, itemColumns, ItemForm, readItemTags, photosAllowed, priceRangeOf, shownPriceRanges } from "@/lib/api-schemas/item";
 
 const mine = "https://x.supabase.co/storage/v1/object/public/item-images/me/";
 const form = {
@@ -55,5 +55,22 @@ describe("posting a listing", () => {
     expect(categoryAllowed("Electronics")).toBe(true);
     expect(categoryAllowed("Fashion")).toBe(false);
     expect(categoryAllowed("Fashion", "Fashion")).toBe(true);
+  });
+
+  it("saves the item's sub-category first, then the wanted ones, as the website does", () => {
+    const withSubs = { ...form, category: "Electronics", subcategory: "Cameras", wantsSubcategories: { Electronics: ["TVs", "Made up"], Food: ["Snacks"] } };
+    // Food is not a wanted category and "Made up" is not a sub-category, so neither is saved.
+    expect(itemColumns(ItemForm.parse(withSubs)).tags).toEqual(["Cameras", "TVs"]);
+    expect(itemColumns(ItemForm.parse({ ...withSubs, subcategory: "" })).tags).toEqual(["TVs"]);
+    // An app version from before sub-categories leaves the saved ones alone.
+    expect("tags" in itemColumns(ItemForm.parse(form))).toBe(false);
+  });
+
+  it("reads saved sub-categories back into the form", () => {
+    expect(readItemTags({ category: "Electronics", tags: ["Cameras", "Cameras", "Snacks"], looking_for_categories: ["Electronics", "Food"] })).toEqual({
+      subcategory: "Cameras",
+      wantsSubcategories: { Electronics: ["Cameras"], Food: ["Snacks"] },
+    });
+    expect(readItemTags({ category: "Fashion", tags: null, looking_for_categories: null })).toEqual({ subcategory: "", wantsSubcategories: {} });
   });
 });

@@ -132,6 +132,49 @@ export const POSTING_CATEGORIES = [
 ] as const;
 export const MAX_ITEM_PHOTOS = 6;
 
+// The sub-categories a listing can be posted in or ask for, the same lists as the website's posting form.
+export const POSTING_SUBCATEGORIES: Record<string, readonly string[]> = {
+  Electronics: ["Cameras", "Computers", "Audio Equipment", "TVs", "Gaming Consoles", "Mobile Devices", "Other Electronics"],
+  "Home & Garden": ["Power Tools", "Furniture", "Party Supplies", "Kitchen Appliances", "Gardening Equipment", "Home Decor", "Other Home Items"],
+  "Sports & Outdoors": ["Camping Gear", "Bikes", "Winter Sports", "Water Sports", "Fitness Equipment", "Team Sports", "Other Sports Gear"],
+  Clothing: ["Formal Wear", "Costumes", "Accessories", "Designer Items", "Special Occasion", "Casual Wear", "Other Clothing"],
+  Business: ["Office Equipment", "Event Spaces", "Projectors", "Conference Equipment", "Office Furniture", "Business Services", "Other Business Items"],
+  Entertainment: ["Musical Instruments", "Party Equipment", "Board Games", "Video Games", "Movies & Music", "Books", "Other Entertainment Items"],
+  Collectibles: ["Trading Cards", "Toys", "Vintage Items", "Memorabilia", "Comics", "Stamps", "Coins", "Vinyl Records", "Antiques", "Other Collectibles"],
+  "Books & Media": ["Books", "Movies", "Music", "Magazines", "E-books", "Audiobooks", "Other Media"],
+  "Tools & Equipment": ["Power Tools", "Hand Tools", "Construction Equipment", "Workshop Tools", "Measuring Tools", "Safety Equipment", "Other Tools"],
+  Food: ["Beverages", "Snacks", "Specialty Foods", "Baking Supplies", "Condiments", "Health Foods", "International Foods", "Other Food Items"],
+};
+const SubcategoryChoices = z.record(z.string().trim().min(1).max(80), z.array(z.string().trim().min(1).max(80)).max(30));
+
+// The tags the website saves for a listing: its own sub-category first, then every wanted sub-category.
+export function itemTags(form: {
+  category: string;
+  subcategory?: string | undefined;
+  wantsCategories: string[];
+  wantsSubcategories?: Record<string, string[]> | undefined;
+}): string[] {
+  const own = form.subcategory && POSTING_SUBCATEGORIES[form.category]?.includes(form.subcategory) ? [form.subcategory] : [];
+  const wanted = form.wantsCategories.flatMap((category) =>
+    (POSTING_SUBCATEGORIES[category] ?? []).filter((name) => form.wantsSubcategories?.[category]?.includes(name)),
+  );
+  return [...own, ...wanted];
+}
+
+// Reads saved tags back into the listing's own sub-category and the wanted ones under each wanted category.
+export function readItemTags(row: { category: string | null; tags: string[] | null; looking_for_categories: string[] | null }) {
+  const tags = row.tags ?? [];
+  const first = tags[0];
+  const own = first && row.category && POSTING_SUBCATEGORIES[row.category]?.includes(first) ? first : "";
+  const rest = own ? tags.slice(1) : tags;
+  const wantsSubcategories: Record<string, string[]> = {};
+  for (const category of row.looking_for_categories ?? []) {
+    const chosen = (POSTING_SUBCATEGORIES[category] ?? []).filter((name) => rest.includes(name));
+    if (chosen.length > 0) wantsSubcategories[category] = chosen;
+  }
+  return { subcategory: own, wantsSubcategories };
+}
+
 // What a person fills in to post or change a listing; every part the website's form requires is required here.
 export const ItemForm = z.object({
   name: z.string().trim().min(1).max(100),
@@ -145,6 +188,9 @@ export const ItemForm = z.object({
   wantsConditions: z.array(z.enum(ITEM_CONDITIONS)).min(1).max(ITEM_CONDITIONS.length),
   wantsPriceRanges: z.array(z.enum(PRICE_RANGES)).min(1).max(PRICE_RANGES.length),
   wantsDescription: z.string().trim().max(1000).optional(),
+  // Optional so app versions from before sub-categories keep posting; they leave a listing's tags alone.
+  subcategory: z.string().trim().max(80).optional(),
+  wantsSubcategories: SubcategoryChoices.optional(),
 });
 
 // A person's own listing as the edit form starts from it; older listings may lack some parts.
@@ -160,10 +206,12 @@ export const EditableItem = z.object({
   wantsConditions: z.array(z.string()),
   wantsPriceRanges: z.array(z.string()),
   wantsDescription: z.string(),
+  subcategory: z.string(),
+  wantsSubcategories: SubcategoryChoices,
 });
 
 export const EDITABLE_ITEM_COLUMNS =
-  "id, name, description, image_url, image_urls, category, condition, price_range_min, looking_for_categories, looking_for_conditions, looking_for_price_ranges, looking_for_description";
+  "id, name, description, image_url, image_urls, category, condition, price_range_min, looking_for_categories, looking_for_conditions, looking_for_price_ranges, looking_for_description, tags";
 
 // The range a listing's starting value falls in.
 export function priceRangeOf(priceMin: number | null): PriceRange | null {
@@ -192,6 +240,7 @@ export function itemColumns(form: z.output<typeof ItemForm>) {
     looking_for_conditions: form.wantsConditions,
     looking_for_price_ranges: form.wantsPriceRanges.map((range) => range.replace("$", "")),
     looking_for_description: form.wantsDescription ?? "",
+    ...(form.subcategory === undefined && form.wantsSubcategories === undefined ? {} : { tags: itemTags(form) }),
   };
 }
 
@@ -218,6 +267,7 @@ export function toEditableItem(row: {
   looking_for_conditions: string[] | null;
   looking_for_price_ranges: string[] | null;
   looking_for_description: string | null;
+  tags: string[] | null;
 }): z.input<typeof EditableItem> {
   return {
     id: row.id,
@@ -231,5 +281,6 @@ export function toEditableItem(row: {
     wantsConditions: row.looking_for_conditions ?? [],
     wantsPriceRanges: shownPriceRanges(row.looking_for_price_ranges),
     wantsDescription: row.looking_for_description ?? "",
+    ...readItemTags(row),
   };
 }

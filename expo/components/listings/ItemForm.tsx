@@ -54,6 +54,8 @@ export function ItemForm({
     CONDITIONS.filter((value) => initial?.wantsConditions.includes(value)),
   );
   const [wantsPrices, setWantsPrices] = useState<Price[]>(() => PRICES.filter((value) => initial?.wantsPriceRanges.includes(value)));
+  const [subcategory, setSubcategory] = useState(initial?.subcategory ?? "");
+  const [wantsSubs, setWantsSubs] = useState<Record<string, string[] | undefined>>(initial?.wantsSubcategories ?? {});
   const [wantsDescription, setWantsDescription] = useState(initial?.wantsDescription ?? "");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -88,6 +90,11 @@ export function ItemForm({
     ? [initial.category, ...state.data.categories]
     : state.data.categories;
 
+  // An app that reaches an older SwapsCircle gets no sub-categories, and then asks for none.
+  const subcategories = (state.data as { subcategories?: Record<string, string[]> }).subcategories ?? {};
+  const ownSubs = subcategories[category] ?? [];
+  const wantedWithSubs = wantsCategories.filter((wanted) => (subcategories[wanted]?.length ?? 0) > 0);
+
   const addPhoto = async () => {
     if (!photoPickerAvailable) {
       setProblem("Update SwapsCircle to add photos.");
@@ -103,31 +110,17 @@ export function ItemForm({
   };
 
 
-  // One check per question, in the order the questions are asked.
-  const checks: (() => string | null)[] = [
-    () => (photos.length === 0 ? "Add at least one photo." : null),
-    () => (!name.trim() ? "Give your item a name." : null),
-    () => (!description.trim() ? "Describe your item." : null),
-    () => (!category ? "Choose a category." : null),
-    () => (!condition ? "Choose its condition." : null),
-    () => (!price ? "Choose what it's worth." : null),
-    () => (wantsCategories.length === 0 ? "Choose at least one category you'd trade it for." : null),
-    () => (wantsConditions.length === 0 ? "Choose at least one condition you'd accept." : null),
-    () => (wantsPrices.length === 0 ? "Choose at least one value you'd accept." : null),
-    () => null,
-  ];
-
   const next = () => {
-    const missing = checks[step]?.() ?? null;
+    const missing = questions[step]?.check() ?? null;
     setProblem(missing);
     if (!missing) setStep(step + 1);
   };
 
   const save = async () => {
     if (busy) return;
-    const failing = checks.findIndex((check) => check() !== null);
+    const failing = questions.findIndex((question) => question.check() !== null);
     if (failing >= 0 || !condition || !price) {
-      setProblem(checks[failing]?.() ?? null);
+      setProblem(questions[failing]?.check() ?? null);
       if (stepped && failing >= 0) setStep(failing);
       return;
     }
@@ -151,6 +144,8 @@ export function ItemForm({
         wantsConditions,
         wantsPriceRanges: wantsPrices,
         wantsDescription: wantsDescription.trim(),
+        subcategory: ownSubs.includes(subcategory) ? subcategory : "",
+        wantsSubcategories: Object.fromEntries(wantedWithSubs.map((wanted) => [wanted, wantsSubs[wanted] ?? []])),
       });
     } catch {
       setProblem("Your item wasn't saved. Check your connection and try again.");
@@ -290,7 +285,25 @@ export function ItemForm({
       className={stepped ? "min-h-[140px]" : "min-h-[96px]"}
     />,
   );
-  const categoryField = select("category", "Category", categories, category ? [category] : [], setCategory, false);
+  const categoryField = select(
+    "category",
+    "Category",
+    categories,
+    category ? [category] : [],
+    (value) => {
+      setCategory(value);
+      if (value !== category) setSubcategory("");
+    },
+    false,
+  );
+  const subcategoryField = select(
+    "subcategory",
+    "Sub-category",
+    ownSubs,
+    ownSubs.includes(subcategory) ? [subcategory] : [],
+    (value) => setSubcategory(!stepped && value === subcategory ? "" : value),
+    false,
+  );
   const conditionField = select("condition", "Condition", CONDITIONS, condition ? [condition] : [], setCondition, false);
   const valueField = select("value", "Value", PRICES, price ? [price] : [], setPrice, false);
   const wantsCategoriesField = select(
@@ -300,6 +313,24 @@ export function ItemForm({
     wantsCategories,
     (value) => setWantsCategories((list) => toggled(list, value)),
     true,
+  );
+  // The sub-categories of every category picked above, each under its category.
+  const wantsSubsField = (
+    <View className="gap-item">
+      {wantedWithSubs.map((wanted) => (
+        <View key={wanted}>
+          {stepped ? <Text className={label}>{wanted}</Text> : null}
+          {select(
+            `wantsSubs:${wanted}`,
+            `${wanted} sub-categories`,
+            subcategories[wanted] ?? [],
+            wantsSubs[wanted] ?? [],
+            (value) => setWantsSubs((chosen) => ({ ...chosen, [wanted]: toggled(chosen[wanted] ?? [], value) })),
+            true,
+          )}
+        </View>
+      ))}
+    </View>
   );
   const wantsConditionsField = select(
     "wantsConditions",
@@ -343,19 +374,55 @@ export function ItemForm({
     </Pressable>
   );
 
+  const none = () => null;
+  // Every question in the order it is asked, with what makes its answer complete.
+  const questions: { title: string; hint?: string; body: ReactNode; check: () => string | null }[] = [
+    {
+      title: "Add photos of your item",
+      hint: `${photos.length} of ${maxPhotos} added`,
+      body: photosField,
+      check: () => (photos.length === 0 ? "Add at least one photo." : null),
+    },
+    { title: "What is it?", body: nameField, check: () => (!name.trim() ? "Give your item a name." : null) },
+    { title: "Tell people about it", body: descriptionField, check: () => (!description.trim() ? "Describe your item." : null) },
+    { title: "Which category fits best?", body: categoryField, check: () => (!category ? "Choose a category." : null) },
+    ...(ownSubs.length > 0 ? [{ title: "Which sub-category fits best?", hint: "Optional.", body: subcategoryField, check: none }] : []),
+    { title: "What condition is it in?", body: conditionField, check: () => (!condition ? "Choose its condition." : null) },
+    { title: "What's it worth?", body: valueField, check: () => (!price ? "Choose what it's worth." : null) },
+    {
+      title: "What would you trade it for?",
+      hint: "Choose one or more.",
+      body: wantsCategoriesField,
+      check: () => (wantsCategories.length === 0 ? "Choose at least one category you'd trade it for." : null),
+    },
+    ...(wantedWithSubs.length > 0
+      ? [
+          {
+            title: "Which kinds are you looking for?",
+            hint: "Choose one or more.",
+            body: wantsSubsField,
+            check: () =>
+              wantedWithSubs.some((wanted) => (wantsSubs[wanted]?.length ?? 0) > 0) ? null : "Choose at least one sub-category you're looking for.",
+          },
+        ]
+      : []),
+    {
+      title: "What condition would you accept?",
+      hint: "Choose one or more.",
+      body: wantsConditionsField,
+      check: () => (wantsConditions.length === 0 ? "Choose at least one condition you'd accept." : null),
+    },
+    {
+      title: "What value would you accept?",
+      hint: "Choose one or more.",
+      body: wantsValueField,
+      check: () => (wantsPrices.length === 0 ? "Choose at least one value you'd accept." : null),
+    },
+    { title: "Anything specific you're hoping for?", hint: "Optional.", body: wantsDescriptionField, check: none },
+  ];
+
   if (stepped) {
-    const steps: { title: string; hint?: string; body: ReactNode }[] = [
-      { title: "Add photos of your item", hint: `${photos.length} of ${maxPhotos} added`, body: photosField },
-      { title: "What is it?", body: nameField },
-      { title: "Tell people about it", body: descriptionField },
-      { title: "Which category fits best?", body: categoryField },
-      { title: "What condition is it in?", body: conditionField },
-      { title: "What's it worth?", body: valueField },
-      { title: "What would you trade it for?", hint: "Choose one or more.", body: wantsCategoriesField },
-      { title: "What condition would you accept?", hint: "Choose one or more.", body: wantsConditionsField },
-      { title: "What value would you accept?", hint: "Choose one or more.", body: wantsValueField },
-      { title: "Anything specific you're hoping for?", hint: "Optional.", body: wantsDescriptionField },
-    ];
+    const steps = questions;
     const at = Math.min(step, steps.length - 1);
     const current = steps[at];
     if (!current) return null;
@@ -407,6 +474,7 @@ export function ItemForm({
       {nameField}
       {descriptionField}
       {categoryField}
+      {ownSubs.length > 0 ? subcategoryField : null}
       {conditionField}
       {valueField}
       <View className="mt-item border-t border-border pt-item">
@@ -415,6 +483,7 @@ export function ItemForm({
         </Text>
       </View>
       {wantsCategoriesField}
+      {wantedWithSubs.length > 0 ? wantsSubsField : null}
       {wantsConditionsField}
       {wantsValueField}
       {wantsDescriptionField}

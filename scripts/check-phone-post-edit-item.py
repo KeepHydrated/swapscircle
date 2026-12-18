@@ -8,7 +8,7 @@ sess={"access_token":jwt,"refresh_token":"r","token_type":"bearer","expires_in":
 PIC="https://picsum.photos/seed/a/300"
 card={"id":IID,"name":"Old Lamp","imageUrl":PIC,"category":"Fashion","condition":"Good","priceMin":50,"priceMax":100,"wants":["Electronics"],"liked":False}
 prof={"name":"nadia_h","username":"nadia_h","location":"78701","avatarUrl":None,"bio":None,"memberSince":2025,"tradesCompleted":2,"rating":None,"reviewCount":0,"items":[card]}
-editable={"id":IID,"name":"Old Lamp","description":"Brass lamp","category":"Fashion","condition":"Good","priceRange":"$50-100","photoUrls":[PIC],"wantsCategories":["Electronics"],"wantsConditions":["Good","Fair"],"wantsPriceRanges":["$0-50"],"wantsDescription":""}
+editable={"id":IID,"name":"Old Lamp","description":"Brass lamp","category":"Fashion","condition":"Good","priceRange":"$50-100","photoUrls":[PIC],"wantsCategories":["Electronics"],"wantsConditions":["Good","Fair"],"wantsPriceRanges":["$0-50"],"wantsDescription":"","subcategory":"","wantsSubcategories":{"Electronics":["TVs"]}}
 J=lambda r,d,s=200: r.fulfill(status=s,content_type="application/json",body=json.dumps(d))
 async def main():
     async with async_playwright() as p:
@@ -51,25 +51,29 @@ async def main():
             await head("Which category fits best?"); await pg.screenshot(path="category.png")
             await nxt.click(); await expect(pg.get_by_text("Choose a category.")).to_be_visible()
             await btn("Home & Garden").click()       # a single choice moves on by itself
+            await head("Which sub-category fits best?"); await btn("Furniture").click()
             await head("What condition is it in?"); await btn("Like New").click()
             await head("What's it worth?"); await btn("$100-250").click()
             await head("What would you trade it for?")
             await nxt.click(); await expect(pg.get_by_text("Choose at least one category you'd trade it for.")).to_be_visible()
             await btn("Electronics").click(); await btn("Food").click(); await nxt.click()
+            await head("Which kinds are you looking for?"); await pg.screenshot(path="kinds.png")
+            await nxt.click(); await expect(pg.get_by_text("Choose at least one sub-category you're looking for.")).to_be_visible()
+            await btn("Cameras").click(); await btn("Snacks").click(); await nxt.click()
             await head("What condition would you accept?"); await btn("New").click(); await btn("Good").click(); await nxt.click()
             await head("What value would you accept?"); await btn("$500+").click(); await nxt.click()
             await head("Anything specific you're hoping for?"); await pg.screenshot(path="last.png")
             await post.click(); await expect(pg.get_by_text("Your item wasn't saved.")).to_be_visible()
-            for _ in range(8): await btn("Back").click()
+            for _ in range(10): await btn("Back").click()
             await head("What is it?"); await expect(name).to_have_value("fail")   # answers are kept
             await name.fill("Road bike")
-            for _ in range(8): await nxt.click()
+            for _ in range(10): await nxt.click()
             await head("Anything specific you're hoping for?")
             await post.click()
             await expect(pg).to_have_url("http://localhost:8081/profile")
             ups=[s for s in seen if s[0]=="upload"]; posts=[s for s in seen if s[0]=="POST"]
             assert len(ups)==1, ups   # the retry did not upload the photo twice
-            want={"name":"Road bike","description":"Rides well","category":"Home & Garden","condition":"Like New","priceRange":"$100-250","wantsCategories":["Electronics","Food"],"wantsConditions":["New","Good"],"wantsPriceRanges":["$500+"],"wantsDescription":""}
+            want={"name":"Road bike","description":"Rides well","category":"Home & Garden","condition":"Like New","priceRange":"$100-250","wantsCategories":["Electronics","Food"],"wantsConditions":["New","Good"],"wantsPriceRanges":["$500+"],"wantsDescription":"","subcategory":"Furniture","wantsSubcategories":{"Electronics":["Cameras"],"Food":["Snacks"]}}
             got=posts[-1][1]; assert {k:got[k] for k in want}==want, got
             assert len(got["photoUrls"])==1 and got["photoUrls"][0].startswith("https://x/item-images/"), got
             # the form is empty again for the next item
@@ -82,12 +86,13 @@ async def main():
             await expect(btn("Category: Fashion")).to_be_visible()
             await expect(btn("Condition: Good, Fair")).to_be_visible()
             await expect(btn("Value: $50-100")).to_be_visible()
+            await expect(btn("Electronics sub-categories: TVs")).to_be_visible()
             await pg.screenshot(path="edit.png")
             await pg.get_by_label("Name",exact=True).filter(visible=True).fill("Brass Lamp")
             await btn("Save changes").click()
             await expect(pg).to_have_url("http://localhost:8081/profile")
             put=[s for s in seen if s[0]=="PUT"][-1][1]
-            assert put["name"]=="Brass Lamp" and put["category"]=="Fashion" and put["photoUrls"]==[PIC] and put["wantsPriceRanges"]==["$0-50"], put
+            assert put["name"]=="Brass Lamp" and put["category"]=="Fashion" and put["photoUrls"]==[PIC] and put["wantsPriceRanges"]==["$0-50"] and put["subcategory"]=="" and put["wantsSubcategories"]=={"Electronics":["TVs"]}, put
             assert not errs, errs
             print("OK")
         except Exception:
