@@ -15,6 +15,9 @@ async def main():
         real=(await (await ctx.request.get("http://localhost:8080/api/public/items")).json())["items"]
         it=real[0]; ID=it["id"]; NAME=it["name"]
         detail=await (await ctx.request.get(f"http://localhost:8080/api/public/items/{ID}")).json()
+        assert detail["myItemId"] is None, detail  # signed out, nothing is a match
+        match={"on":False}
+        shown=lambda: {**detail,"myItemId":MINE if match["on"] else None}
         await ctx.add_init_script(f"localStorage.setItem('sb-halrrzkthzslqcgzsvcq-auth-token', {json.dumps(json.dumps(sess))})")
         pg=await ctx.new_page(); errs=[]; sent={}
         pg.on("pageerror",lambda e: errs.append(str(e)))
@@ -23,8 +26,8 @@ async def main():
         await pg.route("**/api/public/me/likes*",lambda r: J(r,{"items":[]}))
         await pg.route("**/api/public/items?*",lambda r: J(r,{"items":real[:6],"nextOffset":None}))
         await pg.route("**/api/public/items",lambda r: J(r,{"items":real[:6],"nextOffset":None}))
-        await pg.route(f"**/api/public/items/{ID}?*",lambda r: J(r,detail))
-        await pg.route(f"**/api/public/items/{ID}",lambda r: J(r,detail))
+        await pg.route(f"**/api/public/items/{ID}?*",lambda r: J(r,shown()))
+        await pg.route(f"**/api/public/items/{ID}",lambda r: J(r,shown()))
         await pg.route("**/api/public/items/*/like*",lambda r: J(r,{"liked":False}))
         async def trade(r): sent["trade"]=r.request.post_data_json; await J(r,{"conversationId":CONV,"otherName":"itamar"})
         await pg.route("**/api/public/items/*/trade",trade)
@@ -43,6 +46,14 @@ async def main():
         await pg.get_by_text(NAME,exact=True).filter(visible=True).first.click()
         await expect(btn("More")).to_be_visible()
         await expect(btn("Share")).to_have_count(0)
+        await btn("More").click()
+        # a listing that is no match has no "Trade for another item"
+        for n in ["Share link","Don't show this item again","Report item"]:
+            await expect(mi(n)).to_be_visible()
+        await expect(mi("Trade for another item")).to_have_count(0)
+        await pg.screenshot(path="menu-no-match.png")
+        # a match has it
+        match["on"]=True; await pg.keyboard.press("Escape"); await pg.reload()
         await btn("More").click()
         for n in ["Trade for another item","Share link","Don't show this item again","Report item"]:
             await expect(mi(n)).to_be_visible()

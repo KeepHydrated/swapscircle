@@ -28,6 +28,8 @@ export const ItemDetail = ItemSummary.extend({
   // The listing's own sub-category, when it was posted with one.
   subcategory: z.string().nullable(),
   webUrl: z.string(),
+  // The signed-in person's own listing this one matches both ways, or null when it is no match.
+  myItemId: z.uuid().nullable(),
 });
 
 export interface ItemRow {

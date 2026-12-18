@@ -101,11 +101,16 @@ export default function ItemScreen() {
     // Your own listing can only be shared: nobody trades for, hides or reports their own.
     if (isMine(target)) return [share];
     return [
-      {
-        label: "Trade for another item",
-        icon: "repeat",
-        onPress: signedIn(() => router.push({ pathname: "/trade/[id]", params: { id: target.id, name: target.name } })),
-      },
+      // Only a match offers this: the arrows at the top already open the trade page for everything else.
+      ...(isMatch(target)
+        ? [
+            {
+              label: "Trade for another item",
+              icon: "repeat",
+              onPress: signedIn(() => router.push({ pathname: "/trade/[id]", params: { id: target.id, name: target.name } })),
+            } as const,
+          ]
+        : []),
       share,
       { label: "Don't show this item again", icon: "eye.slash", onPress: signedIn(() => hide(target)) },
       {
@@ -171,6 +176,9 @@ export default function ItemScreen() {
 
 // Read loosely: an older saved backend sends no `mine`.
 const isMine = (item: GetItemOutput) => (item as { mine?: boolean }).mine === true;
+
+// Read loosely: an older saved backend sends no `myItemId`.
+const isMatch = (item: GetItemOutput) => Boolean((item as { myItemId?: string | null }).myItemId);
 
 // One listing, a page of the sideways pager.
 const ItemPage = memo(function ItemPage({

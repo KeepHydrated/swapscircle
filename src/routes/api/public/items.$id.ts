@@ -4,6 +4,8 @@ import { z } from "zod/v4";
 import { likeCounts, likedItemIds } from "@/lib/liked-items.server";
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
 import { ItemDetail, itemPhotos, readItemTags, toItemSummary } from "@/lib/api-schemas/item";
+import { matchingOwnItem } from "@/lib/api-schemas/match";
+import { ownMatchableItems } from "@/lib/own-matchable-items.server";
 
 export const Route = createFileRoute("/api/public/items/$id")({
   server: {
@@ -18,7 +20,7 @@ export const Route = createFileRoute("/api/public/items/$id")({
           const { data, error } = await supabase
             .from("items")
             .select(
-              "id, name, description, image_url, image_urls, category, condition, price_range_min, price_range_max, looking_for_categories, looking_for_conditions, looking_for_price_ranges, looking_for_description, tags, user_id",
+              "id, name, description, image_url, image_urls, category, condition, price_range_min, price_range_max, looking_for_categories, looking_for_conditions, looking_for_price_ranges, looking_for_description, tags, user_id, is_available",
             )
             .eq("id", input.id)
             .eq("status", "published")
@@ -28,7 +30,11 @@ export const Route = createFileRoute("/api/public/items/$id")({
           if (!data) throw apiError(404, "Item not found");
           const site = process.env["LOVABLE_SITE_URL"] ?? new URL(request.url).origin;
           const counts = await likeCounts(supabase, [data.id]);
+          // The same both-ways rule as Browse and Matches; your own, taken and blocked people's listings never match.
+          const own = userId && data.user_id !== userId && data.is_available !== false ? await ownMatchableItems(supabase, userId) : null;
+          const canMatch = own !== null && !own.inTrade.has(data.id) && !(data.user_id && own.blockedIds.has(data.user_id));
           return {
+            myItemId: canMatch ? (matchingOwnItem(own.myItems, data)?.id ?? null) : null,
             ...toItemSummary(data, (await likedItemIds(supabase, userId, [data.id])).has(data.id), userId, counts.get(data.id)),
             description: data.description,
             imageUrls: itemPhotos(data),

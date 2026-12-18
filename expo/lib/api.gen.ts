@@ -125,6 +125,7 @@ export interface GetItemOutput {
   wantsDescription: string | null;
   subcategory: string | null;
   webUrl: string;
+  myItemId: string | null;
 }
 /** One published listing with its photos and what its owner wants in return. */
 export function getItem(input: GetItemInput): Promise<GetItemOutput> {
