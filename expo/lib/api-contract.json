@@ -829,6 +829,124 @@
       }
     },
     {
+      "name": "getTradeDetails",
+      "method": "GET",
+      "path": "/api/public/conversations/$id",
+      "file": "src/routes/api/public/conversations.$id.ts",
+      "summary": "The items on each side of one of the signed-in person's trade chats, and the trade's status.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "otherName": {
+            "type": "string"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theirItems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "imageUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "imageUrl"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "myItems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "imageUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "imageUrl"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "otherName",
+          "status",
+          "theirItems",
+          "myItems"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "hideItem",
       "method": "POST",
       "path": "/api/public/me/hidden-items",
@@ -2188,10 +2306,11 @@
     "src/lib/api-schemas/profile.ts": "sha256:52db50436b0b315794c7591b4ad122415814488e0f6f1da41d5593c982fa960e",
     "src/lib/api-schemas/report.ts": "sha256:be7abafb4210019aec05d748cfd7a3187c54a5c13c2a33fb09222445afbee869",
     "src/lib/api-schemas/settings.ts": "sha256:3d9aa9806d9ba29059eae8c8ea69566afd06be2facded601d214b9d6636f5197",
-    "src/lib/api-schemas/trade.ts": "sha256:57bf6de14b488996af78a8bf31e6968337fc85446bc2aeca19f5cddcf91e82ad",
+    "src/lib/api-schemas/trade.ts": "sha256:392f723585b94ac737d80978bb25e9bb099c2bd6f7472a3fa429ccada3285fde",
     "src/lib/liked-items.server.ts": "sha256:0455087e9eb4b75f88ab3c4ee7cb63ccf06e04135de474fb576d47c7ab6c274a",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/conversations.$id.messages.ts": "sha256:242539717b8db75480ebac67454ca44a4ba2fc8a3773fb0ea1714aef52e00dad",
+    "src/routes/api/public/conversations.$id.ts": "sha256:d747e64de9d60f83cf7c497fee693f307a54358cb17442b9f34dd2189a00c384",
     "src/routes/api/public/item-categories.ts": "sha256:0f218d6b09a77f2e2411805a2042a64370040522169274dbd3d457acb09f52bb",
     "src/routes/api/public/item-form-options.ts": "sha256:dc8162de55b9455ef1e593da09241c99b2251642fa1595cbdd539c954a386b6e",
     "src/routes/api/public/items.$id.like.ts": "sha256:819fa4d5c01d98fddd5e80577aa3b403498e7276efa9b4a10906555648da48d7",

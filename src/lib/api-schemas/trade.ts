@@ -83,3 +83,20 @@ export function tradeOfferMessage(offeredNames: readonly string[], targetName: s
   const word = offeredNames.length === 1 ? "item" : "items";
   return `Hi! I'm interested in trading my ${word} (${offeredNames.join(", ")}) for your ${targetName}. Let me know if you're interested!`;
 }
+
+// One item in a trade, as the phone's trade details show it.
+export const TradeItem = z.object({ id: z.uuid(), name: z.string(), imageUrl: z.string().nullable() });
+
+// What a trade chat is about: the items on each side and how far the trade has got.
+export const TradeDetails = z.object({
+  id: z.uuid(),
+  otherName: z.string(),
+  status: z.string().nullable(),
+  theirItems: z.array(TradeItem),
+  myItems: z.array(TradeItem),
+});
+
+// Every item one side put into a trade, the list first and the older single item after it, each once.
+export function tradeItemIds(list: readonly (string | null)[] | null, single: string | null): string[] {
+  return [...new Set([...(list ?? []), single].filter(isUuid))];
+}

@@ -212,6 +212,30 @@ export function getMyProfile(): Promise<GetMyProfileOutput> {
   return api.get<GetMyProfileOutput>(`/api/public/me/profile`);
 }
 
+export interface GetTradeDetailsInput {
+  id: string;
+}
+export interface GetTradeDetailsOutput {
+  id: string;
+  otherName: string;
+  status: string | null;
+  theirItems: {
+    id: string;
+    name: string;
+    imageUrl: string | null;
+  }[];
+  myItems: {
+    id: string;
+    name: string;
+    imageUrl: string | null;
+  }[];
+}
+/** The items on each side of one of the signed-in person's trade chats, and the trade's status. */
+export function getTradeDetails(input: GetTradeDetailsInput): Promise<GetTradeDetailsOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetTradeDetailsOutput>(`/api/public/conversations/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface HideItemInput {
   itemId: string;
 }

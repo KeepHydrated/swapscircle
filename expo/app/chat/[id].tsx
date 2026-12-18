@@ -6,6 +6,7 @@ import { FlatList, KeyboardAvoidingView, Platform, Pressable, Text, View } from 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Notice } from "@/components/app/Notice";
+import { TradeDetails } from "@/components/app/TradeDetails";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { listMessages, sendMessage, type ListMessagesOutput } from "@/lib/api.gen";
@@ -33,6 +34,8 @@ export default function ChatScreen() {
   const [draft, setDraft] = useState("");
   const [photo, setPhoto] = useState<PickedPhoto | null>(null);
   const [photoNote, setPhotoNote] = useState<string | null>(null);
+  // The trade button swaps the chat for what is being traded, and back.
+  const [details, setDetails] = useState(false);
 
   const deliver = async (entry: Pending) => {
     setPending((list) => list.map((item) => (item.key === entry.key ? { ...item, failed: false } : item)));
@@ -93,9 +96,24 @@ export default function ChatScreen() {
           headerBackButtonDisplayMode: "minimal",
           headerStyle: Platform.OS === "web" ? { backgroundColor: c.background } : undefined,
           contentStyle: { backgroundColor: c.background },
+          headerRight: () => (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={details ? "Back to chat" : "Trade details"}
+              accessibilityState={{ selected: details }}
+              onPress={() => setDetails((on) => !on)}
+              className={`h-[44px] w-[44px] items-center justify-center rounded-full active:opacity-60 ${details ? "bg-secondary" : ""}`}
+            >
+              <SymbolView {...symbolProps("repeat")} size={22} tintColor={c.foreground} />
+            </Pressable>
+          ),
         }}
       />
-      {state.status === "failed" ? (
+      {details ? (
+        <View className="flex-1">
+          <TradeDetails id={id} />
+        </View>
+      ) : state.status === "failed" ? (
         <Notice title="This chat didn't load" body="Check your connection and try again.">
           <Button onPress={() => void reload()}>Try again</Button>
         </Notice>
@@ -148,6 +166,7 @@ export default function ChatScreen() {
           }}
         />
       )}
+      {details ? null : (
       <View
         className="border-t-hairline border-border bg-background px-inset pt-stack"
         style={{ paddingBottom: insets.bottom + space.stack }}
@@ -200,6 +219,7 @@ export default function ChatScreen() {
         </Pressable>
         </View>
       </View>
+      )}
     </KeyboardAvoidingView>
   );
 }
