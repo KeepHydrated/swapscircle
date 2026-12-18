@@ -21,6 +21,8 @@ export const ItemDetail = ItemSummary.extend({
   wantsConditions: z.array(z.string()),
   wantsPriceRanges: z.array(z.string()),
   wantsDescription: z.string().nullable(),
+  // The listing's own sub-category, when it was posted with one.
+  subcategory: z.string().nullable(),
   webUrl: z.string(),
 });
 

@@ -176,9 +176,9 @@ export default function ItemScreen() {
                 {value}
               </Text>
             ) : null}
-            {item.condition || item.category ? (
+            {item.category || item.subcategory ? (
               <Text className="pt-stack text-[15px] leading-5 text-muted-foreground">
-                {[item.condition, item.category].filter(Boolean).join(" in ")}
+                {[item.category, item.subcategory].filter(Boolean).join(" · ")}
               </Text>
             ) : null}
             {item.description ? (

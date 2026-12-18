@@ -399,6 +399,16 @@
               }
             ]
           },
+          "subcategory": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "webUrl": {
             "type": "string"
           }
@@ -418,6 +428,7 @@
           "wantsConditions",
           "wantsPriceRanges",
           "wantsDescription",
+          "subcategory",
           "webUrl"
         ],
         "additionalProperties": false
@@ -1998,7 +2009,7 @@
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
-    "src/lib/api-schemas/item.ts": "sha256:05f8f426528d123bd86277608d70b39396ae73a8412e4427d692fd13f707687b",
+    "src/lib/api-schemas/item.ts": "sha256:0c058b214590cb0db6d4f2843ebc30d0b5fe3f8c64f2e72081dfeb379d865f9d",
     "src/lib/api-schemas/profile.ts": "sha256:52db50436b0b315794c7591b4ad122415814488e0f6f1da41d5593c982fa960e",
     "src/lib/api-schemas/settings.ts": "sha256:ea6ef9925af67c398aa27bf6f1f7092175b3f800da4eaf99016c78b4df4ee1fa",
     "src/lib/api-schemas/trade.ts": "sha256:9c2841cc8461e7d1ebf148dfc9ad75b5a583e70ffd4029f1426a533ba7d3a146",
@@ -2008,7 +2019,7 @@
     "src/routes/api/public/item-categories.ts": "sha256:0f218d6b09a77f2e2411805a2042a64370040522169274dbd3d457acb09f52bb",
     "src/routes/api/public/item-form-options.ts": "sha256:dc8162de55b9455ef1e593da09241c99b2251642fa1595cbdd539c954a386b6e",
     "src/routes/api/public/items.$id.like.ts": "sha256:3aa24cef284ed2ded05bcee9a86c76685b0cd74453693f15915ac3ca45604882",
-    "src/routes/api/public/items.$id.ts": "sha256:932073483cc978dc92b7a6c924749122994d90aad0e0ff08d3b1297fd63583e4",
+    "src/routes/api/public/items.$id.ts": "sha256:99064a5d548977c951075a409cd86d0b09ca3fb688a9a7693c0fd5482b1f8e9a",
     "src/routes/api/public/items.ts": "sha256:ffad9490ce8ca0df13ea561dff8f18bc4a6599ad632889c52b85972182897b4c",
     "src/routes/api/public/me.account.ts": "sha256:a1f5fd84d6662ed77107ca1bcdfe8599e9205e2dda3824692dc079f3afdab53f",
     "src/routes/api/public/me.blocked.$userId.ts": "sha256:5f22bde0fc1ce76c4d8e745c5a1b9d08ec693b450d4df9b1127c80e8b6ab4ea3",

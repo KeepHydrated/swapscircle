@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 
 import { likedItemIds } from "@/lib/liked-items.server";
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
-import { ItemDetail, itemPhotos, toItemSummary } from "@/lib/api-schemas/item";
+import { ItemDetail, itemPhotos, readItemTags, toItemSummary } from "@/lib/api-schemas/item";
 
 export const Route = createFileRoute("/api/public/items/$id")({
   server: {
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/api/public/items/$id")({
           const { data, error } = await supabase
             .from("items")
             .select(
-              "id, name, description, image_url, image_urls, category, condition, price_range_min, price_range_max, looking_for_categories, looking_for_conditions, looking_for_price_ranges, looking_for_description",
+              "id, name, description, image_url, image_urls, category, condition, price_range_min, price_range_max, looking_for_categories, looking_for_conditions, looking_for_price_ranges, looking_for_description, tags",
             )
             .eq("id", input.id)
             .eq("status", "published")
@@ -34,6 +34,7 @@ export const Route = createFileRoute("/api/public/items/$id")({
             wantsConditions: data.looking_for_conditions ?? [],
             wantsPriceRanges: data.looking_for_price_ranges ?? [],
             wantsDescription: data.looking_for_description,
+            subcategory: readItemTags(data).subcategory || null,
             webUrl: `${site.replace(/\/$/, "")}/item/${data.id}`,
           };
         },

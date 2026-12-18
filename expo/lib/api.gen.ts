@@ -121,6 +121,7 @@ export interface GetItemOutput {
   wantsConditions: string[];
   wantsPriceRanges: string[];
   wantsDescription: string | null;
+  subcategory: string | null;
   webUrl: string;
 }
 /** One published listing with its photos and what its owner wants in return. */
