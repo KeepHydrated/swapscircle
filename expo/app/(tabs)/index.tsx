@@ -219,26 +219,16 @@ export default function BrowseScreen() {
         {categories.length > 0 ? (
           <Chip label="Category" count={picked.length} expanded={menu === "category"} onPress={() => openMenu("category")} />
         ) : null}
+        {subMenus.map((name) => (
+          <Chip
+            key={name}
+            label={name}
+            count={pickedSubs[name]?.length ?? 0}
+            expanded={sameMenu(menu, { category: name })}
+            onPress={() => openMenu({ category: name })}
+          />
+        ))}
       </ScrollView>
-      {subMenus.length > 0 ? (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingHorizontal: space.inset, gap: space.stack }}
-          style={{ marginHorizontal: -space.inset, marginBottom: space.item }}
-        >
-          {subMenus.map((name) => (
-            <Chip
-              key={name}
-              label={name}
-              count={pickedSubs[name]?.length ?? 0}
-              expanded={sameMenu(menu, { category: name })}
-              onPress={() => openMenu({ category: name })}
-            />
-          ))}
-        </ScrollView>
-      ) : null}
       {menu && options.length > 0 ? (
         <View className="mb-item flex-row flex-wrap gap-stack">
           {options.map((option) => (
