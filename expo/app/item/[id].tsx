@@ -18,6 +18,7 @@ import { READABLE_WIDTH } from "@/lib/layout";
 import { valueRange } from "@/lib/listing";
 import { isBackendAvailable } from "@/lib/lovable-api";
 import { useSession } from "@/lib/supabase-auth";
+import { isSampleId, sampleDetail } from "@/lib/sample-matches";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 
@@ -44,7 +45,7 @@ export default function ItemScreen() {
   const onLoaded = useCallback((next: GetItemOutput) => setLoaded((all) => ({ ...all, [next.id]: next })), []);
 
   useEffect(() => {
-    if (!session || !isBackendAvailable()) return;
+    if (!session || !isBackendAvailable() || isSampleId(currentId)) return;
     let current = true;
     getItemLiked({ id: currentId })
       .then((result) => {
@@ -64,6 +65,8 @@ export default function ItemScreen() {
     const next = !liked;
     // The heart answers at once; a failed save puts it back.
     noteLiked(currentId, next);
+    // A sample's heart fills in on this phone only: there is no listing to save the like on.
+    if (isSampleId(currentId)) return;
     setItemLiked({ id: currentId, liked: next }).catch(() => noteLiked(currentId, !next));
   };
 
@@ -137,7 +140,9 @@ export default function ItemScreen() {
                       {
                         icon: "repeat",
                         label: "Suggest a trade",
-                        onPress: signedIn(() => router.push({ pathname: "/trade/[id]", params: { id: item.id, name: item.name } })),
+                        onPress: isSampleId(item.id)
+                          ? () => toast.show({ message: "This is a sample match, so no trade was sent." })
+                          : signedIn(() => router.push({ pathname: "/trade/[id]", params: { id: item.id, name: item.name } })),
                       } as const,
                       {
                         icon: liked ? "heart.fill" : "heart",
@@ -146,7 +151,8 @@ export default function ItemScreen() {
                         onPress: toggleLike,
                       } as const,
                     ]),
-                { icon: "ellipsis.circle", label: "More", menu: menu(item) },
+                // A sample has nothing to share, hide or report.
+                ...(isSampleId(item.id) ? [] : [{ icon: "ellipsis.circle", label: "More", menu: menu(item) } as const]),
               ]
             : []
         }
@@ -200,6 +206,13 @@ const ItemPage = memo(function ItemPage({
   const [photo, setPhoto] = useState(0);
 
   const load = useCallback(async () => {
+    // A sample match's page is made up on the phone.
+    if (isSampleId(id)) {
+      const made = sampleDetail(id);
+      setState(made ? { status: "ready", item: made } : { status: "missing" });
+      if (made) onLoaded(made);
+      return;
+    }
     if (!isBackendAvailable()) {
       setState({ status: "unavailable" });
       return;
@@ -304,6 +317,11 @@ const ItemPage = memo(function ItemPage({
 
         {item ? (
           <>
+            {isSampleId(item.id) ? (
+              <View testID="sample-badge" className="mb-stack self-start rounded-full bg-card px-[10px] py-[4px]">
+                <Text className="text-[12px] font-semibold text-foreground">Sample</Text>
+              </View>
+            ) : null}
             <Text accessibilityRole="header" className="text-[28px] font-bold leading-[34px] text-foreground">
               {item.name}
             </Text>

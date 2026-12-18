@@ -84,7 +84,7 @@ export default function MatchesScreen() {
         keyExtractor={(item) => item.id}
         numColumns={columns}
         renderItem={({ item }) => (
-          <ItemCard item={item} width={width} sample={samples} trail={() => shown.map((other) => other.id)} />
+          <ItemCard item={item} width={width} sample={samples} trail={() => rows.map((other) => other.id)} />
         )}
         columnWrapperStyle={columns > 1 ? { gap: space.item } : undefined}
         contentInsetAdjustmentBehavior="automatic"

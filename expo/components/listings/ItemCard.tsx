@@ -31,7 +31,7 @@ export function ItemCard({
   width: number;
   onEdit?: () => void;
   trail?: () => string[];
-  /** An example, not a real listing: it says so, and it can't be opened, its heart saves nothing, and its match button sends nothing. */
+  /** An example, not a real listing: it says so, it opens a made-up page, its heart saves nothing, and its match button sends nothing. */
   sample?: boolean;
 }) {
   const c = useThemeColors();
@@ -159,11 +159,7 @@ export function ItemCard({
         return false;
       }}
     >
-    {sample ? (
-      <View accessible accessibilityLabel={`Sample: ${item.name}`} style={{ width }}>
-        {content}
-      </View>
-    ) : onEdit ? (
+    {onEdit ? (
       // While editing, the whole card opens the item for editing.
       <Pressable
         accessibilityRole="button"
@@ -179,7 +175,7 @@ export function ItemCard({
       <ZoomLink
         href={{ pathname: "/item/[id]", params: { id: item.id } }}
         style={{ width }}
-        accessibilityLabel={liked ? `${item.name}, liked` : item.name}
+        accessibilityLabel={`${sample ? "Sample: " : ""}${item.name}${liked ? ", liked" : ""}`}
       >
         {content}
       </ZoomLink>

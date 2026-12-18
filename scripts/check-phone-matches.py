@@ -55,7 +55,7 @@ async def main():
         # someone with nothing posted is pointed to posting
         box["matches"]=[]; box["hasListings"]=False
         await pg.goto("http://localhost:8081/matches")
-        # with no real matches, labeled samples show what the page looks like; they can't be liked, traded or opened
+        # with no real matches, labeled samples show what the page looks like; nothing about them is saved or traded
         await expect(pg.get_by_test_id("sample-note").filter(visible=True)).to_contain_text("These are samples. Post an item")
         await expect(pg.get_by_test_id("sample-badge").filter(visible=True)).to_have_count(4)
         await expect(pg.get_by_test_id("matched-with").filter(visible=True)).to_have_count(4)
@@ -66,7 +66,6 @@ async def main():
         await pg.get_by_role("button",name="Like Mixing Console, 4 likes",exact=True).filter(visible=True).click()
         await expect(pg.get_by_role("button",name="Unlike Mixing Console, 5 likes",exact=True).filter(visible=True)).to_be_visible()
         assert saved==[], saved
-        await expect(pg.get_by_role("link")).to_have_count(0)
         # every sample match shows the check, never the arrows, and sends nothing
         await expect(pg.get_by_test_id("trade-match").filter(visible=True)).to_have_count(4)
         await expect(pg.get_by_test_id("trade-suggest")).to_have_count(0)
@@ -79,6 +78,19 @@ async def main():
         box["hasListings"]=True
         await pg.goto("http://localhost:8081/matches")
         await expect(pg.get_by_test_id("sample-note").filter(visible=True)).to_contain_text("You have no matches yet")
+        # a sample opens its own made-up page: labeled, likeable on the phone only, and its arrows send nothing
+        asked=[]; pg.on("request",lambda r: asked.append(r.url) if "/api/public/items/" in r.url else None)
+        await pg.get_by_role("link",name="Sample: Mixing Console",exact=True).filter(visible=True).click()
+        await expect(pg).to_have_url("http://localhost:8081/item/sample-1")
+        await expect(pg.get_by_role("heading",name="Mixing Console",exact=True).filter(visible=True)).to_be_visible()
+        await expect(pg.get_by_text("Electronics · Audio").filter(visible=True)).to_be_visible()
+        top=lambda n: pg.get_by_role("button",name=n,exact=True).filter(visible=True)
+        await top("Like, 4 likes").click(); await expect(top("Unlike, 5 likes")).to_be_visible()
+        await top("Suggest a trade").click()
+        await expect(pg.get_by_text("This is a sample match, so no trade was sent.").filter(visible=True)).to_be_visible()
+        await expect(top("More")).to_have_count(0)
+        await pg.screenshot(path="/tmp/sample-page.png")
+        assert asked==[] and saved==[], (asked,saved)
         await pg.goto("http://localhost:8081/"); await expect(pg.get_by_role("button",name="Matches",exact=True).filter(visible=True)).to_be_visible(); await pg.screenshot(path="/tmp/browse-m.png",clip={"x":0,"y":0,"width":390,"height":200})
         r=await ctx.request.get("http://localhost:8080/api/public/me/matches"); assert r.status==401, r.status
         print("OK",errs); await b.close()
