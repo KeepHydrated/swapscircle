@@ -1,12 +1,14 @@
 import { router } from "expo-router";
 import { useCallback, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Platform, Pressable, Text, View } from "react-native";
 
 import { Avatar } from "@/components/app/Avatar";
 import { Notice } from "@/components/app/Notice";
 import { SidePanel } from "@/components/app/SidePanel";
 import { Button } from "@/components/ui/Button";
+import { useToast } from "@/components/ui/Toast";
 import { answerFriendRequest, listMyFriendRequests } from "@/lib/api.gen";
+import { isSampleFriend, SAMPLE_FRIEND_REQUESTS } from "@/lib/sample-friends";
 import { useLoaded } from "@/lib/use-loaded";
 
 // The friend requests waiting for your answer, in a panel over your profile. An answered request leaves the list at once.
@@ -15,11 +17,16 @@ export function FriendRequestsPanel({ open, onClose, onAnswered }: { open: boole
   const { state, reload } = useLoaded(load, open);
   const [answered, setAnswered] = useState<string[]>([]);
   const [failed, setFailed] = useState(false);
-  const waiting = state.status === "ready" ? state.data.filter((person) => !answered.includes(person.userId)) : [];
+  const toast = useToast();
+  // The preview fills the list out with labelled samples after the real requests; the installed app shows only real ones.
+  const all = state.status === "ready" ? (Platform.OS === "web" ? [...state.data, ...SAMPLE_FRIEND_REQUESTS] : state.data) : [];
+  const waiting = all.filter((person) => !answered.includes(person.userId));
 
   const answer = async (userId: string, accept: boolean) => {
     setFailed(false);
     setAnswered((ids) => [...ids, userId]);
+    // A sample leaves the list and nothing is saved.
+    if (isSampleFriend(userId)) return;
     try {
       await answerFriendRequest({ id: userId, accept });
       onAnswered();
@@ -41,14 +48,20 @@ export function FriendRequestsPanel({ open, onClose, onAnswered }: { open: boole
               accessibilityLabel={`${person.name}'s profile`}
               onPress={() => {
                 onClose();
+                if (isSampleFriend(person.userId)) return toast.show({ message: "This is a sample request, so there's no profile to open." });
                 router.push({ pathname: "/user/[id]", params: { id: person.userId, name: person.name, from: "profile" } });
               }}
               className="min-h-[48px] flex-row items-center gap-item active:opacity-60"
             >
               <Avatar name={person.name} url={person.avatarUrl} size={48} />
-              <Text className="flex-1 text-[17px] leading-[22px] text-foreground" numberOfLines={1}>
+              <Text className="shrink text-[17px] leading-[22px] text-foreground" numberOfLines={1}>
                 {person.name}
               </Text>
+              {isSampleFriend(person.userId) ? (
+                <View testID="sample-badge" className="rounded-full bg-muted px-[8px] py-[2px]">
+                  <Text className="text-[12px] font-semibold leading-[16px] text-muted-foreground">Sample</Text>
+                </View>
+              ) : null}
             </Pressable>
             <View className="flex-row gap-stack">
               <Button className="flex-1" accessibilityLabel={`Accept ${person.name}`} onPress={() => void answer(person.userId, true)}>

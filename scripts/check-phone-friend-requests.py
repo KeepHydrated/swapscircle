@@ -48,16 +48,20 @@ async def main():
         # my own profile lists who is asking; answering clears the row and the link
         await pg.goto("http://localhost:8081/profile")
         link=pg.get_by_role("button",name="1 friend request",exact=True).filter(visible=True)
-        await link.click(); await expect(pg.get_by_test_id("friend-request")).to_have_count(1)
+        await link.click(); await expect(pg.get_by_test_id("friend-request")).to_have_count(4)  # one real, three labelled samples
+        await expect(pg.get_by_test_id("sample-badge")).to_have_count(3)
         await pg.screenshot(path="/tmp/friend-requests-panel.png")
         await pg.get_by_role("button",name="Accept Aneesha D",exact=True).click()
-        await expect(pg.get_by_test_id("friend-request")).to_have_count(0)
+        await expect(pg.get_by_test_id("friend-request")).to_have_count(3)
         assert state["calls"][-1]==("PATCH",{"accept":True}), state["calls"]
+        # answering a sample only drops it from the list: nothing is sent
+        sent=len(state["calls"]); await pg.get_by_role("button",name="Decline Priya S",exact=True).click()
+        await expect(pg.get_by_test_id("friend-request")).to_have_count(2); assert len(state["calls"])==sent
         await pg.get_by_test_id("side-panel-scrim").click(position={"x":10,"y":400})
         # the link stays at zero and still opens the (empty) list
         zero=pg.get_by_role("button",name="0 friend requests",exact=True).filter(visible=True)
         await expect(zero).to_be_visible(); await pg.screenshot(path="/tmp/friend-requests-zero.png",clip={"x":0,"y":0,"width":390,"height":200})
-        await zero.click(); await expect(pg.get_by_text("No friend requests",exact=True)).to_be_visible()
+        await zero.click(); await expect(pg.get_by_test_id("friend-request")).to_have_count(2)
         # the real routes refuse a caller who isn't signed in
         for m,u in [("post",f"users/{OTHER}/friendship"),("patch",f"users/{OTHER}/friendship"),("delete",f"users/{OTHER}/friendship"),("get","me/friend-requests")]:
             r=await getattr(ctx.request,m)(f"http://localhost:8080/api/public/{u}"); assert r.status==401,(m,u,r.status)
