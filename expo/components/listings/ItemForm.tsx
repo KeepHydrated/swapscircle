@@ -185,10 +185,9 @@ export function ItemForm({
               tick();
               press(value);
               if (many) return;
-              if (stepped) {
-                setProblem(null);
-                setStep((current) => current + 1);
-              } else setOpen(null);
+              // One question at a time: the choice stays put until Next is tapped.
+              if (stepped) setProblem(null);
+              else setOpen(null);
             }}
           />
         ))}

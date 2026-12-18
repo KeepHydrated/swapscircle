@@ -50,10 +50,10 @@ async def main():
             await pg.get_by_label("Description",exact=True).fill("Rides well"); await nxt.click()
             await head("Which category fits best?"); await pg.screenshot(path="category.png")
             await nxt.click(); await expect(pg.get_by_text("Choose a category.")).to_be_visible()
-            await btn("Home & Garden").click()       # a single choice moves on by itself
-            await head("Which sub-category fits best?"); await btn("Furniture").click()
-            await head("What condition is it in?"); await btn("Like New").click()
-            await head("What's it worth?"); await btn("$100-250").click()
+            await btn("Home & Garden").click(); await nxt.click()  # a choice waits for Next
+            await head("Which sub-category fits best?"); await btn("Furniture").click(); await head("Which sub-category fits best?"); await nxt.click()
+            await head("What condition is it in?"); await btn("Like New").click(); await head("What condition is it in?"); await nxt.click()
+            await head("What's it worth?"); await btn("$100-250").click(); await head("What's it worth?"); await nxt.click()
             await head("What would you trade it for?")
             await nxt.click(); await expect(pg.get_by_text("Choose at least one category you'd trade it for.")).to_be_visible()
             await btn("Electronics").click(); await btn("Food").click(); await nxt.click()
