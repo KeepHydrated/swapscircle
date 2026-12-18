@@ -1871,6 +1871,141 @@
       }
     },
     {
+      "name": "listMyMatches",
+      "method": "GET",
+      "path": "/api/public/me/matches",
+      "file": "src/routes/api/public/me.matches.ts",
+      "summary": "Other people's listings that fit one of the signed-in person's listings both ways, newest first.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "matches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "imageUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "category": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "condition": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "priceMin": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "priceMax": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "wants": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "liked": {
+                  "type": "boolean"
+                },
+                "mine": {
+                  "type": "boolean"
+                },
+                "myItemId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "myItemName": {
+                  "type": "string"
+                },
+                "myItemImageUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "imageUrl",
+                "category",
+                "condition",
+                "priceMin",
+                "priceMax",
+                "wants",
+                "liked",
+                "mine",
+                "myItemId",
+                "myItemName",
+                "myItemImageUrl"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "hasListings": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "matches",
+          "hasListings"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "reportItem",
       "method": "POST",
       "path": "/api/public/items/$id/report",
@@ -2536,6 +2671,7 @@
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/item.ts": "sha256:516ca629748789cb4d3069b8828c2ee0409587918fc873cec6468c06a2a76dd1",
+    "src/lib/api-schemas/match.ts": "sha256:b2a0cf8b4d89df734b22707280759825f39c9a0d0137042c2b41c59ebe68cb6b",
     "src/lib/api-schemas/profile.ts": "sha256:45783f54c9892aff71890f6a447859be6faa5d07703e8b39c329fe6062c1f8d1",
     "src/lib/api-schemas/report.ts": "sha256:be7abafb4210019aec05d748cfd7a3187c54a5c13c2a33fb09222445afbee869",
     "src/lib/api-schemas/settings.ts": "sha256:3d9aa9806d9ba29059eae8c8ea69566afd06be2facded601d214b9d6636f5197",
@@ -2562,6 +2698,7 @@
     "src/routes/api/public/me.items.$id.ts": "sha256:fce4ae8ce3810590082dfe3db571e36c8b789914e62a2d1be49e65db806ce54d",
     "src/routes/api/public/me.items.ts": "sha256:db16f89df57ec3074d84622e067e09fcaa130b2c4ce06e7c0c6b146231f54b64",
     "src/routes/api/public/me.likes.ts": "sha256:96efba7c4a911d80ee4313fef740fc899b776fa95c5b3f682db393f81faaab14",
+    "src/routes/api/public/me.matches.ts": "sha256:2b842c2366fc5961683f58e8ddfbfe98f49bd21f5b373402c7792983daeca664",
     "src/routes/api/public/me.profile.ts": "sha256:1fc93abfc595be40110a471491776bf2e8c915064927a9ac06aef83891a51f95",
     "src/routes/api/public/me.trades.ts": "sha256:fe0b9665f8b219f8cab85ce003b89828d00e31ac09ad8e516a072763f2ca947f",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"

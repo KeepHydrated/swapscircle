@@ -427,6 +427,29 @@ export function listMyFriends(): Promise<ListMyFriendsOutput> {
   return api.get<ListMyFriendsOutput>(`/api/public/me/friends`);
 }
 
+export interface ListMyMatchesOutput {
+  matches: {
+    id: string;
+    name: string;
+    imageUrl: string | null;
+    category: string | null;
+    condition: string | null;
+    priceMin: number | null;
+    priceMax: number | null;
+    wants: string[];
+    liked: boolean;
+    mine: boolean;
+    myItemId: string;
+    myItemName: string;
+    myItemImageUrl: string | null;
+  }[];
+  hasListings: boolean;
+}
+/** Other people's listings that fit one of the signed-in person's listings both ways, newest first. */
+export function listMyMatches(): Promise<ListMyMatchesOutput> {
+  return api.get<ListMyMatchesOutput>(`/api/public/me/matches`);
+}
+
 export interface ReportItemInput {
   id: string;
   reason: "inappropriate_content" | "spam" | "harassment" | "fraud" | "fake_profile" | "other";

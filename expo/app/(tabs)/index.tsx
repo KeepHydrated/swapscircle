@@ -199,7 +199,17 @@ export default function BrowseScreen() {
   const subMenus = picked.filter((name) => (subcategories[name]?.length ?? 0) > 0);
   const header = (
     <View>
-      <View className="mb-item justify-center">
+      <View className="mb-item flex-row items-center gap-stack">
+        {/* The website's round M button: straight to the listings that match yours. */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Matches"
+          onPress={() => router.push(session ? "/matches" : "/login")}
+          className="h-[44px] w-[44px] items-center justify-center rounded-full bg-foreground active:opacity-70"
+        >
+          <Text className="text-[17px] font-bold leading-[22px] text-background">M</Text>
+        </Pressable>
+        <View className="flex-1 justify-center">
         <Input
           value={search}
           onChangeText={setSearch}
@@ -220,6 +230,7 @@ export default function BrowseScreen() {
             <SymbolView {...symbolProps("xmark")} size={18} tintColor={c.mutedForeground} />
           </Pressable>
         ) : null}
+      </View>
       </View>
       <ScrollView
         ref={filterRow}
