@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { useState } from "react";
 import { SymbolView } from "expo-symbols";
 import { FlatList, Pressable, Text, View } from "react-native";
 
@@ -21,6 +22,10 @@ export default function ProfileScreen() {
   const { session, loading } = useSession();
   const { state, reload } = useLoaded(getMyProfile, Boolean(session));
   const profile = session && state.status === "ready" ? state.data : null;
+  // Edit items switches the pencils on; they stay off otherwise so the cards read as plain listings.
+  const [editing, setEditing] = useState(false);
+  const hasItems = Boolean(profile && profile.items.length > 0);
+  const editingItems = editing && hasItems;
 
   const gear = (
     <Pressable
@@ -61,9 +66,19 @@ export default function ProfileScreen() {
             {gear}
           </View>
           {profile.bio ? <Text className="pt-item text-[15px] leading-5 text-foreground">{profile.bio}</Text> : null}
-          <Button variant="tinted" className="mt-item" onPress={() => router.push("/edit-profile")}>
-            Edit profile
-          </Button>
+          <View className="mt-item flex-row gap-stack">
+            <Button variant="tinted" className="flex-1" onPress={() => router.push("/edit-profile")}>
+              Edit profile
+            </Button>
+            {hasItems ? (
+              <Button variant={editingItems ? "default" : "tinted"} className="flex-1" onPress={() => setEditing((on) => !on)}>
+                {editingItems ? "Done" : "Edit items"}
+              </Button>
+            ) : null}
+          </View>
+          {editingItems ? (
+            <Text className="pt-stack text-[15px] leading-5 text-muted-foreground">Tap the pencil on an item to edit it.</Text>
+          ) : null}
         </View>
       ) : null}
     </View>
@@ -95,10 +110,15 @@ export default function ProfileScreen() {
     <FlatList
       key={columns}
       data={profile ? profile.items : []}
+      extraData={editingItems}
       keyExtractor={(item) => item.id}
       numColumns={columns}
       renderItem={({ item }) => (
-        <ItemCard item={item} width={width} onEdit={() => router.push({ pathname: "/edit-item/[id]", params: { id: item.id } })} />
+        <ItemCard
+          item={item}
+          width={width}
+          {...(editingItems ? { onEdit: () => router.push({ pathname: "/edit-item/[id]", params: { id: item.id } }) } : {})}
+        />
       )}
       columnWrapperStyle={columns > 1 ? { gap: space.item } : undefined}
       contentInsetAdjustmentBehavior="automatic"

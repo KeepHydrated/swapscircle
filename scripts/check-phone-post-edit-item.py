@@ -80,6 +80,12 @@ async def main():
             await pg.goto("http://localhost:8081/post"); await head("Add photos of your item"); await expect(btn("Add a photo")).to_be_visible(); await expect(btn("Remove photo 1")).to_have_count(0)
             # edit from the profile
             await pg.goto("http://localhost:8081/profile")
+            # the pencils only show after Edit items is tapped, and Done hides them again
+            await expect(btn("Edit profile")).to_be_visible(); await expect(btn("Edit Old Lamp")).to_have_count(0)
+            await btn("Edit items").click(); await expect(btn("Edit Old Lamp")).to_be_visible()
+            await pg.screenshot(path="/tmp/edit-items.png",clip={"x":0,"y":0,"width":390,"height":560})
+            await btn("Done").click(); await expect(btn("Edit Old Lamp")).to_have_count(0)
+            await btn("Edit items").click()
             await btn("Edit Old Lamp").click()
             await expect(pg).to_have_url(f"http://localhost:8081/edit-item/{IID}")
             await expect(pg.get_by_label("Name",exact=True).filter(visible=True)).to_have_value("Old Lamp")
