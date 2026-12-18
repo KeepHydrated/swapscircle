@@ -127,7 +127,17 @@ function Items({ label, items }: { label: string; items: Trade["myItems"] }) {
 
 function Review({ label, review }: { label: string; review: Trade["myReview"] }) {
   const c = useThemeColors();
-  if (!review) return null;
+  // A missing review says so, like the website, so nobody wonders whether it failed to load.
+  if (!review) {
+    return (
+      <View className="gap-inline">
+        <Text className="text-[13px] leading-[18px] text-muted-foreground">{label}</Text>
+        <Text testID="no-review" className="text-[15px] italic leading-5 text-muted-foreground">
+          No review yet
+        </Text>
+      </View>
+    );
+  }
   const stars = Math.max(0, Math.min(5, Math.round(review.rating)));
   return (
     <View className="gap-inline">
