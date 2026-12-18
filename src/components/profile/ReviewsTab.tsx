@@ -2,7 +2,7 @@
 import React from 'react';
 import { Star } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 
 interface Review {
   id: string | number;
@@ -38,7 +38,7 @@ const ReviewsTab: React.FC<ReviewsTabProps> = ({ reviews }) => {
   return (
     <div className="space-y-6">
       {reviews.map(review => (
-        <div key={review.id} className="bg-white rounded-lg border p-4 shadow-sm">
+        <div key={review.id} className="bg-white rounded-lg border p-4 shadow-xs">
           <div className="flex items-start space-x-3 mb-3">
             <Avatar 
               className={`h-10 w-10 ${review.reviewer_id ? 'cursor-pointer' : ''}`}

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { checkImageOriginality } from "@/lib/checkImageOriginality.functions";
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/context/AuthContext';
-import { useNavigate, useParams, Link } from 'react-router-dom';
+import { useNavigate, useParams, Link } from '@/lib/router-compat';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -273,14 +274,9 @@ const PostItemNew: React.FC = () => {
       console.log('🚀 Calling edge function with URL:', urlData.publicUrl);
 
       // Call edge function to check image
-      const {
-        data,
-        error
-      } = await supabase.functions.invoke('check-image-originality', {
-        body: {
-          imageUrl: urlData.publicUrl
-        }
-      });
+      const { data, error } = await checkImageOriginality({ data: { imageUrl: urlData.publicUrl } })
+        .then((result) => ({ data: result, error: null as unknown }))
+        .catch((err: unknown) => ({ data: null, error: err }));
 
       // Clean up temp file
       await supabase.storage.from('items').remove([filePath]);

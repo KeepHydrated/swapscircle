@@ -7,7 +7,7 @@ import { Search, Plus } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { createOrFindSupportConversation } from '@/services/supportConversationService';
 import { toast } from 'sonner';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 
 interface UserResult {
   id: string;

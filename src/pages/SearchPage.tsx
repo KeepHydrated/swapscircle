@@ -1,7 +1,7 @@
 import { refreshItemLikeCounts } from '@/lib/itemLikeCounts';
 import ItemLikeIcon from '@/components/items/ItemLikeIcon';
 import React, { useState, useEffect } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useSearchParams, useNavigate } from '@/lib/router-compat';
 import MainLayout from '@/components/layout/MainLayout';
 import { Search, ChevronDown, X, Repeat, Heart, Users, Check } from 'lucide-react';
 import { Input } from '@/components/ui/input';

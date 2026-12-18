@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { RotateCcw } from 'lucide-react';
 import HeaderLocationSelector from '@/components/layout/HeaderLocationSelector';
 
@@ -242,7 +242,7 @@ const Messages3: React.FC = () => {
           {user && supabaseConfigured ? (
             <div className="grid grid-cols-1 gap-6 h-full">
               {/* Your Items Section */}
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 h-full">
+              <div className="bg-white rounded-lg shadow-xs border border-gray-200 p-4 h-full">
                 
                 {userItemsLoading ? (
                   <div className="flex justify-center items-center min-h-[300px]">
@@ -286,7 +286,7 @@ const Messages3: React.FC = () => {
               </div>
 
               {/* Who Liked You Section */}
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 h-full">
+              <div className="bg-white rounded-lg shadow-xs border border-gray-200 p-4 h-full">
                 <div className="h-full flex flex-col">
                   <div className="flex items-center justify-between mb-4">
                     <h2 className="text-xl font-medium text-gray-600">See Who's Liked You</h2>
@@ -340,7 +340,7 @@ const Messages3: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className="text-center text-gray-500 py-12 bg-white rounded-lg shadow-sm border border-gray-200">
+            <div className="text-center text-gray-500 py-12 bg-white rounded-lg shadow-xs border border-gray-200">
               <div className="text-4xl mb-3">🔐</div>
               <p className="text-base font-medium mb-1">Please log in</p>
               <p className="text-sm">Sign in to see who's liked your items</p>

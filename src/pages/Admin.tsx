@@ -1,5 +1,5 @@
 import React from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/router-compat';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { adminTabs, type AdminTab } from '@/components/admin/AdminNav';
 import AdminUsers from '@/pages/AdminUsers';

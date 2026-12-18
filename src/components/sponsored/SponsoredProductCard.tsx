@@ -24,14 +24,14 @@ const SponsoredProductCard: React.FC<SponsoredProductCardProps> = ({ product, se
     >
       {/* Sponsored badge */}
       <div className="absolute top-2 left-2 z-10">
-        <span className="text-[10px] font-medium px-2 py-0.5 bg-muted/80 backdrop-blur-sm text-muted-foreground rounded">
+        <span className="text-[10px] font-medium px-2 py-0.5 bg-muted/80 backdrop-blur-xs text-muted-foreground rounded">
           Sponsored
         </span>
       </div>
 
       {/* External link indicator */}
       <div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
-        <div className="w-7 h-7 bg-white/90 backdrop-blur-sm rounded-full shadow-md flex items-center justify-center">
+        <div className="w-7 h-7 bg-white/90 backdrop-blur-xs rounded-full shadow-md flex items-center justify-center">
           <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />
         </div>
       </div>

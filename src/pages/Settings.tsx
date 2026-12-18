@@ -36,7 +36,7 @@ const Settings: React.FC = () => {
   if (isMobile) {
     return (
       <MainLayout>
-        <div className="bg-card rounded-lg shadow-sm overflow-hidden h-full flex flex-col">
+        <div className="bg-card rounded-lg shadow-xs overflow-hidden h-full flex flex-col">
           {/* Dropdown menu for mobile */}
           <div className="p-4 border-b shrink-0">
             <DropdownMenu>

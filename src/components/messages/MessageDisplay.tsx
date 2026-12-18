@@ -10,7 +10,7 @@ import { useIsTablet } from '@/hooks/use-tablet';
 
 interface MessageDisplayProps {
   activeChat: ConversationDisplay;
-  onSendFirstMessage?: (conversationId: string) => void;
+  onSendFirstMessage?: ((conversationId: string) => void) | undefined;
 }
 
 const MessageDisplay = ({ activeChat, onSendFirstMessage }: MessageDisplayProps) => {

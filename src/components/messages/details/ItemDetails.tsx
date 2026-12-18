@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { Check, Home, Utensils, DollarSign, MapPin, Clock, Calendar } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 
 interface ItemDetailsProps {

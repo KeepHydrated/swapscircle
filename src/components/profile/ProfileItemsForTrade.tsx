@@ -73,7 +73,7 @@ const ProfileItemsForTrade: React.FC<ProfileItemsForTradeProps> = ({
                   : `${col + 1} / span 2`
               }}
             >
-              <div className="bg-white rounded-lg border shadow-sm overflow-hidden">
+              <div className="bg-white rounded-lg border shadow-xs overflow-hidden">
                 <ItemDetails name={selectedItem.name} showProfileInfo={false} />
               </div>
             </div>

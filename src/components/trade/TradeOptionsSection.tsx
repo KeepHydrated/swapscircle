@@ -1,6 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { Users, MapPin, Globe } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 const TradeOptionsSection = () => {
   const navigate = useNavigate();

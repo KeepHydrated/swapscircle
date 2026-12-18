@@ -118,7 +118,7 @@ export const TinderSwipeCard = ({
       {isDragging && (
         <>
           <div
-            className="absolute top-8 left-8 z-20 border-4 border-like rounded-xl px-4 py-2 bg-like/10 backdrop-blur-sm"
+            className="absolute top-8 left-8 z-20 border-4 border-like rounded-xl px-4 py-2 bg-like/10 backdrop-blur-xs"
             style={{
               opacity: dragDistance.x > 50 ? getSwipeOpacity() : 0,
               transform: `rotate(-20deg)`,
@@ -128,7 +128,7 @@ export const TinderSwipeCard = ({
           </div>
 
           <div
-            className="absolute top-8 right-8 z-20 border-4 border-dislike rounded-xl px-4 py-2 bg-dislike/10 backdrop-blur-sm"
+            className="absolute top-8 right-8 z-20 border-4 border-dislike rounded-xl px-4 py-2 bg-dislike/10 backdrop-blur-xs"
             style={{
               opacity: dragDistance.x < -50 ? getSwipeOpacity() : 0,
               transform: `rotate(20deg)`,
@@ -138,7 +138,7 @@ export const TinderSwipeCard = ({
           </div>
 
           <div
-            className="absolute top-8 left-1/2 transform -translate-x-1/2 z-20 border-4 border-superlike rounded-xl px-4 py-2 bg-superlike/10 backdrop-blur-sm"
+            className="absolute top-8 left-1/2 transform -translate-x-1/2 z-20 border-4 border-superlike rounded-xl px-4 py-2 bg-superlike/10 backdrop-blur-xs"
             style={{
               opacity: dragDistance.y < -50 ? getSwipeOpacity() : 0,
             }}

@@ -10,7 +10,7 @@ import { Star, Users, ArrowLeft } from 'lucide-react';
 import FriendRequestButton, { FriendRequestStatus } from '@/components/profile/FriendRequestButton';
 import { ReportButton } from '@/components/profile/ReportButton';
 import BlockUserButton from '@/components/profile/BlockUserButton';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchUserReviews } from '@/services/authService';
@@ -209,7 +209,7 @@ const OtherProfile: React.FC = () => {
         </div>
       </div>
       
-      <div className="bg-card rounded-lg shadow-sm overflow-hidden">
+      <div className="bg-card rounded-lg shadow-xs overflow-hidden">
         {/* Profile Header */}
         <ProfileHeader 
           profile={{

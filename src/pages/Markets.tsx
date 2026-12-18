@@ -10,7 +10,7 @@ const Markets: React.FC = () => {
         <p className="text-muted-foreground mt-1">Explore global markets and assets</p>
       </div>
       
-      <div className="bg-card rounded-lg shadow-sm p-12 text-center">
+      <div className="bg-card rounded-lg shadow-xs p-12 text-center">
         <h2 className="text-xl font-medium text-muted-foreground">Markets section coming soon</h2>
       </div>
     </MainLayout>

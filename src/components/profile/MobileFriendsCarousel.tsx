@@ -3,7 +3,7 @@ import { SwipeCard } from '@/components/ui/swipe-card';
 import { Heart, X, ExternalLink, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import ItemLikeIcon from '@/components/items/ItemLikeIcon';
 
 interface FriendItem {
@@ -252,7 +252,7 @@ export const MobileFriendsCarousel: React.FC<MobileFriendsCarouselProps> = ({
                 e.stopPropagation();
                 handleSwipeLeft();
               }}
-              className="w-16 h-16 rounded-full bg-white/90 backdrop-blur-sm border-0 shadow-lg hover:bg-white"
+              className="w-16 h-16 rounded-full bg-white/90 backdrop-blur-xs border-0 shadow-lg hover:bg-white"
             >
               <X className="w-6 h-6 text-gray-600" />
             </Button>

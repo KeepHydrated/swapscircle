@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from '@/lib/router-compat';
 import { fetchUserTradeConversations, TradeConversation, checkAndCompleteAcceptedTrades } from '@/services/tradeService';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from "@/hooks/use-toast";

@@ -10,7 +10,7 @@ import ChatArea from '@/components/messages/ChatArea';
 import DetailsPanel from '@/components/messages/details/DetailsPanel';
 import { ExchangePairDisplay, ConversationDisplay } from '@/hooks/useTradeConversations';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import MessageDisplay from './MessageDisplay';
 import MessageInput from './MessageInput';
 
@@ -195,7 +195,7 @@ const MessagesLayout: React.FC<MessagesLayoutProps> = ({
                       </AvatarFallback>
                     </Avatar>
                   </Link>
-                  <Link to={`/other-person-profile?userId=${profile?.id}`} className="no-underline hover:no-underline focus:outline-none focus-visible:outline-none">
+                  <Link to={`/other-person-profile?userId=${profile?.id}`} className="no-underline hover:no-underline focus:outline-hidden focus-visible:outline-hidden">
                     <h2 className="font-semibold text-lg">{profileName}</h2>
                   </Link>
                 </div>

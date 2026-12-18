@@ -17,7 +17,7 @@ import { rejectItem } from "@/services/rejectionService";
 import { Item } from "@/types/item";
 import { supabase } from "@/integrations/supabase/client";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import TradeItemSelectionModal from "@/components/trade/TradeItemSelectionModal";
 import { toast } from "@/hooks/use-toast";
 

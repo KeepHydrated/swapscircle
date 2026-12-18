@@ -5,7 +5,7 @@ import { fetchItemLikeCount, isLiveItemId, ITEM_LIKES_CHANGED } from '@/lib/item
 
 interface ItemLikeIconProps {
   itemId?: string;
-  liked?: boolean;
+  liked?: boolean | undefined;
   className?: string;
   fill?: string;
 }

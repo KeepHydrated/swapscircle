@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { MatchItem } from '@/types/item';
 import { toast } from 'sonner';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { likeItem, unlikeItem, isItemLiked } from '@/services/authService';
 import { rejectItem, undoRejectItem } from '@/services/rejectionService';
 import { useAuth } from '@/context/AuthContext';

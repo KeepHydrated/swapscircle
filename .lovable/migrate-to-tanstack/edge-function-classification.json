@@ -1,0 +1,22 @@
+{
+ "functions": [
+  {
+   "name": "check-image-originality",
+   "classification": "internal-only",
+   "signal": "called from 3 src/ files; GOOGLE_CLOUD_VISION_API_KEY present in Lovable Secrets",
+   "outcome": "migrated"
+  },
+  {
+   "name": "delete-account",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file; needs SUPABASE_SERVICE_ROLE_KEY, which is not stored in Lovable for this user-managed Supabase project",
+   "outcome": "left"
+  },
+  {
+   "name": "track-sponsored-click",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file; needs SUPABASE_SERVICE_ROLE_KEY, which is not stored in Lovable for this user-managed Supabase project",
+   "outcome": "left"
+  }
+ ]
+}

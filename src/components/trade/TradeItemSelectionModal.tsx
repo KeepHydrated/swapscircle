@@ -5,14 +5,14 @@ import { X, Check } from 'lucide-react';
 import { Item } from '@/types/item';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from "@/hooks/use-toast";
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 
 interface TradeItemSelectionModalProps {
   isOpen: boolean;
   onClose: () => void;
   targetItem: Item | null;
-  targetItemOwnerId?: string;
-  preSelectedItemId?: string; // Pre-select a specific item (e.g., matched item)
+  targetItemOwnerId?: string | undefined;
+  preSelectedItemId?: string | undefined; // Pre-select a specific item (e.g., matched item)
 }
 
 const TradeItemSelectionModal: React.FC<TradeItemSelectionModalProps> = ({

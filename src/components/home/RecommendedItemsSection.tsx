@@ -1,7 +1,7 @@
 import { refreshItemLikeCounts } from '@/lib/itemLikeCounts';
 import ItemLikeIcon from '@/components/items/ItemLikeIcon';
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/context/AuthContext";

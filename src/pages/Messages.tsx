@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from '@/lib/router-compat';
 import { useTradeConversations } from '@/hooks/useTradeConversations';
 import { fetchTradeMessages, sendTradeMessage } from '@/services/tradeService';
 import { fetchUserReviews } from '@/services/authService';
@@ -583,7 +583,7 @@ const Messages = () => {
                   ) : (
                     <Link 
                       to={`/other-person-profile?userId=${activeChat?.otherUserProfile?.id}`}
-                      className="font-medium text-lg no-underline hover:no-underline focus:outline-none focus-visible:outline-none"
+                      className="font-medium text-lg no-underline hover:no-underline focus:outline-hidden focus-visible:outline-hidden"
                     >
                       {activeChat?.name}
                     </Link>
@@ -869,13 +869,13 @@ const Messages = () => {
                         </>
                       ) : (
                         <>
-                          <Link to={`/other-person-profile?userId=${activeChat.otherUserProfile?.id}`} className="focus:outline-none focus-visible:outline-none">
+                          <Link to={`/other-person-profile?userId=${activeChat.otherUserProfile?.id}`} className="focus:outline-hidden focus-visible:outline-hidden">
                             <Avatar className="h-10 w-10 cursor-pointer !ring-0 !shadow-none bg-transparent profile-icon-border">
                               <AvatarImage src={activeChat.otherUserProfile?.avatar_url || undefined} />
                               <AvatarFallback>{(activeChat.otherUserProfile?.username || activeChat.name).substring(0, 1).toUpperCase()}</AvatarFallback>
                             </Avatar>
                           </Link>
-                          <Link to={`/other-person-profile?userId=${activeChat.otherUserProfile?.id}`} className="font-semibold text-foreground no-underline hover:no-underline focus:outline-none focus-visible:outline-none">
+                          <Link to={`/other-person-profile?userId=${activeChat.otherUserProfile?.id}`} className="font-semibold text-foreground no-underline hover:no-underline focus:outline-hidden focus-visible:outline-hidden">
                             {activeChat.otherUserProfile?.username || activeChat.name}
                           </Link>
                         </>
@@ -1026,13 +1026,13 @@ const Messages = () => {
                         </>
                       ) : (
                         <>
-                          <Link to={`/other-person-profile?userId=${activeChat.otherUserProfile?.id}`} className="focus:outline-none focus-visible:outline-none">
+                          <Link to={`/other-person-profile?userId=${activeChat.otherUserProfile?.id}`} className="focus:outline-hidden focus-visible:outline-hidden">
                             <Avatar className="h-10 w-10 cursor-pointer !ring-0 !shadow-none bg-transparent profile-icon-border">
                               <AvatarImage src={activeChat.otherUserProfile?.avatar_url || undefined} />
                               <AvatarFallback>{(activeChat.otherUserProfile?.username || activeChat.name).substring(0, 1).toUpperCase()}</AvatarFallback>
                             </Avatar>
                           </Link>
-                          <Link to={`/other-person-profile?userId=${activeChat.otherUserProfile?.id}`} className="font-semibold text-foreground no-underline hover:no-underline focus:outline-none focus-visible:outline-none">
+                          <Link to={`/other-person-profile?userId=${activeChat.otherUserProfile?.id}`} className="font-semibold text-foreground no-underline hover:no-underline focus:outline-hidden focus-visible:outline-hidden">
                             {activeChat.otherUserProfile?.username || activeChat.name}
                           </Link>
                         </>

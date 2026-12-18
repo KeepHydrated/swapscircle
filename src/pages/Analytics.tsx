@@ -4,7 +4,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { supabase } from '@/integrations/supabase/client';
 import { Loader2, User, Package } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import GeographicDistribution from '@/components/analytics/GeographicDistribution';
 import SEOHelmet from '@/components/SEOHelmet';
 import { Button } from '@/components/ui/button';
@@ -717,7 +717,7 @@ const Analytics = () => {
                   <XAxis dataKey="month" />
                   <YAxis />
                   <Tooltip />
-                  <Line type="monotone" dataKey="users" stroke="hsl(var(--primary))" strokeWidth={2} />
+                  <Line type="monotone" dataKey="users" stroke="var(--primary)" strokeWidth={2} />
                 </LineChart>
               </ResponsiveContainer>
             </CardContent>
@@ -737,7 +737,7 @@ const Analytics = () => {
                   <XAxis dataKey="category" />
                   <YAxis />
                   <Tooltip />
-                  <Bar dataKey="count" fill="hsl(var(--primary))" />
+                  <Bar dataKey="count" fill="var(--primary)" />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
@@ -758,7 +758,7 @@ const Analytics = () => {
                 <XAxis dataKey="month" />
                 <YAxis />
                 <Tooltip />
-                <Bar dataKey="trades" fill="hsl(var(--secondary))" />
+                <Bar dataKey="trades" fill="var(--secondary)" />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>

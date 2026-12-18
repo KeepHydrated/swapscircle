@@ -1,6 +1,6 @@
 import { getOtherPersonItems } from '@/data/otherPersonProfileData';
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { createPortal } from 'react-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -22,7 +22,7 @@ import ExploreItemModal from '@/components/items/ExploreItemModal';
 import { otherPersonProfileData } from '@/data/otherPersonProfileData';
 import OtherProfileTabContent from '@/components/profile/OtherProfileTabContent';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 import { likeItem, unlikeItem, isItemLiked, fetchUserReviews } from '@/services/authService';
 import { toast } from 'sonner';
@@ -530,7 +530,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
   if (isLoading) {
     return (
       <ProfileLayout>
-        <div className="bg-card rounded-lg shadow-sm overflow-hidden">
+        <div className="bg-card rounded-lg shadow-xs overflow-hidden">
           <div className="p-6 animate-pulse">
             <div className="flex items-center gap-4 mb-4">
               <div className="h-16 w-16 bg-gray-200 rounded-full"></div>
@@ -693,7 +693,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
           {/* Fixed tabs row replaces the in-page row once it reaches the site header. */}
           <div ref={sentinelRef} className="h-px w-full" aria-hidden />
           <div
-            className={`relative sticky ${embedded ? 'top-0' : 'top-16'} z-[9998] isolate bg-background [overflow-anchor:none] ${tabsStuck ? 'shadow-[0_4px_12px_-8px_hsl(var(--foreground)/0.35)]' : ''}`}
+            className={`relative sticky ${embedded ? 'top-0' : 'top-16'} z-[9998] isolate bg-background [overflow-anchor:none] ${tabsStuck ? 'shadow-[0_4px_12px_-8px_color-mix(in_srgb,var(--foreground)_35%,transparent)]' : ''}`}
           >
             <div className="relative">
               <Tabs 

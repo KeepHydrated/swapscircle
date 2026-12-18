@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { checkImageOriginality } from "@/lib/checkImageOriginality.functions";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -137,9 +138,9 @@ const ItemOfferingForm: React.FC<ItemOfferingFormProps> = ({
 
       // Call edge function to check image
       console.log('🚀 Calling edge function to check image');
-      const { data, error } = await supabase.functions.invoke('check-image-originality', {
-        body: { imageUrl: urlData.publicUrl }
-      });
+      const { data, error } = await checkImageOriginality({ data: { imageUrl: urlData.publicUrl } })
+        .then((result) => ({ data: result, error: null as unknown }))
+        .catch((err: unknown) => ({ data: null, error: err }));
 
       // Clean up temp file
       console.log('🧹 Cleaning up temp file');

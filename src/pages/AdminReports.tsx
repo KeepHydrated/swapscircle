@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/context/AuthContext';
 import MainLayout from '@/components/layout/MainLayout';
@@ -721,7 +721,7 @@ const AdminReports: React.FC = () => {
                 {report.item_name && (
                   <>
                     <div className="border-t border-border" />
-                    <button type="button" aria-label={`View item: ${report.item_name}`} onClick={() => setProductReport(report)} className="w-full rounded-md text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    <button type="button" aria-label={`View item: ${report.item_name}`} onClick={() => setProductReport(report)} className="w-full rounded-md text-left transition-colors hover:bg-muted/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
                         <div className="flex gap-3">
                           <div className="h-24 w-24 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
                             {(report.item_image_urls?.[0] || report.item_image_url) ? (

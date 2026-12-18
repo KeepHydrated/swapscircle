@@ -6,7 +6,7 @@ import MainLayout from '@/components/layout/MainLayout';
 import ExploreItemModal from '@/components/items/ExploreItemModal';
 import { Item } from '@/types/item';
 import { useAuth } from '@/context/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 import { useItemsInActiveTrades } from '@/hooks/useItemsInActiveTrades';
 

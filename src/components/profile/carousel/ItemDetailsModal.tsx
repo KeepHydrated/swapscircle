@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogOverlay, DialogTitle, DialogDescription } 
 import { X, Heart, ArrowLeft, ArrowRight, Tag, Camera, Shield, DollarSign, Repeat, Check } from "lucide-react";
 import { MatchItem } from '@/types/item';
 import { supabase } from '@/integrations/supabase/client';
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import TradeItemSelectionModal from "@/components/trade/TradeItemSelectionModal";
 
 interface UserProfile {
@@ -339,7 +339,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                             key={i}
                             className={`w-2.5 h-2.5 rounded-full transition-all duration-200 ${
                               currentSlide === i
-                                ? "bg-white shadow-sm scale-110"
+                                ? "bg-white shadow-xs scale-110"
                                 : "bg-white/70 hover:bg-white/90"
                             }`}
                             onClick={() => setCurrentSlide(i)}

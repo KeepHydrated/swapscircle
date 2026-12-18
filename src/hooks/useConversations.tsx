@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { mockConversations } from '@/data/conversations';
 import { exchangePairs } from '@/data/exchangePairs';
 import { toast } from "sonner";
-import { useLocation } from 'react-router-dom';
+import { useLocation } from '@/lib/router-compat';
 
 export interface ExchangePair {
   id: number;

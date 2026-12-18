@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, User, Settings, LogOut, MessageCircle, LogIn, AlertTriangle, Handshake, Flag, FileText, Headphones, Heart, ArrowLeftRight, BarChart3, Search, Lightbulb } from 'lucide-react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import HeaderLocationSelector from './HeaderLocationSelector';
 import NotificationDropdown from './NotificationDropdown';
@@ -73,11 +73,11 @@ const Header = () => {
 
   return (
     <>
-      <header className="fixed top-0 z-[9999] w-full bg-white border-b border-gray-200 shadow-sm pointer-events-auto overflow-visible transform-gpu will-change-transform">
+      <header className="fixed top-0 z-[9999] w-full bg-white border-b border-gray-200 shadow-xs pointer-events-auto overflow-visible transform-gpu will-change-transform">
         <div className="relative flex items-center justify-between h-16 px-4 md:px-6">
           <div className="flex items-center space-x-3">
             
-            <Link to="/" className="flex items-center focus:outline-none focus-visible:outline-none">
+            <Link to="/" className="flex items-center focus:outline-hidden focus-visible:outline-hidden">
               {!isMobile && <h1 className="text-xl font-bold text-trademate-blue">SwapsCircle</h1>}
             </Link>
             
@@ -90,7 +90,7 @@ const Header = () => {
                   placeholder="Search items..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 pr-4 py-2 w-64 border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-border"
+                  className="pl-10 pr-4 py-2 w-64 border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-border"
                 />
               </form>
             )}

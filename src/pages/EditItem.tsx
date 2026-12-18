@@ -1,9 +1,9 @@
 
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import { Save, Loader2, Package, Heart, ExternalLink } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { useAuth } from '@/context/AuthContext';
 import { toast } from 'sonner';
 import ItemOfferingForm from '@/components/postItem/ItemOfferingForm';
@@ -720,7 +720,7 @@ const EditItem: React.FC = () => {
         <div className="flex flex-col sm:flex-row justify-center items-center gap-4 mt-12 max-w-7xl mx-auto">
           <Button
             variant="outline"
-            className="flex items-center bg-white hover:bg-gray-50 text-gray-700 border-2 border-gray-300 px-8 py-3 text-lg font-medium shadow-sm hover:shadow-md transition-all duration-200"
+            className="flex items-center bg-white hover:bg-gray-50 text-gray-700 border-2 border-gray-300 px-8 py-3 text-lg font-medium shadow-xs hover:shadow-md transition-all duration-200"
             onClick={() => setSaveDialogOpen(true)}
           >
             <Save className="mr-2 h-5 w-5" />

@@ -17,7 +17,7 @@ const LocationFilter: React.FC<LocationFilterProps> = ({ onLocationChange }) => 
   };
 
   return (
-    <Card className="mb-6 border-none shadow-sm">
+    <Card className="mb-6 border-none shadow-xs">
       <CardContent className="pt-6">
         <div className="flex items-center space-x-3">
           <MapPin className="h-5 w-5 text-primary" />

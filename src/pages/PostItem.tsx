@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { checkImageOriginality } from "@/lib/checkImageOriginality.functions";
 import { Button } from '@/components/ui/button';
 import { Save, Check, Loader2, Sparkles, AlertTriangle, AlertCircle } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { useAuth } from '@/context/AuthContext';
 import { postItem, uploadItemImage, createItem } from '@/services/authService';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from '@/lib/router-compat';
 import { toast } from 'sonner';
 import { isProfileComplete } from '@/utils/profileUtils';
 import { supabase } from '@/integrations/supabase/client';
@@ -343,9 +344,9 @@ const PostItem: React.FC = () => {
       console.log('🚀 Calling edge function with URL:', urlData.publicUrl);
 
       // Call edge function to check image
-      const { data, error } = await supabase.functions.invoke('check-image-originality', {
-        body: { imageUrl: urlData.publicUrl }
-      });
+      const { data, error } = await checkImageOriginality({ data: { imageUrl: urlData.publicUrl } })
+        .then((result) => ({ data: result, error: null as unknown }))
+        .catch((err: unknown) => ({ data: null, error: err }));
 
       // Clean up temp file
       await supabase.storage.from('items').remove([filePath]);
@@ -551,7 +552,7 @@ const PostItem: React.FC = () => {
                 <Button 
                   onClick={() => setLoadDialogOpen(true)}
                   variant="outline"
-                  className="bg-white shadow-sm hover:shadow-md border-2 border-gray-200 text-gray-700 hover:bg-gray-50 transition-all duration-200"
+                  className="bg-white shadow-xs hover:shadow-md border-2 border-gray-200 text-gray-700 hover:bg-gray-50 transition-all duration-200"
                 >
                   Load Saved Preferences
                 </Button>
@@ -578,7 +579,7 @@ const PostItem: React.FC = () => {
             <div className="pt-6">
               <Button
                 variant="outline"
-                className="w-full flex items-center justify-center bg-white hover:bg-gray-50 text-gray-700 border-2 border-gray-300 px-8 py-3 text-lg font-medium shadow-sm hover:shadow-md transition-all duration-200"
+                className="w-full flex items-center justify-center bg-white hover:bg-gray-50 text-gray-700 border-2 border-gray-300 px-8 py-3 text-lg font-medium shadow-xs hover:shadow-md transition-all duration-200"
                 onClick={() => setSaveDialogOpen(true)}
               >
                 <Save className="mr-2 h-5 w-5" />

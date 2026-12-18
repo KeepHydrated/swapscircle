@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from '@/lib/router-compat';
 import MainLayout from '@/components/layout/MainLayout';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -211,7 +211,7 @@ const ItemDetails: React.FC = () => {
           <button
             onClick={() => setActiveTab('offering')}
             className={`text-sm font-medium py-2 px-3 rounded-md transition-colors ${
-              activeTab === 'offering' ? 'bg-background shadow-sm' : 'text-muted-foreground'
+              activeTab === 'offering' ? 'bg-background shadow-xs' : 'text-muted-foreground'
             }`}
           >
             What They're Offering
@@ -219,7 +219,7 @@ const ItemDetails: React.FC = () => {
           <button
             onClick={() => setActiveTab('looking')}
             className={`text-sm font-medium py-2 px-3 rounded-md transition-colors ${
-              activeTab === 'looking' ? 'bg-background shadow-sm' : 'text-muted-foreground'
+              activeTab === 'looking' ? 'bg-background shadow-xs' : 'text-muted-foreground'
             }`}
           >
             What They're Looking For

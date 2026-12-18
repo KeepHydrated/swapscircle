@@ -309,7 +309,7 @@ const DemoProfile: React.FC = () => {
   // Desktop view
   return (
     <MainLayout>
-      <div className="bg-card rounded-lg shadow-sm overflow-hidden">
+      <div className="bg-card rounded-lg shadow-xs overflow-hidden">
         <ProfileHeader 
           profile={demoProfileData}
           friendCount={demoFriends.length}

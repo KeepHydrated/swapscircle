@@ -1,7 +1,7 @@
 import ItemLikeIcon from '@/components/items/ItemLikeIcon';
 
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Heart, Check, X, Repeat, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -248,7 +248,7 @@ const ItemCard: React.FC<ItemCardProps> = ({
 
             {/* Distance badge at bottom of image when available */}
             {distance && !isRemoved && !hasMultipleImages && (
-              <div className="absolute bottom-2 left-2 bg-black/70 backdrop-blur-sm text-white text-xs font-medium px-2 py-1 rounded-full shadow-lg">
+              <div className="absolute bottom-2 left-2 bg-black/70 backdrop-blur-xs text-white text-xs font-medium px-2 py-1 rounded-full shadow-lg">
                 {distance}
               </div>
             )}
@@ -295,7 +295,7 @@ const ItemCard: React.FC<ItemCardProps> = ({
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <button
-                                className={`min-w-12 w-auto px-2 gap-1.5 flex items-center justify-center ${compact ? 'h-6' : 'h-8'} rounded-full bg-white/90 backdrop-blur-sm hover:bg-white shadow-lg transition-all duration-200 hover:scale-110`}
+                                className={`min-w-12 w-auto px-2 gap-1.5 flex items-center justify-center ${compact ? 'h-6' : 'h-8'} rounded-full bg-white/90 backdrop-blur-xs hover:bg-white shadow-lg transition-all duration-200 hover:scale-110`}
                                 aria-label="Like item"
                                 onClick={(e) => handleHeartClick(e)}
                               >
@@ -341,7 +341,7 @@ const ItemCard: React.FC<ItemCardProps> = ({
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <button
-                              className={`min-w-12 w-auto px-2 gap-1.5 flex items-center justify-center ${compact ? 'h-6' : 'h-8'} rounded-full bg-white/90 backdrop-blur-sm hover:bg-white shadow-lg transition-all duration-200 hover:scale-110`}
+                              className={`min-w-12 w-auto px-2 gap-1.5 flex items-center justify-center ${compact ? 'h-6' : 'h-8'} rounded-full bg-white/90 backdrop-blur-xs hover:bg-white shadow-lg transition-all duration-200 hover:scale-110`}
                               aria-label="Like item"
                               onClick={(e) => handleHeartClick(e)}
                             >

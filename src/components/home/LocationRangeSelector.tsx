@@ -49,7 +49,7 @@ const LocationRangeSelector: React.FC<LocationRangeSelectorProps> = ({
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [isOpen]);
-  return <div className="mb-6 bg-card border border-border rounded-xl p-4 shadow-lg backdrop-blur-sm px-[16px] my-[8px]">
+  return <div className="mb-6 bg-card border border-border rounded-xl p-4 shadow-lg backdrop-blur-xs px-[16px] my-[8px]">
       <div className="flex items-center flex-wrap gap-3">
         <div className="flex items-center">
           <MapPin className="h-5 w-5 text-primary mr-2" />

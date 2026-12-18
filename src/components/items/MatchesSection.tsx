@@ -2,7 +2,7 @@ import { refreshItemLikeCounts } from '@/lib/itemLikeCounts';
 import ItemLikeIcon from '@/components/items/ItemLikeIcon';
 import React, { useState, useEffect } from 'react';
 import { Heart, Check } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from '@/lib/router-compat';
 import ExploreItemModal from '@/components/items/ExploreItemModal';
 import { Item } from '@/types/item';
 import { useAuth } from '@/context/AuthContext';

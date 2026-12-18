@@ -7,7 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchUserTradeConversations } from '@/services/tradeService';
 import { getReviewsForTrade, checkReviewEligibility } from '@/services/reviewService';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { MessageCircle, Star, ArrowLeftRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { format } from 'date-fns';
 import ExploreItemModal from '@/components/items/ExploreItemModal';

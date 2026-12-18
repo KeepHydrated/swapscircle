@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from '@/lib/router-compat';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 interface MobileMatchesViewProps {
@@ -168,7 +168,7 @@ export const MobileMatchesView: React.FC<MobileMatchesViewProps> = ({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
-                className="min-w-12 px-2 gap-1.5 inline-flex items-center flex items-center justify-center w-auto h-12 rounded-full bg-white/90 backdrop-blur-sm hover:bg-white shadow-lg transition-all duration-200 hover:scale-110"
+                className="min-w-12 px-2 gap-1.5 inline-flex items-center flex items-center justify-center w-auto h-12 rounded-full bg-white/90 backdrop-blur-xs hover:bg-white shadow-lg transition-all duration-200 hover:scale-110"
               >
                 <MoreVertical className="h-6 w-6 text-gray-700" />
               </button>
@@ -246,7 +246,7 @@ export const MobileMatchesView: React.FC<MobileMatchesViewProps> = ({
               
               {/* Distance badge */}
               {locationFilter === 'local' && expandedCard.distance && (
-                <div className="absolute bottom-4 left-4 bg-black/70 backdrop-blur-sm text-white text-sm font-medium px-3 py-1.5 rounded-full shadow-lg z-10">
+                <div className="absolute bottom-4 left-4 bg-black/70 backdrop-blur-xs text-white text-sm font-medium px-3 py-1.5 rounded-full shadow-lg z-10">
                   {expandedCard.distance}
                 </div>
               )}
@@ -399,7 +399,7 @@ export const MobileMatchesView: React.FC<MobileMatchesViewProps> = ({
                   
                   {/* Distance badge */}
                   {locationFilter === 'local' && match.distance && (
-                    <div className="absolute bottom-2 left-2 bg-black/70 backdrop-blur-sm text-white text-xs font-medium px-2 py-1 rounded-full shadow-lg z-10">
+                    <div className="absolute bottom-2 left-2 bg-black/70 backdrop-blur-xs text-white text-xs font-medium px-2 py-1 rounded-full shadow-lg z-10">
                       {match.distance}
                     </div>
                   )}
@@ -409,7 +409,7 @@ export const MobileMatchesView: React.FC<MobileMatchesViewProps> = ({
                    <DropdownMenu>
                      <DropdownMenuTrigger asChild>
                        <button
-                         className="flex items-center justify-center w-10 h-10 rounded-full bg-white/90 backdrop-blur-sm hover:bg-white shadow-lg transition-all duration-200 hover:scale-110"
+                         className="flex items-center justify-center w-10 h-10 rounded-full bg-white/90 backdrop-blur-xs hover:bg-white shadow-lg transition-all duration-200 hover:scale-110"
                          onClick={(e) => {
                            e.stopPropagation();
                            e.preventDefault();

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Star, Check, X, RefreshCw } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 import ChangeTradeItemsModal from '@/components/trade/ChangeTradeItemsModal';
 
@@ -110,7 +110,7 @@ const TradeRequestMessage: React.FC<TradeRequestMessageProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-xl border border-border shadow-sm overflow-hidden max-w-xs mx-auto">
+    <div className="bg-white rounded-xl border border-border shadow-xs overflow-hidden max-w-xs mx-auto">
       {/* Compact Partner Profile Header */}
       <div className="p-3 border-b border-border">
         <div className="flex items-center gap-2">
@@ -125,7 +125,7 @@ const TradeRequestMessage: React.FC<TradeRequestMessageProps> = ({
           <div className="flex-1 min-w-0">
             <Link 
               to={`/other-person-profile?userId=${partnerProfile?.id}`}
-              className="font-medium text-sm text-foreground block truncate no-underline hover:no-underline focus:outline-none focus-visible:outline-none"
+              className="font-medium text-sm text-foreground block truncate no-underline hover:no-underline focus:outline-hidden focus-visible:outline-hidden"
             >
               {partnerProfile?.username || 'Unknown User'}
             </Link>

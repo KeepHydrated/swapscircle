@@ -8,7 +8,7 @@ import { Item } from '@/types/item';
 import ExploreItemModal from '@/components/items/ExploreItemModal';
 import TradeItemSelectionModal from '@/components/trade/TradeItemSelectionModal';
 import { toast } from '@/hooks/use-toast';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { useAuth } from '@/context/AuthContext';
 import { createTradeConversation, sendTradeMessage } from '@/services/tradeService';
 import { useItemsInActiveTrades } from '@/hooks/useItemsInActiveTrades';

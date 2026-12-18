@@ -9,7 +9,7 @@ import { useDbItems } from '@/hooks/useDbItems';
 import { supabase } from '@/integrations/supabase/client';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 
 // Sample match items for demo purposes
 const sampleMatchItems = [
@@ -142,7 +142,7 @@ const Search: React.FC = () => {
               <p className="text-muted-foreground">Loading items...</p>
             </div>
           ) : filteredItems.length === 0 && sampleMatchItems.length === 0 ? (
-            <div className="bg-card rounded-lg shadow-sm p-12 text-center">
+            <div className="bg-card rounded-lg shadow-xs p-12 text-center">
               <SearchIcon className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
               <h2 className="text-xl font-medium text-foreground mb-2">No items found</h2>
               <p className="text-muted-foreground">Try adjusting your search terms</p>
@@ -204,7 +204,7 @@ const Search: React.FC = () => {
               <p className="text-muted-foreground">Loading users...</p>
             </div>
           ) : filteredUsers.length === 0 ? (
-            <div className="bg-card rounded-lg shadow-sm p-12 text-center">
+            <div className="bg-card rounded-lg shadow-xs p-12 text-center">
               <SearchIcon className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
               <h2 className="text-xl font-medium text-foreground mb-2">No users found</h2>
               <p className="text-muted-foreground">Try adjusting your search terms</p>
@@ -218,7 +218,7 @@ const Search: React.FC = () => {
                 {filteredUsers.map(user => (
                   <div
                     key={user.id}
-                    className="bg-card rounded-lg shadow-sm border border-border p-6 hover:shadow-md transition-shadow cursor-pointer"
+                    className="bg-card rounded-lg shadow-xs border border-border p-6 hover:shadow-md transition-shadow cursor-pointer"
                     onClick={() => navigate(`/profile/${user.id}`)}
                   >
                     <div className="flex items-start gap-4">

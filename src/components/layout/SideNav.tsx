@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { cn } from '@/lib/utils';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from '@/lib/router-compat';
 import { Bell, Home, PieChart, Search, Settings, User } from 'lucide-react';
 
 interface SideNavProps {

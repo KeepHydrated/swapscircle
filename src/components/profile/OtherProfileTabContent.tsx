@@ -16,7 +16,7 @@ interface OtherProfileTabContentProps {
   onLikeItem: (id: string) => void;
   onRejectItem: (id: string) => void;
   isFriend: boolean;
-  profileUserId?: string;
+  profileUserId?: string | undefined;
 }
 
 const OtherProfileTabContent: React.FC<OtherProfileTabContentProps> = ({ 
