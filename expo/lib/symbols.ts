@@ -18,6 +18,7 @@ const material: Partial<Record<string, AndroidSymbol>> = {
   "chevron.down": "expand_more",
   "arrow.left": "arrow_back",
   "arrow.right": "arrow_forward",
+  "arrow.up.right": "arrow_outward",
   "arrow.up": "arrow_upward",
   "arrow.down": "arrow_downward",
   "arrow.clockwise": "refresh",

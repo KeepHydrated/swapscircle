@@ -154,7 +154,7 @@ function Action({ label, onPress, arrow }: { label: string; onPress: () => void;
       className="min-h-[44px] min-w-[44px] flex-row items-center gap-[4px] active:opacity-60"
     >
       <Text className="text-[15px] font-semibold leading-5 text-primary">{label}</Text>
-      {arrow ? <SymbolView testID="chat-arrow" {...symbolProps("chevron.right")} size={14} tintColor={c.primary} /> : null}
+      {arrow ? <SymbolView testID="chat-arrow" {...symbolProps("arrow.up.right")} size={15} tintColor={c.primary} /> : null}
     </Pressable>
   );
 }
