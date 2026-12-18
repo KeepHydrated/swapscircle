@@ -27,7 +27,7 @@ export const Route = createFileRoute("/api/public/users/$id")({
         }),
         handler: async ({ input, supabase, userId }) => {
           const [standing, items, friends] = await Promise.all([
-            profileStanding(supabase, input.id),
+            profileStanding(supabase, input.id, true),
             supabase
               .from("items")
               .select("id, name, image_url, image_urls, category, condition, price_range_min, price_range_max, looking_for_categories, user_id, is_available")
@@ -39,7 +39,9 @@ export const Route = createFileRoute("/api/public/users/$id")({
             friendIdsOf(supabase, input.id),
           ]);
           if (items.error) throw items.error;
-          if (!standing) throw apiError(404, "Profile not found");
+          // Someone with no profile row still has a page while they have listings or a history; an unknown ID does not.
+          const known = standing !== null && (standing.memberSince !== null || items.data.length > 0 || standing.tradesCompleted > 0);
+          if (!standing || !known) throw apiError(404, "Profile not found");
           const listed = items.data.filter((item) => item.is_available !== false);
           const ids = listed.map((item) => item.id);
           const [liked, counts] = await Promise.all([likedItemIds(supabase, userId, ids), likeCounts(supabase, ids)]);

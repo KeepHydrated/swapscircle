@@ -55,7 +55,8 @@ export const Route = createFileRoute("/api/public/conversations/$id")({
               ? "SwapsCircle Support"
               : profile.data?.username || profile.data?.name || "SwapsCircle member",
             otherAvatarUrl: row.is_support ? null : (profile.data?.avatar_url ?? null),
-            otherUserId: row.is_support ? null : (profile.data?.id ?? null),
+            // Taken from the trade itself: a person with no profile row still has a page with their listings.
+            otherUserId: row.is_support ? null : iAmRequester ? row.owner_id : row.requester_id,
             status: row.status,
             theirItems: side(theirIds),
             myItems: side(myIds),
