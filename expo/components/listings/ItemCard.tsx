@@ -7,7 +7,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { ZoomLink } from "@/components/ui/ZoomLink";
 import { setItemLiked, suggestTrade, type ListItemsOutput } from "@/lib/api.gen";
 import { setItemTrail } from "@/lib/item-trail";
-import { noteLiked, useLiked } from "@/lib/liked-store";
+import { noteLiked, shownLikeCount, useLiked } from "@/lib/liked-store";
 import { useSession } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
 import { hairline, radius, useAppColorScheme, useThemeColors } from "@/lib/theme";
@@ -34,6 +34,8 @@ export function ItemCard({
   // Read loosely: an older saved backend sends no `mine`.
   const mine = (item as { mine?: boolean }).mine === true;
   const liked = useLiked(item.id, item.liked) && !mine;
+  // Read loosely: an older saved backend sends no count.
+  const likes = shownLikeCount((item as { likeCount?: number }).likeCount, item.liked && !mine, liked);
   const { session } = useSession();
   const toggleLike = () => {
     if (!session) {
@@ -139,13 +141,14 @@ export function ItemCard({
       {mine ? null : (
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={liked ? `Unlike ${item.name}` : `Like ${item.name}`}
+        accessibilityLabel={`${liked ? "Unlike" : "Like"} ${item.name}, ${likes} ${likes === 1 ? "like" : "likes"}`}
         accessibilityState={{ selected: liked }}
         testID={liked ? "liked-heart" : "like-heart"}
         onPress={toggleLike}
-        className="absolute right-[2px] top-[2px] h-[44px] w-[44px] items-center justify-center active:opacity-70"
+        className="absolute right-[2px] top-[2px] min-h-[44px] min-w-[44px] items-center justify-center px-[6px] active:opacity-70"
       >
-        <View className="h-[32px] w-[32px] items-center justify-center rounded-full bg-card">
+        {/* A pill wide enough for the heart and its count. */}
+        <View className="h-[32px] flex-row items-center justify-center gap-[4px] rounded-full bg-card px-[8px]">
           {/* Keyed so the icon remounts: swapped in place, the filled glyph stays blank in Quick view. */}
           <SymbolView
             key={liked ? "on" : "off"}
@@ -153,6 +156,9 @@ export function ItemCard({
             size={18}
             tintColor={liked ? c.destructive : c.foreground}
           />
+          <Text testID="like-count" className="text-[13px] font-semibold text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+            {likes}
+          </Text>
         </View>
       </Pressable>
       )}

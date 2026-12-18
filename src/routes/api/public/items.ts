@@ -12,7 +12,7 @@ import {
   toItemSummary,
 } from "@/lib/api-schemas/item";
 import { withoutHidden } from "@/lib/api-schemas/settings";
-import { likedItemIds } from "@/lib/liked-items.server";
+import { likeCounts, likedItemIds } from "@/lib/liked-items.server";
 
 const PAGE_SIZE = 30;
 // A sub-category lives inside a listing's tags, so those matches are picked out here, from at most this many rows.
@@ -95,8 +95,9 @@ export const Route = createFileRoute("/api/public/items")({
           }
           const page = withoutHidden(rows.slice(0, PAGE_SIZE), hiddenIds);
           const liked = await likedItemIds(supabase, userId, page.map((item) => item.id));
+          const counts = await likeCounts(supabase, page.map((item) => item.id));
           return {
-            items: page.map((item) => toItemSummary(item, liked.has(item.id), userId)),
+            items: page.map((item) => toItemSummary(item, liked.has(item.id), userId, counts.get(item.id))),
             nextOffset: rows.length > PAGE_SIZE ? offset + PAGE_SIZE : null,
           };
         },

@@ -30,4 +30,13 @@ describe("liking your own items", () => {
   it("keeps likes on other people's listings", () => {
     expect(toItemSummary({ ...row, user_id: other }, true, me)).toMatchObject({ mine: false, liked: true });
   });
+
+  it("carries the number of likes, zero when nobody liked it", () => {
+    expect(toItemSummary({ ...row, user_id: other }, false, me, 3).likeCount).toBe(3);
+    expect(toItemSummary({ ...row, user_id: other }, false, me).likeCount).toBe(0);
+  });
+
+  it("counts your own like even before the total catches up", () => {
+    expect(toItemSummary({ ...row, user_id: other }, true, me, 0).likeCount).toBe(1);
+  });
 });

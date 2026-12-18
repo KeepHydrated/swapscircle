@@ -12,7 +12,7 @@ import { useToast } from "@/components/ui/Toast";
 import { ZoomTarget } from "@/components/ui/ZoomLink";
 import { noteHidden } from "@/lib/hidden-store";
 import { itemTrail } from "@/lib/item-trail";
-import { noteLiked, useLiked } from "@/lib/liked-store";
+import { noteLiked, shownLikeCount, useLiked } from "@/lib/liked-store";
 import { ApiError, getItem, getItemLiked, hideItem, setItemLiked, unhideItem, type GetItemOutput } from "@/lib/api.gen";
 import { READABLE_WIDTH } from "@/lib/layout";
 import { valueRange } from "@/lib/listing";
@@ -294,6 +294,7 @@ const ItemPage = memo(function ItemPage({
                 {[item.category, item.subcategory].filter(Boolean).join(" · ")}
               </Text>
             ) : null}
+            <LikeCount item={item} />
             {item.description ? (
               <Text className="pt-inset text-[17px] leading-[24px] text-foreground">{item.description}</Text>
             ) : null}
@@ -335,6 +336,22 @@ function Message({ title, body, children }: { title: string; body: string; child
       </Text>
       <Text className="text-center text-[15px] leading-5 text-muted-foreground">{body}</Text>
       {children ? <View className="mt-item">{children}</View> : null}
+    </View>
+  );
+}
+
+// The header's heart is a bare icon, so its count sits with the listing's details.
+function LikeCount({ item }: { item: GetItemOutput }) {
+  const c = useThemeColors();
+  const mine = (item as { mine?: boolean }).mine === true;
+  const liked = useLiked(item.id, item.liked) && !mine;
+  const likes = shownLikeCount((item as { likeCount?: number }).likeCount, item.liked && !mine, liked);
+  return (
+    <View testID="item-like-count" className="flex-row items-center gap-[6px] pt-stack">
+      <SymbolView key={liked ? "on" : "off"} {...symbolProps(liked ? "heart.fill" : "heart")} size={16} tintColor={liked ? c.destructive : c.mutedForeground} />
+      <Text className="text-[15px] leading-5 text-muted-foreground">
+        {likes} {likes === 1 ? "like" : "likes"}
+      </Text>
     </View>
   );
 }

@@ -14,6 +14,8 @@ export const ItemSummary = z.object({
   liked: z.boolean(),
   // Whether the signed-in person owns it: their own listings carry no heart.
   mine: z.boolean(),
+  // How many people liked it, shown beside the heart, zero included.
+  likeCount: z.number(),
 });
 
 // A listing's own page.
@@ -53,7 +55,12 @@ export function isOwnItem(ownerId: string | null | undefined, viewerId: string |
   return Boolean(ownerId && viewerId && ownerId === viewerId);
 }
 
-export function toItemSummary(row: ItemRow, liked = false, viewerId: string | null = null): z.input<typeof ItemSummary> {
+export function toItemSummary(
+  row: ItemRow,
+  liked = false,
+  viewerId: string | null = null,
+  likeCount = 0,
+): z.input<typeof ItemSummary> {
   const mine = isOwnItem(row.user_id, viewerId);
   return {
     id: row.id,
@@ -66,6 +73,8 @@ export function toItemSummary(row: ItemRow, liked = false, viewerId: string | nu
     wants: row.looking_for_categories ?? [],
     liked: liked && !mine,
     mine,
+    // A like saved a moment ago may not be in the total yet: the person's own like always counts.
+    likeCount: Math.max(likeCount, liked && !mine ? 1 : 0),
   };
 }
 

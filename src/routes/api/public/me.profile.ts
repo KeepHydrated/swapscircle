@@ -5,7 +5,7 @@ import { apiError, apiGet, apiHandlers, apiPatch } from "@/lib/api-route";
 import { ItemSummary, toItemSummary } from "@/lib/api-schemas/item";
 import { EditableProfile, friendIds, ProfileEdit, zipOrNull } from "@/lib/api-schemas/profile";
 import { jpegBytes } from "@/lib/api-schemas/trade";
-import { likedItemIds } from "@/lib/liked-items.server";
+import { likeCounts, likedItemIds } from "@/lib/liked-items.server";
 
 export const Route = createFileRoute("/api/public/me/profile")({
   server: {
@@ -56,6 +56,7 @@ export const Route = createFileRoute("/api/public/me/profile")({
           if (items.error) throw items.error;
           if (friends.error) throw friends.error;
           const liked = await likedItemIds(supabase, userId, items.data.map((item) => item.id));
+          const counts = await likeCounts(supabase, items.data.map((item) => item.id));
           const ratings = reviews.data.map((review) => review.rating);
           const joined = profile.data?.created_at ? new Date(profile.data.created_at).getFullYear() : Number.NaN;
           return {
@@ -69,7 +70,7 @@ export const Route = createFileRoute("/api/public/me/profile")({
             rating: ratings.length > 0 ? ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length : null,
             reviewCount: ratings.length,
             friendCount: friendIds(friends.data, userId).length,
-            items: items.data.map((item) => toItemSummary(item, liked.has(item.id), userId)),
+            items: items.data.map((item) => toItemSummary(item, liked.has(item.id), userId, counts.get(item.id))),
           };
         },
       }),

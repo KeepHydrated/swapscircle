@@ -3,6 +3,7 @@ import { z } from "zod/v4";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
 import { isOwnItem, ItemSummary, toItemSummary } from "@/lib/api-schemas/item";
+import { likeCounts } from "@/lib/liked-items.server";
 import { isUuid } from "@/lib/api-schemas/trade";
 
 export const Route = createFileRoute("/api/public/me/likes")({
@@ -30,7 +31,10 @@ export const Route = createFileRoute("/api/public/me/likes")({
           if (items.error) throw items.error;
           // A like left on your own listing from before the rule is not shown.
           const byId = new Map(items.data.filter((item) => !isOwnItem(item.user_id, userId)).map((item) => [item.id, item]));
-          return { items: ids.flatMap((id) => (byId.has(id) ? [toItemSummary(byId.get(id)!, true, userId)] : [])) };
+          const counts = await likeCounts(supabase, [...byId.keys()]);
+          return {
+            items: ids.flatMap((id) => (byId.has(id) ? [toItemSummary(byId.get(id)!, true, userId, counts.get(id))] : [])),
+          };
         },
       }),
     ),

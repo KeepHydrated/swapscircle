@@ -117,6 +117,7 @@ export interface GetItemOutput {
   wants: string[];
   liked: boolean;
   mine: boolean;
+  likeCount: number;
   description: string | null;
   imageUrls: string[];
   wantsConditions: string[];
@@ -206,6 +207,7 @@ export interface GetMyProfileOutput {
     wants: string[];
     liked: boolean;
     mine: boolean;
+    likeCount: number;
   }[];
 }
 /** The signed-in person's own profile, standing and published listings. */
@@ -339,6 +341,7 @@ export interface ListItemsOutput {
     wants: string[];
     liked: boolean;
     mine: boolean;
+    likeCount: number;
   }[];
   nextOffset: number | null;
 }
@@ -359,6 +362,7 @@ export interface ListLikedItemsOutput {
     wants: string[];
     liked: boolean;
     mine: boolean;
+    likeCount: number;
   }[];
 }
 /** The listings the signed-in person liked, the newest like first. */
@@ -439,6 +443,7 @@ export interface ListMyMatchesOutput {
     wants: string[];
     liked: boolean;
     mine: boolean;
+    likeCount: number;
     myItemId: string;
     myItemName: string;
     myItemImageUrl: string | null;

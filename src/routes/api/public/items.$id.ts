@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
-import { likedItemIds } from "@/lib/liked-items.server";
+import { likeCounts, likedItemIds } from "@/lib/liked-items.server";
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
 import { ItemDetail, itemPhotos, readItemTags, toItemSummary } from "@/lib/api-schemas/item";
 
@@ -27,8 +27,9 @@ export const Route = createFileRoute("/api/public/items/$id")({
           if (error) throw error;
           if (!data) throw apiError(404, "Item not found");
           const site = process.env["LOVABLE_SITE_URL"] ?? new URL(request.url).origin;
+          const counts = await likeCounts(supabase, [data.id]);
           return {
-            ...toItemSummary(data, (await likedItemIds(supabase, userId, [data.id])).has(data.id), userId),
+            ...toItemSummary(data, (await likedItemIds(supabase, userId, [data.id])).has(data.id), userId, counts.get(data.id)),
             description: data.description,
             imageUrls: itemPhotos(data),
             wantsConditions: data.looking_for_conditions ?? [],

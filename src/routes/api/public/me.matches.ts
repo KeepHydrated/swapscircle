@@ -5,7 +5,7 @@ import { apiGet, apiHandlers } from "@/lib/api-route";
 import { itemPhotos, toItemSummary } from "@/lib/api-schemas/item";
 import { isMatch, MatchSummary } from "@/lib/api-schemas/match";
 import { tradeItemIds } from "@/lib/api-schemas/trade";
-import { likedItemIds } from "@/lib/liked-items.server";
+import { likeCounts, likedItemIds } from "@/lib/liked-items.server";
 
 const COLUMNS =
   "id, user_id, name, description, image_url, image_urls, category, condition, price_range_min, price_range_max, looking_for_categories, looking_for_conditions, looking_for_description, looking_for_price_ranges";
@@ -79,10 +79,11 @@ export const Route = createFileRoute("/api/public/me/matches")({
             userId,
             found.map(({ item }) => item.id),
           );
+          const counts = await likeCounts(supabase, found.map(({ item }) => item.id));
           return {
             hasListings: mine.data.length > 0,
             matches: found.map(({ item, myItem }) => ({
-              ...toItemSummary(item, liked.has(item.id), userId),
+              ...toItemSummary(item, liked.has(item.id), userId, counts.get(item.id)),
               myItemId: myItem.id,
               myItemName: myItem.name,
               myItemImageUrl: itemPhotos(myItem)[0] ?? null,

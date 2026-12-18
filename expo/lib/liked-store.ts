@@ -31,3 +31,8 @@ export function useLiked(itemId: string, loaded: boolean): boolean {
   );
   return local ?? loaded;
 }
+
+/** The number beside a heart: what the list loaded, moved by a like or unlike made on this phone since. */
+export function shownLikeCount(loadedCount: number | undefined, loadedLiked: boolean, likedNow: boolean): number {
+  return Math.max(0, (loadedCount ?? 0) + (likedNow ? 1 : 0) - (loadedLiked ? 1 : 0));
+}

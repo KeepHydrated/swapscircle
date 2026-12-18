@@ -23,8 +23,8 @@ async def main():
         await pg.goto("http://localhost:8081/profile")
         btn=lambda n: pg.get_by_role("button",name=n,exact=True).filter(visible=True)
         await expect(pg.get_by_text("Old Lamp",exact=True).filter(visible=True)).to_be_visible()
-        await expect(btn("Like Not Mine")).to_be_visible()
-        await expect(btn("Like Old Lamp")).to_have_count(0)
+        await expect(btn("Like Not Mine, 0 likes")).to_be_visible()
+        await expect(pg.get_by_role("button",name="Like Old Lamp")).to_have_count(0)
         await pg.screenshot(path="a.png",clip={"x":0,"y":0,"width":390,"height":520})
         # real backend: a signed-out visitor gets mine=false and the new field is present
         r=await ctx.request.get("http://localhost:8080/api/public/items"); it=(await r.json())["items"][0]
