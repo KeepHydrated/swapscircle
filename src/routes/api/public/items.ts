@@ -11,6 +11,7 @@ import {
   priceRangeFilter,
   toItemSummary,
 } from "@/lib/api-schemas/item";
+import { withoutHidden } from "@/lib/api-schemas/settings";
 import { likedItemIds } from "@/lib/liked-items.server";
 
 const PAGE_SIZE = 30;
@@ -80,7 +81,19 @@ export const Route = createFileRoute("/api/public/items")({
           const rows = narrowed
             ? data.filter((row) => matchesSubcategories(row, subcategories)).slice(offset, offset + PAGE_SIZE + 1)
             : data;
-          const page = rows.slice(0, PAGE_SIZE);
+          // Listings the signed-in person hid for good never come back; a page can be a little shorter for it.
+          let hiddenIds = new Set<string>();
+          if (userId && rows.length > 0) {
+            const hidden = await supabase
+              .from("rejections")
+              .select("item_id")
+              .eq("user_id", userId)
+              .is("my_item_id", null)
+              .in("item_id", rows.map((row) => row.id));
+            if (hidden.error) throw hidden.error;
+            hiddenIds = new Set(hidden.data.map((row) => row.item_id));
+          }
+          const page = withoutHidden(rows.slice(0, PAGE_SIZE), hiddenIds);
           const liked = await likedItemIds(supabase, userId, page.map((item) => item.id));
           return {
             items: page.map((item) => toItemSummary(item, liked.has(item.id), userId)),

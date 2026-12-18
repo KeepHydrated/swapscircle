@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useCallback } from "react";
 import { FlatList, View } from "react-native";
+import { useShown } from "@/lib/hidden-store";
 
 import { LogInNotice, Notice } from "@/components/app/Notice";
 import { ItemCard, ItemCardSkeleton } from "@/components/listings/ItemCard";
@@ -19,6 +20,8 @@ export default function LikesScreen() {
   const { session, loading } = useSession();
   const load = useCallback(async () => (await listLikedItems()).items, []);
   const { state, reload } = useLoaded(load, Boolean(session));
+  // Without the listings just hidden on this phone.
+  const shown = useShown(session && state.status === "ready" ? state.data : []);
 
   const empty = loading ? undefined : !session ? (
     <LogInNotice title="Your likes live here" body="Log in to see the listings you liked." />
@@ -45,11 +48,11 @@ export default function LikesScreen() {
   return (
     <FlatList
       key={columns}
-      data={session && state.status === "ready" ? state.data : []}
+      data={shown}
       keyExtractor={(item) => item.id}
       numColumns={columns}
       renderItem={({ item }) => (
-        <ItemCard item={item} width={width} trail={() => (state.status === "ready" ? state.data.map((other) => other.id) : [])} />
+        <ItemCard item={item} width={width} trail={() => shown.map((other) => other.id)} />
       )}
       columnWrapperStyle={columns > 1 ? { gap: space.item } : undefined}
       contentInsetAdjustmentBehavior="automatic"

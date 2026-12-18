@@ -44,6 +44,7 @@ import { Route as ApiPublicMeLikesRouteImport } from './routes/api/public/me.lik
 import { Route as ApiPublicMeProfileRouteImport } from './routes/api/public/me.profile'
 import { Route as ApiPublicConversationsIdMessagesRouteImport } from './routes/api/public/conversations.$id.messages'
 import { Route as ApiPublicItemsIdLikeRouteImport } from './routes/api/public/items.$id.like'
+import { Route as ApiPublicItemsIdReportRouteImport } from './routes/api/public/items.$id.report'
 import { Route as ApiPublicItemsIdTradeRouteImport } from './routes/api/public/items.$id.trade'
 import { Route as ApiPublicMeBlockedUserIdRouteImport } from './routes/api/public/me.blocked.$userId'
 import { Route as ApiPublicMeHiddenItemsIdRouteImport } from './routes/api/public/me.hidden-items.$id'
@@ -227,6 +228,11 @@ const ApiPublicItemsIdLikeRoute = ApiPublicItemsIdLikeRouteImport.update({
   path: '/like',
   getParentRoute: () => ApiPublicItemsIdRoute,
 } as any)
+const ApiPublicItemsIdReportRoute = ApiPublicItemsIdReportRouteImport.update({
+  id: '/report',
+  path: '/report',
+  getParentRoute: () => ApiPublicItemsIdRoute,
+} as any)
 const ApiPublicItemsIdTradeRoute = ApiPublicItemsIdTradeRouteImport.update({
   id: '/trade',
   path: '/trade',
@@ -286,6 +292,7 @@ export interface FileRoutesByFullPath {
   '/api/public/me/profile': typeof ApiPublicMeProfileRoute
   '/api/public/conversations/$id/messages': typeof ApiPublicConversationsIdMessagesRoute
   '/api/public/items/$id/like': typeof ApiPublicItemsIdLikeRoute
+  '/api/public/items/$id/report': typeof ApiPublicItemsIdReportRoute
   '/api/public/items/$id/trade': typeof ApiPublicItemsIdTradeRoute
   '/api/public/me/blocked/$userId': typeof ApiPublicMeBlockedUserIdRoute
   '/api/public/me/hidden-items/$id': typeof ApiPublicMeHiddenItemsIdRoute
@@ -327,6 +334,7 @@ export interface FileRoutesByTo {
   '/api/public/me/profile': typeof ApiPublicMeProfileRoute
   '/api/public/conversations/$id/messages': typeof ApiPublicConversationsIdMessagesRoute
   '/api/public/items/$id/like': typeof ApiPublicItemsIdLikeRoute
+  '/api/public/items/$id/report': typeof ApiPublicItemsIdReportRoute
   '/api/public/items/$id/trade': typeof ApiPublicItemsIdTradeRoute
   '/api/public/me/blocked/$userId': typeof ApiPublicMeBlockedUserIdRoute
   '/api/public/me/hidden-items/$id': typeof ApiPublicMeHiddenItemsIdRoute
@@ -369,6 +377,7 @@ export interface FileRoutesById {
   '/api/public/me/profile': typeof ApiPublicMeProfileRoute
   '/api/public/conversations/$id/messages': typeof ApiPublicConversationsIdMessagesRoute
   '/api/public/items/$id/like': typeof ApiPublicItemsIdLikeRoute
+  '/api/public/items/$id/report': typeof ApiPublicItemsIdReportRoute
   '/api/public/items/$id/trade': typeof ApiPublicItemsIdTradeRoute
   '/api/public/me/blocked/$userId': typeof ApiPublicMeBlockedUserIdRoute
   '/api/public/me/hidden-items/$id': typeof ApiPublicMeHiddenItemsIdRoute
@@ -412,6 +421,7 @@ export interface FileRouteTypes {
     | '/api/public/me/profile'
     | '/api/public/conversations/$id/messages'
     | '/api/public/items/$id/like'
+    | '/api/public/items/$id/report'
     | '/api/public/items/$id/trade'
     | '/api/public/me/blocked/$userId'
     | '/api/public/me/hidden-items/$id'
@@ -453,6 +463,7 @@ export interface FileRouteTypes {
     | '/api/public/me/profile'
     | '/api/public/conversations/$id/messages'
     | '/api/public/items/$id/like'
+    | '/api/public/items/$id/report'
     | '/api/public/items/$id/trade'
     | '/api/public/me/blocked/$userId'
     | '/api/public/me/hidden-items/$id'
@@ -494,6 +505,7 @@ export interface FileRouteTypes {
     | '/api/public/me/profile'
     | '/api/public/conversations/$id/messages'
     | '/api/public/items/$id/like'
+    | '/api/public/items/$id/report'
     | '/api/public/items/$id/trade'
     | '/api/public/me/blocked/$userId'
     | '/api/public/me/hidden-items/$id'
@@ -783,6 +795,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicItemsIdLikeRouteImport
       parentRoute: typeof ApiPublicItemsIdRoute
     }
+    '/api/public/items/$id/report': {
+      id: '/api/public/items/$id/report'
+      path: '/report'
+      fullPath: '/api/public/items/$id/report'
+      preLoaderRoute: typeof ApiPublicItemsIdReportRouteImport
+      parentRoute: typeof ApiPublicItemsIdRoute
+    }
     '/api/public/items/$id/trade': {
       id: '/api/public/items/$id/trade'
       path: '/trade'
@@ -816,11 +835,13 @@ declare module '@tanstack/react-router' {
 
 interface ApiPublicItemsIdRouteChildren {
   ApiPublicItemsIdLikeRoute: typeof ApiPublicItemsIdLikeRoute
+  ApiPublicItemsIdReportRoute: typeof ApiPublicItemsIdReportRoute
   ApiPublicItemsIdTradeRoute: typeof ApiPublicItemsIdTradeRoute
 }
 
 const ApiPublicItemsIdRouteChildren: ApiPublicItemsIdRouteChildren = {
   ApiPublicItemsIdLikeRoute: ApiPublicItemsIdLikeRoute,
+  ApiPublicItemsIdReportRoute: ApiPublicItemsIdReportRoute,
   ApiPublicItemsIdTradeRoute: ApiPublicItemsIdTradeRoute,
 }
 

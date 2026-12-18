@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, type ScrollViewInstance, Text, View } from "react-native";
 import { SymbolView } from "expo-symbols";
+import { useShown } from "@/lib/hidden-store";
 
 import { Chip } from "@/components/app/Chip";
 import { ItemCard, ItemCardSkeleton, type Listing } from "@/components/listings/ItemCard";
@@ -39,6 +40,8 @@ export default function BrowseScreen() {
   const { columns, width } = useColumns(150, space.item, space.inset);
 
   const [items, setItems] = useState<Listing[]>([]);
+  // Without the listings just hidden on this phone.
+  const shown = useShown(items);
   const [status, setStatus] = useState<Status>("loading");
   const [nextOffset, setNextOffset] = useState<number | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -314,10 +317,10 @@ export default function BrowseScreen() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.background }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <FlatList
         key={columns}
-        data={status === "ready" ? items : []}
+        data={status === "ready" ? shown : []}
         keyExtractor={(item) => item.id}
         numColumns={columns}
-        renderItem={({ item }) => <ItemCard item={item} width={width} trail={() => items.map((other) => other.id)} />}
+        renderItem={({ item }) => <ItemCard item={item} width={width} trail={() => shown.map((other) => other.id)} />}
         columnWrapperStyle={columns > 1 ? { gap: space.item } : undefined}
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"

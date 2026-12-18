@@ -6,17 +6,20 @@ import { FlatList, Pressable, ScrollView, Share, StyleSheet, Text, useWindowDime
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { HeaderActions } from "@/components/native";
+import type { HeaderMenuItem } from "@/components/native/types";
 import { Button } from "@/components/ui/Button";
+import { useToast } from "@/components/ui/Toast";
 import { ZoomTarget } from "@/components/ui/ZoomLink";
+import { noteHidden } from "@/lib/hidden-store";
 import { itemTrail } from "@/lib/item-trail";
 import { noteLiked, useLiked } from "@/lib/liked-store";
-import { ApiError, getItem, getItemLiked, setItemLiked, type GetItemOutput } from "@/lib/api.gen";
-import { READABLE_WIDTH, readable } from "@/lib/layout";
+import { ApiError, getItem, getItemLiked, hideItem, setItemLiked, unhideItem, type GetItemOutput } from "@/lib/api.gen";
+import { READABLE_WIDTH } from "@/lib/layout";
 import { valueRange } from "@/lib/listing";
 import { isBackendAvailable } from "@/lib/lovable-api";
 import { useSession } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
-import { hairline, space, useThemeColors } from "@/lib/theme";
+import { space, useThemeColors } from "@/lib/theme";
 
 type State =
   | { status: "loading" }
@@ -27,7 +30,7 @@ export default function ItemScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const c = useThemeColors();
   const window = useWindowDimensions();
-  const insets = useSafeAreaInsets();
+  const toast = useToast();
   const { session } = useSession();
   // The list this listing was opened from, fixed for the visit so swiping never reshuffles under the finger.
   const [ids] = useState(() => itemTrail(id));
@@ -62,15 +65,53 @@ export default function ItemScreen() {
     setItemLiked({ id: currentId, liked: next }).catch(() => noteLiked(currentId, !next));
   };
 
-  // Someone else's listing can be traded for; your own cannot.
-  const tradable = item !== null && !isMine(item);
-  const suggestTrade = () => {
-    if (!item) return;
-    if (!session) {
-      router.push("/login");
-      return;
-    }
-    router.push({ pathname: "/trade/[id]", params: { id: item.id, name: item.name } });
+  // The menu's entries that need an account send a signed-out person to log in first.
+  const signedIn = (then: () => void) => () => (session ? then() : router.push("/login"));
+  const hide = (target: GetItemOutput) => {
+    // Gone at once from every list, with a way back; a failed save puts it back.
+    noteHidden(target.id, true);
+    if (router.canGoBack()) router.back();
+    else router.replace("/");
+    hideItem({ itemId: target.id })
+      .then((hidden) =>
+        toast.show({
+          message: "Item hidden",
+          action: {
+            label: "Undo",
+            onPress: () => {
+              noteHidden(target.id, false);
+              unhideItem({ id: hidden.id }).catch(() => noteHidden(target.id, true));
+            },
+          },
+        }),
+      )
+      .catch(() => {
+        noteHidden(target.id, false);
+        toast.show({ message: "The item wasn't hidden. Try again." });
+      });
+  };
+  const menu = (target: GetItemOutput): HeaderMenuItem[] => {
+    const share: HeaderMenuItem = {
+      label: "Share link",
+      icon: "square.and.arrow.up",
+      onPress: () => void Share.share({ message: `${target.name} on SwapsCircle: ${target.webUrl}`, url: target.webUrl }),
+    };
+    // Your own listing can only be shared: nobody trades for, hides or reports their own.
+    if (isMine(target)) return [share];
+    return [
+      {
+        label: "Trade for another item",
+        icon: "repeat",
+        onPress: signedIn(() => router.push({ pathname: "/trade/[id]", params: { id: target.id, name: target.name } })),
+      },
+      share,
+      { label: "Don't show this item again", icon: "eye.slash", onPress: signedIn(() => hide(target)) },
+      {
+        label: "Report item",
+        icon: "flag",
+        onPress: signedIn(() => router.push({ pathname: "/report/[id]", params: { id: target.id, name: target.name } })),
+      },
+    ];
   };
 
   return (
@@ -85,11 +126,7 @@ export default function ItemScreen() {
                 ...(isMine(item)
                   ? []
                   : [{ icon: liked ? "heart.fill" : "heart", label: liked ? "Unlike" : "Like", onPress: toggleLike } as const]),
-                {
-                  icon: "square.and.arrow.up",
-                  label: "Share",
-                  onPress: () => void Share.share({ message: `${item.name} on SwapsCircle: ${item.webUrl}`, url: item.webUrl }),
-                },
+                { icon: "ellipsis.circle", label: "More", menu: menu(item) },
               ]
             : []
         }
@@ -97,7 +134,6 @@ export default function ItemScreen() {
       {/* Sideways moves between listings; a listing's own photos change with a tap on the photo's left or right side. */}
       <FlatList
         data={ids}
-        style={{ flex: 1 }}
         keyExtractor={(itemId) => itemId}
         horizontal
         pagingEnabled
@@ -114,23 +150,6 @@ export default function ItemScreen() {
         }}
         renderItem={({ item: itemId }) => <ItemPage id={itemId} width={window.width} hero={itemId === id} onLoaded={onLoaded} />}
       />
-      {/* Within thumb reach, and always for the listing in view. */}
-      {tradable ? (
-        <View
-          style={{
-            paddingHorizontal: space.margin,
-            paddingTop: space.item,
-            paddingBottom: insets.bottom + space.item,
-            borderTopWidth: hairline,
-            borderTopColor: c.border,
-            backgroundColor: c.background,
-          }}
-        >
-          <View style={readable}>
-            <Button onPress={suggestTrade}>Suggest a trade</Button>
-          </View>
-        </View>
-      ) : null}
     </View>
   );
 }
@@ -178,8 +197,6 @@ const ItemPage = memo(function ItemPage({
   }, [load]);
 
   const item = state.status === "ready" ? state.item : null;
-  // The trade bar sits under someone else's listing and owns the bottom edge there.
-  const bottomEdge = item && !isMine(item) ? 0 : insets.bottom;
   const value = item ? valueRange(item.priceMin, item.priceMax) : null;
   const wants = item ? [...item.wants, ...item.wantsConditions, ...item.wantsPriceRanges] : [];
   const photos = item ? item.imageUrls : [];
@@ -224,7 +241,7 @@ const ItemPage = memo(function ItemPage({
     <ScrollView
       contentInsetAdjustmentBehavior="never"
       style={{ width, backgroundColor: c.background }}
-      contentContainerStyle={{ paddingBottom: bottomEdge + space.group }}
+      contentContainerStyle={{ paddingBottom: insets.bottom + space.group }}
     >
       {hero ? <ZoomTarget style={heroStyle}>{picture}</ZoomTarget> : <View style={heroStyle}>{picture}</View>}
 

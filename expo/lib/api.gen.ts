@@ -212,6 +212,18 @@ export function getMyProfile(): Promise<GetMyProfileOutput> {
   return api.get<GetMyProfileOutput>(`/api/public/me/profile`);
 }
 
+export interface HideItemInput {
+  itemId: string;
+}
+export interface HideItemOutput {
+  id: string;
+  itemId: string;
+}
+/** Hides a listing from the signed-in person for good, until they unhide it in Settings. */
+export function hideItem(input: HideItemInput): Promise<HideItemOutput> {
+  return api.post<HideItemOutput>(`/api/public/me/hidden-items`, input);
+}
+
 export interface ListBlockedPeopleOutput {
   people: {
     userId: string;
@@ -344,6 +356,20 @@ export interface ListMessagesOutput {
 export function listMessages(input: ListMessagesInput): Promise<ListMessagesOutput> {
   const { id, ...rest } = input;
   return api.get<ListMessagesOutput>(`/api/public/conversations/${encodeURIComponent(String(id))}/messages` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface ReportItemInput {
+  id: string;
+  reason: "inappropriate_content" | "spam" | "harassment" | "fraud" | "fake_profile" | "other";
+  details: string;
+}
+export interface ReportItemOutput {
+  reported: boolean;
+}
+/** Reports a listing to SwapsCircle's admins with a reason and a description. */
+export function reportItem(input: ReportItemInput): Promise<ReportItemOutput> {
+  const { id, ...rest } = input;
+  return api.post<ReportItemOutput>(`/api/public/items/${encodeURIComponent(String(id))}/report`, rest);
 }
 
 export interface SendMessageInput {

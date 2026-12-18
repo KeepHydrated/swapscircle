@@ -27,3 +27,7 @@ export const toHiddenItems = (rows: HiddenRow[]): z.infer<typeof HiddenItem>[] =
       ? [{ id: row.id, itemId: row.item_id, name: row.item.name, imageUrl: row.item.image_urls?.[0] ?? row.item.image_url ?? null }]
       : [],
   );
+
+// Listings without the ones the person chose never to see again.
+export const withoutHidden = <T extends { id: string }>(rows: T[], hiddenIds: ReadonlySet<string>): T[] =>
+  hiddenIds.size === 0 ? rows : rows.filter((row) => !hiddenIds.has(row.id));
