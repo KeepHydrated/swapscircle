@@ -10,7 +10,8 @@ export default function TabsLayout() {
   return (
     <NativeTabs {...platform} tintColor={c.primary} indicatorColor={c.secondary} labelVisibilityMode="unlabeled">
       {tabs.map((tab) => (
-        <NativeTabs.Trigger key={tab.name} name={tab.name}>
+        // The pages jump to the top themselves on a second tap, so the system's animated scroll stays off.
+        <NativeTabs.Trigger key={tab.name} name={tab.name} disableScrollToTop>
           <NativeTabs.Trigger.Icon sf={tab.sf} md={tab.md} />
           <NativeTabs.Trigger.Label hidden>{tab.title}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>

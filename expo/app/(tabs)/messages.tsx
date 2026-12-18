@@ -1,5 +1,6 @@
 import { Image } from "expo-image";
-import { router, useScrollToTop } from "expo-router";
+import { router } from "expo-router";
+import { useJumpToTop } from "@/lib/use-jump-to-top";
 import { useCallback, useRef } from "react";
 import { FlatList, Pressable, Text, View, type FlatListInstance } from "react-native";
 
@@ -45,9 +46,9 @@ export default function MessagesScreen() {
     <Notice title="No messages yet" body="A chat starts when you or someone else suggests a trade." />
   );
 
-  // Tapping this page's icon in the bottom bar again brings the list back to the top.
+  // Tapping this page's icon in the bottom bar again puts the list back at the top at once.
   const list = useRef<FlatListInstance>(null);
-  useScrollToTop(list);
+  useJumpToTop(list);
 
   return (
     <FlatList

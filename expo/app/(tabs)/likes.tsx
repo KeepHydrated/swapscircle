@@ -1,4 +1,5 @@
-import { router, useScrollToTop } from "expo-router";
+import { router } from "expo-router";
+import { useJumpToTop } from "@/lib/use-jump-to-top";
 import { useCallback, useRef } from "react";
 import { FlatList, View, type FlatListInstance } from "react-native";
 import { useShown } from "@/lib/hidden-store";
@@ -45,9 +46,9 @@ export default function LikesScreen() {
     </Notice>
   );
 
-  // Tapping this page's icon in the bottom bar again brings the list back to the top.
+  // Tapping this page's icon in the bottom bar again puts the list back at the top at once.
   const list = useRef<FlatListInstance>(null);
-  useScrollToTop(list);
+  useJumpToTop(list);
 
   return (
     <FlatList

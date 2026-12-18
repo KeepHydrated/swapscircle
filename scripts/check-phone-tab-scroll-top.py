@@ -15,9 +15,10 @@ async def main():
         await expect(pg.get_by_text("Thing 0",exact=True).filter(visible=True)).to_be_visible()
         await pg.mouse.move(195,400); await pg.mouse.wheel(0,1500)
         await pg.wait_for_function(f"({TOP})() > 800")
-        # a second tap on the page's own icon goes back to the top
+        # a second tap on the page's own icon puts the page back at the top
         await pg.get_by_role("tab",name="Browse",exact=True).filter(visible=True).click()
-        await pg.wait_for_function(f"({TOP})() === 0")
+        # it appears at the top at once: no animated scroll passing through the middle
+        assert await pg.evaluate(f"({TOP})()")==0
         await expect(pg.get_by_text("Thing 0",exact=True).filter(visible=True)).to_be_in_viewport()
         print("OK",errs); await b.close()
 asyncio.run(main())

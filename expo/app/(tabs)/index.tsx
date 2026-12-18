@@ -1,4 +1,5 @@
-import { router, useScrollToTop } from "expo-router";
+import { router } from "expo-router";
+import { useJumpToTop } from "@/lib/use-jump-to-top";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, type ScrollViewInstance, Text, View, type FlatListInstance } from "react-native";
 import { SymbolView } from "expo-symbols";
@@ -324,9 +325,9 @@ export default function BrowseScreen() {
       <Notice title="No listings yet" body="Items people put up for trade appear here." />
     );
 
-  // Tapping this page's icon in the bottom bar again brings the list back to the top.
+  // Tapping this page's icon in the bottom bar again puts the list back at the top at once.
   const list = useRef<FlatListInstance>(null);
-  useScrollToTop(list);
+  useJumpToTop(list);
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.background }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
