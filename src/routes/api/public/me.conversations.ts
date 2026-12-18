@@ -27,16 +27,20 @@ export const Route = createFileRoute("/api/public/me/conversations")({
             const theirItems = iAmRequester
               ? [...(row.owner_item_ids ?? []), row.owner_item_id]
               : [...(row.requester_item_ids ?? []), row.requester_item_id];
+            const myItems = iAmRequester
+              ? [...(row.requester_item_ids ?? []), row.requester_item_id]
+              : [...(row.owner_item_ids ?? []), row.owner_item_id];
             return {
               row,
               otherId: iAmRequester ? row.owner_id : row.requester_id,
               theirItemId: theirItems.find(isUuid) ?? null,
+              myItemId: myItems.find(isUuid) ?? null,
             };
           });
           if (rows.length === 0) return { conversations: [] };
 
           const otherIds = [...new Set(rows.map((entry) => entry.otherId))];
-          const itemIds = [...new Set(rows.flatMap((entry) => (entry.theirItemId ? [entry.theirItemId] : [])))];
+          const itemIds = [...new Set(rows.flatMap((entry) => [entry.theirItemId, entry.myItemId].filter(isUuid)))];
           const conversationIds = rows.map((entry) => entry.row.id);
           const [profiles, items, messages] = await Promise.all([
             supabase.from("public_profiles").select("id, name, username, avatar_url").in("id", otherIds),
@@ -62,15 +66,17 @@ export const Route = createFileRoute("/api/public/me/conversations")({
           }
 
           return {
-            conversations: rows.map(({ row, otherId, theirItemId }) => {
+            conversations: rows.map(({ row, otherId, theirItemId, myItemId }) => {
               const profile = profileById.get(otherId);
               const item = theirItemId ? itemById.get(theirItemId) : undefined;
+              const mine = myItemId ? itemById.get(myItemId) : undefined;
               return {
                 id: row.id,
                 otherName: row.is_support ? "SwapsCircle Support" : profile?.username || profile?.name || "SwapsCircle member",
                 otherAvatarUrl: row.is_support ? null : (profile?.avatar_url ?? null),
                 theirItemName: item?.name ?? null,
                 theirItemImageUrl: item ? (itemPhotos(item)[0] ?? null) : null,
+                myItemImageUrl: mine ? (itemPhotos(mine)[0] ?? null) : null,
                 lastMessage: lastMessage.get(row.id) ?? null,
                 updatedAt: isoOrNull(row.updated_at),
                 status: row.status,

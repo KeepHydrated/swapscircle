@@ -243,6 +243,7 @@ export interface ListConversationsOutput {
     otherAvatarUrl: string | null;
     theirItemName: string | null;
     theirItemImageUrl: string | null;
+    myItemImageUrl: string | null;
     lastMessage: string | null;
     updatedAt: string | null;
     status: string | null;

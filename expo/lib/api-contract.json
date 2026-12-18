@@ -977,6 +977,16 @@
                     }
                   ]
                 },
+                "myItemImageUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "lastMessage": {
                   "anyOf": [
                     {
@@ -1016,6 +1026,7 @@
                 "otherAvatarUrl",
                 "theirItemName",
                 "theirItemImageUrl",
+                "myItemImageUrl",
                 "lastMessage",
                 "updatedAt",
                 "status"
@@ -2177,7 +2188,7 @@
     "src/lib/api-schemas/profile.ts": "sha256:52db50436b0b315794c7591b4ad122415814488e0f6f1da41d5593c982fa960e",
     "src/lib/api-schemas/report.ts": "sha256:be7abafb4210019aec05d748cfd7a3187c54a5c13c2a33fb09222445afbee869",
     "src/lib/api-schemas/settings.ts": "sha256:3d9aa9806d9ba29059eae8c8ea69566afd06be2facded601d214b9d6636f5197",
-    "src/lib/api-schemas/trade.ts": "sha256:dc06c17fabcbfb2c51d9727a9bea9de76908e8fce626ae3a05c1e1aebcdd059d",
+    "src/lib/api-schemas/trade.ts": "sha256:57bf6de14b488996af78a8bf31e6968337fc85446bc2aeca19f5cddcf91e82ad",
     "src/lib/liked-items.server.ts": "sha256:0455087e9eb4b75f88ab3c4ee7cb63ccf06e04135de474fb576d47c7ab6c274a",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/conversations.$id.messages.ts": "sha256:242539717b8db75480ebac67454ca44a4ba2fc8a3773fb0ea1714aef52e00dad",
@@ -2191,7 +2202,7 @@
     "src/routes/api/public/me.account.ts": "sha256:a1f5fd84d6662ed77107ca1bcdfe8599e9205e2dda3824692dc079f3afdab53f",
     "src/routes/api/public/me.blocked.$userId.ts": "sha256:5f22bde0fc1ce76c4d8e745c5a1b9d08ec693b450d4df9b1127c80e8b6ab4ea3",
     "src/routes/api/public/me.blocked.ts": "sha256:74b51acdefd3957abe76d6c882702a8d7b5a4267d03020d44142478dc0f502cc",
-    "src/routes/api/public/me.conversations.ts": "sha256:794f6ce7379b3eea7e70cc32be20c8154d353f3c24b51e3d567f7dd61444adf2",
+    "src/routes/api/public/me.conversations.ts": "sha256:e8180c0aa651ff02b55d04d97a10ca9c49f6d3c09202e3fc23e59530303dc13f",
     "src/routes/api/public/me.hidden-items.$id.ts": "sha256:0aa9d82145682b5faa0db5db64921a6ad0ba43b8a80781620b0fe383a16eab95",
     "src/routes/api/public/me.hidden-items.ts": "sha256:212d5a1120912bd5bebcc0d626abeb1a31dd863fbbbd02c859c59b98ad3c0baf",
     "src/routes/api/public/me.item-photos.ts": "sha256:838c2021e4e8c901d646d003538c0b48c98d5a1d2a6279d9c4841955ecd59b9a",

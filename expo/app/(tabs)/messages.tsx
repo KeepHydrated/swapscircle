@@ -64,12 +64,23 @@ export default function MessagesScreen() {
   );
 }
 
+// 12/16/2026, the way the website dates a chat.
+function shortDate(iso: string | null): string | null {
+  if (!iso) return null;
+  const time = new Date(iso);
+  return Number.isNaN(time.getTime()) ? null : `${time.getMonth() + 1}/${time.getDate()}/${time.getFullYear()}`;
+}
+
 function Separator() {
   return <View className="h-hairline bg-border" style={{ marginLeft: 48 + space.item }} />;
 }
 
 function Row({ conversation }: { conversation: Conversation }) {
+  const c = useThemeColors();
   const preview = conversation.lastMessage ?? conversation.theirItemName ?? "No messages yet";
+  // Read loosely: an older saved backend sends no photo of your own item.
+  const myItemImageUrl = (conversation as { myItemImageUrl?: string | null }).myItemImageUrl ?? null;
+  const date = shortDate(conversation.updatedAt);
   return (
     <Pressable
       accessibilityRole="button"
@@ -86,15 +97,44 @@ function Row({ conversation }: { conversation: Conversation }) {
           {preview}
         </Text>
       </View>
-      {conversation.theirItemImageUrl ? (
-        <Image
-          source={{ uri: conversation.theirItemImageUrl }}
-          contentFit="cover"
-          transition={200}
-          accessibilityLabel={conversation.theirItemName ?? "Their item"}
-          style={{ width: 48, height: 48, borderRadius: 24 }}
-        />
-      ) : null}
+      {/* As on the website: the date, then their item with your own as a small circle on its corner. */}
+      <View className="items-end gap-inline">
+        {date ? (
+          <Text className="text-[13px] leading-[18px] text-muted-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+            {date}
+          </Text>
+        ) : null}
+        {conversation.theirItemImageUrl ? (
+          <View style={{ width: 48, height: 48 }}>
+            <Image
+              source={{ uri: conversation.theirItemImageUrl }}
+              contentFit="cover"
+              transition={200}
+              accessibilityLabel={conversation.theirItemName ?? "Their item"}
+              style={{ width: 48, height: 48, borderRadius: 24 }}
+            />
+            {myItemImageUrl ? (
+              <Image
+                source={{ uri: myItemImageUrl }}
+                contentFit="cover"
+                transition={200}
+                accessibilityLabel="Your item"
+                testID="my-item-photo"
+                style={{
+                  position: "absolute",
+                  right: -4,
+                  bottom: -4,
+                  width: 24,
+                  height: 24,
+                  borderRadius: 12,
+                  borderWidth: 2,
+                  borderColor: c.background,
+                }}
+              />
+            ) : null}
+          </View>
+        ) : null}
+      </View>
     </Pressable>
   );
 }

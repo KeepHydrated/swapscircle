@@ -7,6 +7,8 @@ export const ConversationSummary = z.object({
   otherAvatarUrl: z.string().nullable(),
   theirItemName: z.string().nullable(),
   theirItemImageUrl: z.string().nullable(),
+  // The signed-in person's own item in the trade, shown as a small circle on the other person's.
+  myItemImageUrl: z.string().nullable(),
   lastMessage: z.string().nullable(),
   updatedAt: z.iso.datetime({ offset: true }).nullable(),
   status: z.string().nullable(),
