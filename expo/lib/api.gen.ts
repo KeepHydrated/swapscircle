@@ -152,6 +152,9 @@ export function listHiddenItems(): Promise<ListHiddenItemsOutput> {
 
 export interface ListItemCategoriesOutput {
   categories: string[];
+  subcategories: {
+    [k: string]: string[] | undefined;
+  };
 }
 /** The categories that have published listings, the fullest first. */
 export function listItemCategories(): Promise<ListItemCategoriesOutput> {
@@ -165,6 +168,12 @@ export interface ListItemsInput {
    * @maxItems 30
    */
   categories?: string[];
+  subcategories?: {
+    /**
+     * @maxItems 30
+     */
+    [k: string]: string[] | undefined;
+  };
   /**
    * @maxItems 5
    */

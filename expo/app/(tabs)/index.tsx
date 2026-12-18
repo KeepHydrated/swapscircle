@@ -19,13 +19,18 @@ import { cn } from "@/lib/utils";
 type Status = "loading" | "ready" | "failed" | "unavailable";
 type Conditions = NonNullable<ListItemsInput["conditions"]>;
 type Prices = NonNullable<ListItemsInput["priceRanges"]>;
-type Menu = "condition" | "price" | "category";
+type Subcategories = NonNullable<ListItemsInput["subcategories"]>;
+// A chosen category opens its own menu of sub-categories.
+type Menu = "condition" | "price" | "category" | { category: string };
 
 // The same choices as the website's search filters.
 const CONDITIONS: Conditions = ["New", "Like New", "Good", "Fair", "Poor"];
 const PRICES: Prices = ["$0-50", "$50-100", "$100-250", "$250-500", "$500+"];
 
 const toggled = <T,>(list: T[], value: T): T[] => (list.includes(value) ? list.filter((other) => other !== value) : [...list, value]);
+
+const sameMenu = (a: Menu | null, b: Menu): boolean =>
+  typeof a === "object" && a !== null && typeof b === "object" ? a.category === b.category : a === b;
 
 export default function BrowseScreen() {
   const c = useThemeColors();
@@ -39,6 +44,8 @@ export default function BrowseScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [categories, setCategories] = useState<string[]>([]);
   const [picked, setPicked] = useState<string[]>([]);
+  const [subcategories, setSubcategories] = useState<Subcategories>({});
+  const [pickedSubs, setPickedSubs] = useState<Subcategories>({});
   const [conditions, setConditions] = useState<Conditions>([]);
   const [prices, setPrices] = useState<Prices>([]);
   const [friendsOnly, setFriendsOnly] = useState(false);
@@ -53,11 +60,12 @@ export default function BrowseScreen() {
     () => ({
       ...(search.trim() ? { search: search.trim() } : {}),
       ...(picked.length > 0 ? { categories: picked } : {}),
+      ...(Object.keys(pickedSubs).length > 0 ? { subcategories: pickedSubs } : {}),
       ...(conditions.length > 0 ? { conditions } : {}),
       ...(prices.length > 0 ? { priceRanges: prices } : {}),
       ...(friends ? { friendsOnly: true } : {}),
     }),
-    [search, picked, conditions, prices, friends],
+    [search, picked, pickedSubs, conditions, prices, friends],
   );
 
   const load = useCallback(
@@ -92,7 +100,10 @@ export default function BrowseScreen() {
   useEffect(() => {
     if (!isBackendAvailable()) return;
     listItemCategories()
-      .then((result) => setCategories(result.categories))
+      .then((result) => {
+        setCategories(result.categories);
+        setSubcategories(result.subcategories);
+      })
       .catch(() => setCategories([]));
   }, []);
 
@@ -123,8 +134,18 @@ export default function BrowseScreen() {
 
   const openMenu = (name: Menu) => {
     tick();
-    setMenu((current) => (current === name ? null : name));
+    setMenu((current) => (sameMenu(current, name) ? null : name));
   };
+  // Dropping a category drops what was chosen inside it.
+  const toggleCategory = (name: string) => {
+    setPicked((list) => toggled(list, name));
+    setPickedSubs(({ [name]: _dropped, ...rest }) => rest);
+  };
+  const toggleSub = (category: string, name: string) =>
+    setPickedSubs(({ [category]: current = [], ...rest }) => {
+      const next = toggled(current, name);
+      return next.length > 0 ? { ...rest, [category]: next } : rest;
+    });
   const toggleFriends = () => {
     if (!session) {
       router.push("/login");
@@ -136,6 +157,7 @@ export default function BrowseScreen() {
   const clearFilters = () => {
     setSearch("");
     setPicked([]);
+    setPickedSubs({});
     setConditions([]);
     setPrices([]);
     setFriendsOnly(false);
@@ -149,8 +171,16 @@ export default function BrowseScreen() {
       : menu === "price"
         ? PRICES.map((name) => ({ name, on: prices.includes(name), press: () => setPrices((list) => toggled(list, name)) }))
         : menu === "category"
-          ? categories.map((name) => ({ name, on: picked.includes(name), press: () => setPicked((list) => toggled(list, name)) }))
-          : [];
+          ? categories.map((name) => ({ name, on: picked.includes(name), press: () => toggleCategory(name) }))
+          : menu
+            ? (subcategories[menu.category] ?? []).map((name) => ({
+                name,
+                on: (pickedSubs[menu.category] ?? []).includes(name),
+                press: () => toggleSub(menu.category, name),
+              }))
+            : [];
+  // One dropdown for each chosen category that has sub-categories, as on the website.
+  const subMenus = picked.filter((name) => (subcategories[name]?.length ?? 0) > 0);
   const header = (
     <View>
       <View className="mb-item justify-center">
@@ -189,7 +219,26 @@ export default function BrowseScreen() {
           <Chip label="Category" count={picked.length} expanded={menu === "category"} onPress={() => openMenu("category")} />
         ) : null}
       </ScrollView>
-      {menu ? (
+      {subMenus.length > 0 ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ paddingHorizontal: space.inset, gap: space.stack }}
+          style={{ marginHorizontal: -space.inset, marginBottom: space.item }}
+        >
+          {subMenus.map((name) => (
+            <Chip
+              key={name}
+              label={name}
+              count={pickedSubs[name]?.length ?? 0}
+              expanded={sameMenu(menu, { category: name })}
+              onPress={() => openMenu({ category: name })}
+            />
+          ))}
+        </ScrollView>
+      ) : null}
+      {menu && options.length > 0 ? (
         <View className="mb-item flex-row flex-wrap gap-stack">
           {options.map((option) => (
             <Chip

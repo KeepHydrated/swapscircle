@@ -2,10 +2,20 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
-import { ITEM_CONDITIONS, ItemSummary, PRICE_RANGES, priceRangeFilter, toItemSummary } from "@/lib/api-schemas/item";
+import {
+  chosenSubcategories,
+  ITEM_CONDITIONS,
+  ItemSummary,
+  matchesSubcategories,
+  PRICE_RANGES,
+  priceRangeFilter,
+  toItemSummary,
+} from "@/lib/api-schemas/item";
 import { likedItemIds } from "@/lib/liked-items.server";
 
 const PAGE_SIZE = 30;
+// A sub-category lives inside a listing's tags, so those matches are picked out here, from at most this many rows.
+const SUBCATEGORY_SCAN = 1000;
 
 export const Route = createFileRoute("/api/public/items")({
   server: {
@@ -18,6 +28,8 @@ export const Route = createFileRoute("/api/public/items")({
           search: z.string().trim().max(80).optional(),
           category: z.string().trim().max(80).optional(),
           categories: z.array(z.string().trim().min(1).max(80)).max(30).optional(),
+          // Sub-categories chosen within a category; a category with none chosen is not narrowed.
+          subcategories: z.record(z.string().trim().min(1).max(80), z.array(z.string().trim().min(1).max(80)).max(30)).optional(),
           conditions: z.array(z.enum(ITEM_CONDITIONS)).max(5).optional(),
           priceRanges: z.array(z.enum(PRICE_RANGES)).max(5).optional(),
           // Only listings from the signed-in person's friends; nobody's when signed out.
@@ -44,13 +56,17 @@ export const Route = createFileRoute("/api/public/items")({
           let query = supabase
             .from("items")
             .select(
-              "id, name, image_url, image_urls, category, condition, price_range_min, price_range_max, looking_for_categories",
+              "id, name, image_url, image_urls, category, condition, price_range_min, price_range_max, looking_for_categories, tags",
             )
             .eq("status", "published")
             .eq("is_hidden", false)
             .order("created_at", { ascending: false })
-            .order("id", { ascending: true })
-            .range(offset, offset + PAGE_SIZE);
+            .order("id", { ascending: true });
+          const subcategories = chosenSubcategories(input.subcategories);
+          const narrowed = Object.keys(subcategories).length > 0;
+          query = narrowed ? query.limit(SUBCATEGORY_SCAN) : query.range(offset, offset + PAGE_SIZE);
+          // Without a chosen category, sub-categories alone still name the categories they belong to.
+          if (narrowed && !input.categories?.length) query = query.in("category", Object.keys(subcategories));
           if (input.category) query = query.eq("category", input.category);
           if (input.categories?.length) query = query.in("category", input.categories);
           if (input.conditions?.length) query = query.in("condition", input.conditions);
@@ -61,11 +77,14 @@ export const Route = createFileRoute("/api/public/items")({
           if (search) query = query.ilike("name", `%${search}%`);
           const { data, error } = await query;
           if (error) throw error;
-          const page = data.slice(0, PAGE_SIZE);
+          const rows = narrowed
+            ? data.filter((row) => matchesSubcategories(row, subcategories)).slice(offset, offset + PAGE_SIZE + 1)
+            : data;
+          const page = rows.slice(0, PAGE_SIZE);
           const liked = await likedItemIds(supabase, userId, page.map((item) => item.id));
           return {
             items: page.map((item) => toItemSummary(item, liked.has(item.id))),
-            nextOffset: data.length > PAGE_SIZE ? offset + PAGE_SIZE : null,
+            nextOffset: rows.length > PAGE_SIZE ? offset + PAGE_SIZE : null,
           };
         },
       }),

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
+import { ITEM_SUBCATEGORIES } from "@/lib/api-schemas/item";
 import { apiGet, apiHandlers } from "@/lib/api-route";
 
 export const Route = createFileRoute("/api/public/item-categories")({
@@ -10,7 +11,11 @@ export const Route = createFileRoute("/api/public/item-categories")({
         name: "listItemCategories",
         summary: "The categories that have published listings, the fullest first.",
         public: true,
-        output: z.object({ categories: z.array(z.string()) }),
+        output: z.object({
+          categories: z.array(z.string()),
+          // The sub-categories of each listed category that has any.
+          subcategories: z.record(z.string(), z.array(z.string())),
+        }),
         handler: async ({ supabase }) => {
           const { data, error } = await supabase
             .from("items")
@@ -24,8 +29,15 @@ export const Route = createFileRoute("/api/public/item-categories")({
           for (const row of data) {
             if (row.category) counts.set(row.category, (counts.get(row.category) ?? 0) + 1);
           }
+          const categories = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([name]) => name);
           return {
-            categories: [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([name]) => name),
+            categories,
+            subcategories: Object.fromEntries(
+              categories.flatMap((name) => {
+                const list = ITEM_SUBCATEGORIES[name];
+                return list ? [[name, [...list]]] : [];
+              }),
+            ),
           };
         },
       }),
