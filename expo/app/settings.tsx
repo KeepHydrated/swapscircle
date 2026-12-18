@@ -1,17 +1,16 @@
 import { router, Stack, type Href } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { LogInNotice } from "@/components/app/Notice";
-import { SegmentedControl } from "@/components/native/SegmentedControl";
 import { Button } from "@/components/ui/Button";
-import { setAppearance, useAppearance, type Appearance } from "@/lib/appearance";
+import { setAppearance } from "@/lib/appearance";
 import { forgetLikes } from "@/lib/liked-store";
 import { screenHeader } from "@/lib/screen-header";
 import { signOut, useSession } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
-import { space, useThemeColors } from "@/lib/theme";
+import { space, useAppColorScheme, useThemeColors } from "@/lib/theme";
 
 const pages: { label: string; href: Href }[] = [
   { label: "Trade history", href: "/trade-history" },
@@ -23,7 +22,7 @@ export default function SettingsScreen() {
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
   const { session, loading } = useSession();
-  const appearance = useAppearance();
+  const dark = useAppColorScheme() === "dark";
 
   const logOut = () => {
     forgetLikes();
@@ -54,22 +53,20 @@ export default function SettingsScreen() {
               <SymbolView {...symbolProps("chevron.right")} size={20} tintColor={c.mutedForeground} />
             </Pressable>
           ))}
-          <View testID="appearance" className="gap-stack border-b border-border py-[14px]">
-            <Text className="text-[17px] leading-[22px] text-foreground">Appearance</Text>
-            <SegmentedControl<Appearance>
-              options={[
-                { label: "Phone setting", value: "system" },
-                { label: "Light", value: "light" },
-                { label: "Dark", value: "dark" },
-              ]}
-              value={appearance}
-              onChange={setAppearance}
-            />
-          </View>
           <Pressable accessibilityRole="button" onPress={() => router.push("/privacy")} className={row}>
             <Text className="flex-1 text-[17px] leading-[22px] text-foreground">Privacy policy</Text>
             <SymbolView {...symbolProps("chevron.right")} size={20} tintColor={c.mutedForeground} />
           </Pressable>
+          <View testID="appearance" className="min-h-[52px] flex-row items-center border-b border-border">
+            <Text className="flex-1 text-[17px] leading-[22px] text-foreground">Dark mode</Text>
+            <Switch
+              accessibilityLabel="Dark mode"
+              value={dark}
+              onValueChange={(on) => setAppearance(on ? "dark" : "light")}
+              trackColor={{ false: c.border, true: c.primary }}
+              thumbColor={c.card}
+            />
+          </View>
           <Pressable accessibilityRole="button" onPress={logOut} className={row}>
             <Text className="flex-1 text-[17px] leading-[22px] text-foreground">Log out</Text>
           </Pressable>

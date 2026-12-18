@@ -1,4 +1,4 @@
-# Settings > Appearance: Light and Dark pin the look, it survives a reload, and "Phone setting" follows the phone again.
+# Settings > Dark mode switch: follows the phone until changed, then the choice sticks across a reload.
 import asyncio, json, base64, re, time
 from playwright.async_api import async_playwright, expect
 UID="33333333-3333-4333-8333-333333333333"
@@ -16,25 +16,23 @@ async def main():
         pg.on("pageerror",lambda e: errs.append(str(e)))
         await pg.route("**/auth/v1/**",lambda r: J(r,sess["user"]))
         html=pg.locator("html")
-        tab=lambda n: pg.get_by_role("tab",name=n,exact=True).filter(visible=True)
-        # The web build does not expose the selected state, so read the bold label.
-        picked=lambda n: expect(tab(n).get_by_text(n,exact=True)).to_have_class(re.compile("font-semibold"))
+        sw=pg.get_by_role("switch",name="Dark mode").filter(visible=True)
         await pg.goto("http://localhost:8081/settings")
-        await picked("Phone setting")
-        await expect(html).to_have_class("dark")  # follows the (dark) phone
-        await tab("Light").click()
-        await picked("Light")
+        await expect(sw).to_be_checked()  # follows the (dark) phone until changed
+        await expect(html).to_have_class("dark")
+        # It sits low in the list: under Privacy policy, above Log out.
+        ys=[(await pg.get_by_text(t,exact=True).filter(visible=True).bounding_box())["y"] for t in ("Privacy policy","Dark mode","Log out")]
+        assert ys==sorted(ys), ys
+        await sw.click()
+        await expect(sw).not_to_be_checked()
         await expect(html).not_to_have_class("dark")
         await pg.screenshot(path="/tmp/browser/appearance/light.png")
         await pg.reload()
-        await picked("Light")
+        await expect(sw).not_to_be_checked()
         await expect(html).not_to_have_class("dark")  # the choice is remembered
-        await pg.emulate_media(color_scheme="light")
-        await tab("Dark").click()
-        await expect(html).to_have_class("dark")  # dark on a light phone
+        await sw.click()
+        await expect(html).to_have_class("dark")
         await pg.screenshot(path="/tmp/browser/appearance/dark.png")
-        await tab("Phone setting").click()
-        await expect(html).not_to_have_class("dark")
         assert not errs, errs
         print("ok"); await b.close()
 asyncio.run(main())
