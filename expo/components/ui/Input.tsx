@@ -1,5 +1,5 @@
 import type { Ref } from "react";
-import { Platform, TextInput, type TextInputInstance, type TextInputProps } from "react-native";
+import { Platform, TextInput, type TextInputInstance, type TextInputProps, type TextStyle } from "react-native";
 
 import { cn } from "@/lib/utils";
 
@@ -9,7 +9,8 @@ interface InputProps extends TextInputProps {
 }
 
 // Browsers draw their own blue ring around a focused box; phones draw none, so the web preview drops it to match.
-const noRing = Platform.OS === "web" ? ({ outlineWidth: 0 } as const) : undefined;
+// It has to be the style that goes: a browser still draws its ring at zero width. React Native's types don't know "none".
+const noRing = Platform.OS === "web" ? ({ outlineStyle: "none" } as unknown as TextStyle) : undefined;
 
 export function Input({ className, ref, style, ...props }: InputProps) {
   return (
