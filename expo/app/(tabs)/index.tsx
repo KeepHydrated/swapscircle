@@ -214,6 +214,23 @@ export default function BrowseScreen() {
         contentContainerStyle={{ paddingHorizontal: space.inset, gap: space.stack }}
         style={{ marginHorizontal: -space.inset, marginBottom: space.item }}
       >
+        {/* Resets the filters and keeps the search text, like the website's button. */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Clear filters"
+          onPress={() => {
+            tick();
+            setPicked([]);
+            setPickedSubs({});
+            setConditions([]);
+            setPrices([]);
+            setFriendsOnly(false);
+            setMenu(null);
+          }}
+          className="h-[44px] w-[44px] items-center justify-center rounded-full bg-secondary active:opacity-80"
+        >
+          <SymbolView {...symbolProps("arrow.clockwise")} size={18} tintColor={c.foreground} />
+        </Pressable>
         <Chip label="Friends only" icon="person.2" selected={friends} onPress={toggleFriends} />
         <Chip label="Condition" count={conditions.length} expanded={menu === "condition"} onPress={() => openMenu("condition")} />
         <Chip label="Price" count={prices.length} expanded={menu === "price"} onPress={() => openMenu("price")} />
