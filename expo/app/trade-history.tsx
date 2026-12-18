@@ -1,20 +1,22 @@
 import { Image } from "expo-image";
 import { router, Stack } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useCallback, useEffect } from "react";
+import { useCallback, useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Avatar } from "@/components/app/Avatar";
 import { LogInNotice, Notice } from "@/components/app/Notice";
-import type { Trade } from "@/components/app/TradeParts";
+import { SidePanel } from "@/components/app/SidePanel";
+import { Items, Review, type Trade } from "@/components/app/TradeParts";
 import { Button } from "@/components/ui/Button";
 import { listMyCompletedTrades } from "@/lib/api.gen";
 import { screenHeader } from "@/lib/screen-header";
 import { useSession } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
-import { rememberTrades } from "@/lib/trade-history-store";
+
+type Panel = { trade: Trade; view: "trades" | "reviews" };
 import { useLoaded } from "@/lib/use-loaded";
 
 
@@ -25,7 +27,7 @@ function day(iso: string | null): string | null {
   return Number.isNaN(time.getTime()) ? null : `${MONTHS[time.getMonth()]} ${time.getDate()}, ${time.getFullYear()}`;
 }
 
-// The signed-in person's finished trades, one short row each: a preview of the swap, then Trades and Reviews (each opens a sheet) and Go to chat.
+// The signed-in person's finished trades, one short row each: a preview of the swap, then Trades and Reviews (each slides a panel in from the side, on this page) and Go to chat.
 export default function TradeHistoryScreen() {
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
@@ -33,8 +35,13 @@ export default function TradeHistoryScreen() {
   const load = useCallback(async () => (await listMyCompletedTrades()).trades, []);
   const { state, reload } = useLoaded(load, Boolean(session));
   const trades = session && state.status === "ready" ? state.data : [];
-  // The sheets read the trade they show from here.
-  useEffect(() => rememberTrades(trades), [trades]);
+  // The side panel keeps its last content while it slides away.
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const [open, setOpen] = useState(false);
+  const show = (trade: Trade, view: Panel["view"]) => {
+    setPanel({ trade, view });
+    setOpen(true);
+  };
 
   const empty = loading ? undefined : !session ? (
     <LogInNotice title="Your trade history lives here" body="Log in to see the trades you've finished." />
@@ -73,8 +80,21 @@ export default function TradeHistoryScreen() {
         contentContainerStyle={{ paddingHorizontal: space.margin, paddingBottom: insets.bottom + space.group, flexGrow: 1 }}
         ItemSeparatorComponent={Separator}
         ListEmptyComponent={empty}
-        renderItem={({ item }) => <TradeRow trade={item} />}
+        renderItem={({ item }) => <TradeRow trade={item} onOpen={(view) => show(item, view)} />}
       />
+      <SidePanel open={open} title={panel?.view === "reviews" ? "Reviews" : "Trade"} onClose={() => setOpen(false)}>
+        {!panel ? null : panel.view === "reviews" ? (
+          <View testID="trade-sheet-reviews" className="gap-margin">
+            <Review label={`${panel.trade.otherName}'s review`} review={panel.trade.theirReview} />
+            <Review label="Your review" review={panel.trade.myReview} />
+          </View>
+        ) : (
+          <View testID="trade-sheet-items" className="gap-group">
+            <Items label="You got" items={panel.trade.theirItems} />
+            <Items label="You gave" items={panel.trade.myItems} />
+          </View>
+        )}
+      </SidePanel>
     </>
   );
 }
@@ -83,13 +103,12 @@ function Separator() {
   return <View className="h-hairline bg-border" />;
 }
 
-function TradeRow({ trade }: { trade: Trade }) {
+function TradeRow({ trade, onOpen: open }: { trade: Trade; onOpen: (view: Panel["view"]) => void }) {
   const c = useThemeColors();
   const date = day(trade.completedAt);
   const names = (items: Trade["myItems"]) => items.map((item) => item.name).join(", ");
   const swap = [names(trade.theirItems), names(trade.myItems)].filter(Boolean).join(" for ");
   const thumbs = [...trade.theirItems, ...trade.myItems].slice(0, 4);
-  const open = (view: "trades" | "reviews") => router.push({ pathname: "/trade-sheet", params: { id: trade.id, view } });
   return (
     <View testID="completed-trade" className="py-margin">
       {/* Their picture on the left, the date on the right at its vertical middle. */}

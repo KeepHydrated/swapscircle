@@ -93,13 +93,7 @@ export default function RootLayout() {
                       headerShown: false,
                       ...platformStackOptions,
                     }}
-                  >
-                    {/* A Trade history row's details open as a sheet at their own height. */}
-                    <Stack.Screen
-                      name="trade-sheet"
-                      options={{ presentation: "formSheet", sheetAllowedDetents: "fitToContents", sheetGrabberVisible: true }}
-                    />
-                  </Stack>
+                  />
                   </LovableApiGate>
                 </ExpandHost>
                 <ToastHost />
