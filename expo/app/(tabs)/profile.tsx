@@ -22,7 +22,7 @@ export default function ProfileScreen() {
   const { session, loading } = useSession();
   const { state, reload } = useLoaded(getMyProfile, Boolean(session));
   const profile = session && state.status === "ready" ? state.data : null;
-  // Edit items switches the pencils on; they stay off otherwise so the cards read as plain listings.
+  // Edit items switches the Edit labels on; they stay off otherwise so the cards read as plain listings.
   const [editing, setEditing] = useState(false);
   const hasItems = Boolean(profile && profile.items.length > 0);
   const editingItems = editing && hasItems;
@@ -77,7 +77,7 @@ export default function ProfileScreen() {
             ) : null}
           </View>
           {editingItems ? (
-            <Text className="pt-stack text-[15px] leading-5 text-muted-foreground">Tap the pencil on an item to edit it.</Text>
+            <Text className="pt-stack text-[15px] leading-5 text-muted-foreground">Tap an item to edit it.</Text>
           ) : null}
         </View>
       ) : null}

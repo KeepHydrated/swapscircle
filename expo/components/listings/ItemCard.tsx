@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
 import { router } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { ZoomLink } from "@/components/ui/ZoomLink";
 import { setItemLiked, type ListItemsOutput } from "@/lib/api.gen";
@@ -15,7 +15,7 @@ export type Listing = ListItemsOutput["items"][number];
 
 // One listing in the grid: its photo and its name, with a heart that is always there and fills in once liked,
 // except on the signed-in person's own listings.
-// `onEdit` adds a pencil, for the owner's own listings.
+// `onEdit` turns the card into an Edit button, for the owner's own listings.
 // `trail` names the list the card sits in, so the listing's page can swipe on to its neighbours.
 export function ItemCard({
   item,
@@ -64,6 +64,17 @@ export function ItemCard({
             <SymbolView {...symbolProps("photo")} size={28} tintColor={c.mutedForeground} />
           </View>
         )}
+        {/* A phone has no hover, so while editing every photo is dimmed and says what a tap does. */}
+        {onEdit ? (
+          <View
+            pointerEvents="none"
+            testID="edit-item"
+            style={StyleSheet.absoluteFill}
+            className="items-center justify-center bg-black/40"
+          >
+            <Text className="text-[17px] font-semibold text-white">Edit</Text>
+          </View>
+        ) : null}
       </View>
       <View className="gap-inline pt-stack">
         <Text className="text-[15px] font-semibold leading-5 text-foreground" numberOfLines={2}>
@@ -81,7 +92,7 @@ export function ItemCard({
       }}
     >
     {onEdit ? (
-      // While editing, the whole card opens the item for editing, not only the pencil.
+      // While editing, the whole card opens the item for editing.
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Edit ${item.name}`}
@@ -122,17 +133,6 @@ export function ItemCard({
         </View>
       </Pressable>
       )}
-      {onEdit ? (
-        <View
-          pointerEvents="none"
-          testID="edit-item"
-          className="absolute left-[2px] top-[2px] h-[44px] w-[44px] items-center justify-center"
-        >
-          <View className="h-[32px] w-[32px] items-center justify-center rounded-full bg-card">
-            <SymbolView {...symbolProps("pencil")} size={18} tintColor={c.foreground} />
-          </View>
-        </View>
-      ) : null}
     </View>
   );
 }
