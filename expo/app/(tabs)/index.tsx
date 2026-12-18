@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, type ScrollViewInstance, Text, View } from "react-native";
 import { SymbolView } from "expo-symbols";
 
 import { Chip } from "@/components/app/Chip";
@@ -55,6 +55,7 @@ export default function BrowseScreen() {
   const [search, setSearch] = useState("");
   // Only the newest request may fill the screen: a slow earlier one must not overwrite it.
   const request = useRef(0);
+  const filterRow = useRef<ScrollViewInstance>(null);
   // Friends only means nothing without an account, so signing out switches it off.
   const friends = friendsOnly && Boolean(session);
   const filters = useMemo<ListItemsInput>(
@@ -140,6 +141,8 @@ export default function BrowseScreen() {
   };
   // Dropping a category drops what was chosen inside it.
   const toggleCategory = (name: string) => {
+    // Picked categories sit at the start of the row, so bring the start back into view.
+    filterRow.current?.scrollTo({ x: 0, animated: true });
     setPicked((list) => toggled(list, name));
     setPickedSubs(({ [name]: _dropped, ...rest }) => rest);
   };
@@ -208,6 +211,7 @@ export default function BrowseScreen() {
         ) : null}
       </View>
       <ScrollView
+        ref={filterRow}
         horizontal
         showsHorizontalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -231,21 +235,28 @@ export default function BrowseScreen() {
         >
           <SymbolView {...symbolProps("arrow.clockwise")} size={18} tintColor={c.foreground} />
         </Pressable>
+        {/* The picked categories come first, so they are in view without swiping the row. */}
+        {picked.map((name) =>
+          subMenus.includes(name) ? (
+            <Chip
+              key={name}
+              label={name}
+              selected
+              count={pickedSubs[name]?.length ?? 0}
+              expanded={sameMenu(menu, { category: name })}
+              onPress={() => openMenu({ category: name })}
+            />
+          ) : (
+            // A category with no sub-categories still shows; tapping it takes it off.
+            <Chip key={name} label={name} selected onPress={() => toggleCategory(name)} />
+          ),
+        )}
         <Chip label="Friends only" icon="person.2" selected={friends} onPress={toggleFriends} />
         <Chip label="Condition" count={conditions.length} expanded={menu === "condition"} onPress={() => openMenu("condition")} />
         <Chip label="Price" count={prices.length} expanded={menu === "price"} onPress={() => openMenu("price")} />
         {categories.length > 0 ? (
           <Chip label="Category" count={picked.length} expanded={menu === "category"} onPress={() => openMenu("category")} />
         ) : null}
-        {subMenus.map((name) => (
-          <Chip
-            key={name}
-            label={name}
-            count={pickedSubs[name]?.length ?? 0}
-            expanded={sameMenu(menu, { category: name })}
-            onPress={() => openMenu({ category: name })}
-          />
-        ))}
       </ScrollView>
       {menu && options.length > 0 ? (
         <View className="mb-item flex-row flex-wrap gap-stack">
