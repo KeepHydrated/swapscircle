@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 
 import { ItemCard, ItemCardSkeleton, type Listing } from "@/components/listings/ItemCard";
-import { ScreenTitle } from "@/components/app/ScreenTitle";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { listItemCategories, listItems } from "@/lib/api.gen";
@@ -107,7 +106,6 @@ export default function BrowseScreen() {
   const filtered = search.trim().length > 0 || category !== null;
   const header = (
     <View>
-      <ScreenTitle>Browse</ScreenTitle>
       <Input
         value={search}
         onChangeText={setSearch}

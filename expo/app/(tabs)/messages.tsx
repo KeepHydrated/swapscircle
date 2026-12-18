@@ -5,7 +5,6 @@ import { FlatList, Pressable, Text, View } from "react-native";
 
 import { Avatar } from "@/components/app/Avatar";
 import { LogInNotice, Notice } from "@/components/app/Notice";
-import { ScreenTitle } from "@/components/app/ScreenTitle";
 import { Button } from "@/components/ui/Button";
 import { listConversations, type ListConversationsOutput } from "@/lib/api.gen";
 import { useSession } from "@/lib/supabase-auth";
@@ -60,7 +59,6 @@ export default function MessagesScreen() {
         paddingBottom: padding.bottom,
         flexGrow: 1,
       }}
-      ListHeaderComponent={<ScreenTitle>Messages</ScreenTitle>}
       ListEmptyComponent={empty}
     />
   );

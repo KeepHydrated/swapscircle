@@ -3,7 +3,6 @@ import { useCallback } from "react";
 import { FlatList, View } from "react-native";
 
 import { LogInNotice, Notice } from "@/components/app/Notice";
-import { ScreenTitle } from "@/components/app/ScreenTitle";
 import { ItemCard, ItemCardSkeleton } from "@/components/listings/ItemCard";
 import { Button } from "@/components/ui/Button";
 import { listLikedItems } from "@/lib/api.gen";
@@ -60,7 +59,6 @@ export default function LikesScreen() {
         rowGap: space.margin,
         flexGrow: 1,
       }}
-      ListHeaderComponent={<ScreenTitle>Likes</ScreenTitle>}
       ListEmptyComponent={empty}
     />
   );

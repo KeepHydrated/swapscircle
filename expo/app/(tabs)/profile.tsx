@@ -4,7 +4,6 @@ import { FlatList, Text, View } from "react-native";
 
 import { Avatar } from "@/components/app/Avatar";
 import { LogInNotice, Notice } from "@/components/app/Notice";
-import { ScreenTitle } from "@/components/app/ScreenTitle";
 import { ItemCard } from "@/components/listings/ItemCard";
 import { Button } from "@/components/ui/Button";
 import { getMyProfile } from "@/lib/api.gen";
@@ -25,7 +24,6 @@ export default function ProfileScreen() {
 
   const header = (
     <View>
-      <ScreenTitle>Profile</ScreenTitle>
       {profile ? (
         <View className="pb-margin">
           <View className="flex-row items-center gap-item">
