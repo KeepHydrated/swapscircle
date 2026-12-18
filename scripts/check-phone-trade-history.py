@@ -49,12 +49,12 @@ async def main():
         await expect(first.get_by_test_id("trade-preview")).to_have_count(1)
         await expect(txt("Guitar for Old Lamp")).to_have_count(0); await expect(pg.get_by_text("items traded")).to_have_count(0); await expect(pg.get_by_test_id("trade-count-mine").first).to_have_text("1"); await expect(pg.get_by_test_id("trade-count-theirs").first).to_have_text("1"); await pg.screenshot(path="/tmp/trade-preview.png"); 
         # the three actions sit on a row of their own, under the photos
-        pb=await pg.get_by_test_id("trade-preview").first.bounding_box(); cb=await pg.get_by_role("button",name="Go to chat",exact=True).first.bounding_box(); tb=await pg.get_by_role("button",name="Trades",exact=True).first.bounding_box()
+        pb=await pg.get_by_test_id("trade-preview").first.bounding_box(); cb=await pg.get_by_role("button",name="Go to chat",exact=True).first.bounding_box(); tb=await pg.get_by_role("button",name="Trade",exact=True).first.bounding_box()
         assert tb["y"]>=pb["y"]+56 and abs(tb["x"]-pb["x"])<2, (pb,tb,cb)
         assert cb["x"]+cb["width"]<=371, cb
         await expect(txt("Great trade")).to_have_count(0)
         btn=lambda n: first.get_by_role("button",name=n,exact=True)
-        ys={round((await btn(n).bounding_box())["y"]) for n in ["Trades","Reviews","Go to chat"]}
+        ys={round((await btn(n).bounding_box())["y"]) for n in ["Trade","Review","Go to chat"]}
         assert len(ys)==1, ys
         await expect(first.get_by_test_id("chat-arrow")).to_have_count(1)
         # the preview adds labelled sample trades after the real ones; they open panels but no profile or chat
@@ -69,7 +69,7 @@ async def main():
         lines=pg.get_by_test_id("trade-divider").filter(visible=True)
         await expect(lines).to_have_count(5); assert (await lines.first.bounding_box())["height"]>=1
         await pg.screenshot(path="/tmp/trade-history.png")
-        await btn("Trades").click()
+        await btn("Trade").click()
         sheet=pg.get_by_test_id("trade-sheet-items").filter(visible=True)
         await expect(sheet).to_be_visible(); assert pg.url.endswith("/trade-history"), pg.url
         # the panel slides in from the right and rests against the right edge, leaving the page visible on the left
@@ -79,13 +79,13 @@ async def main():
         await pg.screenshot(path="/tmp/trade-sheet.png")
         await pg.get_by_test_id("side-panel-scrim").click(position={"x":10,"y":400})
         await expect(sheet).to_have_count(0)
-        await btn("Reviews").click()
+        await btn("Review").click()
         sheet=pg.get_by_test_id("trade-sheet-reviews").filter(visible=True)
         await expect(sheet.get_by_text("Great trade",exact=True)).to_be_visible(); await expect(sheet.get_by_text("Fast and friendly",exact=True)).to_be_visible()
         await expect(sheet.get_by_text("You got",exact=True)).to_be_visible(); await expect(sheet.get_by_text("You gave",exact=True)).to_be_visible(); await expect(sheet.get_by_text("Their review",exact=True)).to_have_count(0)
         await pg.get_by_test_id("side-panel-scrim").click(position={"x":10,"y":400})
         await expect(sheet).to_have_count(0)
-        await pg.get_by_test_id("completed-trade").filter(visible=True).nth(1).get_by_role("button",name="Reviews",exact=True).click()
+        await pg.get_by_test_id("completed-trade").filter(visible=True).nth(1).get_by_role("button",name="Review",exact=True).click()
         await expect(pg.get_by_test_id("no-review").filter(visible=True)).to_have_count(2)
         await pg.get_by_test_id("side-panel-scrim").click(position={"x":10,"y":400})
         await pg.route("**/api/public/conversations/**",lambda r: J(r,{"messages":[]}))

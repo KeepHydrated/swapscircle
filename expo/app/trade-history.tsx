@@ -176,8 +176,8 @@ function TradeRow({ trade, onOpen: open }: { trade: Trade; onOpen: (view: Panel[
           ))}
         </View>
         <View testID="trade-row" className="flex-row flex-wrap items-center gap-x-margin">
-        <Action label="Trades" onPress={() => open("trades")} />
-        <Action label="Reviews" onPress={() => open("reviews")} />
+        <Action label="Trade" onPress={() => open("trades")} />
+        <Action label="Review" onPress={() => open("reviews")} />
         <View className="ml-auto">
           <Action arrow label="Go to chat" onPress={() => (sample ? noSample() : router.push({ pathname: "/chat/[id]", params: { id: trade.id, name: trade.otherName } }))} />
         </View>
