@@ -37,7 +37,7 @@ export function Review({ label, review }: { label: string; review: Trade["myRevi
   // A missing review says so, like the website, so nobody wonders whether it failed to load.
   if (!review) {
     return (
-      <View className="gap-[2px]">
+      <View className="gap-stack">
         <Text className="text-[13px] leading-[18px] text-muted-foreground">{label}</Text>
         <Text testID="no-review" className="text-[15px] italic leading-5 text-muted-foreground">
           No review yet
@@ -47,7 +47,7 @@ export function Review({ label, review }: { label: string; review: Trade["myRevi
   }
   const stars = Math.max(0, Math.min(5, Math.round(review.rating)));
   return (
-    <View className="gap-[2px]">
+    <View className="gap-stack">
       <Text className="text-[13px] leading-[18px] text-muted-foreground">{label}</Text>
       <View accessibilityLabel={`${stars} out of 5 stars`} className="flex-row gap-[2px]">
         {Array.from({ length: 5 }, (_, i) => (
