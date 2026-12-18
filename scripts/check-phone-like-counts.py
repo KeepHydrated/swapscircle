@@ -36,9 +36,15 @@ async def main():
         await expect(pg.get_by_test_id("item-like-count")).to_have_count(0)
         top=lambda n: pg.get_by_role("button",name=n,exact=True).filter(visible=True)
         await expect(top("Like, 2 likes").get_by_test_id("header-count")).to_have_text("2")
+        # the trade arrows sit left of the heart
+        ab=await top("Suggest a trade").bounding_box(); hb=await top("Like, 2 likes").bounding_box()
+        assert ab["x"]+ab["width"]<=hb["x"]+1 and abs(ab["y"]-hb["y"])<4, (ab,hb)
         await top("Like, 2 likes").click()
         await expect(top("Unlike, 3 likes").get_by_test_id("header-count")).to_have_text("3")
         await pg.screenshot(path="/tmp/item-top-likes.png",clip={"x":0,"y":0,"width":390,"height":480})
+        await pg.route("**/api/public/items/*/owner-items*",lambda r: J(r,{"items":[]}))
+        await pg.route("**/api/public/me/**",lambda r: J(r,{"items":[]}))
+        await top("Suggest a trade").click(); await expect(pg).to_have_url("http://localhost:8081/trade/77777771-7777-4777-8777-777777777777?name=Guitar")
         # the real backend sends a count with every listing
         r=await ctx.request.get("http://localhost:8080/api/public/items"); items=(await r.json())["items"]
         assert all(isinstance(i["likeCount"],int) for i in items), items[:2]

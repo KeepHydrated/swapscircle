@@ -128,6 +128,12 @@ export default function ItemScreen() {
                 ...(isMine(item)
                   ? []
                   : [
+                      // The two arrows sit left of the heart and open the trade page for this listing.
+                      {
+                        icon: "repeat",
+                        label: "Suggest a trade",
+                        onPress: signedIn(() => router.push({ pathname: "/trade/[id]", params: { id: item.id, name: item.name } })),
+                      } as const,
                       {
                         icon: liked ? "heart.fill" : "heart",
                         label: `${liked ? "Unlike" : "Like"}, ${likes} ${likes === 1 ? "like" : "likes"}`,
