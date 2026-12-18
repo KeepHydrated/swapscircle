@@ -17,6 +17,7 @@ async def main():
         await pg.route(f"**/api/public/conversations/{CID}/messages*",lambda r: J(r,{"messages":[msg(2,"Sure, deal",True,"2026-12-18T01:05:00+00:00"),msg(1,"Hello there",False,"2026-12-17T20:41:00+00:00"),msg(0,"Old one",False,None)]}))
         await pg.goto(f"http://localhost:8081/chat/{CID}?name=Itamar")
         await expect(pg.get_by_text("Hello there").filter(visible=True)).to_be_visible()
+        await expect(pg.get_by_label("Message",exact=True).filter(visible=True)).to_be_focused()
         dates=pg.get_by_test_id("message-date").filter(visible=True)
         # each dated message carries its date and 12-hour time, in the phone's time zone; an undated one carries none
         await expect(dates).to_have_count(2)
