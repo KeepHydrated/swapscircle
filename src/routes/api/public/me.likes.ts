@@ -29,7 +29,7 @@ export const Route = createFileRoute("/api/public/me/likes")({
             .eq("status", "published");
           if (items.error) throw items.error;
           const byId = new Map(items.data.map((item) => [item.id, item]));
-          return { items: ids.flatMap((id) => (byId.has(id) ? [toItemSummary(byId.get(id)!)] : [])) };
+          return { items: ids.flatMap((id) => (byId.has(id) ? [toItemSummary(byId.get(id)!, true)] : [])) };
         },
       }),
     ),

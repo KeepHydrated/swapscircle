@@ -3,6 +3,7 @@ import { z } from "zod/v4";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
 import { ItemSummary, toItemSummary } from "@/lib/api-schemas/item";
+import { likedItemIds } from "@/lib/liked-items.server";
 
 export const Route = createFileRoute("/api/public/me/profile")({
   server: {
@@ -41,6 +42,7 @@ export const Route = createFileRoute("/api/public/me/profile")({
           if (reviews.error) throw reviews.error;
           if (trades.error) throw trades.error;
           if (items.error) throw items.error;
+          const liked = await likedItemIds(supabase, userId, items.data.map((item) => item.id));
           const ratings = reviews.data.map((review) => review.rating);
           const joined = profile.data?.created_at ? new Date(profile.data.created_at).getFullYear() : Number.NaN;
           return {
@@ -51,7 +53,7 @@ export const Route = createFileRoute("/api/public/me/profile")({
             tradesCompleted: trades.count ?? 0,
             rating: ratings.length > 0 ? ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length : null,
             reviewCount: ratings.length,
-            items: items.data.map(toItemSummary),
+            items: items.data.map((item) => toItemSummary(item, liked.has(item.id))),
           };
         },
       }),

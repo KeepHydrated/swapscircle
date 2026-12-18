@@ -10,6 +10,8 @@ export const ItemSummary = z.object({
   priceMin: z.number().nullable(),
   priceMax: z.number().nullable(),
   wants: z.array(z.string()),
+  // Whether the signed-in person liked it; false for everyone else.
+  liked: z.boolean(),
 });
 
 // A listing's own page.
@@ -41,7 +43,7 @@ export function itemPhotos(row: Pick<ItemRow, "image_url" | "image_urls">): stri
   return row.image_url ? [row.image_url] : [];
 }
 
-export function toItemSummary(row: ItemRow): z.input<typeof ItemSummary> {
+export function toItemSummary(row: ItemRow, liked = false): z.input<typeof ItemSummary> {
   return {
     id: row.id,
     name: row.name,
@@ -51,5 +53,6 @@ export function toItemSummary(row: ItemRow): z.input<typeof ItemSummary> {
     priceMin: row.price_range_min,
     priceMax: row.price_range_max,
     wants: row.looking_for_categories ?? [],
+    liked,
   };
 }

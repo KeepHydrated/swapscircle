@@ -8,6 +8,7 @@ import { ItemCard } from "@/components/listings/ItemCard";
 import { Button } from "@/components/ui/Button";
 import { getMyProfile } from "@/lib/api.gen";
 import { useColumns } from "@/lib/layout";
+import { forgetLikes } from "@/lib/liked-store";
 import { signOut, useSession } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
 import { useTabScreenPadding } from "@/lib/tab-screen";
@@ -95,7 +96,10 @@ export default function ProfileScreen() {
       ListFooterComponent={
         session ? (
           <View className="items-center pt-group">
-            <Button variant="ghost" onPress={() => void signOut()}>
+            <Button variant="ghost" onPress={() => {
+                forgetLikes();
+                void signOut();
+              }}>
               Log out
             </Button>
           </View>

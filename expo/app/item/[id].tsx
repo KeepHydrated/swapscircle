@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HeaderActions } from "@/components/native";
 import { Button } from "@/components/ui/Button";
 import { ZoomTarget } from "@/components/ui/ZoomLink";
+import { noteLiked } from "@/lib/liked-store";
 import { ApiError, getItem, getItemLiked, setItemLiked, type GetItemOutput } from "@/lib/api.gen";
 import { READABLE_WIDTH } from "@/lib/layout";
 import { valueRange } from "@/lib/listing";
@@ -39,7 +40,11 @@ export default function ItemScreen() {
     }
     let current = true;
     getItemLiked({ id })
-      .then((result) => current && setLiked(result.liked))
+      .then((result) => {
+        if (!current) return;
+        setLiked(result.liked);
+        noteLiked(id, result.liked);
+      })
       .catch(() => {});
     return () => {
       current = false;
@@ -54,7 +59,11 @@ export default function ItemScreen() {
     const next = !liked;
     // The heart answers at once; a failed save puts it back.
     setLiked(next);
-    setItemLiked({ id, liked: next }).catch(() => setLiked(!next));
+    noteLiked(id, next);
+    setItemLiked({ id, liked: next }).catch(() => {
+      setLiked(!next);
+      noteLiked(id, !next);
+    });
   };
 
   const load = useCallback(async () => {

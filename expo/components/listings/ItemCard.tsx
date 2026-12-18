@@ -4,17 +4,23 @@ import { Text, View } from "react-native";
 
 import { ZoomLink } from "@/components/ui/ZoomLink";
 import type { ListItemsOutput } from "@/lib/api.gen";
+import { useLiked } from "@/lib/liked-store";
 import { symbolProps } from "@/lib/symbols";
 import { hairline, radius, useAppColorScheme, useThemeColors } from "@/lib/theme";
 
 export type Listing = ListItemsOutput["items"][number];
 
-// One listing in the grid: its photo and its name.
+// One listing in the grid: its photo and its name, with a filled heart once the person liked it.
 export function ItemCard({ item, width }: { item: Listing; width: number }) {
   const c = useThemeColors();
   const dark = useAppColorScheme() === "dark";
+  const liked = useLiked(item.id, item.liked);
   return (
-    <ZoomLink href={{ pathname: "/item/[id]", params: { id: item.id } }} style={{ width }} accessibilityLabel={item.name}>
+    <ZoomLink
+      href={{ pathname: "/item/[id]", params: { id: item.id } }}
+      style={{ width }}
+      accessibilityLabel={liked ? `${item.name}, liked` : item.name}
+    >
       <View
         style={{
           width,
@@ -33,6 +39,14 @@ export function ItemCard({ item, width }: { item: Listing; width: number }) {
             <SymbolView {...symbolProps("photo")} size={28} tintColor={c.mutedForeground} />
           </View>
         )}
+        {liked ? (
+          <View
+            testID="liked-heart"
+            className="absolute right-[8px] top-[8px] h-[32px] w-[32px] items-center justify-center rounded-full bg-card"
+          >
+            <SymbolView {...symbolProps("heart.fill")} size={18} tintColor={c.destructive} />
+          </View>
+        ) : null}
       </View>
       <View className="gap-inline pt-stack">
         <Text className="text-[15px] font-semibold leading-5 text-foreground" numberOfLines={2}>
