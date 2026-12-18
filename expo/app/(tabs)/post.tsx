@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, Text } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 
 import { LogInNotice } from "@/components/app/Notice";
 import { ItemForm } from "@/components/listings/ItemForm";
@@ -14,7 +14,7 @@ export default function PostScreen() {
   const c = useThemeColors();
   const padding = useTabScreenPadding();
   const { session, loading } = useSession();
-  // A posted item leaves an empty form behind for the next one.
+  // One question at a time. A posted item leaves an empty form behind for the next one.
   const [round, setRound] = useState(0);
 
   return (
@@ -34,20 +34,16 @@ export default function PostScreen() {
         {loading ? null : !session ? (
           <LogInNotice title="Put an item up for trade" body="Log in to post something you'd like to swap." />
         ) : (
-          <>
-            <Text accessibilityRole="header" className="text-[20px] font-bold leading-[25px] text-foreground">
-              What you're offering
-            </Text>
-            <ItemForm
-              key={round}
-              saveLabel="Post item"
-              onSave={async (values) => {
-                await createMyItem(values);
-                setRound((current) => current + 1);
-                router.navigate("/profile");
-              }}
-            />
-          </>
+          <ItemForm
+            key={round}
+            stepped
+            saveLabel="Post item"
+            onSave={async (values) => {
+              await createMyItem(values);
+              setRound((current) => current + 1);
+              router.navigate("/profile");
+            }}
+          />
         )}
       </ScrollView>
     </KeyboardAvoidingView>

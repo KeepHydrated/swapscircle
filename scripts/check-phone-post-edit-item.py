@@ -35,28 +35,36 @@ async def main():
         btn=lambda n,**k: pg.get_by_role("button",name=n,exact=True,**k).filter(visible=True)
         try:
             await pg.goto("http://localhost:8081/post")
-            post=btn("Post item"); await expect(post).to_be_visible()
+            head=lambda t: expect(pg.get_by_role("heading",name=t,exact=True).filter(visible=True)).to_be_visible()
+            nxt=btn("Next"); post=btn("Post item"); name=pg.get_by_label("Name",exact=True)
+            # one question at a time
+            await head("Add photos of your item"); await expect(name).to_have_count(0); await expect(btn("Back")).to_have_count(0)
             await pg.screenshot(path="empty.png")
-            await post.click(); await expect(pg.get_by_text("Add at least one photo.")).to_be_visible()
+            await nxt.click(); await expect(pg.get_by_text("Add at least one photo.")).to_be_visible()
             async with pg.expect_file_chooser() as fc: await btn("Add a photo").click()
             await (await fc.value).set_files("/tmp/pic.jpg")
             await expect(btn("Remove photo 1")).to_be_visible()
-            await post.click(); await expect(pg.get_by_text("Give your item a name.")).to_be_visible()
-            await pg.get_by_label("Name",exact=True).fill("fail")
-            await pg.get_by_label("Description",exact=True).fill("Rides well")
-            await post.click(); await expect(pg.get_by_text("Choose a category.")).to_be_visible()
-            await btn("Category: choose").click(); await btn("Home & Garden").click()
-            await expect(btn("Category: Home & Garden")).to_be_visible()
-            await expect(btn("Electronics")).to_have_count(0)   # closes after one choice
-            await btn("Condition: choose").first.click(); await btn("Like New").click()
-            await btn("Value: choose").first.click(); await btn("$100-250").click()
-            await post.click(); await expect(pg.get_by_text("Choose at least one category you'd trade it for.")).to_be_visible()
-            await btn("Categories: choose").click(); await btn("Electronics").click(); await btn("Food").click()
-            await btn("Condition: choose").click(); await btn("New").click(); await btn("Good").click()
-            await btn("Value: choose").click(); await btn("$500+").click()
-            await pg.screenshot(path="filled.png",full_page=True)
+            await nxt.click(); await head("What is it?")
+            await nxt.click(); await expect(pg.get_by_text("Give your item a name.")).to_be_visible()
+            await name.fill("fail"); await nxt.click(); await head("Tell people about it")
+            await pg.get_by_label("Description",exact=True).fill("Rides well"); await nxt.click()
+            await head("Which category fits best?"); await pg.screenshot(path="category.png")
+            await nxt.click(); await expect(pg.get_by_text("Choose a category.")).to_be_visible()
+            await btn("Home & Garden").click()       # a single choice moves on by itself
+            await head("What condition is it in?"); await btn("Like New").click()
+            await head("What's it worth?"); await btn("$100-250").click()
+            await head("What would you trade it for?")
+            await nxt.click(); await expect(pg.get_by_text("Choose at least one category you'd trade it for.")).to_be_visible()
+            await btn("Electronics").click(); await btn("Food").click(); await nxt.click()
+            await head("What condition would you accept?"); await btn("New").click(); await btn("Good").click(); await nxt.click()
+            await head("What value would you accept?"); await btn("$500+").click(); await nxt.click()
+            await head("Anything specific you're hoping for?"); await pg.screenshot(path="last.png")
             await post.click(); await expect(pg.get_by_text("Your item wasn't saved.")).to_be_visible()
-            await pg.get_by_label("Name",exact=True).fill("Road bike")
+            for _ in range(8): await btn("Back").click()
+            await head("What is it?"); await expect(name).to_have_value("fail")   # answers are kept
+            await name.fill("Road bike")
+            for _ in range(8): await nxt.click()
+            await head("Anything specific you're hoping for?")
             await post.click()
             await expect(pg).to_have_url("http://localhost:8081/profile")
             ups=[s for s in seen if s[0]=="upload"]; posts=[s for s in seen if s[0]=="POST"]
@@ -65,7 +73,7 @@ async def main():
             got=posts[-1][1]; assert {k:got[k] for k in want}==want, got
             assert len(got["photoUrls"])==1 and got["photoUrls"][0].startswith("https://x/item-images/"), got
             # the form is empty again for the next item
-            await pg.goto("http://localhost:8081/post"); await expect(pg.get_by_label("Name",exact=True)).to_have_value("")
+            await pg.goto("http://localhost:8081/post"); await head("Add photos of your item"); await expect(btn("Add a photo")).to_be_visible(); await expect(btn("Remove photo 1")).to_have_count(0)
             # edit from the profile
             await pg.goto("http://localhost:8081/profile")
             await btn("Edit Old Lamp").click()

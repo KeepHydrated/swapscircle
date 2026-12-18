@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 
 import { Chip } from "@/components/app/Chip";
@@ -33,8 +33,11 @@ export function ItemForm({
   initial,
   saveLabel,
   onSave,
+  stepped = false,
 }: {
   initial?: GetMyItemOutput;
+  /** Asks one question at a time, for a new listing; a listing being changed shows everything at once. */
+  stepped?: boolean;
   saveLabel: string;
   onSave: (values: ItemFormValues) => Promise<void>;
 }) {
@@ -56,6 +59,7 @@ export function ItemForm({
   const [problem, setProblem] = useState<string | null>(null);
   // One set of choices is open at a time, so the form stays short.
   const [open, setOpen] = useState<string | null>(null);
+  const [step, setStep] = useState(0);
 
   if (state.status === "failed") {
     return (
@@ -98,30 +102,33 @@ export function ItemForm({
     }
   };
 
+
+  // One check per question, in the order the questions are asked.
+  const checks: (() => string | null)[] = [
+    () => (photos.length === 0 ? "Add at least one photo." : null),
+    () => (!name.trim() ? "Give your item a name." : null),
+    () => (!description.trim() ? "Describe your item." : null),
+    () => (!category ? "Choose a category." : null),
+    () => (!condition ? "Choose its condition." : null),
+    () => (!price ? "Choose what it's worth." : null),
+    () => (wantsCategories.length === 0 ? "Choose at least one category you'd trade it for." : null),
+    () => (wantsConditions.length === 0 ? "Choose at least one condition you'd accept." : null),
+    () => (wantsPrices.length === 0 ? "Choose at least one value you'd accept." : null),
+    () => null,
+  ];
+
+  const next = () => {
+    const missing = checks[step]?.() ?? null;
+    setProblem(missing);
+    if (!missing) setStep(step + 1);
+  };
+
   const save = async () => {
     if (busy) return;
-    const missing =
-      photos.length === 0
-        ? "Add at least one photo."
-        : !name.trim()
-          ? "Give your item a name."
-          : !description.trim()
-            ? "Describe your item."
-            : !category
-              ? "Choose a category."
-              : !condition
-                ? "Choose its condition."
-                : !price
-                  ? "Choose what it's worth."
-                  : wantsCategories.length === 0
-                    ? "Choose at least one category you'd trade it for."
-                    : wantsConditions.length === 0
-                      ? "Choose at least one condition you'd accept."
-                      : wantsPrices.length === 0
-                        ? "Choose at least one value you'd accept."
-                        : null;
-    if (missing || !condition || !price) {
-      setProblem(missing);
+    const failing = checks.findIndex((check) => check() !== null);
+    if (failing >= 0 || !condition || !price) {
+      setProblem(checks[failing]?.() ?? null);
+      if (stepped && failing >= 0) setStep(failing);
       return;
     }
     setBusy(true);
@@ -154,7 +161,15 @@ export function ItemForm({
 
   const label = "pb-inline text-[13px] font-semibold leading-[18px] text-muted-foreground";
   const heading = "text-[20px] font-bold leading-[25px] text-foreground";
-  // A field that shows what is chosen and opens its choices underneath when tapped.
+  // A question is its own title; in the full form each field carries a small label instead.
+  const labelled = (title: string, node: ReactNode) => (
+    <View>
+      {stepped ? null : <Text className={label}>{title}</Text>}
+      {node}
+    </View>
+  );
+  // In the full form: a field that shows what is chosen and opens its choices underneath when tapped.
+  // As a question: the choices themselves, and picking a single one moves on.
   const select = <T extends string>(
     id: string,
     title: string,
@@ -163,7 +178,28 @@ export function ItemForm({
     press: (value: T) => void,
     many: boolean,
   ) => {
-    const expanded = open === id;
+    const expanded = stepped || open === id;
+    const choices = (
+      <View className={cn("flex-row flex-wrap gap-stack", stepped ? null : "pt-stack")}>
+        {all.map((value) => (
+          <Chip
+            key={value}
+            label={value}
+            selected={chosen.includes(value)}
+            onPress={() => {
+              tick();
+              press(value);
+              if (many) return;
+              if (stepped) {
+                setProblem(null);
+                setStep((current) => current + 1);
+              } else setOpen(null);
+            }}
+          />
+        ))}
+      </View>
+    );
+    if (stepped) return choices;
     return (
       <View>
         <Text className={label}>{title}</Text>
@@ -179,131 +215,211 @@ export function ItemForm({
           </Text>
           <SymbolView {...symbolProps(expanded ? "chevron.up" : "chevron.down")} size={18} tintColor={c.mutedForeground} />
         </Pressable>
-        {expanded ? (
-          <View className="flex-row flex-wrap gap-stack pt-stack">
-            {all.map((value) => (
-              <Chip
-                key={value}
-                label={value}
-                selected={chosen.includes(value)}
-                onPress={() => {
-                  tick();
-                  press(value);
-                  if (!many) setOpen(null);
-                }}
-              />
-            ))}
-          </View>
-        ) : null}
+        {expanded ? choices : null}
       </View>
     );
   };
 
-  return (
-    <View className="gap-item">
-      <View>
-        <Text className={label}>
-          Photos ({photos.length} of {maxPhotos})
-        </Text>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingHorizontal: space.margin, gap: space.stack }}
-          style={{ marginHorizontal: -space.margin }}
-        >
-          {photos.map((photo, index) => (
-            <View key={photo.uri} style={{ width: TILE, height: TILE }}>
-              <Image
-                source={{ uri: photo.uri }}
-                contentFit="cover"
-                accessibilityLabel={`Photo ${index + 1}`}
-                style={{ width: TILE, height: TILE, borderRadius: radius.control, backgroundColor: c.muted }}
-              />
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Remove photo ${index + 1}`}
-                onPress={() => setPhotos((list) => list.filter((other) => other !== photo))}
-                className="absolute right-0 top-0 h-[44px] w-[44px] items-end p-[4px] active:opacity-70"
-              >
-                <View className="h-[24px] w-[24px] items-center justify-center rounded-full bg-card">
-                  <SymbolView {...symbolProps("xmark")} size={14} tintColor={c.foreground} />
-                </View>
-              </Pressable>
+  const photosField = labelled(
+    `Photos (${photos.length} of ${maxPhotos})`,
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={{ paddingHorizontal: space.margin, gap: space.stack }}
+      style={{ marginHorizontal: -space.margin }}
+    >
+      {photos.map((photo, index) => (
+        <View key={photo.uri} style={{ width: TILE, height: TILE }}>
+          <Image
+            source={{ uri: photo.uri }}
+            contentFit="cover"
+            accessibilityLabel={`Photo ${index + 1}`}
+            style={{ width: TILE, height: TILE, borderRadius: radius.control, backgroundColor: c.muted }}
+          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Remove photo ${index + 1}`}
+            onPress={() => setPhotos((list) => list.filter((other) => other !== photo))}
+            className="absolute right-0 top-0 h-[44px] w-[44px] items-end p-[4px] active:opacity-70"
+          >
+            <View className="h-[24px] w-[24px] items-center justify-center rounded-full bg-card">
+              <SymbolView {...symbolProps("xmark")} size={14} tintColor={c.foreground} />
             </View>
-          ))}
-          {photos.length < maxPhotos ? (
+          </Pressable>
+        </View>
+      ))}
+      {photos.length < maxPhotos ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Add a photo"
+          onPress={() => void addPhoto()}
+          className="items-center justify-center rounded-control bg-secondary active:opacity-80"
+          style={{ width: TILE, height: TILE }}
+        >
+          <SymbolView {...symbolProps("camera")} size={24} tintColor={c.mutedForeground} />
+          <Text className="pt-inline text-[13px] leading-[18px] text-muted-foreground">Add photo</Text>
+        </Pressable>
+      ) : null}
+    </ScrollView>,
+  );
+  const nameField = labelled(
+    "Name",
+    <Input
+      value={name}
+      onChangeText={setName}
+      accessibilityLabel="Name"
+      placeholder={stepped ? "Road bike, denim jacket…" : "What is it?"}
+      maxLength={100}
+      autoFocus={stepped}
+      returnKeyType={stepped ? "next" : undefined}
+      onSubmitEditing={stepped ? next : undefined}
+    />,
+  );
+  const descriptionField = labelled(
+    "Description",
+    <Input
+      value={description}
+      onChangeText={setDescription}
+      accessibilityLabel="Description"
+      placeholder="Its story, size, and anything worth knowing"
+      multiline
+      maxLength={2000}
+      textAlignVertical="top"
+      autoFocus={stepped}
+      className={stepped ? "min-h-[140px]" : "min-h-[96px]"}
+    />,
+  );
+  const categoryField = select("category", "Category", categories, category ? [category] : [], setCategory, false);
+  const conditionField = select("condition", "Condition", CONDITIONS, condition ? [condition] : [], setCondition, false);
+  const valueField = select("value", "Value", PRICES, price ? [price] : [], setPrice, false);
+  const wantsCategoriesField = select(
+    "wantsCategories",
+    "Categories",
+    state.data.categories,
+    wantsCategories,
+    (value) => setWantsCategories((list) => toggled(list, value)),
+    true,
+  );
+  const wantsConditionsField = select(
+    "wantsConditions",
+    "Condition",
+    CONDITIONS,
+    wantsConditions,
+    (value) => setWantsConditions((list) => toggled(list, value)),
+    true,
+  );
+  const wantsValueField = select("wantsValue", "Value", PRICES, wantsPrices, (value) => setWantsPrices((list) => toggled(list, value)), true);
+  const wantsDescriptionField = labelled(
+    "Anything else (optional)",
+    <Input
+      value={wantsDescription}
+      onChangeText={setWantsDescription}
+      accessibilityLabel="Anything else you'd like in return"
+      placeholder="Something specific you're hoping for"
+      multiline
+      maxLength={1000}
+      textAlignVertical="top"
+      autoFocus={stepped}
+      className={stepped ? "min-h-[140px]" : "min-h-[72px]"}
+    />,
+  );
+
+  const problemText = problem ? (
+    <Text accessibilityLiveRegion="polite" className="text-[15px] leading-5 text-destructive">
+      {problem}
+    </Text>
+  ) : null;
+  const primary = (text: string, onPress: () => void, className: string) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={text}
+      accessibilityState={{ disabled: busy, busy }}
+      disabled={busy}
+      onPress={onPress}
+      className={cn("min-h-[50px] flex-row items-center justify-center rounded-control bg-primary px-4 active:opacity-90", className)}
+    >
+      {busy ? <ActivityIndicator color={c.primaryForeground} /> : <Text className="text-[17px] font-semibold text-primary-foreground">{text}</Text>}
+    </Pressable>
+  );
+
+  if (stepped) {
+    const steps: { title: string; hint?: string; body: ReactNode }[] = [
+      { title: "Add photos of your item", hint: `${photos.length} of ${maxPhotos} added`, body: photosField },
+      { title: "What is it?", body: nameField },
+      { title: "Tell people about it", body: descriptionField },
+      { title: "Which category fits best?", body: categoryField },
+      { title: "What condition is it in?", body: conditionField },
+      { title: "What's it worth?", body: valueField },
+      { title: "What would you trade it for?", hint: "Choose one or more.", body: wantsCategoriesField },
+      { title: "What condition would you accept?", hint: "Choose one or more.", body: wantsConditionsField },
+      { title: "What value would you accept?", hint: "Choose one or more.", body: wantsValueField },
+      { title: "Anything specific you're hoping for?", hint: "Optional.", body: wantsDescriptionField },
+    ];
+    const at = Math.min(step, steps.length - 1);
+    const current = steps[at];
+    if (!current) return null;
+    return (
+      <View className="gap-item">
+        <View
+          accessibilityRole="progressbar"
+          accessibilityLabel={`Question ${at + 1} of ${steps.length}`}
+          accessibilityValue={{ min: 1, max: steps.length, now: at + 1 }}
+          className="h-[4px] overflow-hidden rounded-full bg-secondary"
+        >
+          <View className="h-[4px] rounded-full bg-primary" style={{ width: `${((at + 1) / steps.length) * 100}%` }} />
+        </View>
+        <Text className="text-[13px] leading-[18px] text-muted-foreground">
+          {at + 1} of {steps.length}
+        </Text>
+        <View className="gap-inline pb-stack">
+          <Text accessibilityRole="header" className="text-[28px] font-bold leading-[34px] text-foreground">
+            {current.title}
+          </Text>
+          {current.hint ? <Text className="text-[15px] leading-5 text-muted-foreground">{current.hint}</Text> : null}
+        </View>
+        <View key={at}>{current.body}</View>
+        {problemText}
+        <View className="mt-stack flex-row gap-stack">
+          {at > 0 ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Add a photo"
-              onPress={() => void addPhoto()}
-              className="items-center justify-center rounded-control bg-secondary active:opacity-80"
-              style={{ width: TILE, height: TILE }}
+              accessibilityLabel="Back"
+              disabled={busy}
+              onPress={() => {
+                setProblem(null);
+                setStep(at - 1);
+              }}
+              className="min-h-[50px] items-center justify-center rounded-control bg-secondary px-5 active:opacity-80"
             >
-              <SymbolView {...symbolProps("camera")} size={24} tintColor={c.mutedForeground} />
-              <Text className="pt-inline text-[13px] leading-[18px] text-muted-foreground">Add photo</Text>
+              <Text className="text-[17px] font-semibold text-foreground">Back</Text>
             </Pressable>
           ) : null}
-        </ScrollView>
+          {at === steps.length - 1 ? primary(saveLabel, () => void save(), "flex-1") : primary("Next", next, "flex-1")}
+        </View>
       </View>
-      <View>
-        <Text className={label}>Name</Text>
-        <Input value={name} onChangeText={setName} accessibilityLabel="Name" placeholder="What is it?" maxLength={100} />
-      </View>
-      <View>
-        <Text className={label}>Description</Text>
-        <Input
-          value={description}
-          onChangeText={setDescription}
-          accessibilityLabel="Description"
-          placeholder="Its story, size, and anything worth knowing"
-          multiline
-          maxLength={2000}
-          textAlignVertical="top"
-          className="min-h-[96px]"
-        />
-      </View>
-      {select("category", "Category", categories, category ? [category] : [], setCategory, false)}
-      {select("condition", "Condition", CONDITIONS, condition ? [condition] : [], setCondition, false)}
-      {select("value", "Value", PRICES, price ? [price] : [], setPrice, false)}
+    );
+  }
 
+  return (
+    <View className="gap-item">
+      {photosField}
+      {nameField}
+      {descriptionField}
+      {categoryField}
+      {conditionField}
+      {valueField}
       <View className="mt-item border-t border-border pt-item">
         <Text accessibilityRole="header" className={heading}>
           What you'd like in return
         </Text>
       </View>
-      {select("wantsCategories", "Categories", state.data.categories, wantsCategories, (value) => setWantsCategories((list) => toggled(list, value)), true)}
-      {select("wantsConditions", "Condition", CONDITIONS, wantsConditions, (value) => setWantsConditions((list) => toggled(list, value)), true)}
-      {select("wantsValue", "Value", PRICES, wantsPrices, (value) => setWantsPrices((list) => toggled(list, value)), true)}
-      <View>
-        <Text className={label}>Anything else (optional)</Text>
-        <Input
-          value={wantsDescription}
-          onChangeText={setWantsDescription}
-          accessibilityLabel="Anything else you'd like in return"
-          placeholder="Something specific you're hoping for"
-          multiline
-          maxLength={1000}
-          textAlignVertical="top"
-          className="min-h-[72px]"
-        />
-      </View>
-
-      {problem ? (
-        <Text accessibilityLiveRegion="polite" className="text-[15px] leading-5 text-destructive">
-          {problem}
-        </Text>
-      ) : null}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={saveLabel}
-        accessibilityState={{ disabled: busy, busy }}
-        disabled={busy}
-        onPress={() => void save()}
-        className="mt-stack min-h-[50px] flex-row items-center justify-center rounded-control bg-primary px-4 active:opacity-90"
-      >
-        {busy ? <ActivityIndicator color={c.primaryForeground} /> : <Text className="text-[17px] font-semibold text-primary-foreground">{saveLabel}</Text>}
-      </Pressable>
+      {wantsCategoriesField}
+      {wantsConditionsField}
+      {wantsValueField}
+      {wantsDescriptionField}
+      {problemText}
+      {primary(saveLabel, () => void save(), "mt-stack")}
     </View>
   );
 }
