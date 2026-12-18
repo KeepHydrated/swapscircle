@@ -31,7 +31,7 @@ export function ItemCard({
   width: number;
   onEdit?: () => void;
   trail?: () => string[];
-  /** An example, not a real listing: it says so, and it can't be opened or liked, and its match button sends nothing. */
+  /** An example, not a real listing: it says so, and it can't be opened, its heart saves nothing, and its match button sends nothing. */
   sample?: boolean;
 }) {
   const c = useThemeColors();
@@ -50,6 +50,8 @@ export function ItemCard({
     const next = !liked;
     // The heart answers at once; a failed save puts it back.
     noteLiked(item.id, next);
+    // A sample's heart fills in on this phone only: there is no listing to save the like on.
+    if (sample) return;
     setItemLiked({ id: item.id, liked: next }).catch(() => noteLiked(item.id, !next));
   };
   // A match carries the listing of yours it fits: the check offers that one straight away.
@@ -183,7 +185,7 @@ export function ItemCard({
       </ZoomLink>
     )}
       {/* Beside the link, not inside it, so a tap on the heart never opens the listing. Your own listings have none. */}
-      {mine || sample ? null : (
+      {mine ? null : (
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${liked ? "Unlike" : "Like"} ${item.name}, ${likes} ${likes === 1 ? "like" : "likes"}`}

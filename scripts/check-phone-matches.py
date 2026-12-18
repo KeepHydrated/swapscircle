@@ -59,7 +59,13 @@ async def main():
         await expect(pg.get_by_test_id("sample-note").filter(visible=True)).to_contain_text("These are samples. Post an item")
         await expect(pg.get_by_test_id("sample-badge").filter(visible=True)).to_have_count(4)
         await expect(pg.get_by_test_id("matched-with").filter(visible=True)).to_have_count(4)
-        await expect(pg.get_by_test_id("like-heart")).to_have_count(0)
+        # samples carry the heart and its count; liking one moves the number but saves nothing
+        await expect(pg.get_by_test_id("like-heart").filter(visible=True)).to_have_count(4)
+        await expect(pg.get_by_test_id("like-count").filter(visible=True).first).to_have_text("4")
+        saved=[]; await pg.route("**/api/public/items/*/like*",lambda r: (saved.append(1), asyncio.ensure_future(J(r,{"liked":True})))[0])
+        await pg.get_by_role("button",name="Like Mixing Console, 4 likes",exact=True).filter(visible=True).click()
+        await expect(pg.get_by_role("button",name="Unlike Mixing Console, 5 likes",exact=True).filter(visible=True)).to_be_visible()
+        assert saved==[], saved
         await expect(pg.get_by_role("link")).to_have_count(0)
         # every sample match shows the check, never the arrows, and sends nothing
         await expect(pg.get_by_test_id("trade-match").filter(visible=True)).to_have_count(4)
