@@ -234,6 +234,7 @@ export interface GetTradeDetailsOutput {
   id: string;
   otherName: string;
   otherAvatarUrl: string | null;
+  otherUserId: string | null;
   status: string | null;
   theirItems: {
     id: string;
