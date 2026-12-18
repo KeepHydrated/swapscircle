@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers, apiPatch } from "@/lib/api-route";
 import { ItemSummary, toItemSummary } from "@/lib/api-schemas/item";
-import { EditableProfile, ProfileEdit, zipOrNull } from "@/lib/api-schemas/profile";
+import { EditableProfile, friendIds, ProfileEdit, zipOrNull } from "@/lib/api-schemas/profile";
 import { jpegBytes } from "@/lib/api-schemas/trade";
 import { likedItemIds } from "@/lib/liked-items.server";
 
@@ -24,10 +24,11 @@ export const Route = createFileRoute("/api/public/me/profile")({
           tradesCompleted: z.number(),
           rating: z.number().nullable(),
           reviewCount: z.number(),
+          friendCount: z.number(),
           items: z.array(ItemSummary),
         }),
         handler: async ({ supabase, userId }) => {
-          const [profile, reviews, trades, items] = await Promise.all([
+          const [profile, reviews, trades, items, friends] = await Promise.all([
             supabase.from("profiles").select("name, username, avatar_url, bio, location, created_at").eq("id", userId).maybeSingle(),
             supabase.from("reviews").select("rating").eq("reviewee_id", userId),
             supabase
@@ -42,11 +43,18 @@ export const Route = createFileRoute("/api/public/me/profile")({
               .eq("status", "published")
               .order("created_at", { ascending: false })
               .limit(200),
+            supabase
+              .from("friend_requests")
+              .select("requester_id, recipient_id")
+              .eq("status", "accepted")
+              .or(`requester_id.eq.${userId},recipient_id.eq.${userId}`)
+              .limit(1000),
           ]);
           if (profile.error) throw profile.error;
           if (reviews.error) throw reviews.error;
           if (trades.error) throw trades.error;
           if (items.error) throw items.error;
+          if (friends.error) throw friends.error;
           const liked = await likedItemIds(supabase, userId, items.data.map((item) => item.id));
           const ratings = reviews.data.map((review) => review.rating);
           const joined = profile.data?.created_at ? new Date(profile.data.created_at).getFullYear() : Number.NaN;
@@ -60,6 +68,7 @@ export const Route = createFileRoute("/api/public/me/profile")({
             tradesCompleted: trades.count ?? 0,
             rating: ratings.length > 0 ? ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length : null,
             reviewCount: ratings.length,
+            friendCount: friendIds(friends.data, userId).length,
             items: items.data.map((item) => toItemSummary(item, liked.has(item.id), userId)),
           };
         },

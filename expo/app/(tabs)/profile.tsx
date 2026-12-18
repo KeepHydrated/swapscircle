@@ -24,6 +24,8 @@ export default function ProfileScreen() {
   const profile = session && state.status === "ready" ? state.data : null;
   // Edit items switches the Edit labels on; they stay off otherwise so the cards read as plain listings.
   const [editing, setEditing] = useState(false);
+  // A backend saved before friend counts existed sends none; the line stays off until it does.
+  const friendCount = (profile as { friendCount?: number } | null)?.friendCount;
   const hasItems = Boolean(profile && profile.items.length > 0);
   const editingItems = editing && hasItems;
 
@@ -62,6 +64,18 @@ export default function ProfileScreen() {
                   .filter(Boolean)
                   .join(" · ")}
               </Text>
+              {friendCount === undefined ? null : (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${friendCount} ${friendCount === 1 ? "friend" : "friends"}`}
+                  onPress={() => router.push("/friends")}
+                  className="min-h-[44px] justify-center self-start active:opacity-60"
+                >
+                  <Text className="text-[15px] font-semibold leading-5 text-primary">
+                    {friendCount} {friendCount === 1 ? "friend" : "friends"}
+                  </Text>
+                </Pressable>
+              )}
             </View>
             {gear}
           </View>

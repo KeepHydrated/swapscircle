@@ -194,6 +194,7 @@ export interface GetMyProfileOutput {
   tradesCompleted: number;
   rating: number | null;
   reviewCount: number;
+  friendCount: number;
   items: {
     id: string;
     name: string;
@@ -381,6 +382,18 @@ export interface ListMessagesOutput {
 export function listMessages(input: ListMessagesInput): Promise<ListMessagesOutput> {
   const { id, ...rest } = input;
   return api.get<ListMessagesOutput>(`/api/public/conversations/${encodeURIComponent(String(id))}/messages` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface ListMyFriendsOutput {
+  friends: {
+    userId: string;
+    name: string;
+    avatarUrl: string | null;
+  }[];
+}
+/** The signed-in person's friends, by name. */
+export function listMyFriends(): Promise<ListMyFriendsOutput> {
+  return api.get<ListMyFriendsOutput>(`/api/public/me/friends`);
 }
 
 export interface ReportItemInput {

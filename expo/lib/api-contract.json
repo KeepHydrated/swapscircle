@@ -721,6 +721,9 @@
           "reviewCount": {
             "type": "number"
           },
+          "friendCount": {
+            "type": "number"
+          },
           "items": {
             "type": "array",
             "items": {
@@ -823,6 +826,7 @@
           "tradesCompleted",
           "rating",
           "reviewCount",
+          "friendCount",
           "items"
         ],
         "additionalProperties": false
@@ -1638,6 +1642,57 @@
       }
     },
     {
+      "name": "listMyFriends",
+      "method": "GET",
+      "path": "/api/public/me/friends",
+      "file": "src/routes/api/public/me.friends.ts",
+      "summary": "The signed-in person's friends, by name.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "friends": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "avatarUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "userId",
+                "name",
+                "avatarUrl"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "friends"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "reportItem",
       "method": "POST",
       "path": "/api/public/items/$id/report",
@@ -2303,7 +2358,7 @@
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/item.ts": "sha256:516ca629748789cb4d3069b8828c2ee0409587918fc873cec6468c06a2a76dd1",
-    "src/lib/api-schemas/profile.ts": "sha256:52db50436b0b315794c7591b4ad122415814488e0f6f1da41d5593c982fa960e",
+    "src/lib/api-schemas/profile.ts": "sha256:45783f54c9892aff71890f6a447859be6faa5d07703e8b39c329fe6062c1f8d1",
     "src/lib/api-schemas/report.ts": "sha256:be7abafb4210019aec05d748cfd7a3187c54a5c13c2a33fb09222445afbee869",
     "src/lib/api-schemas/settings.ts": "sha256:3d9aa9806d9ba29059eae8c8ea69566afd06be2facded601d214b9d6636f5197",
     "src/lib/api-schemas/trade.ts": "sha256:392f723585b94ac737d80978bb25e9bb099c2bd6f7472a3fa429ccada3285fde",
@@ -2322,13 +2377,14 @@
     "src/routes/api/public/me.blocked.$userId.ts": "sha256:5f22bde0fc1ce76c4d8e745c5a1b9d08ec693b450d4df9b1127c80e8b6ab4ea3",
     "src/routes/api/public/me.blocked.ts": "sha256:74b51acdefd3957abe76d6c882702a8d7b5a4267d03020d44142478dc0f502cc",
     "src/routes/api/public/me.conversations.ts": "sha256:e8180c0aa651ff02b55d04d97a10ca9c49f6d3c09202e3fc23e59530303dc13f",
+    "src/routes/api/public/me.friends.ts": "sha256:b81652a0565dfede33a55069fada01ecb8a8cb011560a5776c63a4e59c2ff808",
     "src/routes/api/public/me.hidden-items.$id.ts": "sha256:0aa9d82145682b5faa0db5db64921a6ad0ba43b8a80781620b0fe383a16eab95",
     "src/routes/api/public/me.hidden-items.ts": "sha256:212d5a1120912bd5bebcc0d626abeb1a31dd863fbbbd02c859c59b98ad3c0baf",
     "src/routes/api/public/me.item-photos.ts": "sha256:838c2021e4e8c901d646d003538c0b48c98d5a1d2a6279d9c4841955ecd59b9a",
     "src/routes/api/public/me.items.$id.ts": "sha256:fce4ae8ce3810590082dfe3db571e36c8b789914e62a2d1be49e65db806ce54d",
     "src/routes/api/public/me.items.ts": "sha256:db16f89df57ec3074d84622e067e09fcaa130b2c4ce06e7c0c6b146231f54b64",
     "src/routes/api/public/me.likes.ts": "sha256:96efba7c4a911d80ee4313fef740fc899b776fa95c5b3f682db393f81faaab14",
-    "src/routes/api/public/me.profile.ts": "sha256:8ec93f27b2e89aefe7bd3af32059ec52b147912614f35e91002e5c92daca5f44",
+    "src/routes/api/public/me.profile.ts": "sha256:1fc93abfc595be40110a471491776bf2e8c915064927a9ac06aef83891a51f95",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }
 }

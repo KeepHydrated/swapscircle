@@ -39,6 +39,7 @@ import { Route as ApiPublicItemsIdRouteImport } from './routes/api/public/items.
 import { Route as ApiPublicMeAccountRouteImport } from './routes/api/public/me.account'
 import { Route as ApiPublicMeBlockedRouteImport } from './routes/api/public/me.blocked'
 import { Route as ApiPublicMeConversationsRouteImport } from './routes/api/public/me.conversations'
+import { Route as ApiPublicMeFriendsRouteImport } from './routes/api/public/me.friends'
 import { Route as ApiPublicMeHiddenItemsRouteImport } from './routes/api/public/me.hidden-items'
 import { Route as ApiPublicMeItemPhotosRouteImport } from './routes/api/public/me.item-photos'
 import { Route as ApiPublicMeItemsRouteImport } from './routes/api/public/me.items'
@@ -205,6 +206,11 @@ const ApiPublicMeConversationsRoute =
     path: '/api/public/me/conversations',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicMeFriendsRoute = ApiPublicMeFriendsRouteImport.update({
+  id: '/api/public/me/friends',
+  path: '/api/public/me/friends',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMeHiddenItemsRoute = ApiPublicMeHiddenItemsRouteImport.update({
   id: '/api/public/me/hidden-items',
   path: '/api/public/me/hidden-items',
@@ -300,6 +306,7 @@ export interface FileRoutesByFullPath {
   '/api/public/me/account': typeof ApiPublicMeAccountRoute
   '/api/public/me/blocked': typeof ApiPublicMeBlockedRouteWithChildren
   '/api/public/me/conversations': typeof ApiPublicMeConversationsRoute
+  '/api/public/me/friends': typeof ApiPublicMeFriendsRoute
   '/api/public/me/hidden-items': typeof ApiPublicMeHiddenItemsRouteWithChildren
   '/api/public/me/item-photos': typeof ApiPublicMeItemPhotosRoute
   '/api/public/me/items': typeof ApiPublicMeItemsRouteWithChildren
@@ -344,6 +351,7 @@ export interface FileRoutesByTo {
   '/api/public/me/account': typeof ApiPublicMeAccountRoute
   '/api/public/me/blocked': typeof ApiPublicMeBlockedRouteWithChildren
   '/api/public/me/conversations': typeof ApiPublicMeConversationsRoute
+  '/api/public/me/friends': typeof ApiPublicMeFriendsRoute
   '/api/public/me/hidden-items': typeof ApiPublicMeHiddenItemsRouteWithChildren
   '/api/public/me/item-photos': typeof ApiPublicMeItemPhotosRoute
   '/api/public/me/items': typeof ApiPublicMeItemsRouteWithChildren
@@ -389,6 +397,7 @@ export interface FileRoutesById {
   '/api/public/me/account': typeof ApiPublicMeAccountRoute
   '/api/public/me/blocked': typeof ApiPublicMeBlockedRouteWithChildren
   '/api/public/me/conversations': typeof ApiPublicMeConversationsRoute
+  '/api/public/me/friends': typeof ApiPublicMeFriendsRoute
   '/api/public/me/hidden-items': typeof ApiPublicMeHiddenItemsRouteWithChildren
   '/api/public/me/item-photos': typeof ApiPublicMeItemPhotosRoute
   '/api/public/me/items': typeof ApiPublicMeItemsRouteWithChildren
@@ -435,6 +444,7 @@ export interface FileRouteTypes {
     | '/api/public/me/account'
     | '/api/public/me/blocked'
     | '/api/public/me/conversations'
+    | '/api/public/me/friends'
     | '/api/public/me/hidden-items'
     | '/api/public/me/item-photos'
     | '/api/public/me/items'
@@ -479,6 +489,7 @@ export interface FileRouteTypes {
     | '/api/public/me/account'
     | '/api/public/me/blocked'
     | '/api/public/me/conversations'
+    | '/api/public/me/friends'
     | '/api/public/me/hidden-items'
     | '/api/public/me/item-photos'
     | '/api/public/me/items'
@@ -523,6 +534,7 @@ export interface FileRouteTypes {
     | '/api/public/me/account'
     | '/api/public/me/blocked'
     | '/api/public/me/conversations'
+    | '/api/public/me/friends'
     | '/api/public/me/hidden-items'
     | '/api/public/me/item-photos'
     | '/api/public/me/items'
@@ -567,6 +579,7 @@ export interface RootRouteChildren {
   ApiPublicMeAccountRoute: typeof ApiPublicMeAccountRoute
   ApiPublicMeBlockedRoute: typeof ApiPublicMeBlockedRouteWithChildren
   ApiPublicMeConversationsRoute: typeof ApiPublicMeConversationsRoute
+  ApiPublicMeFriendsRoute: typeof ApiPublicMeFriendsRoute
   ApiPublicMeHiddenItemsRoute: typeof ApiPublicMeHiddenItemsRouteWithChildren
   ApiPublicMeItemPhotosRoute: typeof ApiPublicMeItemPhotosRoute
   ApiPublicMeItemsRoute: typeof ApiPublicMeItemsRouteWithChildren
@@ -786,6 +799,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMeConversationsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/me/friends': {
+      id: '/api/public/me/friends'
+      path: '/api/public/me/friends'
+      fullPath: '/api/public/me/friends'
+      preLoaderRoute: typeof ApiPublicMeFriendsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/me/hidden-items': {
       id: '/api/public/me/hidden-items'
       path: '/api/public/me/hidden-items'
@@ -981,6 +1001,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMeAccountRoute: ApiPublicMeAccountRoute,
   ApiPublicMeBlockedRoute: ApiPublicMeBlockedRouteWithChildren,
   ApiPublicMeConversationsRoute: ApiPublicMeConversationsRoute,
+  ApiPublicMeFriendsRoute: ApiPublicMeFriendsRoute,
   ApiPublicMeHiddenItemsRoute: ApiPublicMeHiddenItemsRouteWithChildren,
   ApiPublicMeItemPhotosRoute: ApiPublicMeItemPhotosRoute,
   ApiPublicMeItemsRoute: ApiPublicMeItemsRouteWithChildren,
