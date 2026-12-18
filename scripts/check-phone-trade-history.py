@@ -36,7 +36,13 @@ async def main():
         # each row is a preview with Trades, Reviews and Go to chat on one line; details open in a sheet
         first=pg.get_by_test_id("completed-trade").filter(visible=True).first
         await expect(pg.get_by_test_id("trade-preview").filter(visible=True)).to_have_count(2)
-        await expect(txt("Guitar for Old Lamp")).to_have_count(0); await expect(pg.get_by_text("items traded")).to_have_count(0); await expect(pg.get_by_test_id("trade-count-mine").first).to_have_text("1"); await expect(pg.get_by_test_id("trade-count-theirs").first).to_have_text("1"); await pg.screenshot(path="/tmp/trade-preview.png"); await expect(txt("Great trade")).to_have_count(0)
+        await expect(txt("Guitar for Old Lamp")).to_have_count(0); await expect(pg.get_by_text("items traded")).to_have_count(0); await expect(pg.get_by_test_id("trade-count-mine").first).to_have_text("1"); await expect(pg.get_by_test_id("trade-count-theirs").first).to_have_text("1"); await pg.screenshot(path="/tmp/trade-preview.png"); 
+        # the photos and the three actions share one row
+        pb=await pg.get_by_test_id("trade-preview").first.bounding_box(); cb=await pg.get_by_role("button",name="Go to chat",exact=True).first.bounding_box(); tb=await pg.get_by_role("button",name="Trades",exact=True).first.bounding_box()
+        mid=lambda r: r["y"]+r["height"]/2
+        assert abs(mid(pb)-mid(cb))<6 and abs(mid(pb)-mid(tb))<6, (pb,tb,cb)
+        assert cb["x"]+cb["width"]<=371, cb
+        await expect(txt("Great trade")).to_have_count(0)
         btn=lambda n: first.get_by_role("button",name=n,exact=True)
         ys={round((await btn(n).bounding_box())["y"]) for n in ["Trades","Reviews","Go to chat"]}
         assert len(ys)==1, ys
