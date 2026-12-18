@@ -1,12 +1,13 @@
 import { Image } from "expo-image";
 import { router, Stack } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Avatar } from "@/components/app/Avatar";
 import { LogInNotice, Notice } from "@/components/app/Notice";
+import { SegmentedControl } from "@/components/native/SegmentedControl";
 import { Button } from "@/components/ui/Button";
 import { listMyCompletedTrades, type ListMyCompletedTradesOutput } from "@/lib/api.gen";
 import { screenHeader } from "@/lib/screen-header";
@@ -16,6 +17,7 @@ import { space, useThemeColors } from "@/lib/theme";
 import { useLoaded } from "@/lib/use-loaded";
 
 type Trade = ListMyCompletedTradesOutput["trades"][number];
+type Tab = "trades" | "reviews";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function day(iso: string | null): string | null {
@@ -24,13 +26,15 @@ function day(iso: string | null): string | null {
   return Number.isNaN(time.getTime()) ? null : `${MONTHS[time.getMonth()]} ${time.getDate()}, ${time.getFullYear()}`;
 }
 
-// The signed-in person's finished trades: each person's items with their review under them, a thin line between trades.
+// The signed-in person's finished trades, split in two tabs: what was swapped, and what each person said about it.
 export default function TradeHistoryScreen() {
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
   const { session, loading } = useSession();
   const load = useCallback(async () => (await listMyCompletedTrades()).trades, []);
   const { state, reload } = useLoaded(load, Boolean(session));
+  const [tab, setTab] = useState<Tab>("trades");
+  const trades = session && state.status === "ready" ? state.data : [];
 
   const empty = loading ? undefined : !session ? (
     <LogInNotice title="Your trade history lives here" body="Log in to see the trades you've finished." />
@@ -62,14 +66,28 @@ export default function TradeHistoryScreen() {
     <>
       <Stack.Screen options={screenHeader(c, "Trade history")} />
       <FlatList
-        data={session && state.status === "ready" ? state.data : []}
+        data={trades}
         keyExtractor={(trade) => trade.id}
+        ListHeaderComponent={
+          trades.length > 0 ? (
+            <View className="pb-stack pt-item">
+              <SegmentedControl<Tab>
+                options={[
+                  { label: "Trades", value: "trades" },
+                  { label: "Reviews", value: "reviews" },
+                ]}
+                value={tab}
+                onChange={setTab}
+              />
+            </View>
+          ) : undefined
+        }
         contentInsetAdjustmentBehavior="automatic"
         style={{ backgroundColor: c.background }}
         contentContainerStyle={{ paddingHorizontal: space.margin, paddingBottom: insets.bottom + space.group, flexGrow: 1 }}
         ItemSeparatorComponent={Separator}
         ListEmptyComponent={empty}
-        renderItem={({ item }) => <TradeRow trade={item} />}
+        renderItem={({ item }) => (tab === "trades" ? <TradeRow trade={item} /> : <ReviewRow trade={item} />)}
       />
     </>
   );
@@ -79,24 +97,34 @@ function Separator() {
   return <View className="h-hairline bg-border" />;
 }
 
-function TradeRow({ trade }: { trade: Trade }) {
+// Their picture on the left, the date on the right at its vertical middle; the Reviews tab adds the name.
+function Who({ trade, named }: { trade: Trade; named?: boolean }) {
   const date = day(trade.completedAt);
   return (
-    <View testID="completed-trade" className="py-group">
-      {/* Their picture on the left, the date on the right at its vertical middle. */}
-      <View className="flex-row items-center gap-item">
-        <Avatar name={trade.otherName} url={trade.otherAvatarUrl} size={40} />
+    <View className="flex-row items-center gap-item">
+      <Avatar name={trade.otherName} url={trade.otherAvatarUrl} size={40} />
+      {named ? (
+        <Text className="flex-1 text-[17px] font-semibold leading-[22px] text-foreground" numberOfLines={1}>
+          {trade.otherName}
+        </Text>
+      ) : (
         <View className="flex-1" />
-        {date ? <Text testID="trade-date" className="text-[13px] leading-[18px] text-muted-foreground">{date}</Text> : null}
-      </View>
-      {/* Each side is one tight block, its review under its items, with a wider gap between the two sides. */}
-      <View className="gap-stack pt-margin">
+      )}
+      {date ? <Text testID="trade-date" className="text-[13px] leading-[18px] text-muted-foreground">{date}</Text> : null}
+    </View>
+  );
+}
+
+// Trades tab: only what was swapped.
+function TradeRow({ trade }: { trade: Trade }) {
+  return (
+    <View testID="completed-trade" className="py-group">
+      <Who trade={trade} />
+      <View className="pt-margin">
         <Items label="You got" items={trade.theirItems} />
-        <Review label={`${trade.otherName}'s review`} review={trade.theirReview} />
       </View>
-      <View className="gap-stack pt-group">
+      <View className="pt-group">
         <Items label="You gave" items={trade.myItems} />
-        <Review label="Your review" review={trade.myReview} />
       </View>
       <Pressable
         accessibilityRole="button"
@@ -105,6 +133,26 @@ function TradeRow({ trade }: { trade: Trade }) {
       >
         <Text className="text-[15px] font-semibold leading-5 text-primary">Open chat</Text>
       </Pressable>
+    </View>
+  );
+}
+
+// Reviews tab: only what each person said, with the items named in one quiet line.
+function ReviewRow({ trade }: { trade: Trade }) {
+  const names = (items: Trade["myItems"]) => items.map((item) => item.name).join(", ");
+  const swap = [names(trade.theirItems), names(trade.myItems)].filter(Boolean).join(" for ");
+  return (
+    <View testID="trade-reviews" className="py-group">
+      <Who trade={trade} named />
+      {swap ? (
+        <Text className="pt-stack text-[13px] leading-[18px] text-muted-foreground" numberOfLines={2}>
+          {swap}
+        </Text>
+      ) : null}
+      <View className="gap-item pt-margin">
+        <Review label={`${trade.otherName}'s review`} review={trade.theirReview} />
+        <Review label="Your review" review={trade.myReview} />
+      </View>
     </View>
   );
 }
