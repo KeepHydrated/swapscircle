@@ -23,20 +23,32 @@ async def main():
         await expect(pg.get_by_test_id("completed-trade").filter(visible=True)).to_have_count(2)
         await expect(txt("Trade with Itamar")).to_have_count(0); await expect(pg.get_by_test_id("trade-date").filter(visible=True).first).to_be_visible()
         await expect(txt("Dec 10, 2026")).to_have_count(2)
-        # the Trades tab shows only the items; reviews live on their own tab
-        await expect(txt("Guitar")).to_have_count(2); await expect(txt("Great trade")).to_have_count(0); await expect(txt("Your review")).to_have_count(0)
+        # each row is a preview with Trades, Reviews and Go to chat on one line; details open in a sheet
         first=pg.get_by_test_id("completed-trade").filter(visible=True).first
-        ys=[(await first.get_by_text(t,exact=True).first.bounding_box())["y"] for t in ["You got","You gave","Open chat"]]
-        assert ys==sorted(ys) and len(set(ys))==3, ys
-        await pg.screenshot(path="/tmp/trade-history-trades.png")
-        await txt("Reviews").click()
-        await expect(pg.get_by_test_id("trade-reviews").filter(visible=True)).to_have_count(2)
-        await expect(pg.get_by_test_id("completed-trade").filter(visible=True)).to_have_count(0)
-        await expect(txt("Great trade")).to_be_visible(); await expect(txt("Fast and friendly")).to_be_visible()
-        await expect(txt("Your review")).to_have_count(2); await expect(txt("umba's review")).to_be_visible()
-        await expect(pg.get_by_test_id("no-review").filter(visible=True)).to_have_count(2)
-        await expect(txt("Guitar for Old Lamp")).to_have_count(2); await expect(txt("Open chat")).to_have_count(0)
+        await expect(pg.get_by_test_id("trade-preview").filter(visible=True)).to_have_count(2)
+        await expect(txt("Guitar for Old Lamp")).to_have_count(2); await expect(txt("Great trade")).to_have_count(0)
+        btn=lambda n: first.get_by_role("button",name=n,exact=True)
+        ys={round((await btn(n).bounding_box())["y"]) for n in ["Trades","Reviews","Go to chat"]}
+        assert len(ys)==1, ys
         await pg.screenshot(path="/tmp/trade-history.png")
+        await btn("Trades").click()
+        sheet=pg.get_by_test_id("trade-sheet-items").filter(visible=True)
+        await expect(sheet).to_be_visible(); await expect(sheet.get_by_text("You got",exact=True)).to_be_visible(); await expect(sheet.get_by_text("Old Lamp",exact=True)).to_be_visible()
+        await pg.screenshot(path="/tmp/trade-sheet.png")
+        await pg.get_by_role("button",name="Done",exact=True).filter(visible=True).click()
+        await expect(sheet).to_have_count(0)
+        await btn("Reviews").click()
+        sheet=pg.get_by_test_id("trade-sheet-reviews").filter(visible=True)
+        await expect(sheet.get_by_text("Great trade",exact=True)).to_be_visible(); await expect(sheet.get_by_text("Fast and friendly",exact=True)).to_be_visible()
+        await expect(sheet.get_by_text("Itamar's review",exact=True)).to_be_visible()
+        await pg.get_by_role("button",name="Done",exact=True).filter(visible=True).click()
+        await expect(sheet).to_have_count(0)
+        await pg.get_by_test_id("completed-trade").filter(visible=True).nth(1).get_by_role("button",name="Reviews",exact=True).click()
+        await expect(pg.get_by_test_id("no-review").filter(visible=True)).to_have_count(2)
+        await pg.get_by_role("button",name="Done",exact=True).filter(visible=True).click()
+        await pg.route("**/api/public/conversations/**",lambda r: J(r,{"messages":[]}))
+        await btn("Go to chat").click()
+        await pg.wait_for_url("**/chat/66666666-6666-4666-8666-666666666661*")
         r=await ctx.request.get("http://localhost:8080/api/public/me/trades"); assert r.status==401, r.status
         print("OK",errs); await b.close()
 asyncio.run(main())

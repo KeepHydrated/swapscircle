@@ -1,23 +1,20 @@
 import { Image } from "expo-image";
 import { router, Stack } from "expo-router";
-import { SymbolView } from "expo-symbols";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Avatar } from "@/components/app/Avatar";
 import { LogInNotice, Notice } from "@/components/app/Notice";
-import { SegmentedControl } from "@/components/native/SegmentedControl";
+import type { Trade } from "@/components/app/TradeParts";
 import { Button } from "@/components/ui/Button";
-import { listMyCompletedTrades, type ListMyCompletedTradesOutput } from "@/lib/api.gen";
+import { listMyCompletedTrades } from "@/lib/api.gen";
 import { screenHeader } from "@/lib/screen-header";
 import { useSession } from "@/lib/supabase-auth";
-import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
+import { rememberTrades } from "@/lib/trade-history-store";
 import { useLoaded } from "@/lib/use-loaded";
 
-type Trade = ListMyCompletedTradesOutput["trades"][number];
-type Tab = "trades" | "reviews";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function day(iso: string | null): string | null {
@@ -26,15 +23,16 @@ function day(iso: string | null): string | null {
   return Number.isNaN(time.getTime()) ? null : `${MONTHS[time.getMonth()]} ${time.getDate()}, ${time.getFullYear()}`;
 }
 
-// The signed-in person's finished trades, split in two tabs: what was swapped, and what each person said about it.
+// The signed-in person's finished trades, one short row each: a preview of the swap, then Trades and Reviews (each opens a sheet) and Go to chat.
 export default function TradeHistoryScreen() {
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
   const { session, loading } = useSession();
   const load = useCallback(async () => (await listMyCompletedTrades()).trades, []);
   const { state, reload } = useLoaded(load, Boolean(session));
-  const [tab, setTab] = useState<Tab>("trades");
   const trades = session && state.status === "ready" ? state.data : [];
+  // The sheets read the trade they show from here.
+  useEffect(() => rememberTrades(trades), [trades]);
 
   const empty = loading ? undefined : !session ? (
     <LogInNotice title="Your trade history lives here" body="Log in to see the trades you've finished." />
@@ -68,26 +66,12 @@ export default function TradeHistoryScreen() {
       <FlatList
         data={trades}
         keyExtractor={(trade) => trade.id}
-        ListHeaderComponent={
-          trades.length > 0 ? (
-            <View className="pb-stack pt-item">
-              <SegmentedControl<Tab>
-                options={[
-                  { label: "Trades", value: "trades" },
-                  { label: "Reviews", value: "reviews" },
-                ]}
-                value={tab}
-                onChange={setTab}
-              />
-            </View>
-          ) : undefined
-        }
         contentInsetAdjustmentBehavior="automatic"
         style={{ backgroundColor: c.background }}
         contentContainerStyle={{ paddingHorizontal: space.margin, paddingBottom: insets.bottom + space.group, flexGrow: 1 }}
         ItemSeparatorComponent={Separator}
         ListEmptyComponent={empty}
-        renderItem={({ item }) => (tab === "trades" ? <TradeRow trade={item} /> : <ReviewRow trade={item} />)}
+        renderItem={({ item }) => <TradeRow trade={item} />}
       />
     </>
   );
@@ -97,111 +81,51 @@ function Separator() {
   return <View className="h-hairline bg-border" />;
 }
 
-// Their picture on the left, the date on the right at its vertical middle; the Reviews tab adds the name.
-function Who({ trade, named }: { trade: Trade; named?: boolean }) {
-  const date = day(trade.completedAt);
-  return (
-    <View className="flex-row items-center gap-item">
-      <Avatar name={trade.otherName} url={trade.otherAvatarUrl} size={40} />
-      {named ? (
-        <Text className="flex-1 text-[17px] font-semibold leading-[22px] text-foreground" numberOfLines={1}>
-          {trade.otherName}
-        </Text>
-      ) : (
-        <View className="flex-1" />
-      )}
-      {date ? <Text testID="trade-date" className="text-[13px] leading-[18px] text-muted-foreground">{date}</Text> : null}
-    </View>
-  );
-}
-
-// Trades tab: only what was swapped.
 function TradeRow({ trade }: { trade: Trade }) {
-  return (
-    <View testID="completed-trade" className="py-group">
-      <Who trade={trade} />
-      <View className="pt-margin">
-        <Items label="You got" items={trade.theirItems} />
-      </View>
-      <View className="pt-group">
-        <Items label="You gave" items={trade.myItems} />
-      </View>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => router.push({ pathname: "/chat/[id]", params: { id: trade.id, name: trade.otherName } })}
-        className="mt-inset min-h-[44px] justify-center self-start active:opacity-60"
-      >
-        <Text className="text-[15px] font-semibold leading-5 text-primary">Open chat</Text>
-      </Pressable>
-    </View>
-  );
-}
-
-// Reviews tab: only what each person said, with the items named in one quiet line.
-function ReviewRow({ trade }: { trade: Trade }) {
+  const c = useThemeColors();
+  const date = day(trade.completedAt);
   const names = (items: Trade["myItems"]) => items.map((item) => item.name).join(", ");
   const swap = [names(trade.theirItems), names(trade.myItems)].filter(Boolean).join(" for ");
+  const thumbs = [...trade.theirItems, ...trade.myItems].slice(0, 4);
+  const open = (view: "trades" | "reviews") => router.push({ pathname: "/trade-sheet", params: { id: trade.id, view } });
   return (
-    <View testID="trade-reviews" className="py-group">
-      <Who trade={trade} named />
-      {swap ? (
-        <Text className="pt-stack text-[13px] leading-[18px] text-muted-foreground" numberOfLines={2}>
+    <View testID="completed-trade" className="py-margin">
+      {/* Their picture on the left, the date on the right at its vertical middle. */}
+      <View className="flex-row items-center gap-item">
+        <Avatar name={trade.otherName} url={trade.otherAvatarUrl} size={40} />
+        <View className="flex-1" />
+        {date ? <Text testID="trade-date" className="text-[13px] leading-[18px] text-muted-foreground">{date}</Text> : null}
+      </View>
+      {/* The preview: the swapped items' photos and names on one line. */}
+      <View testID="trade-preview" className="flex-row items-center gap-item pt-item">
+        <View className="flex-row gap-[4px]">
+          {thumbs.map((item) => (
+            <Image
+              key={item.id}
+              source={item.imageUrl ? { uri: item.imageUrl } : undefined}
+              contentFit="cover"
+              style={{ width: 36, height: 36, borderRadius: 8, backgroundColor: c.muted }}
+            />
+          ))}
+        </View>
+        <Text className="flex-1 text-[15px] leading-5 text-foreground" numberOfLines={2}>
           {swap}
         </Text>
-      ) : null}
-      <View className="gap-item pt-margin">
-        <Review label={`${trade.otherName}'s review`} review={trade.theirReview} />
-        <Review label="Your review" review={trade.myReview} />
+      </View>
+      <View className="flex-row items-center gap-margin pt-stack">
+        <Action label="Trades" onPress={() => open("trades")} />
+        <Action label="Reviews" onPress={() => open("reviews")} />
+        <View className="flex-1" />
+        <Action label="Go to chat" onPress={() => router.push({ pathname: "/chat/[id]", params: { id: trade.id, name: trade.otherName } })} />
       </View>
     </View>
   );
 }
 
-function Items({ label, items }: { label: string; items: Trade["myItems"] }) {
-  const c = useThemeColors();
-  if (items.length === 0) return null;
+function Action({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <View className="gap-stack">
-      <Text className="text-[13px] font-semibold uppercase leading-[18px] tracking-wide text-muted-foreground">{label}</Text>
-      {items.map((item) => (
-        <View key={item.id} className="flex-row items-center gap-item">
-          <Image
-            source={item.imageUrl ? { uri: item.imageUrl } : undefined}
-            contentFit="cover"
-            style={{ width: 56, height: 56, borderRadius: 12, backgroundColor: c.muted }}
-          />
-          <Text className="flex-1 text-[17px] leading-[22px] text-foreground" numberOfLines={2}>
-            {item.name}
-          </Text>
-        </View>
-      ))}
-    </View>
-  );
-}
-
-function Review({ label, review }: { label: string; review: Trade["myReview"] }) {
-  const c = useThemeColors();
-  // A missing review says so, like the website, so nobody wonders whether it failed to load.
-  if (!review) {
-    return (
-      <View className="gap-[2px]">
-        <Text className="text-[13px] leading-[18px] text-muted-foreground">{label}</Text>
-        <Text testID="no-review" className="text-[15px] italic leading-5 text-muted-foreground">
-          No review yet
-        </Text>
-      </View>
-    );
-  }
-  const stars = Math.max(0, Math.min(5, Math.round(review.rating)));
-  return (
-    <View className="gap-[2px]">
-      <Text className="text-[13px] leading-[18px] text-muted-foreground">{label}</Text>
-      <View accessibilityLabel={`${stars} out of 5 stars`} className="flex-row gap-[2px]">
-        {Array.from({ length: 5 }, (_, i) => (
-          <SymbolView key={i} {...symbolProps("star.fill")} size={15} tintColor={i < stars ? c.primary : c.border} />
-        ))}
-      </View>
-      {review.comment ? <Text className="text-[15px] leading-5 text-foreground">{review.comment}</Text> : null}
-    </View>
+    <Pressable accessibilityRole="button" onPress={onPress} className="min-h-[44px] min-w-[44px] justify-center active:opacity-60">
+      <Text className="text-[15px] font-semibold leading-5 text-primary">{label}</Text>
+    </Pressable>
   );
 }
