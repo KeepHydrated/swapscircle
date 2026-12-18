@@ -11,5 +11,6 @@
 
 ## Phone app
 - [x] Add the phone app with Browse (search, categories) and listing pages.
-- [ ] Connect live listings and sign-in — waits on the phone's Supabase client, which is generated at the start of the next run; then run the supabase-auth-expo install.
+- [x] Connect live listings (account link installed; the phone preview picks it up once this save is live).
+- [ ] Sign-in screen on the phone.
 - [ ] Likes, trades and chat, own profile and posting an item on the phone.
