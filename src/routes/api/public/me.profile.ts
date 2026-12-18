@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
-import { apiGet, apiHandlers } from "@/lib/api-route";
+import { apiError, apiGet, apiHandlers, apiPatch } from "@/lib/api-route";
 import { ItemSummary, toItemSummary } from "@/lib/api-schemas/item";
+import { EditableProfile, ProfileEdit, zipOrNull } from "@/lib/api-schemas/profile";
+import { jpegBytes } from "@/lib/api-schemas/trade";
 import { likedItemIds } from "@/lib/liked-items.server";
 
 export const Route = createFileRoute("/api/public/me/profile")({
@@ -13,6 +15,9 @@ export const Route = createFileRoute("/api/public/me/profile")({
         summary: "The signed-in person's own profile, standing and published listings.",
         output: z.object({
           name: z.string(),
+          // The username as stored, for the edit form; empty when the person has none yet.
+          username: z.string(),
+          location: z.string().nullable(),
           avatarUrl: z.string().nullable(),
           bio: z.string().nullable(),
           memberSince: z.number().nullable(),
@@ -23,7 +28,7 @@ export const Route = createFileRoute("/api/public/me/profile")({
         }),
         handler: async ({ supabase, userId }) => {
           const [profile, reviews, trades, items] = await Promise.all([
-            supabase.from("profiles").select("name, username, avatar_url, bio, created_at").eq("id", userId).maybeSingle(),
+            supabase.from("profiles").select("name, username, avatar_url, bio, location, created_at").eq("id", userId).maybeSingle(),
             supabase.from("reviews").select("rating").eq("reviewee_id", userId),
             supabase
               .from("trade_conversations")
@@ -47,6 +52,8 @@ export const Route = createFileRoute("/api/public/me/profile")({
           const joined = profile.data?.created_at ? new Date(profile.data.created_at).getFullYear() : Number.NaN;
           return {
             name: profile.data?.username || profile.data?.name || "SwapsCircle member",
+            username: profile.data?.username ?? "",
+            location: zipOrNull(profile.data?.location ?? null),
             avatarUrl: profile.data?.avatar_url ?? null,
             bio: profile.data?.bio ?? null,
             memberSince: Number.isNaN(joined) ? null : joined,
@@ -54,6 +61,43 @@ export const Route = createFileRoute("/api/public/me/profile")({
             rating: ratings.length > 0 ? ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length : null,
             reviewCount: ratings.length,
             items: items.data.map((item) => toItemSummary(item, liked.has(item.id))),
+          };
+        },
+      }),
+      apiPatch({
+        name: "updateMyProfile",
+        summary: "Changes the signed-in person's username, bio, ZIP code or profile photo.",
+        input: ProfileEdit,
+        output: EditableProfile,
+        handler: async ({ input, supabase, userId }) => {
+          const changes: { username?: string; name?: string; bio?: string; location?: string; avatar_url?: string } = {};
+          // The website saves the username as the display name too.
+          if (input.username !== undefined) Object.assign(changes, { username: input.username, name: input.username });
+          if (input.bio !== undefined) changes.bio = input.bio;
+          if (input.location !== undefined) changes.location = input.location;
+          if (input.photo !== undefined) {
+            const bytes = jpegBytes(input.photo);
+            if (!bytes) throw apiError(400, "The photo must be a JPEG image");
+            // The same bucket and per-person folder the website uploads profile photos to.
+            const upload = await supabase.storage
+              .from("avatars")
+              .upload(`${userId}/${userId}-${Date.now()}.jpg`, bytes, { contentType: "image/jpeg" });
+            if (upload.error) throw upload.error;
+            changes.avatar_url = supabase.storage.from("avatars").getPublicUrl(upload.data.path).data.publicUrl;
+          }
+          const { data, error } = await supabase
+            .from("profiles")
+            .update({ ...changes, updated_at: new Date().toISOString() })
+            .eq("id", userId)
+            .select("username, avatar_url, bio, location")
+            .maybeSingle();
+          if (error) throw error;
+          if (!data) throw apiError(404, "Profile not found");
+          return {
+            username: data.username ?? "",
+            avatarUrl: data.avatar_url,
+            bio: data.bio,
+            location: zipOrNull(data.location),
           };
         },
       }),

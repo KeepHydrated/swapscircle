@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useCallback } from "react";
 import { FlatList, Text, View } from "react-native";
@@ -49,6 +50,9 @@ export default function ProfileScreen() {
             </View>
           </View>
           {profile.bio ? <Text className="pt-item text-[15px] leading-5 text-foreground">{profile.bio}</Text> : null}
+          <Button variant="tinted" className="mt-item" onPress={() => router.push("/edit-profile")}>
+            Edit profile
+          </Button>
         </View>
       ) : null}
     </View>

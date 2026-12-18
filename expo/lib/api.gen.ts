@@ -46,6 +46,8 @@ export function getItemLiked(input: GetItemLikedInput): Promise<GetItemLikedOutp
 
 export interface GetMyProfileOutput {
   name: string;
+  username: string;
+  location: string | null;
   avatarUrl: string | null;
   bio: string | null;
   memberSince: number | null;
@@ -186,4 +188,21 @@ export interface SetItemLikedOutput {
 export function setItemLiked(input: SetItemLikedInput): Promise<SetItemLikedOutput> {
   const { id, ...rest } = input;
   return api.put<SetItemLikedOutput>(`/api/public/items/${encodeURIComponent(String(id))}/like`, rest);
+}
+
+export interface UpdateMyProfileInput {
+  username?: string;
+  bio?: string;
+  location?: string;
+  photo?: string;
+}
+export interface UpdateMyProfileOutput {
+  username: string;
+  avatarUrl: string | null;
+  bio: string | null;
+  location: string | null;
+}
+/** Changes the signed-in person's username, bio, ZIP code or profile photo. */
+export function updateMyProfile(input: UpdateMyProfileInput = {}): Promise<UpdateMyProfileOutput> {
+  return api.patch<UpdateMyProfileOutput>(`/api/public/me/profile`, input);
 }

@@ -206,6 +206,19 @@
           "name": {
             "type": "string"
           },
+          "username": {
+            "type": "string"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "avatarUrl": {
             "anyOf": [
               {
@@ -342,6 +355,8 @@
         },
         "required": [
           "name",
+          "username",
+          "location",
           "avatarUrl",
           "bio",
           "memberSince",
@@ -920,6 +935,85 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "updateMyProfile",
+      "method": "PATCH",
+      "path": "/api/public/me/profile",
+      "file": "src/routes/api/public/me.profile.ts",
+      "summary": "Changes the signed-in person's username, bio, ZIP code or profile photo.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 20,
+            "pattern": "^[a-zA-Z0-9_]+$"
+          },
+          "bio": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "location": {
+            "type": "string",
+            "pattern": "^(\\d{5}(-\\d{4})?)?$"
+          },
+          "photo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 950000
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "avatarUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "username",
+          "avatarUrl",
+          "bio",
+          "location"
+        ],
+        "additionalProperties": false
+      }
     }
   ],
   "sources": {
@@ -927,6 +1021,7 @@
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/item.ts": "sha256:1482e442447d180368fae885777b9d52ddfaa11691dd35e0e0962ae59560c904",
+    "src/lib/api-schemas/profile.ts": "sha256:52db50436b0b315794c7591b4ad122415814488e0f6f1da41d5593c982fa960e",
     "src/lib/api-schemas/trade.ts": "sha256:9c2841cc8461e7d1ebf148dfc9ad75b5a583e70ffd4029f1426a533ba7d3a146",
     "src/lib/liked-items.server.ts": "sha256:0455087e9eb4b75f88ab3c4ee7cb63ccf06e04135de474fb576d47c7ab6c274a",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
@@ -937,7 +1032,7 @@
     "src/routes/api/public/items.ts": "sha256:d696f2ec8fe7ce22e66e6d44b4adfbce8e957f2c7b4f34553f908170aa26c442",
     "src/routes/api/public/me.conversations.ts": "sha256:794f6ce7379b3eea7e70cc32be20c8154d353f3c24b51e3d567f7dd61444adf2",
     "src/routes/api/public/me.likes.ts": "sha256:e07e2c3f03be1bf0ff5d957b4735a32407efcad5c70531a085d97eb41724e87a",
-    "src/routes/api/public/me.profile.ts": "sha256:1f884b90c1cd090c0a29d87bf1163af00baa5c5dfe70c79b51321fda07720692",
+    "src/routes/api/public/me.profile.ts": "sha256:727712e5ca4d61118fcfbf05e89ff5009e78c23a2de431676ba8640e27a8e452",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }
 }

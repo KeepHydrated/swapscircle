@@ -21,13 +21,23 @@ const STEPS = [
   { side: 720, compress: 0.5 },
 ];
 
-/** Opens the photo library. Resolves to null when the person cancels; throws when the photo cannot be prepared. */
-export async function pickPhoto(): Promise<PickedPhoto | null> {
+// A profile photo is shown small, so it is cropped square and kept small.
+const SQUARE_STEPS = [{ side: 512, compress: 0.8 }];
+
+/**
+ * Opens the photo library. Resolves to null when the person cancels; throws when the photo cannot be prepared.
+ * `square` lets the person crop it to a square, for a profile photo.
+ */
+export async function pickPhoto(options: { square?: boolean } = {}): Promise<PickedPhoto | null> {
   if (!picker || !manipulator) throw new Error("Photo picker unavailable");
-  const result = await picker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 1 });
+  const result = await picker.launchImageLibraryAsync({
+    mediaTypes: ["images"],
+    quality: 1,
+    ...(options.square ? { allowsEditing: true, aspect: [1, 1] as [number, number] } : {}),
+  });
   const asset = result.canceled ? undefined : result.assets[0];
   if (!asset) return null;
-  for (const step of STEPS) {
+  for (const step of options.square ? SQUARE_STEPS : STEPS) {
     const landscape = asset.width >= asset.height;
     const longest = Math.max(asset.width, asset.height);
     const resize = longest > step.side ? [{ resize: landscape ? { width: step.side } : { height: step.side } }] : [];
