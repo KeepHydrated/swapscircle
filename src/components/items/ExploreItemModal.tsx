@@ -34,12 +34,12 @@ interface ExploreItemModalProps {
   totalItems?: number;
   hideActions?: boolean; // New prop to hide X and heart buttons
   disableActions?: boolean; // New prop to show but disable X and heart buttons
-  userProfile?: UserProfile; // Optional pre-loaded user profile to skip API call
+  userProfile?: UserProfile | undefined; // Optional pre-loaded user profile to skip API call
   onLikeAll?: (id: string) => void;
   onRejectAll?: (id: string) => void;
   onReport?: (id: string) => void;
-  matchedItemImage?: string; // Image of user's matched item to display
-  matchedItemId?: string; // ID of user's matched item to pre-select in trade modal
+  matchedItemImage?: string | undefined; // Image of user's matched item to display
+  matchedItemId?: string | undefined; // ID of user's matched item to pre-select in trade modal
   onHideItem?: (id: string) => void; // Callback when user hides an item
   aboveReportPanel?: boolean;
 }

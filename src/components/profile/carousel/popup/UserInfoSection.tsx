@@ -46,8 +46,8 @@ const UserInfoSection: React.FC<UserInfoSectionProps> = ({ profileData, reviewDa
                     // For "City, State" format, show both
                     const parts = profileData.location.split(',');
                     if (parts.length >= 2) {
-                      const city = parts[0].trim();
-                      const state = parts[1].trim();
+                      const city = parts[0]!.trim();
+                      const state = parts[1]!.trim();
                       return (
                         <span className="text-xs text-gray-500 leading-none">
                           {city}, {state}

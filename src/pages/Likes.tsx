@@ -332,6 +332,7 @@ const Likes = () => {
       const newIndex = currentIndex - 1;
       setCurrentIndex(newIndex);
       const item = likedItems[newIndex];
+      if (!item) return;
       setSelectedItem({
         id: item.item.id,
         name: item.item.name,
@@ -351,6 +352,7 @@ const Likes = () => {
       const newIndex = currentIndex + 1;
       setCurrentIndex(newIndex);
       const item = likedItems[newIndex];
+      if (!item) return;
       setSelectedItem({
         id: item.item.id,
         name: item.item.name,

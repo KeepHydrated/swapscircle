@@ -62,14 +62,14 @@ export function extractStateFromLocation(location: string, city?: string, state?
   const zipMatch = location.match(/^(\d{5})(-\d{4})?$/);
   if (zipMatch) {
     const zip = zipMatch[1];
-    return zipToStateMap[zip] || null;
+    return (zip !== undefined ? zipToStateMap[zip] : undefined) || null;
   }
   
   // Check if it's coordinates (lat, lng format)
   const coordMatch = location.match(/^([-\d.]+),\s*([-\d.]+)$/);
   if (coordMatch) {
-    const lat = parseFloat(coordMatch[1]);
-    const lng = parseFloat(coordMatch[2]);
+    const lat = parseFloat(coordMatch[1] ?? '');
+    const lng = parseFloat(coordMatch[2] ?? '');
     
     for (const mapping of coordinateToStateMap) {
       if (Math.abs(lat - mapping.lat) <= mapping.tolerance && 
@@ -91,8 +91,8 @@ export function extractCountryFromLocation(location: string, city?: string, coun
   // Check if location looks like coordinates outside US
   const coordMatch = location?.match(/^([-\d.]+),\s*([-\d.]+)$/);
   if (coordMatch) {
-    const lat = parseFloat(coordMatch[1]);
-    const lng = parseFloat(coordMatch[2]);
+    const lat = parseFloat(coordMatch[1] ?? '');
+    const lng = parseFloat(coordMatch[2] ?? '');
     
     // Check if coordinates are outside US bounds (rough approximation)
     if (lat < 24 || lat > 49 || lng < -125 || lng > -66) {

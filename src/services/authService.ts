@@ -8,20 +8,31 @@ import { createMatchNotification } from './notificationService';
 export type User = {
   id: string;
   email: string;
-  name?: string;
-  avatar_url?: string;
+  name?: string | undefined;
+  avatar_url?: string | undefined;
 };
 
 export type Item = {
-  id?: string;
+  id?: string | undefined;
   name: string;
-  description?: string;
-  image_url?: string;
-  category?: string;
-  condition?: string;
-  tags?: string[];
-  user_id?: string;
+  description?: string | undefined;
+  image_url?: string | undefined;
+  category?: string | undefined;
+  condition?: string | undefined;
+  tags?: string[] | undefined;
+  user_id?: string | undefined;
 };
+
+type StripUndefined<T> = {
+  [K in keyof T as undefined extends T[K] ? never : K]: T[K];
+} & {
+  [K in keyof T as undefined extends T[K] ? K : never]?: Exclude<T[K], undefined>;
+};
+
+// Drops keys whose value is undefined (JSON serialization drops them anyway),
+// so payloads type-check against Supabase's insert/update types.
+const stripUndefined = <T extends Record<string, unknown>>(obj: T): StripUndefined<T> =>
+  Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined)) as StripUndefined<T>;
 
 export const fetchUserProfile = async (userId: string) => {
   if (!isSupabaseConfigured()) {
@@ -176,18 +187,18 @@ export const getCurrentSession = async () => {
 // New function to create an item (used for duplication and posting)
 export const createItem = async (item: {
   name: string;
-  description?: string;
-  image_url?: string;
-  image_urls?: string[];
-  category?: string;
-  condition?: string;
-  tags?: string[];
-  looking_for_categories?: string[];
-  looking_for_conditions?: string[];
-  looking_for_description?: string;
-  price_range_min?: number;
-  price_range_max?: number;
-  status?: 'draft' | 'published';
+  description?: string | undefined;
+  image_url?: string | undefined;
+  image_urls?: string[] | undefined;
+  category?: string | undefined;
+  condition?: string | undefined;
+  tags?: string[] | undefined;
+  looking_for_categories?: string[] | undefined;
+  looking_for_conditions?: string[] | undefined;
+  looking_for_description?: string | undefined;
+  price_range_min?: number | undefined;
+  price_range_max?: number | undefined;
+  status?: 'draft' | 'published' | undefined;
 }, isDraft: boolean = false) => {
   if (!isSupabaseConfigured()) {
     toast.error('Supabase is not configured. Please add environment variables.');
@@ -216,7 +227,7 @@ export const createItem = async (item: {
 
     const { data, error } = await supabase
       .from('items')
-      .insert(itemToInsert)
+      .insert(stripUndefined(itemToInsert))
       .select('*')
       .single();
 
@@ -236,12 +247,12 @@ export const createItem = async (item: {
 
 // New function to post an item with preferences
 export const postItem = async (item: Item & {
-  lookingForCategories?: string[];
-  lookingForConditions?: string[];
-  lookingForDescription?: string;
-  priceRangeMin?: number;
-  priceRangeMax?: number;
-  lookingForPriceRanges?: string[];
+  lookingForCategories?: string[] | undefined;
+  lookingForConditions?: string[] | undefined;
+  lookingForDescription?: string | undefined;
+  priceRangeMin?: number | undefined;
+  priceRangeMax?: number | undefined;
+  lookingForPriceRanges?: string[] | undefined;
 }) => {
   if (!isSupabaseConfigured()) {
     toast.error('Supabase is not configured. Please add environment variables.');
@@ -293,7 +304,7 @@ export const postItem = async (item: Item & {
 
     const { data, error } = await supabase
       .from('items')
-      .insert(itemToInsert)
+      .insert(stripUndefined(itemToInsert))
       .select('*')
       .single();
 
@@ -693,7 +704,7 @@ export const submitReview = async (reviewData: {
 
     const { error } = await supabase
       .from('reviews')
-      .insert({
+      .insert(stripUndefined({
         user_id: session.user.id,
         reviewer_id: session.user.id,
         reviewee_id: reviewData.reviewee_id,
@@ -704,7 +715,7 @@ export const submitReview = async (reviewData: {
         vendor_id: reviewData.vendor_id,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString()
-      });
+      }));
 
     if (error) {
       console.error('Error submitting review:', error);
@@ -752,7 +763,7 @@ export const fetchUserReviews = async (userId: string) => {
           const { data: reviewerProfile } = await supabase
             .from('profiles')
             .select('username, name, avatar_url')
-            .eq('id', review.reviewer_id)
+            .eq('id', review.reviewer_id ?? '')
             .maybeSingle();
 
           return {
@@ -877,7 +888,7 @@ export const updateItem = async (itemId: string, item: Partial<Item> & {
 
     const { data, error } = await supabase
       .from('items')
-      .update(updateData)
+      .update(stripUndefined(updateData))
       .eq('id', itemId)
       .eq('user_id', session.user.id) // Ensure user can only update their own items
       .select('*')

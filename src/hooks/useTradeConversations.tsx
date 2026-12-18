@@ -49,9 +49,9 @@ interface ItemDisplay {
 export interface ExchangePairDisplay {
   id: number;
   item1: ItemDisplay;
-  item1Items?: ItemDisplay[]; // Array of all my items when multiple
+  item1Items?: ItemDisplay[] | undefined; // Array of all my items when multiple
   item2: ItemDisplay;
-  item2Items?: ItemDisplay[]; // Array of all their items when multiple
+  item2Items?: ItemDisplay[] | undefined; // Array of all their items when multiple
   partnerId: string;
   partnerProfile?: {
     id: string;
@@ -59,7 +59,7 @@ export interface ExchangePairDisplay {
     avatar_url?: string;
     created_at: string;
     location?: string;
-  };
+  } | undefined;
 }
 
 export const useTradeConversations = () => {
@@ -348,33 +348,34 @@ export const useTradeConversations = () => {
         const conversationParam = partnerParam && rawConversationParam === partnerParam ? null : rawConversationParam;
         let didSelect = false;
         
-        if (location.state?.tradeConversationId && location.state?.newTrade) {
-          const newTradeId = location.state.tradeConversationId;
+        const navState = location.state as { tradeConversationId?: string; newTrade?: boolean; newMatch?: boolean; matchData?: unknown } | null;
+        if (navState?.tradeConversationId && navState?.newTrade) {
+          const newTradeId = navState.tradeConversationId;
           setActiveConversation(newTradeId);
           didSelect = true;
           
           // Find the corresponding pair
           const pairIndex = displayExchangePairs.findIndex(pair => pair.partnerId === newTradeId);
           if (pairIndex !== -1) {
-            setSelectedPairId(displayExchangePairs[pairIndex].id);
+            setSelectedPairId(displayExchangePairs[pairIndex]!.id);
           }
           
           toast({
             title: "Trade conversation started!",
             description: "You can now chat with the item owner.",
           });
-        } else if (location.state?.newMatch && location.state?.matchData) {
+        } else if (navState?.newMatch && navState?.matchData) {
           // Handle new match - find the most recent conversation (should be the new match)
           // The new match conversation should be at the top due to our sorting
           if (displayConversations.length > 0) {
-            const newMatchConversation = displayConversations[0]; // Should be the newest
+            const newMatchConversation = displayConversations[0]!; // Should be the newest
             setActiveConversation(newMatchConversation.id);
             didSelect = true;
             
             // Find the corresponding pair
             const pairIndex = displayExchangePairs.findIndex(pair => pair.partnerId === newMatchConversation.id);
             if (pairIndex !== -1) {
-              setSelectedPairId(displayExchangePairs[pairIndex].id);
+              setSelectedPairId(displayExchangePairs[pairIndex]!.id);
             }
             
             console.log('New match conversation set as active:', newMatchConversation.id);
@@ -387,7 +388,7 @@ export const useTradeConversations = () => {
           // Find the corresponding pair
           const pairIndex = displayExchangePairs.findIndex(pair => pair.partnerId === conversationParam);
           if (pairIndex !== -1) {
-            setSelectedPairId(displayExchangePairs[pairIndex].id);
+            setSelectedPairId(displayExchangePairs[pairIndex]!.id);
           }
         } else if (conversationParam) {
           // Back-compat: some old notifications put partner userId in the "conversation" param
@@ -398,7 +399,7 @@ export const useTradeConversations = () => {
             didSelect = true;
             const pairIndex = displayExchangePairs.findIndex(pair => pair.partnerId === byPartnerLikeConv.id);
             if (pairIndex !== -1) {
-              setSelectedPairId(displayExchangePairs[pairIndex].id);
+              setSelectedPairId(displayExchangePairs[pairIndex]!.id);
             }
           } else {
             // Last resort: still honor the param to avoid defaulting to the first chat
@@ -414,7 +415,7 @@ export const useTradeConversations = () => {
             didSelect = true;
             const pairIndex = displayExchangePairs.findIndex(pair => pair.partnerId === byPartner.id);
             if (pairIndex !== -1) {
-              setSelectedPairId(displayExchangePairs[pairIndex].id);
+              setSelectedPairId(displayExchangePairs[pairIndex]!.id);
             }
           } else {
             // Secondary fallback: resolve via exchange pairs partnerProfile mapping
@@ -429,7 +430,7 @@ export const useTradeConversations = () => {
         
         // Default to first conversation only if nothing else selected
         if (!didSelect && displayConversations.length > 0) {
-          setActiveConversation(displayConversations[0].id);
+          setActiveConversation(displayConversations[0]!.id);
           setSelectedPairId(displayExchangePairs[0]?.id || null);
         }
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { checkImageOriginality } from "@/lib/checkImageOriginality.functions";
+import { checkImageOriginality as checkImageOriginalityFn, type ImageOriginalityResult } from "@/lib/checkImageOriginality.functions";
 import { Button } from '@/components/ui/button';
 import { Save, Check, Loader2, Sparkles, AlertTriangle, AlertCircle } from 'lucide-react';
 import { Link } from '@/lib/router-compat';
@@ -29,6 +29,9 @@ import LoadPreferencesDialog from '@/components/postItem/LoadPreferencesDialog';
 
 // PostItem component with navigation confirmation
 
+const isImageOriginalityResult = (value: unknown): value is ImageOriginalityResult =>
+  typeof value === 'object' && value !== null && 'isOriginal' in value;
+
 
 const PostItem: React.FC = () => {
   console.log('🔥🔥🔥 PostItem CACHE BUSTER v3.0 - NO useBlocker - BUILD TIME:', new Date().toISOString());
@@ -48,7 +51,7 @@ const PostItem: React.FC = () => {
   const [hasDraft, setHasDraft] = useState(false);
   const [draftId, setDraftId] = useState<string | null>(null);
   const isUnmountingRef = useRef(false);
-  const formDataRef = useRef({ title: '', description: '', category: '', lookingForText: '', user: null });
+  const formDataRef = useRef<{ title: string; description: string; category: string; lookingForText: string; user: typeof user }>({ title: '', description: '', category: '', lookingForText: '', user: null });
   
   // Preferences form state
   const [lookingForText, setLookingForText] = useState<string>("");
@@ -195,8 +198,8 @@ const PostItem: React.FC = () => {
         looking_for_categories: selectedCategories,
         looking_for_conditions: selectedConditions,
         looking_for_description: lookingForText,
-        price_range_min: priceRange ? parseFloat(priceRange.split('-')[0]) : undefined,
-        price_range_max: priceRange ? parseFloat(priceRange.split('-')[1]) : undefined,
+        price_range_min: priceRange ? parseFloat(priceRange.split('-')[0] ?? '') : undefined,
+        price_range_max: priceRange ? parseFloat(priceRange.split('-')[1] ?? '') : undefined,
         status: 'draft' as const
       };
 
@@ -319,7 +322,7 @@ const PostItem: React.FC = () => {
   };
 
   // Check image originality before posting
-  const checkImageOriginality = async (file: File): Promise<{ isOriginal: boolean; warning?: string }> => {
+  const checkImageOriginality = async (file: File): Promise<{ isOriginal: boolean; warning?: string | null | undefined }> => {
     try {
       console.log('🔍 Checking image originality before posting');
       
@@ -344,7 +347,7 @@ const PostItem: React.FC = () => {
       console.log('🚀 Calling edge function with URL:', urlData.publicUrl);
 
       // Call edge function to check image
-      const { data, error } = await checkImageOriginality({ data: { imageUrl: urlData.publicUrl } })
+      const { data, error } = await checkImageOriginalityFn({ data: { imageUrl: urlData.publicUrl } })
         .then((result) => ({ data: result, error: null as unknown }))
         .catch((err: unknown) => ({ data: null, error: err }));
 
@@ -357,7 +360,7 @@ const PostItem: React.FC = () => {
       }
 
       console.log('✅ Image check result:', data);
-      return data;
+      return isImageOriginalityResult(data) ? data : { isOriginal: true };
     } catch (error) {
       console.error('❌ Error checking image:', error);
       return { isOriginal: true }; // Fail open
@@ -453,9 +456,10 @@ const PostItem: React.FC = () => {
     }
 
     // Check image originality before proceeding (unless user already confirmed)
-    if (!proceedWithSubmit) {
+    const firstImage = images[0];
+    if (!proceedWithSubmit && firstImage) {
       toast.info('Checking image originality...');
-      const checkResult = await checkImageOriginality(images[0]);
+      const checkResult = await checkImageOriginality(firstImage);
       
       if (!checkResult.isOriginal) {
         setImageWarningMessage(checkResult.warning || 'This image appears on multiple websites. Please ensure you own the rights to this photo.');
@@ -470,7 +474,7 @@ const PostItem: React.FC = () => {
       let imageUrl = null;
       
       // Upload the first image if available
-      if (images.length > 0) {
+      if (images.length > 0 && images[0]) {
         imageUrl = await uploadItemImage(images[0]);
       }
       
@@ -490,8 +494,8 @@ const PostItem: React.FC = () => {
         lookingForCategories: selectedCategories,
         lookingForConditions: selectedConditions,
         lookingForDescription: lookingForText,
-        priceRangeMin: priceRange ? parseFloat(priceRange.split('-')[0]) : undefined,
-        priceRangeMax: priceRange ? parseFloat(priceRange.split('-')[1]) : undefined,
+        priceRangeMin: priceRange ? parseFloat(priceRange.split('-')[0] ?? '') : undefined,
+        priceRangeMax: priceRange ? parseFloat(priceRange.split('-')[1] ?? '') : undefined,
         lookingForPriceRanges: selectedPriceRanges,
       });
       
@@ -614,8 +618,10 @@ const PostItem: React.FC = () => {
                       looking_for_categories: selectedCategories,
                       looking_for_conditions: selectedConditions,
                       looking_for_description: lookingForText,
-                      price_range_min: priceRange ? parseFloat(priceRange.split('-')[0]) : undefined,
-                      price_range_max: priceRange ? parseFloat(priceRange.split('-')[1]) : undefined,
+                      ...(priceRange ? {
+                        price_range_min: parseFloat(priceRange.split('-')[0] ?? ''),
+                        price_range_max: parseFloat(priceRange.split('-')[1] ?? ''),
+                      } : {}),
                       status: 'draft' as const,
                       updated_at: new Date().toISOString()
                     };
@@ -624,7 +630,7 @@ const PostItem: React.FC = () => {
                       .from('items')
                       .update(draftData)
                       .eq('id', draftId)
-                      .eq('user_id', user?.id);
+                      .eq('user_id', user?.id ?? '');
                     
                     if (error) {
                       toast.error('Error saving draft');

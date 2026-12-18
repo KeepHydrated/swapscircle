@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchItemLikeCount, isLiveItemId, ITEM_LIKES_CHANGED } from '@/lib/itemLikeCounts';
 
 interface ItemLikeIconProps {
-  itemId?: string;
+  itemId?: string | undefined;
   liked?: boolean | undefined;
   className?: string;
   fill?: string;

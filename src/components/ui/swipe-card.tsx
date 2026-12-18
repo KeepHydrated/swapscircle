@@ -77,11 +77,15 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
 
   // Touch events
   const handleTouchStart = (e: React.TouchEvent) => {
-    handleStart(e.touches[0].clientX);
+    const touch = e.touches[0];
+    if (!touch) return;
+    handleStart(touch.clientX);
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
-    handleMove(e.touches[0].clientX);
+    const touch = e.touches[0];
+    if (!touch) return;
+    handleMove(touch.clientX);
   };
 
   const handleTouchEnd = () => {
@@ -120,6 +124,7 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
         document.removeEventListener('mouseup', handleGlobalMouseUp);
       };
     }
+    return undefined;
   }, [isDragging, startX, dragX]);
 
   const rotation = dragX * 0.1;

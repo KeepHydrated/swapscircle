@@ -16,7 +16,7 @@ interface FriendItem {
   distance?: string;
   user: {
     name: string;
-    avatar_url?: string;
+    avatar_url?: string | undefined;
     id: string;
   };
 }
@@ -24,7 +24,7 @@ interface FriendItem {
 interface MobileFriendsCarouselProps {
   items: FriendItem[];
   onLike?: (id: string) => void;
-  onReject?: (id: string) => void;
+  onReject?: ((id: string) => void) | undefined;
   onBackNavigation?: (currentIndex: number, canGoBack: boolean) => void;
   externalBackTrigger?: number; // Increment this to trigger back navigation
   onBackButtonRegister?: (backFunction: () => void) => void; // Register the back function with parent

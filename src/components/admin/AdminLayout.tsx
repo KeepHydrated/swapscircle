@@ -54,7 +54,7 @@ const AdminLayout = ({ children, activeTab, onTabChange }: AdminLayoutProps) => 
 
       // Preserve native scrolling within lists and other nested scrolling panes.
       if (content.contains(target)) {
-        let ancestor = target as HTMLElement;
+        let ancestor: HTMLElement | null = target as HTMLElement;
         while (ancestor && content.contains(ancestor)) {
           if (isScrollable(ancestor)) return;
           ancestor = ancestor.parentElement;

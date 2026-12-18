@@ -15,19 +15,19 @@ interface MatchItem {
   id: string;
   name: string;
   image: string;
-  image_url?: string;
-  image_urls?: string[];
+  image_url?: string | undefined;
+  image_urls?: string[] | undefined;
   user_id: string;
-  priceRangeMin?: number;
-  priceRangeMax?: number;
-  price_range_min?: number;
-  price_range_max?: number;
-  condition?: string;
-  category?: string;
-  description?: string;
-  myItemId?: string;
-  myItemName?: string;
-  myItemImage?: string;
+  priceRangeMin?: number | undefined;
+  priceRangeMax?: number | undefined;
+  price_range_min?: number | undefined;
+  price_range_max?: number | undefined;
+  condition?: string | undefined;
+  category?: string | undefined;
+  description?: string | undefined;
+  myItemId?: string | undefined;
+  myItemName?: string | undefined;
+  myItemImage?: string | undefined;
 }
 
 interface UserMatchItem {
@@ -37,7 +37,7 @@ interface UserMatchItem {
   image_urls?: string[] | null;
 }
 
-const HoverItemImage = ({ primary, images, name }: { primary?: string; images?: string[]; name: string }) => {
+const HoverItemImage = ({ primary, images, name }: { primary?: string | undefined; images?: string[] | undefined; name: string }) => {
   const allImages = Array.from(new Set([primary, ...(images || [])].filter(Boolean) as string[]));
   const [imageIndex, setImageIndex] = useState(0);
 
@@ -312,13 +312,13 @@ const MatchesSection = () => {
             image_url: imageUrl,
             image_urls: item.image_urls || [],
             user_id: item.user_id,
-            priceRangeMin: item.price_range_min,
-            priceRangeMax: item.price_range_max,
-            price_range_min: item.price_range_min,
-            price_range_max: item.price_range_max,
-            condition: item.condition,
-            category: item.category,
-            description: item.description,
+            priceRangeMin: item.price_range_min ?? undefined,
+            priceRangeMax: item.price_range_max ?? undefined,
+            price_range_min: item.price_range_min ?? undefined,
+            price_range_max: item.price_range_max ?? undefined,
+            condition: item.condition ?? undefined,
+            category: item.category ?? undefined,
+            description: item.description ?? undefined,
             myItemId: myItem?.id,
             myItemName: myItem?.name,
             myItemImage: myItemImageUrl,
@@ -378,6 +378,7 @@ const MatchesSection = () => {
           const matchIndex = matches.findIndex(m => m.id === itemId);
           if (matchIndex >= 0) {
             const match = matches[matchIndex];
+            if (!match) return;
             setSelectedItem({
               id: match.id,
               name: match.name,
@@ -567,14 +568,14 @@ const MatchesSection = () => {
   const handleNavigatePrev = () => {
     if (selectedItemIndex > 0) {
       const prevItem = matches[selectedItemIndex - 1];
-      handleCardClick(prevItem, selectedItemIndex - 1);
+      if (prevItem) handleCardClick(prevItem, selectedItemIndex - 1);
     }
   };
 
   const handleNavigateNext = () => {
     if (selectedItemIndex < matches.length - 1) {
       const nextItem = matches[selectedItemIndex + 1];
-      handleCardClick(nextItem, selectedItemIndex + 1);
+      if (nextItem) handleCardClick(nextItem, selectedItemIndex + 1);
     }
   };
 

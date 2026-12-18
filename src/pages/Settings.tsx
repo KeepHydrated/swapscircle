@@ -23,7 +23,7 @@ const menuItems = [
   { value: 'privacy', label: 'Privacy', icon: Shield },
   { value: 'hidden', label: 'Hidden Items', icon: EyeOff },
   { value: 'account', label: 'Account', icon: SettingsIcon },
-];
+] as const;
 
 const Settings: React.FC = () => {
   const isMobile = useIsMobile();

@@ -8,7 +8,7 @@ export interface MutualMatch {
   user2_id: string;
   user1_item_id: string;
   user2_item_id: string;
-  created_at: string;
+  created_at: string | null;
 }
 
 export interface MatchResult {
@@ -101,7 +101,7 @@ export const checkForMutualMatch = async (currentUserId: string, likedItemId: st
 
     if (mutualLikes && mutualLikes.length > 0) {
       // We have a mutual match! Return the details
-      const myItemId = mutualLikes[0].item_id;
+      const myItemId = mutualLikes[0]!.item_id;
       
       console.log('DEBUG: Found mutual match!', {
         otherUserId,
@@ -159,7 +159,7 @@ export const createMatch = async (
 
     if (existingMatch && existingMatch.length > 0) {
       console.error('🚨 CREATE MATCH: Match already exists for these specific items, returning existing:', existingMatch[0]);
-      return existingMatch[0];
+      return existingMatch[0]!;
     }
 
     console.error('🚨 CREATE MATCH: No existing match found, creating new one...');

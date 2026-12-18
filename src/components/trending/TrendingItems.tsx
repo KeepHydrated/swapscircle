@@ -11,12 +11,12 @@ import { toast } from 'sonner';
 interface TrendingItem {
   id: string;
   name: string;
-  description: string;
-  image_url: string;
-  category: string;
-  condition: string;
-  price_range_min: number | null;
-  price_range_max: number | null;
+  description?: string | undefined;
+  image_url: string | undefined;
+  category?: string | undefined;
+  condition?: string | undefined;
+  price_range_min?: number | undefined;
+  price_range_max?: number | undefined;
   user_id: string;
 }
 
@@ -49,7 +49,17 @@ export const TrendingItems: React.FC = () => {
         .limit(20);
 
       if (error) throw error;
-      setItems(data || []);
+      setItems((data || []).map((d) => ({
+        id: d.id,
+        name: d.name,
+        description: d.description ?? undefined,
+        image_url: d.image_url ?? undefined,
+        category: d.category ?? undefined,
+        condition: d.condition ?? undefined,
+        price_range_min: d.price_range_min ?? undefined,
+        price_range_max: d.price_range_max ?? undefined,
+        user_id: d.user_id,
+      })));
     } catch (error) {
       console.error('Error fetching trending items:', error);
     } finally {
@@ -139,7 +149,7 @@ export const TrendingItems: React.FC = () => {
       ? Math.max(0, selectedItemIndex - 1)
       : Math.min(items.length - 1, selectedItemIndex + 1);
     setSelectedItemIndex(newIndex);
-    setSelectedItem(items[newIndex]);
+    setSelectedItem(items[newIndex] ?? null);
   };
 
   if (loading) {
@@ -191,7 +201,7 @@ export const TrendingItems: React.FC = () => {
             id: selectedItem.id,
             name: selectedItem.name,
             description: selectedItem.description,
-            image: selectedItem.image_url,
+            image: selectedItem.image_url ?? '',
             category: selectedItem.category,
             condition: selectedItem.condition,
             user_id: selectedItem.user_id,
@@ -212,7 +222,7 @@ export const TrendingItems: React.FC = () => {
           targetItem={{
             id: tradeModalItem.id,
             name: tradeModalItem.name,
-            image: tradeModalItem.image_url,
+            image: tradeModalItem.image_url ?? '',
             user_id: tradeModalItem.user_id,
           }}
           targetItemOwnerId={tradeModalItem.user_id}

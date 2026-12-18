@@ -25,39 +25,39 @@ import { ReportedItemModal } from '@/components/admin/ReportedItemModal';
 import ExploreItemModal from '@/components/items/ExploreItemModal';
 
 interface Report {
-  isSample?: boolean;
+  isSample?: boolean | undefined;
   id: string;
   reporter_id: string;
   reporter_username: string;
-  reporter_avatar_url?: string;
-  reporter_name?: string;
+  reporter_avatar_url?: string | undefined;
+  reporter_name?: string | undefined;
   type: string;
   message: string;
-  displayType?: string; // Parsed report type for display
-  displayMessage?: string; // Parsed message for display
+  displayType?: string | undefined; // Parsed report type for display
+  displayMessage?: string | undefined; // Parsed message for display
   status: 'open' | 'in_progress' | 'resolved';
   created_at: string;
   updated_at: string;
   action_taken: string | null;
-  reported_user_id?: string; // For profile reports
-  reported_username?: string; // For profile reports
-  reported_avatar_url?: string; // For profile reports
-  reported_name?: string; // For profile reports
+  reported_user_id?: string | undefined; // For profile reports
+  reported_username?: string | undefined; // For profile reports
+  reported_avatar_url?: string | undefined; // For profile reports
+  reported_name?: string | undefined; // For profile reports
   // Item owner info (for item reports)
-  item_owner_id?: string;
-  item_owner_username?: string;
-  item_owner_avatar_url?: string;
-  item_owner_name?: string;
-  item_name?: string;
-  item_id?: string;
-  item_description?: string;
-  item_image_url?: string;
-  item_image_urls?: string[];
-  item_category?: string;
-  item_condition?: string;
-  item_tags?: string[];
-  item_price_min?: number | null;
-  item_price_max?: number | null;
+  item_owner_id?: string | undefined;
+  item_owner_username?: string | undefined;
+  item_owner_avatar_url?: string | undefined;
+  item_owner_name?: string | undefined;
+  item_name?: string | undefined;
+  item_id?: string | undefined;
+  item_description?: string | undefined;
+  item_image_url?: string | undefined;
+  item_image_urls?: string[] | undefined;
+  item_category?: string | undefined;
+  item_condition?: string | undefined;
+  item_tags?: string[] | undefined;
+  item_price_min?: number | null | undefined;
+  item_price_max?: number | null | undefined;
 }
 
 const sampleReports: Report[] = [
@@ -156,7 +156,7 @@ const AdminReports: React.FC = () => {
     
     // Fallback: Look for pattern "ID: [uuid]" (legacy format)
     const idMatch = actionTaken.match(/ID:\s*([a-f0-9-]{36})/i);
-    return idMatch ? idMatch[1] : null;
+    return idMatch ? idMatch[1] ?? null : null;
   };
 
   const handleProfileClick = async (userId: string) => {
@@ -217,7 +217,7 @@ const AdminReports: React.FC = () => {
 
         // Get all user IDs (reporters + reported users) and fetch profiles
         const reporterIds = [...new Set(data?.map(r => r.reporter_id) || [])];
-        const reportedUserIds = [...new Set(data?.map(r => r.reported_user_id).filter(Boolean) || [])];
+        const reportedUserIds = [...new Set(data?.map(r => r.reported_user_id).filter((id): id is string => Boolean(id)) || [])];
         const allUserIds = [...new Set([...reporterIds, ...reportedUserIds])];
         
         const { data: profiles } = await supabase
@@ -226,7 +226,7 @@ const AdminReports: React.FC = () => {
           .in('id', allUserIds);
 
         // Get item IDs and fetch item details with owner info
-        const itemIds = data?.map(r => extractItemId(r.action_taken)).filter(Boolean) || [];
+        const itemIds = data?.map(r => extractItemId(r.action_taken)).filter((id): id is string => Boolean(id)) || [];
         let localItemsData: any[] = [];
         let localItemOwnerProfiles: any[] = [];
         
@@ -261,8 +261,8 @@ const AdminReports: React.FC = () => {
           // Check if message follows format "Item Report - [type]: [description]"
           const messageMatch = report.message.match(/^Item Report - ([^:]+): (.+)$/);
           if (messageMatch) {
-            displayType = messageMatch[1];
-            displayMessage = messageMatch[2];
+            displayType = messageMatch[1] ?? displayType;
+            displayMessage = messageMatch[2] ?? displayMessage;
           }
           
           // Get item and owner info (for item reports)
@@ -279,12 +279,13 @@ const AdminReports: React.FC = () => {
             displayType,
             displayMessage,
             reporter_username: profile?.username || 'Unknown User',
-            reporter_avatar_url: profile?.avatar_url,
-            reporter_name: profile?.name,
+            reporter_avatar_url: profile?.avatar_url ?? undefined,
+            reporter_name: profile?.name ?? undefined,
             // Reported user info (for profile reports)
-            reported_username: reportedUser?.username,
-            reported_avatar_url: reportedUser?.avatar_url,
-            reported_name: reportedUser?.name,
+            reported_user_id: report.reported_user_id ?? undefined,
+            reported_username: reportedUser?.username ?? undefined,
+            reported_avatar_url: reportedUser?.avatar_url ?? undefined,
+            reported_name: reportedUser?.name ?? undefined,
             // Item owner info (for item reports)
             item_owner_id: itemOwner?.id,
             item_owner_username: itemOwner?.username,
@@ -457,6 +458,7 @@ const AdminReports: React.FC = () => {
       }
 
       const ban = banResult[0];
+      if (!ban) throw new Error('No ban result returned');
       
       // 3. Create notification for the banned user
       const notificationMessage = ban.ban_type === 'permanent' 
@@ -595,7 +597,7 @@ const AdminReports: React.FC = () => {
     const nextIndex = index === -1
       ? 0
       : (index + delta + filteredReports.length) % filteredReports.length;
-    setOpenReport(filteredReports[nextIndex]);
+    setOpenReport(filteredReports[nextIndex] ?? null);
   };
 
   if (!user) {
@@ -935,15 +937,15 @@ const AdminReports: React.FC = () => {
               } : undefined}
               item={{
                 id: productReport.item_id || extractItemId(productReport.action_taken) || `sample-item-${productReport.id}`,
-                name: productReport.item_name,
+                name: productReport.item_name ?? '',
                 image: productReport.item_image_urls?.[0] || productReport.item_image_url || '',
                 image_urls: productReport.item_image_urls,
                 description: productReport.item_description,
                 category: productReport.item_category,
                 condition: productReport.item_condition,
                 tags: productReport.item_tags,
-                priceRangeMin: productReport.item_price_min,
-                priceRangeMax: productReport.item_price_max,
+                priceRangeMin: productReport.item_price_min ?? undefined,
+                priceRangeMax: productReport.item_price_max ?? undefined,
                 user_id: productReport.item_owner_id || (productReport.isSample ? productReport.reported_user_id : undefined),
               }}
               images={productReport.item_image_urls || (productReport.item_image_url ? [productReport.item_image_url] : [])}

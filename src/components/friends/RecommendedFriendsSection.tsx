@@ -9,11 +9,11 @@ import { useToast } from '@/hooks/use-toast';
 
 interface UserProfile {
   id: string;
-  name: string;
-  username: string;
+  name: string | null;
+  username: string | null;
   avatar_url: string;
-  location: string;
-  bio: string;
+  location: string | null;
+  bio: string | null;
 }
 
 // Sample avatar URLs to use as fallbacks
@@ -24,7 +24,7 @@ const SAMPLE_AVATARS = [
   'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=face',
   'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=face',
   'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
-];
+] as const;
 
 // Sample profiles with real images for when no database data exists
 const SAMPLE_PROFILES: UserProfile[] = [
@@ -82,7 +82,7 @@ const SAMPLE_PROFILES: UserProfile[] = [
 const getSampleAvatar = (profileId: string, index: number): string => {
   // Use a hash of the profile ID to get a consistent avatar
   const hash = profileId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-  return SAMPLE_AVATARS[(hash + index) % SAMPLE_AVATARS.length];
+  return SAMPLE_AVATARS[(hash + index) % SAMPLE_AVATARS.length] ?? SAMPLE_AVATARS[0];
 };
 
 export const RecommendedFriendsSection = () => {
@@ -133,7 +133,7 @@ export const RecommendedFriendsSection = () => {
           const friendIds = new Set(
             friendships.map(f => 
               f.requester_id === user.id ? f.recipient_id : f.requester_id
-            ).filter(id => profileIds.includes(id))
+            ).filter((id): id is string => id !== null && profileIds.includes(id))
           );
           setExistingFriends(friendIds);
         }
@@ -216,7 +216,7 @@ export const RecommendedFriendsSection = () => {
                     className="w-20 h-20 mb-1 cursor-pointer"
                     onClick={() => navigate(`/other-person-profile?userId=${profile.id}`)}
                   >
-                    <AvatarImage src={profile.avatar_url} alt={profile.name} />
+                    <AvatarImage src={profile.avatar_url} alt={profile.name ?? undefined} />
                     <AvatarFallback className="text-xl">
                       {profile.name?.charAt(0) || profile.username?.charAt(0) || '?'}
                     </AvatarFallback>

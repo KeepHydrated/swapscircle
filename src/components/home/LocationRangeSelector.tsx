@@ -18,6 +18,7 @@ const LocationRangeSelector: React.FC<LocationRangeSelectorProps> = ({
   // Handle range slider change
   const handleRangeChange = (value: number[]) => {
     const newValue = value[0];
+    if (newValue === undefined) return;
     setRangeValue(newValue);
     onLocationChange(newValue.toString());
   };

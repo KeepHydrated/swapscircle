@@ -122,12 +122,12 @@ const UserProfile: React.FC = () => {
         const formattedItems = items.map(item => ({
           id: item.id,
           name: item.name || 'Untitled Item',
-          image: item.image_url || (item.image_urls && item.image_urls.length > 0 ? item.image_urls[0] : null),
-          image_url: item.image_url,
+          image: (item.image_url || (item.image_urls && item.image_urls.length > 0 ? item.image_urls[0] : null)) ?? '',
+          image_url: item.image_url ?? undefined,
           image_urls: item.image_urls || [],
-          category: item.category,
-          condition: item.condition, 
-          description: item.description,
+          category: item.category ?? undefined,
+          condition: item.condition ?? undefined, 
+          description: item.description ?? undefined,
           tags: item.tags || [],
           price_range_min: item.price_range_min,
           price_range_max: item.price_range_max,
@@ -140,8 +140,8 @@ const UserProfile: React.FC = () => {
           lookingForConditions: item.looking_for_conditions || [],
           lookingForDescription: item.looking_for_description || '',
           lookingForPriceRanges: item.looking_for_price_ranges || [], // Add missing price ranges
-          priceRangeMin: item.price_range_min,
-          priceRangeMax: item.price_range_max,
+          priceRangeMin: item.price_range_min ?? undefined,
+          priceRangeMax: item.price_range_max ?? undefined,
           liked: false,
           is_hidden: item.is_hidden || false,
           status: (item.status || 'published') as 'draft' | 'published' | 'removed', // Include status field with removed

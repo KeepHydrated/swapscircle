@@ -17,7 +17,7 @@ interface FriendItem {
   description: string | null;
   price_range_min: number | null;
   price_range_max: number | null;
-  created_at: string;
+  created_at: string | null;
   user_id: string;
   profile: {
     id: string;
@@ -307,12 +307,14 @@ const FriendsFeedSection: React.FC = () => {
           matchedItemId={selectedMatchedItemId}
           onNavigatePrev={() => {
             if (selectedItemIndex > 0) {
-              handleItemClick(displayItems[selectedItemIndex - 1], selectedItemIndex - 1);
+              const prevItem = displayItems[selectedItemIndex - 1];
+              if (prevItem) handleItemClick(prevItem, selectedItemIndex - 1);
             }
           }}
           onNavigateNext={() => {
             if (selectedItemIndex < displayItems.length - 1) {
-              handleItemClick(displayItems[selectedItemIndex + 1], selectedItemIndex + 1);
+              const nextItem = displayItems[selectedItemIndex + 1];
+              if (nextItem) handleItemClick(nextItem, selectedItemIndex + 1);
             }
           }}
           currentIndex={selectedItemIndex}

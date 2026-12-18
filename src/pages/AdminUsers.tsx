@@ -103,7 +103,9 @@ const AdminUsers: React.FC = () => {
     const nextIndex = index === -1
       ? 0
       : (index + delta + filteredUsers.length) % filteredUsers.length;
-    setPreviewUserId(filteredUsers[nextIndex].id);
+    const nextUser = filteredUsers[nextIndex];
+    if (!nextUser) return;
+    setPreviewUserId(nextUser.id);
   };
 
   if (!user) {

@@ -63,7 +63,8 @@ const AdminItems: React.FC = () => {
   const goTo = (delta: number) => {
     if (!previewId || filtered.length < 2) return;
     const index = filtered.findIndex(i => i.id === previewId);
-    setPreviewId(filtered[index === -1 ? 0 : (index + delta + filtered.length) % filtered.length].id);
+    const next = filtered[index === -1 ? 0 : (index + delta + filtered.length) % filtered.length];
+    if (next) setPreviewId(next.id);
   };
 
   return (

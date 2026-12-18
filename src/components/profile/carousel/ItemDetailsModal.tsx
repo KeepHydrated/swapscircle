@@ -11,7 +11,7 @@ import TradeItemSelectionModal from "@/components/trade/TradeItemSelectionModal"
 interface UserProfile {
   name: string;
   avatar_url: string;
-  username?: string;
+  username?: string | undefined;
   created_at: string;
 }
 
@@ -25,11 +25,11 @@ interface ItemDetailsModalProps {
   currentIndex?: number;
   totalItems?: number;
   showProfileInfo?: boolean;
-  preloadedUserProfile?: UserProfile; // Optional pre-loaded user profile to skip API call
+  preloadedUserProfile?: UserProfile | undefined; // Optional pre-loaded user profile to skip API call
   skipDataFetch?: boolean; // Skip all API calls if we already have the data
   onLikeAll?: (id: string) => void;
   onRejectAll?: (id: string) => void;
-  onReport?: (id: string) => void;
+  onReport?: ((id: string) => void) | undefined;
   transitionClassName?: string;
 }
 
@@ -124,7 +124,12 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
               created_at: new Date().toISOString()
             });
           } else {
-            setUserProfile(profileData);
+            setUserProfile({
+              ...profileData,
+              name: profileData.name ?? "",
+              avatar_url: profileData.avatar_url ?? "",
+              username: profileData.username ?? undefined
+            });
           }
 
           // Fetch user reviews to calculate rating
@@ -334,7 +339,7 @@ const ItemDetailsModal: React.FC<ItemDetailsModalProps> = ({
                       
                       {/* Dots indicator */}
                       <div className="flex gap-1.5">
-                        {allImages.map((_, i) => (
+                        {allImages.map((_: string, i: number) => (
                           <button
                             key={i}
                             className={`w-2.5 h-2.5 rounded-full transition-all duration-200 ${

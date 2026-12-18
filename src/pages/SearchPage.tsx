@@ -229,19 +229,24 @@ const SearchPage = () => {
   };
 
   // Handle direct trade request for matched items
-  const handleDirectTrade = async (item: Item, matchData: { myItemId: string; myItemImage: string }) => {
+  const handleDirectTrade = async (item: Item, matchData: { myItemId: string; myItemImage?: string | undefined }) => {
     if (!user) {
       navigate('/auth');
       return;
     }
 
     try {
+      const ownerId = item.user_id;
+      if (!ownerId) {
+        console.error('Error creating trade:', 'missing item owner');
+        return;
+      }
       // Create trade conversation
       const { data: conversation, error } = await supabase
         .from('trade_conversations')
         .insert({
           requester_id: user.id,
-          owner_id: item.user_id,
+          owner_id: ownerId,
           requester_item_id: matchData.myItemId,
           requester_item_ids: [matchData.myItemId],
           owner_item_id: item.id,
@@ -256,7 +261,7 @@ const SearchPage = () => {
           .from('trade_conversations')
           .select('id')
           .eq('requester_id', user.id)
-          .eq('owner_id', item.user_id)
+          .eq('owner_id', ownerId)
           .eq('owner_item_id', item.id)
           .single();
         
@@ -527,12 +532,12 @@ const SearchPage = () => {
                     <Button 
                       variant="outline"
                       className={`rounded-full border-2 px-6 py-5 text-base font-normal whitespace-nowrap ${
-                        selectedSubcategories[category]?.length > 0 
+                        (selectedSubcategories[category]?.length ?? 0) > 0 
                           ? 'border-trademate-blue text-trademate-blue' 
                           : 'border-border hover:bg-accent'
                       }`}
                     >
-                      {category}{selectedSubcategories[category]?.length > 0 ? ` (${selectedSubcategories[category].length})` : ''}
+                      {category}{(selectedSubcategories[category]?.length ?? 0) > 0 ? ` (${selectedSubcategories[category]?.length})` : ''}
                       <ChevronDown className="ml-2 h-4 w-4" />
                     </Button>
                   </PopoverTrigger>
@@ -774,13 +779,13 @@ const SearchPage = () => {
         onNavigatePrev={() => {
           const currentIdx = filteredResults.findIndex(i => i.id === selectedItem?.id);
           if (currentIdx > 0) {
-            setSelectedItem(filteredResults[currentIdx - 1]);
+            setSelectedItem(filteredResults[currentIdx - 1] ?? null);
           }
         }}
         onNavigateNext={() => {
           const currentIdx = filteredResults.findIndex(i => i.id === selectedItem?.id);
           if (currentIdx < filteredResults.length - 1) {
-            setSelectedItem(filteredResults[currentIdx + 1]);
+            setSelectedItem(filteredResults[currentIdx + 1] ?? null);
           }
         }}
         liked={selectedItem ? likedItemIds.has(selectedItem.id) : false}

@@ -7,12 +7,12 @@ interface TrendingItemCardProps {
   item: {
     id: string;
     name: string;
-    description?: string;
-    image_url: string;
-    category?: string;
-    condition?: string;
-    price_range_min?: number;
-    price_range_max?: number;
+    description?: string | undefined;
+    image_url: string | undefined;
+    category?: string | undefined;
+    condition?: string | undefined;
+    price_range_min?: number | undefined;
+    price_range_max?: number | undefined;
   };
   isLiked?: boolean;
   onClick?: () => void;

@@ -181,10 +181,10 @@ const EditItem: React.FC = () => {
             
             // Try to parse and find matching range
             const parts = cleaned.split(' - ').map(p => parseFloat(p.trim()));
-            if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+            if (parts.length === 2 && !isNaN(parts[0] ?? NaN) && !isNaN(parts[1] ?? NaN)) {
               for (const validRange of validPriceRanges) {
                 const [vMin, vMax] = validRange.split(' - ').map(p => parseFloat(p.replace(/,/g, '')));
-                if (parts[0] >= vMin && parts[1] <= vMax) {
+                if ((parts[0] ?? NaN) >= (vMin ?? NaN) && (parts[1] ?? NaN) <= (vMax ?? NaN)) {
                   return validRange;
                 }
               }
@@ -212,7 +212,7 @@ const EditItem: React.FC = () => {
               if (normalizedRanges.length > 0) {
                 setSelectedPriceRanges(normalizedRanges);
                 setPriceRange(normalizedRanges[0]);
-                setOriginalItemData(prev => ({
+                setOriginalItemData((prev: typeof originalItemData) => ({
                   ...prev,
                   priceRange: normalizedRanges[0],
                   selectedPriceRanges: normalizedRanges
@@ -221,12 +221,12 @@ const EditItem: React.FC = () => {
                 // Fallback to min/max matching
                 const matchingRange = validPriceRanges.find(r => {
                   const [rMin, rMax] = r.split(' - ').map(p => parseFloat(p.replace(/,/g, '')));
-                  return min >= rMin && max <= rMax;
+                  return min >= (rMin ?? NaN) && max <= (rMax ?? NaN);
                 }) || "100 - 250";
                 
                 setPriceRange(matchingRange);
                 setSelectedPriceRanges([matchingRange]);
-                setOriginalItemData(prev => ({
+                setOriginalItemData((prev: typeof originalItemData) => ({
                   ...prev,
                   priceRange: matchingRange,
                   selectedPriceRanges: [matchingRange]
@@ -235,7 +235,7 @@ const EditItem: React.FC = () => {
             } else {
               // Fallback to the old min-max logic
               const matchingRanges = validPriceRanges.filter(r => {
-                const [rMin, rMax] = r.split(' - ').map(p => parseFloat(p.replace(/,/g, '')));
+                const [rMin = NaN, rMax = NaN] = r.split(' - ').map(p => parseFloat(p.replace(/,/g, '')));
                 return (rMin >= min && rMin <= max) || (rMax >= min && rMax <= max) || (min >= rMin && max <= rMax);
               });
               
@@ -245,7 +245,7 @@ const EditItem: React.FC = () => {
               setPriceRange(matchingRanges[0] || "0 - 50");
               setSelectedPriceRanges(matchingRanges.length > 0 ? matchingRanges : ["0 - 50"]);
               
-              setOriginalItemData(prev => ({
+              setOriginalItemData((prev: typeof originalItemData) => ({
                 ...prev,
                 priceRange: matchingRanges[0] || "0 - 50",
                 selectedPriceRanges: matchingRanges.length > 0 ? matchingRanges : ["0 - 50"]
@@ -348,8 +348,8 @@ const EditItem: React.FC = () => {
         
         selectedPriceRanges.forEach(range => {
           const parts = range.split(" - ");
-          const min = parseFloat(parts[0]);
-          const max = parseFloat(parts[1].replace(/,/g, ''));
+          const min = parseFloat(parts[0] ?? '');
+          const max = parseFloat((parts[1] ?? '').replace(/,/g, ''));
           
           if (min < minValue) minValue = min;
           if (max > maxValue) maxValue = max;
@@ -382,6 +382,7 @@ const EditItem: React.FC = () => {
         clearTimeout(timeoutId);
       };
     }
+    return undefined;
   }, [title, description, category, condition, subcategory, lookingForText, selectedCategories, selectedSubcategories, selectedConditions, selectedPriceRanges, originalItemData, itemStatus]);
 
   // Check for changes whenever form values change - update hasBeenEdited based on actual changes
@@ -530,8 +531,8 @@ const EditItem: React.FC = () => {
              const parts = range.split(" - ");
              console.log('Split parts:', parts);
              
-             const min = parseFloat(parts[0]);
-             const max = parseFloat(parts[1].replace(/,/g, '')); // Remove commas
+             const min = parseFloat(parts[0] ?? '');
+             const max = parseFloat((parts[1] ?? '').replace(/,/g, '')); // Remove commas
              
              console.log('Parsed min/max:', min, max);
              if (min < minValue) minValue = min;
@@ -546,8 +547,8 @@ const EditItem: React.FC = () => {
          } else if (priceRange) {
            console.log('Using item form price range as fallback:', priceRange);
            const parts = priceRange.split(" - ");
-           const min = parseFloat(parts[0]);
-           const max = parseFloat(parts[1].replace(/,/g, ''));
+           const min = parseFloat(parts[0] ?? '');
+           const max = parseFloat((parts[1] ?? '').replace(/,/g, ''));
            
             updates.priceRangeMin = min;
             updates.priceRangeMax = max;
@@ -564,8 +565,8 @@ const EditItem: React.FC = () => {
              const parts = range.split(" - ");
              console.log('Split parts:', parts);
              
-             const min = parseFloat(parts[0]);
-             const max = parseFloat(parts[1].replace(/,/g, '')); // Remove commas
+             const min = parseFloat(parts[0] ?? '');
+             const max = parseFloat((parts[1] ?? '').replace(/,/g, '')); // Remove commas
              
              console.log('Parsed min/max:', min, max);
              if (min < minValue) minValue = min;

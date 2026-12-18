@@ -14,32 +14,32 @@ interface ItemCardProps {
   id: string;
   name: string;
   image: string;
-  image_urls?: string[];
+  image_urls?: string[] | undefined;
   isSelected?: boolean;
   isMatch?: boolean;
-  liked?: boolean;
+  liked?: boolean | undefined;
   onSelect: (id: string) => void;
   onLike?: (id: string, global?: boolean) => void;
   onReject?: (id: string, global?: boolean) => void;
-  onReport?: (id: string) => void;
+  onReport?: ((id: string) => void) | undefined;
   showLikeButton?: boolean;
   compact?: boolean;
   disableClick?: boolean;
   disableLike?: boolean;
-  category?: string;
-  tags?: string[];
+  category?: string | undefined;
+  tags?: string[] | undefined;
   status?: 'draft' | 'published' | 'removed';
-  ownerId?: string;
-  distance?: string;
-  myItemImage?: string;
-  priceRangeMin?: number;
-  priceRangeMax?: number;
-  condition?: string;
+  ownerId?: string | undefined;
+  distance?: string | undefined;
+  myItemImage?: string | undefined;
+  priceRangeMin?: number | undefined;
+  priceRangeMax?: number | undefined;
+  condition?: string | undefined;
   userProfile?: {
     name: string;
-    username?: string;
-    avatar_url?: string;
-  };
+    username?: string | undefined;
+    avatar_url?: string | undefined;
+  } | undefined;
 }
 
 const ItemCard: React.FC<ItemCardProps> = ({ 

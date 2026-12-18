@@ -17,7 +17,7 @@ interface ProfileHeaderProps {
     rating: number;
     reviewCount: number;
     memberSince: string;
-    avatar_url?: string;
+    avatar_url?: string | undefined;
     tradesCompleted?: number;
     location?: string;
   };
@@ -25,7 +25,7 @@ interface ProfileHeaderProps {
   onReviewsClick?: () => void;
   onFriendsClick?: () => void;
   friendCount?: number;
-  userId?: string; // Add userId prop for shareable profile links
+  userId?: string | undefined; // Add userId prop for shareable profile links
   isOwnProfile?: boolean; // Add prop to determine if this is the user's own profile
   menuItems?: { label: string; onClick: () => void; variant?: 'default' | 'destructive' }[];
   actions?: React.ReactNode;
@@ -171,8 +171,8 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                     // For "City, State" format, show both
                     const parts = profile.location.split(',');
                     if (parts.length >= 2) {
-                      const city = parts[0].trim();
-                      const state = parts[1].trim();
+                      const city = (parts[0] ?? '').trim();
+                      const state = (parts[1] ?? '').trim();
                       return (
                         <div className="flex items-center">
                           <MapPin className="h-4 w-4 mr-1" />

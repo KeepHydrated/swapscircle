@@ -12,7 +12,7 @@ interface CarouselItemCardProps {
   isSelected?: boolean;
   onItemClick: () => void;
   onLikeClick: (e: React.MouseEvent, item: MatchItem) => void;
-  onReport?: (id: string) => void;
+  onReport?: ((id: string) => void) | undefined;
 }
 
 const CarouselItemCard: React.FC<CarouselItemCardProps> = ({

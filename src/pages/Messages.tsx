@@ -150,9 +150,10 @@ const Messages = () => {
   
   // Handle demo trade from navigation state
   useEffect(() => {
-    if (location.state?.demoTrade && location.state?.demoData) {
+    const navState = location.state as { demoTrade?: boolean; demoData?: unknown } | null;
+    if (navState?.demoTrade && navState?.demoData) {
       setIsDemoTrade(true);
-      setDemoTradeData(location.state.demoData);
+      setDemoTradeData(navState.demoData);
       // Switch to chat view on mobile/tablet
       if (isMobile || isTablet) {
         setCurrentView('chat');
@@ -680,7 +681,7 @@ const Messages = () => {
                   <div className="flex-1 flex flex-col overflow-y-auto bg-white">
                     {isDemoTrade && demoTradeData ? (
                       <TradeDetailsTabs 
-                        selectedPair={constructDemoPair(demoTradeData)}
+                        selectedPair={constructDemoPair(demoTradeData)!}
                         selectedItem={selectedItem}
                         onSelectItem={handleSelectItem}
                       />
@@ -933,7 +934,7 @@ const Messages = () => {
                 </div>
               ) : isDemoTrade && demoTradeData ? (
                 <TradeDetailsTabs 
-                  selectedPair={constructDemoPair(demoTradeData)} 
+                  selectedPair={constructDemoPair(demoTradeData)!} 
                   selectedItem={selectedItem} 
                   onSelectItem={handleSelectItem} 
                 />
@@ -1003,7 +1004,7 @@ const Messages = () => {
                 ) : (
                   <div className="flex-1 overflow-y-auto bg-white">
                     <TradeDetailsTabs 
-                      selectedPair={constructDemoPair(demoTradeData)} 
+                      selectedPair={constructDemoPair(demoTradeData)!} 
                       selectedItem={selectedItem} 
                       onSelectItem={handleSelectItem} 
                     />

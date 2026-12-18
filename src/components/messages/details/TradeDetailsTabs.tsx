@@ -37,9 +37,9 @@ interface TradeDetailsTabsProps {
   selectedPair: {
     id: number;
     item1: ItemDisplay;
-    item1Items?: ItemDisplay[]; // Array of all my items when multiple
+    item1Items?: ItemDisplay[] | undefined; // Array of all my items when multiple
     item2: ItemDisplay;
-    item2Items?: ItemDisplay[]; // Array of all their items when multiple
+    item2Items?: ItemDisplay[] | undefined; // Array of all their items when multiple
     partnerId: string;
     partnerProfile?: {
       id: string;
@@ -47,7 +47,7 @@ interface TradeDetailsTabsProps {
       avatar_url?: string;
       created_at: string;
       location?: string;
-    };
+    } | undefined;
   };
   selectedItem: 'item1' | 'item2';
   onSelectItem: (item: 'item1' | 'item2') => void;

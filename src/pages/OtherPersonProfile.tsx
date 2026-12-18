@@ -156,7 +156,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
             .eq('status', 'accepted');
           
           const areFriends = friendRequests && friendRequests.length > 0;
-          setIsFriend(areFriends);
+          setIsFriend(areFriends ?? false);
           console.log('Friend status:', areFriends);
         }
 
@@ -209,7 +209,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
             location: profileData.location || '',
             memberSince: new Date(profileData.created_at).getFullYear().toString(),
             friendCount: 0, // Show 0 friends until we implement real friends
-            avatar_url: profileData.avatar_url
+            avatar_url: profileData.avatar_url ?? undefined
           });
         }
         
@@ -512,13 +512,13 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
   // Handlers for navigating between this user's items in the modal
   const handleNavigatePrev = () => {
     if (currentPopupIndex > 0) {
-      setPopupItem(itemsWithLikedStatus[currentPopupIndex - 1]);
+      setPopupItem(itemsWithLikedStatus[currentPopupIndex - 1] ?? null);
     }
   };
 
   const handleNavigateNext = () => {
     if (currentPopupIndex < itemsWithLikedStatus.length - 1) {
-      setPopupItem(itemsWithLikedStatus[currentPopupIndex + 1]);
+      setPopupItem(itemsWithLikedStatus[currentPopupIndex + 1] ?? null);
     }
   };
 
@@ -918,6 +918,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
                     toast.error('You must be logged in');
                     return;
                   }
+                  if (!userId) return;
 
                   if (isUserBlocked) {
                     // Unblock

@@ -24,13 +24,13 @@ interface TradeItem {
   user_id: string;
   description?: string | null;
   // Match-related fields
-  isMatch?: boolean;
-  myItemImage?: string;
-  myItemId?: string;
-  myItemName?: string;
+  isMatch?: boolean | undefined;
+  myItemImage?: string | undefined;
+  myItemId?: string | undefined;
+  myItemName?: string | undefined;
 }
 
-const LocalItemImage = ({ primary, images, name }: { primary: string | null; images?: string[]; name: string }) => {
+const LocalItemImage = ({ primary, images, name }: { primary: string | null; images?: string[] | undefined; name: string }) => {
   const all = (images && images.length > 0) ? images : (primary ? [primary] : []);
   const [idx, setIdx] = useState(0);
   if (all.length === 0) {
@@ -570,12 +570,14 @@ const RecommendedLocalTradesSection = () => {
           matchedItemId={selectedMatchedItemId}
           onNavigatePrev={() => {
             if (selectedItemIndex > 0) {
-              handleItemClick(items[selectedItemIndex - 1], selectedItemIndex - 1);
+              const prevItem = items[selectedItemIndex - 1];
+              if (prevItem) handleItemClick(prevItem, selectedItemIndex - 1);
             }
           }}
           onNavigateNext={() => {
             if (selectedItemIndex < items.length - 1) {
-              handleItemClick(items[selectedItemIndex + 1], selectedItemIndex + 1);
+              const nextItem = items[selectedItemIndex + 1];
+              if (nextItem) handleItemClick(nextItem, selectedItemIndex + 1);
             }
           }}
           currentIndex={selectedItemIndex}

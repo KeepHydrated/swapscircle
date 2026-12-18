@@ -9,11 +9,11 @@ import { useNavigate } from '@/lib/router-compat';
 interface TradeItem {
   id: string;
   name: string;
-  image_url: string;
-  category: string;
-  condition: string;
-  price_range_min: number;
-  price_range_max: number;
+  image_url: string | null;
+  category: string | null;
+  condition: string | null;
+  price_range_min: number | null;
+  price_range_max: number | null;
 }
 
 export const RecommendedTradesSection = () => {

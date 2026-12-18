@@ -19,7 +19,7 @@ interface MatchItem {
   priceRangeMax: number;
   condition: string;
   myItemImage: string;
-  myItemId: string;
+  myItemId: string | undefined;
   category: string;
   description: string;
   user_id: string;
@@ -106,8 +106,8 @@ const Test: React.FC = () => {
             priceRangeMin: item.price_range_min || 0,
             priceRangeMax: item.price_range_max || 0,
             condition: item.condition || 'Unknown',
-            myItemImage: myItem.image_url || myItem.image_urls?.[0] || '',
-            myItemId: myItem.id,
+            myItemImage: myItem?.image_url || myItem?.image_urls?.[0] || '',
+            myItemId: myItem?.id,
             category: item.category || 'Other',
             description: item.description || '',
             user_id: item.user_id,
@@ -178,7 +178,7 @@ const Test: React.FC = () => {
           const matchIndex = matches.findIndex(m => m.id === itemId);
           if (matchIndex >= 0) {
             const match = matches[matchIndex];
-            setSelectedItem(convertToItem(match));
+            if (match) setSelectedItem(convertToItem(match));
             setSelectedIndex(matchIndex);
             setIsModalOpen(true);
             // Only clear after successfully restoring
@@ -313,7 +313,8 @@ const Test: React.FC = () => {
     if (selectedIndex > 0) {
       const newIndex = selectedIndex - 1;
       setSelectedIndex(newIndex);
-      setSelectedItem(convertToItem(displayedMatches[newIndex]));
+      const nextMatch = displayedMatches[newIndex];
+      if (nextMatch) setSelectedItem(convertToItem(nextMatch));
     }
   };
 
@@ -321,7 +322,8 @@ const Test: React.FC = () => {
     if (selectedIndex < displayedMatches.length - 1) {
       const newIndex = selectedIndex + 1;
       setSelectedIndex(newIndex);
-      setSelectedItem(convertToItem(displayedMatches[newIndex]));
+      const nextMatch = displayedMatches[newIndex];
+      if (nextMatch) setSelectedItem(convertToItem(nextMatch));
     }
   };
 
@@ -452,10 +454,12 @@ const Test: React.FC = () => {
             // If we were at the last item, go to the new last item
             const newIndex = newMatches.length - 1;
             setSelectedIndex(newIndex);
-            setSelectedItem(convertToItem(newMatches[newIndex]));
+            const nextMatch = newMatches[newIndex];
+            if (nextMatch) setSelectedItem(convertToItem(nextMatch));
           } else {
             // Stay at current index but update to new item at that position
-            setSelectedItem(convertToItem(newMatches[selectedIndex]));
+            const nextMatch = newMatches[selectedIndex];
+            if (nextMatch) setSelectedItem(convertToItem(nextMatch));
           }
         }}
       />

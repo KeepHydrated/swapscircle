@@ -103,7 +103,7 @@ const ProfileItemsManager: React.FC<ProfileItemsManagerProps> = ({ initialItems,
     if (currentItemIndex > 0) {
       const newIndex = currentItemIndex - 1;
       setCurrentItemIndex(newIndex);
-      setSelectedItem(items[newIndex]);
+      setSelectedItem(items[newIndex] ?? null);
     }
   };
 
@@ -111,7 +111,7 @@ const ProfileItemsManager: React.FC<ProfileItemsManagerProps> = ({ initialItems,
     if (currentItemIndex < items.length - 1) {
       const newIndex = currentItemIndex + 1;
       setCurrentItemIndex(newIndex);
-      setSelectedItem(items[newIndex]);
+      setSelectedItem(items[newIndex] ?? null);
     }
   };
 

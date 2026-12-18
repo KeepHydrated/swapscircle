@@ -332,7 +332,7 @@ const Trades = () => {
                   <div className="flex min-w-0 items-start gap-3">
                     <button type="button" aria-label="View your profile" onClick={handleMyProfileClick} className="shrink-0 rounded-full">
                       <Avatar className="h-10 w-10">
-                        <AvatarImage src={currentUser?.profile?.avatar_url} />
+                        <AvatarImage src={currentUser?.profile?.avatar_url ?? undefined} />
                         <AvatarFallback className="bg-primary/10 text-primary text-sm">
                           {currentUser?.profile?.username?.charAt(0).toUpperCase() || 'Y'}
                         </AvatarFallback>

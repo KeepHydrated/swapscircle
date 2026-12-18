@@ -37,7 +37,7 @@ export const useConversations = () => {
   
   // Check if we've navigated here from liking an item
   useEffect(() => {
-    const likedItemMatch = location.state?.likedItem;
+    const likedItemMatch = (location.state as { likedItem?: { name: string; image?: string } } | null)?.likedItem;
     if (likedItemMatch) {
       // Check if we already have a conversation for this match
       const existingConvo = conversations.find(

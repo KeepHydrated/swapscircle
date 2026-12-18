@@ -87,7 +87,7 @@ const FriendItemsCarousel: React.FC<FriendItemsCarouselProps> = ({
     if (currentIndex > 0) {
       const newIndex = currentIndex - 1;
       setCurrentIndex(newIndex);
-      setSelectedItem(items[newIndex]);
+      setSelectedItem(items[newIndex] ?? null);
     }
   };
 
@@ -95,7 +95,7 @@ const FriendItemsCarousel: React.FC<FriendItemsCarouselProps> = ({
     if (currentIndex < items.length - 1) {
       const newIndex = currentIndex + 1;
       setCurrentIndex(newIndex);
-      setSelectedItem(items[newIndex]);
+      setSelectedItem(items[newIndex] ?? null);
     }
   };
 

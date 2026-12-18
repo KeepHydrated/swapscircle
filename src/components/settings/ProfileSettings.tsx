@@ -212,7 +212,7 @@ const ProfileSettings: React.FC = () => {
           username: data.username,
           name: data.username, // Save the display name to both fields
           bio: data.bio,
-          location: data.location,
+          ...(data.location !== undefined ? { location: data.location } : {}),
           avatar_url: avatarUrl,
           updated_at: new Date().toISOString(),
         })

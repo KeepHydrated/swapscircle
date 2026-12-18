@@ -23,7 +23,7 @@ export async function geocodeZipcode(zipcode: string): Promise<GeocodeResult> {
     return { success: false, error: 'Invalid zipcode' };
   }
 
-  const cleanZip = zipcode.trim().split('-')[0]; // Get first 5 digits only
+  const cleanZip = zipcode.trim().split('-')[0] ?? ''; // Get first 5 digits only
   
   // Check cache first
   if (geocodeCache.has(cleanZip)) {
@@ -71,8 +71,8 @@ export async function getProfileCoordinates(location: string | null): Promise<Co
   // Check if it's already in coordinate format (lat,lng)
   const coordParts = location.split(',');
   if (coordParts.length === 2) {
-    const lat = parseFloat(coordParts[0].trim());
-    const lng = parseFloat(coordParts[1].trim());
+    const lat = parseFloat((coordParts[0] ?? '').trim());
+    const lng = parseFloat((coordParts[1] ?? '').trim());
     
     if (!isNaN(lat) && !isNaN(lng)) {
       return { lat, lng };
