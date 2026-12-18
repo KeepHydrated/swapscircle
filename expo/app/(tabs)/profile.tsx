@@ -76,9 +76,6 @@ export default function ProfileScreen() {
               </Button>
             ) : null}
           </View>
-          {editingItems ? (
-            <Text className="pt-stack text-[15px] leading-5 text-muted-foreground">Tap an item to edit it.</Text>
-          ) : null}
         </View>
       ) : null}
     </View>
