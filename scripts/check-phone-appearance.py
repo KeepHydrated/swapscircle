@@ -32,6 +32,7 @@ async def main():
         await expect(html).not_to_have_class("dark")  # the choice is remembered
         await sw.click()
         await expect(html).to_have_class("dark")
+        await expect(sw).to_be_checked()
         await pg.screenshot(path="/tmp/browser/appearance/dark.png")
         assert not errs, errs
         print("ok"); await b.close()
