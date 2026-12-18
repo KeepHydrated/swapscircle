@@ -27,6 +27,14 @@ async def main():
         await pg.screenshot(path="/tmp/friends-list.png",clip={"x":0,"y":0,"width":390,"height":300})
         # the list is a panel over the profile, not another page; a friend opens their profile
         assert "/friends" not in pg.url, pg.url
+        # the preview adds four labelled sample friends after the real ones; a sample opens no profile
+        await expect(pg.get_by_test_id("friend-row")).to_have_count(6)
+        await expect(pg.get_by_test_id("sample-badge")).to_have_count(4)
+        await pg.screenshot(path="/tmp/friends-samples.png")
+        await pg.get_by_role("button",name="Maya R's profile",exact=True).click()
+        await expect(pg.get_by_text("This is a sample friend, so there's no profile to open.",exact=True)).to_be_visible()
+        assert "/user/" not in pg.url, pg.url
+        await link.click()
         await expect(pg.get_by_test_id("side-panel")).to_be_visible()
         await pg.route("**/api/public/users/44444444-*",lambda r: J(r,{"name":"Aneesha D","avatarUrl":None,"bio":None,"memberSince":2025,"tradesCompleted":0,"rating":None,"reviewCount":0,"friendCount":1,"items":[]}))
         await pg.get_by_role("button",name="Aneesha D's profile",exact=True).click()

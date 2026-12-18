@@ -1,12 +1,14 @@
 import { router } from "expo-router";
 import { useCallback } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Platform, Pressable, Text, View } from "react-native";
 
 import { Avatar } from "@/components/app/Avatar";
 import { Notice } from "@/components/app/Notice";
 import { SidePanel } from "@/components/app/SidePanel";
 import { Button } from "@/components/ui/Button";
+import { useToast } from "@/components/ui/Toast";
 import { listMyFriends, listUserFriends } from "@/lib/api.gen";
+import { isSampleFriend, SAMPLE_FRIENDS } from "@/lib/sample-friends";
 import { useLoaded } from "@/lib/use-loaded";
 
 // A person's friends in a panel that slides over the profile it was opened from: your own, or with `userId`
@@ -15,11 +17,14 @@ export function FriendsPanel({ open, onClose, userId }: { open: boolean; onClose
   const load = useCallback(async () => (userId ? await listUserFriends({ id: userId }) : await listMyFriends()).friends, [userId]);
   // Nothing is fetched until the panel is first opened.
   const { state, reload } = useLoaded(load, open);
+  const toast = useToast();
+  // The preview fills the list out with labelled samples after the real friends; the installed app shows only real ones.
+  const friends = state.status === "ready" ? (Platform.OS === "web" ? [...state.data, ...SAMPLE_FRIENDS] : state.data) : [];
 
   return (
     <SidePanel open={open} title="Friends" onClose={onClose}>
-      {state.status === "ready" && state.data.length > 0 ? (
-        state.data.map((friend) => (
+      {friends.length > 0 ? (
+        friends.map((friend) => (
           <Pressable
             key={friend.userId}
             testID="friend-row"
@@ -27,14 +32,20 @@ export function FriendsPanel({ open, onClose, userId }: { open: boolean; onClose
             accessibilityLabel={`${friend.name}'s profile`}
             onPress={() => {
               onClose();
+              if (isSampleFriend(friend.userId)) return toast.show({ message: "This is a sample friend, so there's no profile to open." });
               router.push({ pathname: "/user/[id]", params: { id: friend.userId, name: friend.name, from: "profile" } });
             }}
             className="min-h-[72px] flex-row items-center gap-item border-b border-border active:opacity-60"
           >
             <Avatar name={friend.name} url={friend.avatarUrl} size={48} />
-            <Text className="flex-1 text-[17px] leading-[22px] text-foreground" numberOfLines={1}>
+            <Text className="shrink text-[17px] leading-[22px] text-foreground" numberOfLines={1}>
               {friend.name}
             </Text>
+            {isSampleFriend(friend.userId) ? (
+              <View testID="sample-badge" className="rounded-full bg-muted px-[8px] py-[2px]">
+                <Text className="text-[12px] font-semibold leading-[16px] text-muted-foreground">Sample</Text>
+              </View>
+            ) : null}
           </Pressable>
         ))
       ) : state.status === "ready" ? (

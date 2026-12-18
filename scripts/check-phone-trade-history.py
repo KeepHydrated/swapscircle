@@ -36,7 +36,7 @@ async def main():
         # their friend count opens their friends, and a friend opens that friend's profile
         await pg.route("**/api/public/users/66666666-*",lambda r: J(r,{"name":"Aneesha D","avatarUrl":None,"bio":None,"memberSince":2025,"tradesCompleted":0,"rating":None,"reviewCount":0,"friendCount":1,"items":[]}))
         await pg.get_by_role("button",name="2 friends",exact=True).filter(visible=True).click()
-        await expect(pg.get_by_test_id("friend-row").filter(visible=True)).to_have_count(2)
+        await expect(pg.get_by_test_id("friend-row").filter(visible=True)).to_have_count(6)
         await pg.screenshot(path="/tmp/their-friends.png",clip={"x":0,"y":0,"width":390,"height":300})
         await pg.get_by_role("button",name="Aneesha D's profile",exact=True).filter(visible=True).click()
         await expect(pg.get_by_role("button",name="1 friend",exact=True).filter(visible=True)).to_be_visible()
