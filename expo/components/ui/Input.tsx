@@ -1,5 +1,5 @@
 import type { Ref } from "react";
-import { TextInput, type TextInputInstance, type TextInputProps } from "react-native";
+import { Platform, TextInput, type TextInputInstance, type TextInputProps } from "react-native";
 
 import { cn } from "@/lib/utils";
 
@@ -8,7 +8,10 @@ interface InputProps extends TextInputProps {
   ref?: Ref<TextInputInstance>;
 }
 
-export function Input({ className, ref, ...props }: InputProps) {
+// Browsers draw their own blue ring around a focused box; phones draw none, so the web preview drops it to match.
+const noRing = Platform.OS === "web" ? ({ outlineWidth: 0 } as const) : undefined;
+
+export function Input({ className, ref, style, ...props }: InputProps) {
   return (
     <TextInput
       ref={ref}
@@ -17,6 +20,7 @@ export function Input({ className, ref, ...props }: InputProps) {
         className,
       )}
       {...props}
+      style={[noRing, style]}
     />
   );
 }
