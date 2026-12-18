@@ -85,8 +85,8 @@ export default function TradeHistoryScreen() {
       <SidePanel open={open} title={panel?.view === "reviews" ? "Reviews" : "Trade"} onClose={() => setOpen(false)}>
         {!panel ? null : panel.view === "reviews" ? (
           <View testID="trade-sheet-reviews" className="gap-pause">
-            <Review label="Their review" review={panel.trade.theirReview} />
-            <Review label="Your review" review={panel.trade.myReview} />
+            <Review label="You got" review={panel.trade.theirReview} />
+            <Review label="You gave" review={panel.trade.myReview} />
           </View>
         ) : (
           <View testID="trade-sheet-items" className="gap-pause">
