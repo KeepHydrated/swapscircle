@@ -58,7 +58,7 @@ export default function FriendsScreen() {
             testID="friend-row"
             accessibilityRole="button"
             accessibilityLabel={`${item.name}'s profile`}
-            onPress={() => router.push({ pathname: "/user/[id]", params: { id: item.userId, name: item.name } })}
+            onPress={() => router.push({ pathname: "/user/[id]", params: { id: item.userId, name: item.name, from: "friends" } })}
             className="min-h-[72px] flex-row items-center gap-item border-b border-border active:opacity-60"
           >
             <Avatar name={item.name} url={item.avatarUrl} size={48} />

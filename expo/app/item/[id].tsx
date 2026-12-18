@@ -444,7 +444,7 @@ function Owner({ owner, mine }: { owner: ItemOwner; mine: boolean }) {
           testID="item-owner"
           accessibilityRole="button"
           accessibilityLabel={`${owner.name}'s profile`}
-          onPress={() => router.push({ pathname: "/user/[id]", params: { id: owner.userId, name: owner.name } })}
+          onPress={() => router.push({ pathname: "/user/[id]", params: { id: owner.userId, name: owner.name, from: "item" } })}
           className="min-h-[48px] flex-row items-center gap-item active:opacity-60"
         >
           {body}

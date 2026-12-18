@@ -143,7 +143,7 @@ function TradeRow({ trade, onOpen: open }: { trade: Trade; onOpen: (view: Panel[
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`${trade.otherName}'s profile`}
-            onPress={() => (sample ? noSample() : router.push({ pathname: "/user/[id]", params: { id: userId, name: trade.otherName } }))}
+            onPress={() => (sample ? noSample() : router.push({ pathname: "/user/[id]", params: { id: userId, name: trade.otherName, from: "trade history" } }))}
             className="min-h-[44px] flex-1 flex-row items-center gap-item active:opacity-60"
           >
             {who}

@@ -20,7 +20,7 @@ import { useLoaded } from "@/lib/use-loaded";
 export default function UserProfileScreen() {
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
-  const { id, name } = useLocalSearchParams<{ id: string; name?: string }>();
+  const { id, from } = useLocalSearchParams<{ id: string; name?: string; from?: string }>();
   const { columns, width } = useColumns(150, space.item, space.inset);
   const { session, loading } = useSession();
   const load = useCallback(() => getUserProfile({ id }), [id]);
@@ -88,7 +88,7 @@ export default function UserProfileScreen() {
 
   return (
     <>
-      <Stack.Screen options={screenHeader(c, profile?.name ?? name ?? "Profile")} />
+      <Stack.Screen options={screenHeader(c, from ? `Back to ${from}` : "Back")} />
       <FlatList
         key={columns}
         data={profile ? profile.items : []}
