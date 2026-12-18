@@ -70,11 +70,13 @@ export const TinderSwipeCard = ({
 
   const handleTouchStart = (e: React.TouchEvent) => {
     const touch = e.touches[0];
+    if (!touch) return;
     handleStart(touch.clientX, touch.clientY);
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
     const touch = e.touches[0];
+    if (!touch) return;
     handleMove(touch.clientX, touch.clientY);
   };
 
@@ -91,6 +93,7 @@ export const TinderSwipeCard = ({
         document.removeEventListener("mouseup", handleMouseUp);
       };
     }
+    return undefined;
   }, [isDragging]);
 
   const getSwipeOpacity = () => {

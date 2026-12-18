@@ -37,6 +37,7 @@ export const AdvancedSwipeCard = ({
     }
     
     const touch = e.touches[0];
+    if (!touch) return;
     setTouchStart({ x: touch.clientX, y: touch.clientY });
     setTouchCurrent({ x: touch.clientX, y: touch.clientY });
     setIsSwiping(true);
@@ -46,6 +47,7 @@ export const AdvancedSwipeCard = ({
     if (!touchStart || !isTop) return;
     
     const touch = e.touches[0];
+    if (!touch) return;
     setTouchCurrent({ x: touch.clientX, y: touch.clientY });
     
     const deltaX = Math.abs(touch.clientX - touchStart.x);

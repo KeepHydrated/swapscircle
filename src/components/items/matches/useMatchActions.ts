@@ -185,6 +185,7 @@ export const useMatchActions = (
     if (lastActions.length === 0) return;
 
     const actionToUndo = lastActions[0];
+    if (!actionToUndo) return;
 
     if (actionToUndo.type === 'like') {
       setLikedItems(prev => ({ ...prev, [actionToUndo.itemId]: actionToUndo.wasLiked || false }));

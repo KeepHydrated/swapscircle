@@ -16,14 +16,14 @@ const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: numbe
 };
 
 // Helper function to parse location string into coordinates
-const parseLocation = (locationString: string): { lat: number; lng: number } | null => {
+const parseLocation = (locationString: string | null): { lat: number; lng: number } | null => {
   if (!locationString || typeof locationString !== 'string') return null;
   
   const parts = locationString.split(',');
   if (parts.length !== 2) return null;
   
-  const lat = parseFloat(parts[0].trim());
-  const lng = parseFloat(parts[1].trim());
+  const lat = parseFloat(parts[0]!.trim());
+  const lng = parseFloat(parts[1]!.trim());
   
   if (isNaN(lat) || isNaN(lng)) return null;
   
@@ -637,7 +637,7 @@ export const findMatchingItems = async (selectedItem: Item, currentUserId: strin
     
     
 
-    const matches: Array<MatchItem & { matchScore: number; created_at?: string }> = [];
+    const matches: Array<MatchItem & { matchScore: number; created_at?: string | null }> = [];
 
     // Get unique user IDs to fetch profiles in batch
     const userIds = [...new Set(availableItems.map(item => item.user_id))];
@@ -672,8 +672,8 @@ export const findMatchingItems = async (selectedItem: Item, currentUserId: strin
       }
       const parts = trimmed.split('-');
       if (parts.length === 2) {
-        const min = parseFloat(parts[0]);
-        const max = parseFloat(parts[1]);
+        const min = parseFloat(parts[0]!);
+        const max = parseFloat(parts[1]!);
         if (isNaN(min) || isNaN(max)) return null;
         return { min, max };
       }
@@ -812,14 +812,14 @@ export const findMatchingItems = async (selectedItem: Item, currentUserId: strin
         matches.push({
           id: otherItem.id,
           name: otherItem.name,
-          image: otherItem.image_url || (otherItem.image_urls && otherItem.image_urls.length > 0 ? otherItem.image_urls[0] : "https://images.unsplash.com/photo-1544947950-fa07a98d237f"),
+          image: otherItem.image_url || (otherItem.image_urls && otherItem.image_urls.length > 0 ? otherItem.image_urls[0]! : "https://images.unsplash.com/photo-1544947950-fa07a98d237f"),
           image_urls: otherItem.image_urls || [],
-          category: otherItem.category,
-          condition: otherItem.condition,
-          description: otherItem.description,
-          tags: otherItem.tags,
-          priceRangeMin: otherItem.price_range_min,
-          priceRangeMax: otherItem.price_range_max,
+          category: otherItem.category ?? undefined,
+          condition: otherItem.condition ?? undefined,
+          description: otherItem.description ?? undefined,
+          tags: otherItem.tags ?? undefined,
+          priceRangeMin: otherItem.price_range_min ?? undefined,
+          priceRangeMax: otherItem.price_range_max ?? undefined,
           liked: false,
           user_id: otherItem.user_id,
           userProfile: userProfile ? {
@@ -835,7 +835,7 @@ export const findMatchingItems = async (selectedItem: Item, currentUserId: strin
 
     // Sort by distance if "local" mode, otherwise by date created then match score
     if (location === 'local' && allProfilesWithDistance.length > 0) {
-      const distanceMap = new Map(allProfilesWithDistance.map(p => [p.id, p.distance]));
+      const distanceMap = new Map<string | undefined, number>(allProfilesWithDistance.map(p => [p.id, p.distance]));
       matches.sort((a, b) => {
         const distA = distanceMap.get(a.user_id) ?? Infinity;
         const distB = distanceMap.get(b.user_id) ?? Infinity;

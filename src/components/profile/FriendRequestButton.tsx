@@ -70,7 +70,7 @@ const FriendRequestButton: React.FC<FriendRequestButtonProps> = ({
           .or(`and(requester_id.eq.${user.id},recipient_id.eq.${userId}),and(requester_id.eq.${userId},recipient_id.eq.${user.id})`);
 
         if (friendRequests && friendRequests.length > 0) {
-          const request = friendRequests[0];
+          const request = friendRequests[0]!;
           setFriendRequestId(request.id);
           
           if (request.status === 'accepted') {
@@ -129,7 +129,7 @@ const FriendRequestButton: React.FC<FriendRequestButtonProps> = ({
         .or(`and(requester_id.eq.${user.id},recipient_id.eq.${userId}),and(requester_id.eq.${userId},recipient_id.eq.${user.id})`);
 
       if (existingRequests && existingRequests.length > 0) {
-        const existingRequest = existingRequests[0];
+        const existingRequest = existingRequests[0]!;
         
         // If there's a rejected request, delete it first
         if (existingRequest.status === 'rejected') {

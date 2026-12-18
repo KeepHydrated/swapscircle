@@ -2,12 +2,14 @@ import { useEffect } from "react";
 import type { ReactNode } from "react";
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import {
+  ClientOnly,
   HeadContent,
   Outlet,
   Scripts,
   createRootRouteWithContext,
   useRouter,
   useLocation,
+  type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -157,8 +159,12 @@ function RootComponent() {
           <TooltipProvider>
             <Toaster />
             <Sonner />
-            <ScrollToTop />
-            <AppContent />
+            {/* The app reads browser storage and sign-in state while rendering, exactly as it
+                did before the upgrade, so its pages render in the browser only. */}
+            <ClientOnly fallback={null}>
+              <ScrollToTop />
+              <AppContent />
+            </ClientOnly>
           </TooltipProvider>
         </ThemeProvider>
       </AuthProvider>
@@ -166,7 +172,7 @@ function RootComponent() {
   );
 }
 
-function RootError({ error, reset }: { error: Error; reset: () => void }) {
+function RootError({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
 
   useEffect(() => {

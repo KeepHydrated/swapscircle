@@ -24,7 +24,7 @@ const ReviewModal = ({ isOpen, onClose, tradeConversationId, revieweeId, reviewe
   const MAX_REVIEW_LENGTH = 140; // Character limit for ~2 lines
 
   const createReviewMutation = useMutation({
-    mutationFn: (data: { rating: number; comment?: string }) =>
+    mutationFn: (data: { rating: number; comment?: string | undefined }) =>
       createReview(tradeConversationId, revieweeId, data.rating, data.comment),
     onSuccess: () => {
       console.log('Review submitted successfully, invalidating queries...');

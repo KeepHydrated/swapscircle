@@ -25,7 +25,7 @@ interface DetailsPanelProps {
       price_range_max?: number;
       condition?: string;
       category?: string;
-    }[];
+    }[] | undefined;
     item2: { 
       name: string; 
       image: string;
@@ -43,8 +43,8 @@ interface DetailsPanelProps {
       avatar_url?: string;
       created_at: string;
       location?: string;
-    };
-  } | null;
+    } | undefined;
+  } | null | undefined;
 }
 
 const DetailsPanel = ({ selectedPair }: DetailsPanelProps = {}) => {

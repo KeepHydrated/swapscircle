@@ -10,7 +10,7 @@ interface MatchesGridProps {
   onReject: (id: string, global?: boolean) => void;
   onReport: (id: string) => void;
   likedItems: Record<string, boolean>;
-  detailsRef: React.RefObject<HTMLDivElement>;
+  detailsRef: React.RefObject<HTMLDivElement | null>;
   location?: string;
 }
 

@@ -3,11 +3,13 @@ import { z } from "zod";
 
 const InputSchema = z.object({ imageUrl: z.string().url().max(2048) });
 
+type WebEntity = { entityId?: string; score?: number; description?: string };
+
 export type ImageOriginalityResult = {
   isOriginal: boolean;
   error?: string;
   matchCount?: number;
-  webEntities?: unknown[];
+  webEntities?: WebEntity[];
   matchingPages?: { url: string; title: string }[];
   warning?: string | null;
 };
@@ -51,7 +53,7 @@ export const checkImageOriginality = createServerFn({ method: "POST" })
       const visionData = (await visionResponse.json()) as {
         responses?: {
           webDetection?: {
-            webEntities?: unknown[];
+            webEntities?: WebEntity[];
             fullMatchingImages?: unknown[];
             pagesWithMatchingImages?: { url: string; pageTitle: string }[];
           };

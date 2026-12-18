@@ -50,8 +50,6 @@ const LocationSettings = () => {
         .from('profiles')
         .update({ 
           location: zip,
-          latitude: null,
-          longitude: null
         })
         .eq('user_id', user.id);
 
@@ -116,8 +114,6 @@ const LocationSettings = () => {
         .from('profiles')
         .update({ 
           location: null,
-          latitude: null,
-          longitude: null
         })
         .eq('user_id', user.id);
 

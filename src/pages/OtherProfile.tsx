@@ -107,10 +107,10 @@ const OtherProfile: React.FC = () => {
             id: item.id,
             name: item.name,
             image: item.image_url || 'https://images.unsplash.com/photo-1544947950-fa07a98d237f',
-            category: item.category,
-            condition: item.condition,
-            description: item.description,
-            tags: item.tags,
+            category: item.category ?? undefined,
+            condition: item.condition ?? undefined,
+            description: item.description ?? undefined,
+            tags: item.tags ?? undefined,
             liked: false,
           }));
           setUserItems(formattedItems);

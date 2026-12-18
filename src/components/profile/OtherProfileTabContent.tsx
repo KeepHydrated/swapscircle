@@ -86,13 +86,13 @@ const OtherProfileTabContent: React.FC<OtherProfileTabContentProps> = ({
         // Match first profile item with first user item
         if (items[0] && !matched.has(items[0].id)) {
           matched.set(items[0].id, {
-            ...userItems[0],
-            image_url: userItems[0].image_urls?.[0] || userItems[0].image_url || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=200'
+            ...userItems[0]!,
+            image_url: userItems[0]!.image_urls?.[0] || userItems[0]!.image_url || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=200'
           });
         }
         // Match second profile item with second user item (or first if only one)
         if (items[1] && !matched.has(items[1].id)) {
-          const secondUserItem = userItems[1] || userItems[0];
+          const secondUserItem = userItems[1] || userItems[0]!;
           matched.set(items[1].id, {
             ...secondUserItem,
             image_url: secondUserItem.image_urls?.[0] || secondUserItem.image_url || 'https://images.unsplash.com/photo-1560343090-f0409e92791a?w=200'

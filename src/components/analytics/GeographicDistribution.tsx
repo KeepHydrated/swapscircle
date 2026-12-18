@@ -85,7 +85,7 @@ const GeographicDistribution: React.FC<GeographicDistributionProps> = ({
           .map(([stateName, count], index) => ({
             location: stateName,
             users: count as number,
-            color: stateColors[index % stateColors.length]
+            color: stateColors[index % stateColors.length]!
           }))
           .sort((a, b) => b.users - a.users)
           .slice(0, 6); // Show top 6 states
@@ -94,7 +94,7 @@ const GeographicDistribution: React.FC<GeographicDistributionProps> = ({
           .map(([countryName, count], index) => ({
             location: countryName,
             users: count as number,
-            color: stateColors[(index + locationData.length) % stateColors.length]
+            color: stateColors[(index + locationData.length) % stateColors.length]!
           }))
           .sort((a, b) => b.users - a.users)
           .slice(0, 4); // Show top 4 countries

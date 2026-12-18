@@ -50,7 +50,7 @@ export const MobileMatchesView: React.FC<MobileMatchesViewProps> = ({
 
     console.log('🔥 MOBILE MATCHES: Processing swipe - setting isAnimating to true');
     setIsAnimating(true);
-    const currentMatch = matches[currentIndex];
+    const currentMatch = matches[currentIndex]!;
 
     if (direction === "left") {
       onReject(currentMatch.id);
@@ -127,7 +127,7 @@ export const MobileMatchesView: React.FC<MobileMatchesViewProps> = ({
     setTimeout(() => {
       const nextIndex = expandedCardIndex + 1;
       if (nextIndex < matches.length) {
-        setExpandedCard(matches[nextIndex]);
+        setExpandedCard(matches[nextIndex]!);
         setExpandedCardIndex(nextIndex);
       } else {
         // No more cards, close popup
@@ -157,6 +157,7 @@ export const MobileMatchesView: React.FC<MobileMatchesViewProps> = ({
         document.removeEventListener('click', handleHeaderIconClick, true);
       };
     }
+    return undefined;
   }, [expandedCard, location.pathname, isMobile]);
 
   // Full-screen card view
@@ -181,7 +182,7 @@ export const MobileMatchesView: React.FC<MobileMatchesViewProps> = ({
                   setTimeout(() => {
                     const nextIndex = expandedCardIndex + 1;
                     if (nextIndex < matches.length) {
-                      setExpandedCard(matches[nextIndex]);
+                      setExpandedCard(matches[nextIndex]!);
                       setExpandedCardIndex(nextIndex);
                     } else {
                       setExpandedCard(null);
@@ -200,7 +201,7 @@ export const MobileMatchesView: React.FC<MobileMatchesViewProps> = ({
                   setTimeout(() => {
                     const nextIndex = expandedCardIndex + 1;
                     if (nextIndex < matches.length) {
-                      setExpandedCard(matches[nextIndex]);
+                      setExpandedCard(matches[nextIndex]!);
                       setExpandedCardIndex(nextIndex);
                     } else {
                       setExpandedCard(null);

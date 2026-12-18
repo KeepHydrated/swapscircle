@@ -33,7 +33,7 @@ const Analytics = () => {
     itemsData: [] as Array<{ category: string; count: number }>,
     tradesData: [] as Array<{ month: string; trades: number }>,
     recentUsers: [] as Array<{ id: string; username: string; avatar_url: string | null; created_at: string; city: string | null; state: string | null; location: string | null }>,
-    recentItems: [] as Array<{ id: string; name: string; image_url: string | null; created_at: string; owner_username: string; user_id: string }>
+    recentItems: [] as Array<{ id: string; name: string; image_url: string | null; created_at: string | null; owner_username: string; user_id: string }>
   });
 
   useEffect(() => {
@@ -123,7 +123,7 @@ const Analytics = () => {
           const monthEnd = new Date(date.getFullYear(), date.getMonth() + 1, 0);
           
           const tradesInMonth = tradesRaw?.filter(trade => {
-            const createdAt = new Date(trade.created_at);
+            const createdAt = new Date(trade.created_at ?? 0);
             return createdAt >= monthStart && createdAt <= monthEnd;
           }).length || 0;
           
@@ -273,7 +273,7 @@ const Analytics = () => {
             return {
               id: item.id,
               name: item.name,
-              image_url: imageUrl,
+              image_url: imageUrl ?? null,
               created_at: item.created_at,
               owner_username: owner?.username || 'Unknown',
               user_id: item.user_id
@@ -532,7 +532,7 @@ const Analytics = () => {
                           {item.name}
                         </div>
                         <div className="text-xs text-muted-foreground">
-                          {new Date(item.created_at).toLocaleDateString('en-US', { 
+                          {new Date(item.created_at ?? 0).toLocaleDateString('en-US', { 
                             month: 'short', 
                             day: 'numeric' 
                           })}

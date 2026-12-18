@@ -17,24 +17,24 @@ interface ReportedItemModalProps {
 interface ItemData {
   id: string;
   name: string;
-  description: string;
-  image_url: string;
-  image_urls: string[];
-  category: string;
-  condition: string;
-  price_range_min: number;
-  price_range_max: number;
-  tags: string[];
-  is_available: boolean;
-  created_at: string;
+  description: string | null;
+  image_url: string | null;
+  image_urls: string[] | null;
+  category: string | null;
+  condition: string | null;
+  price_range_min: number | null;
+  price_range_max: number | null;
+  tags: string[] | null;
+  is_available: boolean | null;
+  created_at: string | null;
   user_id: string;
   status: string;
 }
 
 interface UserProfile {
-  username: string;
-  name: string;
-  avatar_url: string;
+  username: string | null;
+  name: string | null;
+  avatar_url: string | null;
 }
 
 export const ReportedItemModal: React.FC<ReportedItemModalProps> = ({
@@ -99,7 +99,7 @@ export const ReportedItemModal: React.FC<ReportedItemModalProps> = ({
     }
   };
 
-  const formatPrice = (min: number, max: number) => {
+  const formatPrice = (min: number | null, max: number | null) => {
     if (!min && !max) return 'Price not specified';
     if (min === max) return `$${min}`;
     return `$${min} - $${max}`;
@@ -202,7 +202,7 @@ export const ReportedItemModal: React.FC<ReportedItemModalProps> = ({
                     {userProfile.avatar_url && (
                       <img 
                         src={userProfile.avatar_url} 
-                        alt={userProfile.username}
+                        alt={userProfile.username ?? undefined}
                         className="w-10 h-10 rounded-full border"
                       />
                     )}

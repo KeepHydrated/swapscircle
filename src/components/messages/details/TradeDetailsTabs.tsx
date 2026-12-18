@@ -342,7 +342,7 @@ const handleNextTheirItem = () => {
             <div className="relative bg-gray-100 w-full aspect-[4/3]">
               <img 
                 src={itemImages[currentImageIndex]} 
-                alt={currentMyItem.name} 
+                alt={currentMyItem?.name} 
                 className="w-full h-full object-cover"
               />
               
@@ -399,31 +399,31 @@ const handleNextTheirItem = () => {
             
             {/* Item Details */}
             <div className="p-4 h-[160px] md:h-[200px] overflow-hidden">
-              <h3 className="font-semibold text-lg mb-2">{currentMyItem.name}</h3>
+              <h3 className="font-semibold text-lg mb-2">{currentMyItem?.name}</h3>
               <p className="text-gray-600 text-sm mb-3 line-clamp-2">
-                {currentMyItem.description || currentMyItem.name}
+                {currentMyItem?.description || currentMyItem?.name}
               </p>
               
               {/* Property Tags */}
               <div className="grid grid-cols-2 gap-1.5 text-sm">
-                {currentMyItem.category && (
+                {currentMyItem?.category && (
                   <div className="flex items-center gap-2">
-                    <span>{currentMyItem.category}</span>
+                    <span>{currentMyItem?.category}</span>
                   </div>
                 )}
-                {currentMyItem.tags && currentMyItem.tags.length > 0 && (
+                {currentMyItem?.tags && currentMyItem?.tags.length > 0 && (
                   <div className="flex items-center gap-2">
-                    <span className="capitalize">{currentMyItem.tags[0]}</span>
+                    <span className="capitalize">{currentMyItem?.tags[0]}</span>
                   </div>
                 )}
-                {currentMyItem.condition && (
+                {currentMyItem?.condition && (
                   <div className="flex items-center gap-2">
-                    <span>{currentMyItem.condition}</span>
+                    <span>{currentMyItem?.condition}</span>
                   </div>
                 )}
-                {(currentMyItem.price_range_min || currentMyItem.price_range_max) && (
+                {(currentMyItem?.price_range_min || currentMyItem?.price_range_max) && (
                   <div className="flex items-center gap-2">
-                    <span>{currentMyItem.price_range_min || 0} - {currentMyItem.price_range_max || '∞'}</span>
+                    <span>{currentMyItem?.price_range_min || 0} - {currentMyItem?.price_range_max || '∞'}</span>
                   </div>
                 )}
               </div>
@@ -435,7 +435,7 @@ const handleNextTheirItem = () => {
             <div className="relative bg-gray-100 w-full aspect-[4/3]">
               <img 
                 src={theirItemImages[currentImageIndex]} 
-                alt={currentTheirItem.name} 
+                alt={currentTheirItem?.name} 
                 className="w-full h-full object-cover"
               />
               
@@ -492,31 +492,31 @@ const handleNextTheirItem = () => {
             
             {/* Their Item Details */}
             <div className="p-4 h-[160px] md:h-[200px] overflow-hidden">
-              <h3 className="font-semibold text-lg mb-2">{currentTheirItem.name}</h3>
+              <h3 className="font-semibold text-lg mb-2">{currentTheirItem?.name}</h3>
               <p className="text-gray-600 text-sm mb-3 line-clamp-2">
-                {currentTheirItem.description || currentTheirItem.name}
+                {currentTheirItem?.description || currentTheirItem?.name}
               </p>
               
               {/* Property Tags */}
               <div className="grid grid-cols-2 gap-1.5 text-sm">
-                {currentTheirItem.category && (
+                {currentTheirItem?.category && (
                   <div className="flex items-center gap-2">
-                    <span>{currentTheirItem.category}</span>
+                    <span>{currentTheirItem?.category}</span>
                   </div>
                 )}
-                {currentTheirItem.tags && currentTheirItem.tags.length > 0 && (
+                {currentTheirItem?.tags && currentTheirItem?.tags.length > 0 && (
                   <div className="flex items-center gap-2">
-                    <span className="capitalize">{currentTheirItem.tags[0]}</span>
+                    <span className="capitalize">{currentTheirItem?.tags[0]}</span>
                   </div>
                 )}
-                {currentTheirItem.condition && (
+                {currentTheirItem?.condition && (
                   <div className="flex items-center gap-2">
-                    <span>{currentTheirItem.condition}</span>
+                    <span>{currentTheirItem?.condition}</span>
                   </div>
                 )}
-                {(currentTheirItem.price_range_min || currentTheirItem.price_range_max) && (
+                {(currentTheirItem?.price_range_min || currentTheirItem?.price_range_max) && (
                   <div className="flex items-center gap-2">
-                    <span>{currentTheirItem.price_range_min || 0} - {currentTheirItem.price_range_max || '∞'}</span>
+                    <span>{currentTheirItem?.price_range_min || 0} - {currentTheirItem?.price_range_max || '∞'}</span>
                   </div>
                 )}
               </div>

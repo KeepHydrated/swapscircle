@@ -9,8 +9,8 @@ export interface Notification {
   title: string;
   content: string;
   is_read: boolean;
-  action_url?: string;
-  reference_id?: string;
+  action_url?: string | undefined;
+  reference_id?: string | undefined;
   created_at: string;
 }
 

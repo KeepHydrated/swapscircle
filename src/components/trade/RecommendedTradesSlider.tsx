@@ -6,8 +6,8 @@ import { Link } from '@/lib/router-compat';
 interface TradeItem {
   id: string;
   name: string;
-  image_url: string;
-  category: string;
+  image_url: string | null;
+  category: string | null;
   user_id: string;
 }
 

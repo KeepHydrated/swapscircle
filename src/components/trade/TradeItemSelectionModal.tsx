@@ -105,12 +105,12 @@ const TradeItemSelectionModal: React.FC<TradeItemSelectionModalProps> = ({
           id: item.id,
           name: item.name,
           image: item.image_url || '/placeholder.svg',
-          category: item.category,
-          condition: item.condition,
-          description: item.description,
-          tags: item.tags,
-          priceRangeMin: item.price_range_min,
-          priceRangeMax: item.price_range_max,
+          category: item.category ?? undefined,
+          condition: item.condition ?? undefined,
+          description: item.description ?? undefined,
+          tags: item.tags ?? undefined,
+          priceRangeMin: item.price_range_min ?? undefined,
+          priceRangeMax: item.price_range_max ?? undefined,
         }));
 
         setMyItems(mappedItems);
@@ -181,7 +181,7 @@ const TradeItemSelectionModal: React.FC<TradeItemSelectionModalProps> = ({
         .insert({
           requester_id: session.session.user.id,
           owner_id: resolvedOwnerId,
-          requester_item_id: selectedItemIds[0], // First item for backwards compatibility
+          requester_item_id: selectedItemIds[0]!, // First item for backwards compatibility
           requester_item_ids: selectedItemIds, // All selected items
           owner_item_id: targetItem.id,
           status: 'pending'

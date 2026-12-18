@@ -1,7 +1,7 @@
 import { ChatMessage, MessagesByChat } from "@/types/message";
 
 // Sample messages for specific chats
-export const messagesByChat: MessagesByChat = {
+export const messagesByChat: MessagesByChat & { default: ChatMessage[] } = {
   // Default messages for any chat
   default: [
     {

@@ -131,7 +131,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ userId, open, onOpe
       if (hasLetters) {
         const parts = profile.location.split(',');
         if (parts.length >= 2) {
-          return `${parts[0].trim()}, ${parts[1].trim()}`;
+          return `${parts[0]!.trim()}, ${parts[1]!.trim()}`;
         }
         return profile.location.trim();
       }

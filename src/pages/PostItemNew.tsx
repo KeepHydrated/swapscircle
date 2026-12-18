@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { checkImageOriginality } from "@/lib/checkImageOriginality.functions";
+import { checkImageOriginality as checkImageOriginalityFn } from "@/lib/checkImageOriginality.functions";
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/context/AuthContext';
 import { useNavigate, useParams, Link } from '@/lib/router-compat';
@@ -249,7 +249,7 @@ const PostItemNew: React.FC = () => {
   // Check image originality before posting
   const checkImageOriginality = async (file: File): Promise<{
     isOriginal: boolean;
-    warning?: string;
+    warning?: string | null | undefined;
   }> => {
     try {
       console.log('🔍 Checking image originality before posting');
@@ -274,7 +274,7 @@ const PostItemNew: React.FC = () => {
       console.log('🚀 Calling edge function with URL:', urlData.publicUrl);
 
       // Call edge function to check image
-      const { data, error } = await checkImageOriginality({ data: { imageUrl: urlData.publicUrl } })
+      const { data, error } = await checkImageOriginalityFn({ data: { imageUrl: urlData.publicUrl } })
         .then((result) => ({ data: result, error: null as unknown }))
         .catch((err: unknown) => ({ data: null, error: err }));
 
@@ -287,7 +287,7 @@ const PostItemNew: React.FC = () => {
         }; // Fail open
       }
       console.log('✅ Image check result:', data);
-      return data;
+      return data ?? { isOriginal: true };
     } catch (error) {
       console.error('❌ Error checking image:', error);
       return {
@@ -356,8 +356,9 @@ const PostItemNew: React.FC = () => {
     }
 
     // Check image originality before proceeding (unless user already confirmed)
-    if (!proceedWithSubmit && images.length > 0) {
-      const checkResult = await checkImageOriginality(images[0]);
+    const firstImage = images[0];
+    if (!proceedWithSubmit && images.length > 0 && firstImage) {
+      const checkResult = await checkImageOriginality(firstImage);
       if (!checkResult.isOriginal) {
         setImageWarningMessage(checkResult.warning || 'This image appears on multiple websites. Please ensure you own the rights to this photo.');
         setShowImageWarning(true);
@@ -401,8 +402,8 @@ const PostItemNew: React.FC = () => {
         category: formData.category,
         condition: formData.condition,
         tags: allTags,
-        price_range_min: minPrice,
-        price_range_max: maxPrice,
+        ...(minPrice !== undefined ? { price_range_min: minPrice } : {}),
+        ...(maxPrice !== undefined ? { price_range_max: maxPrice } : {}),
         looking_for_description: formData.lookingForDescription,
         looking_for_categories: formData.lookingForCategories,
         looking_for_conditions: formData.lookingForConditions,

@@ -17,14 +17,14 @@ interface FriendsTabProps {
 interface FriendRequest {
   id: string;
   requester_id: string;
-  recipient_id: string;
-  status: string;
-  created_at: string;
+  recipient_id: string | null;
+  status: string | null;
+  created_at: string | null;
   profiles?: {
     id: string;
-    name?: string;
-    username?: string;
-    avatar_url?: string;
+    name?: string | null;
+    username?: string | null;
+    avatar_url?: string | null;
   } | null;
 }
 
@@ -80,6 +80,9 @@ const FriendsTab: React.FC<FriendsTabProps> = ({ friends }) => {
         const friendsWithProfiles = await Promise.all(
           friendsData.map(async (request) => {
             const otherUserId = request.requester_id === user.id ? request.recipient_id : request.requester_id;
+            if (!otherUserId) {
+              return { ...request, profiles: null };
+            }
             
             const { data: profile } = await supabase
               .from('profiles')
@@ -103,7 +106,7 @@ const FriendsTab: React.FC<FriendsTabProps> = ({ friends }) => {
     }
   };
 
-  const handleViewProfile = (userId: string) => {
+  const handleViewProfile = (userId: string | undefined) => {
     navigate(`/other-person-profile?userId=${userId}`);
   };
 
@@ -200,7 +203,7 @@ const FriendsTab: React.FC<FriendsTabProps> = ({ friends }) => {
                       onClick={() => handleViewProfile(request.requester_id)}
                     >
                       <Avatar className="h-16 w-16 mb-3">
-                        <AvatarImage src={request.profiles?.avatar_url} alt={request.profiles?.name || request.profiles?.username} />
+                        <AvatarImage src={request.profiles?.avatar_url ?? undefined} alt={(request.profiles?.name || request.profiles?.username) ?? undefined} />
                         <AvatarFallback>
                           {(request.profiles?.name || request.profiles?.username || 'U').substring(0, 2)}
                         </AvatarFallback>
@@ -257,7 +260,7 @@ const FriendsTab: React.FC<FriendsTabProps> = ({ friends }) => {
                      onClick={() => handleViewProfile(friend.profiles?.id)}
                    >
                      <Avatar className="h-20 w-20 mb-4">
-                       <AvatarImage src={friend.profiles?.avatar_url} alt={friend.profiles?.name || friend.profiles?.username} />
+                       <AvatarImage src={friend.profiles?.avatar_url ?? undefined} alt={(friend.profiles?.name || friend.profiles?.username) ?? undefined} />
                        <AvatarFallback>
                          {(friend.profiles?.name || friend.profiles?.username || 'U').substring(0, 2)}
                        </AvatarFallback>

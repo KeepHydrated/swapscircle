@@ -15,3 +15,6 @@
 - Every item like control uses ItemLikeIcon and batches aggregate-only count requests; successful like/unlike save paths notify the shared count cache so cards and popups agree without exposing liker identities.
 - Public item_like_totals contains only item IDs and distinct-person totals, maintained by a restricted trigger; get_item_like_counts runs as the caller so public counts require no public access to raw likes.
 - Trade history renders borderless stacked summaries with reviews below and horizontal dividers; keep item, profile, chat and review actions connected to their existing handlers.
+- The app runs on TanStack Start: page components stay in src/pages and thin files in src/routes mount them (with RequireAuth where the page needs sign-in); navigation imports come from @/lib/router-compat so existing call sites keep working.
+- The root route renders the app shell inside ClientOnly because pages read browser storage and sign-in state while rendering; only the head tags are server-rendered.
+- Server-side logic the app calls lives in src/lib/*.functions.ts; functions that need the Supabase service-role key stay as Supabase Edge Functions because that key is not stored in Lovable.

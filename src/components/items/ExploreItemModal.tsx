@@ -25,29 +25,29 @@ interface ExploreItemModalProps {
   open: boolean;
   item: Item | null;
   onClose: () => void;
-  images?: string[];
-  liked?: boolean;
-  onLike?: () => void;
-  onNavigatePrev?: () => void;
-  onNavigateNext?: () => void;
-  currentIndex?: number;
-  totalItems?: number;
-  hideActions?: boolean; // New prop to hide X and heart buttons
-  disableActions?: boolean; // New prop to show but disable X and heart buttons
+  images?: string[] | undefined;
+  liked?: boolean | undefined;
+  onLike?: (() => void) | undefined;
+  onNavigatePrev?: (() => void) | undefined;
+  onNavigateNext?: (() => void) | undefined;
+  currentIndex?: number | undefined;
+  totalItems?: number | undefined;
+  hideActions?: boolean | undefined; // New prop to hide X and heart buttons
+  disableActions?: boolean | undefined; // New prop to show but disable X and heart buttons
   userProfile?: UserProfile | undefined; // Optional pre-loaded user profile to skip API call
-  onLikeAll?: (id: string) => void;
-  onRejectAll?: (id: string) => void;
-  onReport?: (id: string) => void;
+  onLikeAll?: ((id: string) => void) | undefined;
+  onRejectAll?: ((id: string) => void) | undefined;
+  onReport?: ((id: string) => void) | undefined;
   matchedItemImage?: string | undefined; // Image of user's matched item to display
   matchedItemId?: string | undefined; // ID of user's matched item to pre-select in trade modal
-  onHideItem?: (id: string) => void; // Callback when user hides an item
-  aboveReportPanel?: boolean;
+  onHideItem?: ((id: string) => void) | undefined; // Callback when user hides an item
+  aboveReportPanel?: boolean | undefined;
 }
 
 interface UserProfile {
-  name: string;
-  avatar_url: string;
-  username?: string;
+  name: string | null;
+  avatar_url: string | null;
+  username?: string | null | undefined;
   created_at: string;
 }
 
@@ -598,7 +598,7 @@ const ExploreItemModal: React.FC<ExploreItemModalProps> = ({
                 </button>
 
                 <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-20">
-                  {allImages.map((_, i) => (
+                  {allImages.map((_: string, i: number) => (
                     <button
                       key={i}
                       className={`w-2 h-2 rounded-full transition-colors ${
@@ -796,7 +796,7 @@ const ExploreItemModal: React.FC<ExploreItemModalProps> = ({
                       {userProfile.avatar_url ? (
                         <img
                           src={userProfile.avatar_url}
-                          alt={userProfile.name || userProfile.username}
+                          alt={userProfile.name || userProfile.username || undefined}
                           className="w-full h-full object-cover"
                         />
                       ) : (

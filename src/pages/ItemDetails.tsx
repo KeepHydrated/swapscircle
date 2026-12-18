@@ -18,26 +18,50 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 interface ItemData {
   id: string;
   name: string;
-  description: string;
-  image_url: string;
-  image_urls: string[];
-  category: string;
-  condition: string;
-  tags: string[];
-  price_range_min: number;
-  price_range_max: number;
-  looking_for_description: string;
-  looking_for_categories: string[];
-  looking_for_conditions: string[];
-  looking_for_price_ranges: string[];
-  created_at: string;
-  user_id: string;
+  description?: string | null | undefined;
+  image_url?: string | null | undefined;
+  image_urls?: string[] | null | undefined;
+  category?: string | null | undefined;
+  condition?: string | null | undefined;
+  tags?: string[] | null | undefined;
+  price_range_min?: number | null | undefined;
+  price_range_max?: number | null | undefined;
+  looking_for_description?: string | null | undefined;
+  looking_for_categories?: string[] | null | undefined;
+  looking_for_conditions?: string[] | null | undefined;
+  looking_for_price_ranges?: string[] | null | undefined;
+  created_at?: string | null | undefined;
+  user_id?: string | undefined;
 }
+
+type SampleItem = ItemData & {
+  image?: string | undefined;
+  priceRangeMin?: number | undefined;
+  priceRangeMax?: number | undefined;
+  lookingForDescription?: string | undefined;
+  lookingForCategories?: string[] | undefined;
+  lookingForConditions?: string[] | undefined;
+  lookingForPriceRanges?: string[] | undefined;
+};
+
+type SampleOwnerProfile = {
+  name: string | null;
+  username: string | null;
+  avatar_url: string | null;
+  created_at: string | null;
+  rating: number;
+  tradesCompleted: number;
+};
+
+type ItemDetailsLocationState = {
+  sampleItem?: SampleItem | undefined;
+  sampleOwnerProfile?: SampleOwnerProfile | undefined;
+} | null;
 
 const ItemDetails: React.FC = () => {
   const { itemId } = useParams<{ itemId: string }>();
   const navigate = useNavigate();
-  const { state } = useLocation();
+  const state = useLocation().state as ItemDetailsLocationState;
   const sampleItem = state?.sampleItem;
   const isSample = !!itemId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(itemId);
   const { supabaseConfigured, user } = useAuth();
@@ -84,7 +108,7 @@ const ItemDetails: React.FC = () => {
         if (sampleItem?.id === itemId) {
           const photos = sampleItem.image_urls?.length
             ? sampleItem.image_urls
-            : [sampleItem.image_url || sampleItem.image].filter(Boolean);
+            : [sampleItem.image_url || sampleItem.image].filter((url): url is string => Boolean(url));
           setItem({
             ...sampleItem,
             image_urls: photos,
@@ -256,7 +280,7 @@ const ItemDetails: React.FC = () => {
               <div>
                 <label className="text-sm font-medium mb-2 block">Images</label>
                 <div className="grid grid-cols-2 gap-3">
-                  {(item.image_urls || [item.image_url]).filter(Boolean).map((url, idx) => (
+                  {(item.image_urls || [item.image_url]).filter((url): url is string => Boolean(url)).map((url, idx) => (
                     <div key={idx} className="relative aspect-square rounded-md overflow-hidden bg-muted">
                       <img 
                         src={url} 

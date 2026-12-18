@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { checkImageOriginality } from "@/lib/checkImageOriginality.functions";
+import { checkImageOriginality as checkImageOriginalityFn } from "@/lib/checkImageOriginality.functions";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -138,7 +138,7 @@ const ItemOfferingForm: React.FC<ItemOfferingFormProps> = ({
 
       // Call edge function to check image
       console.log('🚀 Calling edge function to check image');
-      const { data, error } = await checkImageOriginality({ data: { imageUrl: urlData.publicUrl } })
+      const { data, error } = await checkImageOriginalityFn({ data: { imageUrl: urlData.publicUrl } })
         .then((result) => ({ data: result, error: null as unknown }))
         .catch((err: unknown) => ({ data: null, error: err }));
 
@@ -153,7 +153,7 @@ const ItemOfferingForm: React.FC<ItemOfferingFormProps> = ({
       }
 
       console.log('✅ Image check result:', data);
-      return data;
+      return data ?? { isOriginal: true };
     } catch (error) {
       console.error('❌ Error checking image:', error);
       toast.error('Image check failed. Please try again.');
@@ -168,11 +168,12 @@ const ItemOfferingForm: React.FC<ItemOfferingFormProps> = ({
       const imagesToAdd = newImages.slice(0, remainingSlots);
       
       // Check first image for originality
-      if (imagesToAdd.length > 0) {
+      const firstImage = imagesToAdd[0];
+      if (firstImage) {
         setIsCheckingImage(true);
         toast.info('Checking image originality...');
         
-        const checkResult = await checkImageOriginality(imagesToAdd[0]);
+        const checkResult = await checkImageOriginality(firstImage);
         setIsCheckingImage(false);
         
         if (!checkResult.isOriginal) {

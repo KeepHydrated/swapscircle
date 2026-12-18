@@ -25,7 +25,7 @@ const Messages3: React.FC = () => {
   const [selectedUserItemId, setSelectedUserItemId] = useState<string>('');
   
   // Items that liked the user's items
-  const [likedItems, setLikedItems] = useState([]);
+  const [likedItems, setLikedItems] = useState<Awaited<ReturnType<typeof fetchItemsWhoLikedMyItem>>>([]);
   const [likedItemsLoading, setLikedItemsLoading] = useState(false);
   const [rejectedLikedItems, setRejectedLikedItems] = useState<string[]>([]);
   const [lastLikedActions, setLastLikedActions] = useState<{ type: 'like' | 'reject'; itemId: string; wasLiked?: boolean }[]>([]);
@@ -90,7 +90,7 @@ const Messages3: React.FC = () => {
 
     try {
       const isCurrentlyLiked = currentItem.liked;
-      let result;
+      let result: Awaited<ReturnType<typeof likeItem>> | Awaited<ReturnType<typeof unlikeItem>>;
       
       if (isCurrentlyLiked) {
         result = await unlikeItem(itemId);
@@ -107,11 +107,12 @@ const Messages3: React.FC = () => {
           if ('isMatch' in result && result.isMatch && 'matchData' in result && result.matchData) {
             // Keep single match toast handled in authService; just navigate
             // Navigate to messages after a delay
+            const matchData = result.matchData;
             setTimeout(() => {
               navigate('/messages', {
                 state: {
                   newMatch: true,
-                  matchData: result.matchData,
+                  matchData,
                 },
               });
             }, 2000);
@@ -152,6 +153,7 @@ const Messages3: React.FC = () => {
     if (lastLikedActions.length === 0) return;
 
     const actionToUndo = lastLikedActions[0]; // Get most recent action
+    if (!actionToUndo) return;
 
     if (actionToUndo.type === 'like') {
       // Undo like action - revert to previous liked state
@@ -179,7 +181,7 @@ const Messages3: React.FC = () => {
   // Auto-select first item when userItems are loaded
   useEffect(() => {
     if (userItems.length > 0 && !selectedUserItemId) {
-      setSelectedUserItemId(userItems[0].id);
+      setSelectedUserItemId(userItems[0]!.id);
     }
   }, [userItems, selectedUserItemId]);
 

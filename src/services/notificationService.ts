@@ -7,8 +7,8 @@ interface CreateNotificationParams {
   type: NotificationType;
   title: string;
   content: string;
-  relatedId?: string;
-  actionBy?: string; // Add this field
+  relatedId?: string | undefined;
+  actionBy?: string | undefined; // Add this field
 }
 
 export const createNotification = async (params: CreateNotificationParams) => {

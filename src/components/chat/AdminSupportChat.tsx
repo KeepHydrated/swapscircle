@@ -176,7 +176,7 @@ const AdminSupportChat = () => {
 
       const reviewCount = reviews?.length || 0;
       const averageRating = reviewCount > 0 
-        ? Number((reviews.reduce((sum, review) => sum + review.rating, 0) / reviewCount).toFixed(1))
+        ? Number((reviews!.reduce((sum, review) => sum + review.rating, 0) / reviewCount).toFixed(1))
         : 0;
 
       const profileData = {
@@ -216,7 +216,7 @@ const AdminSupportChat = () => {
   // Auto-select first conversation when conversations are loaded
   useEffect(() => {
     if (isAdmin && conversations.length > 0 && !selectedConversation) {
-      const firstConversation = conversations[0];
+      const firstConversation = conversations[0]!;
       console.log('AdminSupportChat: Auto-selecting first conversation:', firstConversation.id);
       setSelectedConversation(firstConversation);
       loadMessages(firstConversation.id);

@@ -5,15 +5,15 @@ export interface TradeConversation {
   id: string;
   requester_id: string;
   owner_id: string;
-  requester_item_id: string;
+  requester_item_id: string | null;
   requester_item_ids?: string[] | null;
-  owner_item_id: string;
-  status: string;
-  created_at: string;
-  updated_at: string;
-  requester_accepted?: boolean;
-  owner_accepted?: boolean;
-  completed_at?: string;
+  owner_item_id: string | null;
+  status: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+  requester_accepted?: boolean | null;
+  owner_accepted?: boolean | null;
+  completed_at?: string | null;
   requester_item?: {
     id: string;
     name: string;
@@ -375,14 +375,14 @@ export const sendTradeMessage = async (conversationId: string, message: string, 
 
 export const updateTradeAcceptance = async (conversationId: string, userRole: 'requester' | 'owner', accepted: boolean) => {
   try {
-    const updateField = userRole === 'requester' ? 'requester_accepted' : 'owner_accepted';
+    const updatedAt = new Date().toISOString();
+    const updatePayload = userRole === 'requester'
+      ? { requester_accepted: accepted, updated_at: updatedAt }
+      : { owner_accepted: accepted, updated_at: updatedAt };
     
     const { data, error } = await supabase
       .from('trade_conversations')
-      .update({ 
-        [updateField]: accepted,
-        updated_at: new Date().toISOString()
-      })
+      .update(updatePayload)
       .eq('id', conversationId)
       .select('*')
       .single();
@@ -583,7 +583,8 @@ export const createTestIncomingTrade = async () => {
       .eq('is_available', true)
       .limit(1);
     
-    if (!myItems || myItems.length === 0) {
+    const myFirstItem = myItems?.[0];
+    if (!myItems || myItems.length === 0 || !myFirstItem) {
       console.error('Current user has no available items');
       return null;
     }
@@ -596,12 +597,13 @@ export const createTestIncomingTrade = async () => {
       .eq('is_available', true)
       .limit(2);
     
-    if (!otherItems || otherItems.length === 0) {
+    const otherFirstItem = otherItems?.[0];
+    if (!otherItems || otherItems.length === 0 || !otherFirstItem) {
       console.error('No other users have available items');
       return null;
     }
     
-    const requesterUserId = otherItems[0].user_id;
+    const requesterUserId = otherFirstItem.user_id;
     const requesterItemIds = otherItems.map(item => item.id);
     
     // Create trade conversation where current user is OWNER (receiver)
@@ -611,10 +613,10 @@ export const createTestIncomingTrade = async () => {
       .insert({
         requester_id: requesterUserId,
         owner_id: currentUserId,
-        requester_item_id: otherItems[0].id,
-        owner_item_id: myItems[0].id,
+        requester_item_id: otherFirstItem.id,
+        owner_item_id: myFirstItem.id,
         requester_item_ids: requesterItemIds,
-        owner_item_ids: [myItems[0].id],
+        owner_item_ids: [myFirstItem.id],
         status: 'pending',
         requester_accepted: true,  // Requester accepted by proposing
         owner_accepted: false      // Owner (you) needs to accept

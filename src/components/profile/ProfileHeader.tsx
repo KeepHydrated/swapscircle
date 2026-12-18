@@ -18,17 +18,17 @@ interface ProfileHeaderProps {
     reviewCount: number;
     memberSince: string;
     avatar_url?: string | undefined;
-    tradesCompleted?: number;
-    location?: string;
+    tradesCompleted?: number | undefined;
+    location?: string | undefined;
   };
-  itemCount?: number;
-  onReviewsClick?: () => void;
-  onFriendsClick?: () => void;
-  friendCount?: number;
+  itemCount?: number | undefined;
+  onReviewsClick?: (() => void) | undefined;
+  onFriendsClick?: (() => void) | undefined;
+  friendCount?: number | undefined;
   userId?: string | undefined; // Add userId prop for shareable profile links
-  isOwnProfile?: boolean; // Add prop to determine if this is the user's own profile
+  isOwnProfile?: boolean | undefined; // Add prop to determine if this is the user's own profile
   menuItems?: { label: string; onClick: () => void; variant?: 'default' | 'destructive' }[];
-  actions?: React.ReactNode;
+  actions?: React.ReactNode | undefined;
 }
 
 const ProfileHeader: React.FC<ProfileHeaderProps> = ({ 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { motion, useAnimation } from "framer-motion";
+import { motion, useAnimation, type PanInfo } from "framer-motion";
 
 console.log('🔥 SWIPE CARDS COMPONENT LOADED');
 
@@ -22,30 +22,32 @@ export default function SwipeCards({ cards, onLike, onReject }: SwipeCardsProps)
   const [currentIndex, setCurrentIndex] = useState(0);
   const controls = useAnimation();
 
-  const handleDragEnd = (_, info) => {
+  const handleDragEnd = (_: unknown, info: PanInfo) => {
+    const card = cards[currentIndex];
+    if (!card) return;
     const offset = info.offset.x;
     if (offset > 100) {
       // swipe right - like
       controls.start({ x: 500, rotate: 20, opacity: 0 }).then(() => {
-        onLike(cards[currentIndex].id);
+        onLike(card.id);
         setCurrentIndex((i) => i + 1);
         controls.set({ x: 0, rotate: 0, opacity: 1 });
       });
     } else if (offset < -100) {
       // swipe left - reject
       controls.start({ x: -500, rotate: -20, opacity: 0 }).then(() => {
-        onReject(cards[currentIndex].id);
+        onReject(card.id);
         setCurrentIndex((i) => i + 1);
         controls.set({ x: 0, rotate: 0, opacity: 1 });
       });
     }
   };
 
-  if (currentIndex >= cards.length) {
+  const currentCard = cards[currentIndex];
+
+  if (currentIndex >= cards.length || !currentCard) {
     return <p className="text-center text-xl">No more cards!</p>;
   }
-
-  const currentCard = cards[currentIndex];
 
   return (
     <div className="flex justify-center items-center h-screen bg-gray-100">

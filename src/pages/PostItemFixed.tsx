@@ -47,7 +47,7 @@ const PostItemFixed: React.FC = () => {
   const [hasDraft, setHasDraft] = useState(false);
   const [draftId, setDraftId] = useState<string | null>(null);
   const isUnmountingRef = useRef(false);
-  const formDataRef = useRef({ title: '', description: '', category: '', lookingForText: '', user: null });
+  const formDataRef = useRef<{ title: string; description: string; category: string; lookingForText: string; user: typeof user }>({ title: '', description: '', category: '', lookingForText: '', user: null });
   
   // Preferences form state
   const [lookingForText, setLookingForText] = useState<string>("");
@@ -244,8 +244,10 @@ const PostItemFixed: React.FC = () => {
         looking_for_categories: selectedCategories,
         looking_for_conditions: selectedConditions,
         looking_for_description: lookingForText,
-        price_range_min: priceRange ? parseFloat(priceRange.split('-')[0]) : undefined,
-        price_range_max: priceRange ? parseFloat(priceRange.split('-')[1]) : undefined,
+        ...(priceRange ? {
+          price_range_min: parseFloat(priceRange.split('-')[0] ?? ''),
+          price_range_max: parseFloat(priceRange.split('-')[1] ?? ''),
+        } : {}),
         status: 'draft' as const
       };
 
@@ -427,7 +429,7 @@ const PostItemFixed: React.FC = () => {
       
       // Upload image if provided
       if (images.length > 0) {
-        const uploadedUrl = await uploadItemImage(images[0]);
+        const uploadedUrl = await uploadItemImage(images[0]!);
         if (uploadedUrl) {
           imageUrl = uploadedUrl;
         }
@@ -443,8 +445,10 @@ const PostItemFixed: React.FC = () => {
         lookingForCategories: selectedCategories,
         lookingForConditions: selectedConditions,
         lookingForDescription: lookingForText,
-        priceRangeMin: priceRange ? parseFloat(priceRange.split('-')[0]) : undefined,
-        priceRangeMax: priceRange ? parseFloat(priceRange.split('-')[1]) : undefined,
+        ...(priceRange ? {
+          priceRangeMin: parseFloat(priceRange.split('-')[0] ?? ''),
+          priceRangeMax: parseFloat(priceRange.split('-')[1] ?? ''),
+        } : {}),
         lookingForPriceRanges: selectedPriceRanges,
       };
 

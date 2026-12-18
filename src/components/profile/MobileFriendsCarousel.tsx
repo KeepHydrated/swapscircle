@@ -76,8 +76,8 @@ export const MobileFriendsCarousel: React.FC<MobileFriendsCarouselProps> = ({
   const handleSwipeRight = () => {
     console.log('❤️ LIKE BUTTON CLICKED - Current Index:', currentIndex, 'Total Items:', items.length);
     console.log('❤️ LIKE: About to advance from index', currentIndex, 'to', currentIndex + 1);
-    if (currentIndex < items.length) {
-      const currentItem = items[currentIndex];
+    const currentItem = items[currentIndex];
+    if (currentIndex < items.length && currentItem) {
       console.log('❤️ Liking item:', currentItem.id, currentItem.title);
       onLike?.(currentItem.id);
       const newIndex = currentIndex + 1;
@@ -92,8 +92,8 @@ export const MobileFriendsCarousel: React.FC<MobileFriendsCarouselProps> = ({
   const handleSwipeLeft = () => {
     console.log('❌ REJECT BUTTON CLICKED - Current Index:', currentIndex, 'Total Items:', items.length);
     console.log('❌ REJECT: About to advance from index', currentIndex, 'to', currentIndex + 1);
-    if (currentIndex < items.length) {
-      const currentItem = items[currentIndex];
+    const currentItem = items[currentIndex];
+    if (currentIndex < items.length && currentItem) {
       console.log('❌ Rejecting item:', currentItem.id, currentItem.title);
       
       // Actually call the rejection function
@@ -150,15 +150,19 @@ export const MobileFriendsCarousel: React.FC<MobileFriendsCarouselProps> = ({
 
   // Touch/swipe handlers
   const handleTouchStart = (e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    if (!touch) return;
     setIsDragging(true);
-    setTouchStartX(e.touches[0].clientX);
+    setTouchStartX(touch.clientX);
     setSwipeOffset(0);
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
     if (!isDragging) return;
     
-    const currentX = e.touches[0].clientX;
+    const touch = e.touches[0];
+    if (!touch) return;
+    const currentX = touch.clientX;
     const offset = currentX - touchStartX;
     
     setSwipeOffset(Math.max(-150, Math.min(150, offset)));
@@ -180,7 +184,9 @@ export const MobileFriendsCarousel: React.FC<MobileFriendsCarouselProps> = ({
     setSwipeOffset(0);
   };
 
-  if (currentIndex >= items.length) {
+  const currentItem = items[currentIndex];
+
+  if (currentIndex >= items.length || !currentItem) {
     return (
       <div className="flex flex-col items-center justify-center h-full text-center p-6">
         <div className="text-4xl mb-4">📱</div>
@@ -189,8 +195,6 @@ export const MobileFriendsCarousel: React.FC<MobileFriendsCarouselProps> = ({
       </div>
     );
   }
-
-  const currentItem = items[currentIndex];
 
   console.log('🎯 MOBILE CAROUSEL DEBUG:', {
     currentIndex,

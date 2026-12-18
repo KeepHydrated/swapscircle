@@ -30,7 +30,7 @@ export const createReview = async (
         reviewee_id: revieweeId,
         trade_conversation_id: tradeConversationId,
         rating,
-        comment
+        comment: comment ?? ''
       })
       .select('*')
       .single();
