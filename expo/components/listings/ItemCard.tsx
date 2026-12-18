@@ -44,19 +44,8 @@ export function ItemCard({
     noteLiked(item.id, next);
     setItemLiked({ id: item.id, liked: next }).catch(() => noteLiked(item.id, !next));
   };
-  return (
-    <View style={{ width }} 
-      // Seen before the tap reaches the link, with a finger or a mouse, and never claims the touch.
-      onStartShouldSetResponderCapture={() => {
-        if (trail) setItemTrail(trail());
-        return false;
-      }}
-    >
-    <ZoomLink
-      href={{ pathname: "/item/[id]", params: { id: item.id } }}
-      style={{ width }}
-      accessibilityLabel={liked ? `${item.name}, liked` : item.name}
-    >
+  const content = (
+    <>
       <View
         style={{
           width,
@@ -81,7 +70,37 @@ export function ItemCard({
           {item.name}
         </Text>
       </View>
-    </ZoomLink>
+    </>
+  );
+  return (
+    <View style={{ width }} 
+      // Seen before the tap reaches the link, with a finger or a mouse, and never claims the touch.
+      onStartShouldSetResponderCapture={() => {
+        if (trail) setItemTrail(trail());
+        return false;
+      }}
+    >
+    {onEdit ? (
+      // While editing, the whole card opens the item for editing, not only the pencil.
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Edit ${item.name}`}
+        testID="edit-item-card"
+        onPress={onEdit}
+        style={{ width }}
+        className="active:opacity-80"
+      >
+        {content}
+      </Pressable>
+    ) : (
+      <ZoomLink
+        href={{ pathname: "/item/[id]", params: { id: item.id } }}
+        style={{ width }}
+        accessibilityLabel={liked ? `${item.name}, liked` : item.name}
+      >
+        {content}
+      </ZoomLink>
+    )}
       {/* Beside the link, not inside it, so a tap on the heart never opens the listing. Your own listings have none. */}
       {mine ? null : (
       <Pressable
@@ -104,17 +123,15 @@ export function ItemCard({
       </Pressable>
       )}
       {onEdit ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Edit ${item.name}`}
+        <View
+          pointerEvents="none"
           testID="edit-item"
-          onPress={onEdit}
-          className="absolute left-[2px] top-[2px] h-[44px] w-[44px] items-center justify-center active:opacity-70"
+          className="absolute left-[2px] top-[2px] h-[44px] w-[44px] items-center justify-center"
         >
           <View className="h-[32px] w-[32px] items-center justify-center rounded-full bg-card">
             <SymbolView {...symbolProps("pencil")} size={18} tintColor={c.foreground} />
           </View>
-        </Pressable>
+        </View>
       ) : null}
     </View>
   );
