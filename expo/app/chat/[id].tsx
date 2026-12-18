@@ -43,7 +43,7 @@ export default function ChatScreen() {
   const [draft, setDraft] = useState("");
   const [photo, setPhoto] = useState<PickedPhoto | null>(null);
   const [photoNote, setPhotoNote] = useState<string | null>(null);
-  // The trade button swaps the chat for what is being traded, and back.
+  // The info button swaps the chat for what is being traded, and back.
   const [details, setDetails] = useState(false);
 
   const deliver = async (entry: Pending) => {
@@ -111,9 +111,10 @@ export default function ChatScreen() {
               accessibilityLabel={details ? "Back to chat" : "Trade details"}
               accessibilityState={{ selected: details }}
               onPress={() => setDetails((on) => !on)}
-              className={`h-[44px] w-[44px] items-center justify-center rounded-full active:opacity-60 ${details ? "bg-secondary" : ""}`}
+              className={`h-[44px] w-[44px] items-center justify-center rounded-[10px] active:opacity-60 ${details ? "bg-primary" : ""}`}
             >
-              <SymbolView {...symbolProps("repeat")} size={22} tintColor={c.foreground} />
+              {/* The website's circled "i": plain while the chat shows, filled blue while the details do. */}
+              <SymbolView {...symbolProps("info.circle")} size={22} tintColor={details ? c.primaryForeground : c.foreground} />
             </Pressable>
           ),
         }}
