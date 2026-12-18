@@ -23,7 +23,7 @@ export default function EditItemScreen() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.background }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-      <Stack.Screen options={screenHeader(c, "Back to your items")} />
+      <Stack.Screen options={screenHeader(c, "Back to edit items")} />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
