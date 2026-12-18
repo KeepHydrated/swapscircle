@@ -5,6 +5,7 @@ import { useCallback } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Avatar } from "@/components/app/Avatar";
 import { LogInNotice, Notice } from "@/components/app/Notice";
 import { Button } from "@/components/ui/Button";
 import { listMyCompletedTrades, type ListMyCompletedTradesOutput } from "@/lib/api.gen";
@@ -81,22 +82,30 @@ function Separator() {
 function TradeRow({ trade }: { trade: Trade }) {
   const date = day(trade.completedAt);
   return (
-    <View testID="completed-trade" className="gap-item py-margin">
-      <View className="flex-row items-baseline gap-stack">
-        <Text className="flex-1 text-[17px] font-semibold leading-[22px] text-foreground" numberOfLines={1}>
-          Trade with {trade.otherName}
-        </Text>
-        {date ? <Text className="text-[13px] leading-[18px] text-muted-foreground">{date}</Text> : null}
+    <View testID="completed-trade" className="py-group">
+      {/* Who the trade was with, their picture first. */}
+      <View className="flex-row items-center gap-item">
+        <Avatar name={trade.otherName} url={trade.otherAvatarUrl} size={40} />
+        <View className="flex-1">
+          <Text className="text-[17px] font-semibold leading-[22px] text-foreground" numberOfLines={1}>
+            Trade with {trade.otherName}
+          </Text>
+          {date ? <Text className="text-[13px] leading-[18px] text-muted-foreground">{date}</Text> : null}
+        </View>
       </View>
-      {/* Each person's review sits under the items that were theirs. */}
-      <Items label="You got" items={trade.theirItems} />
-      <Review label={`${trade.otherName}'s review`} review={trade.theirReview} />
-      <Items label="You gave" items={trade.myItems} />
-      <Review label="Your review" review={trade.myReview} />
+      {/* Each side is one tight block, its review under its items, with a wider gap between the two sides. */}
+      <View className="gap-stack pt-margin">
+        <Items label="You got" items={trade.theirItems} />
+        <Review label={`${trade.otherName}'s review`} review={trade.theirReview} />
+      </View>
+      <View className="gap-stack pt-group">
+        <Items label="You gave" items={trade.myItems} />
+        <Review label="Your review" review={trade.myReview} />
+      </View>
       <Pressable
         accessibilityRole="button"
         onPress={() => router.push({ pathname: "/chat/[id]", params: { id: trade.id, name: trade.otherName } })}
-        className="min-h-[44px] justify-center self-start active:opacity-60"
+        className="mt-inset min-h-[44px] justify-center self-start active:opacity-60"
       >
         <Text className="text-[15px] font-semibold leading-5 text-primary">Open chat</Text>
       </Pressable>
@@ -108,8 +117,8 @@ function Items({ label, items }: { label: string; items: Trade["myItems"] }) {
   const c = useThemeColors();
   if (items.length === 0) return null;
   return (
-    <View className="gap-inline">
-      <Text className="text-[13px] leading-[18px] text-muted-foreground">{label}</Text>
+    <View className="gap-stack">
+      <Text className="text-[13px] font-semibold uppercase leading-[18px] tracking-wide text-muted-foreground">{label}</Text>
       {items.map((item) => (
         <View key={item.id} className="flex-row items-center gap-item">
           <Image
@@ -131,7 +140,7 @@ function Review({ label, review }: { label: string; review: Trade["myReview"] })
   // A missing review says so, like the website, so nobody wonders whether it failed to load.
   if (!review) {
     return (
-      <View className="gap-inline">
+      <View className="gap-[2px]">
         <Text className="text-[13px] leading-[18px] text-muted-foreground">{label}</Text>
         <Text testID="no-review" className="text-[15px] italic leading-5 text-muted-foreground">
           No review yet
@@ -141,7 +150,7 @@ function Review({ label, review }: { label: string; review: Trade["myReview"] })
   }
   const stars = Math.max(0, Math.min(5, Math.round(review.rating)));
   return (
-    <View className="gap-inline">
+    <View className="gap-[2px]">
       <Text className="text-[13px] leading-[18px] text-muted-foreground">{label}</Text>
       <View accessibilityLabel={`${stars} out of 5 stars`} className="flex-row gap-[2px]">
         {Array.from({ length: 5 }, (_, i) => (
