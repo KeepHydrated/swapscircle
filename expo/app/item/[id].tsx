@@ -270,6 +270,8 @@ const ItemPage = memo(function ItemPage({
   const photos = item ? item.imageUrls : [];
   // Read loosely: an older saved backend sends no owner.
   const owner = item ? ((item as { owner?: ItemOwner | null }).owner ?? null) : null;
+  // Read loosely: an older saved backend sends no matching item's name or photo.
+  const match = item as { myItemId?: string | null; myItemName?: string | null; myItemImageUrl?: string | null } | null;
   const heroStyle = { width: photoWidth, height: photoWidth, alignSelf: "center" as const, backgroundColor: c.muted };
   const picture = (
     <>
@@ -302,6 +304,30 @@ const ItemPage = memo(function ItemPage({
             onPress={() => setPhoto((current) => Math.min(photos.length - 1, current + 1))}
             className="flex-1"
           />
+        </View>
+      ) : null}
+      {/* A match carries the listing of yours it fits, in the photo's bottom right corner, as on the cards. */}
+      {match?.myItemId ? (
+        <View
+          pointerEvents="none"
+          testID="matched-with"
+          accessibilityLabel={`Matches your ${match.myItemName ?? "item"}`}
+          style={{
+            position: "absolute",
+            right: 16,
+            bottom: 16,
+            width: 56,
+            height: 56,
+            borderRadius: 28,
+            overflow: "hidden",
+            borderWidth: 2,
+            borderColor: c.background,
+            backgroundColor: c.muted,
+          }}
+        >
+          {match.myItemImageUrl ? (
+            <Image source={{ uri: match.myItemImageUrl }} contentFit="cover" style={{ width: "100%", height: "100%" }} />
+          ) : null}
         </View>
       ) : null}
     </>

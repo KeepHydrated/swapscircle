@@ -34,6 +34,7 @@ export const Route = createFileRoute("/api/public/items/$id")({
           // The same both-ways rule as Browse and Matches; your own, taken and blocked people's listings never match.
           const own = userId && data.user_id !== userId && data.is_available !== false ? await ownMatchableItems(supabase, userId) : null;
           const canMatch = own !== null && !own.inTrade.has(data.id) && !(data.user_id && own.blockedIds.has(data.user_id));
+          const myItem = canMatch ? matchingOwnItem(own.myItems, data) : null;
           const standing = data.user_id ? await profileStanding(supabase, data.user_id) : null;
           return {
             owner:
@@ -48,7 +49,9 @@ export const Route = createFileRoute("/api/public/items/$id")({
                     tradesCompleted: standing.tradesCompleted,
                   }
                 : null,
-            myItemId: canMatch ? (matchingOwnItem(own.myItems, data)?.id ?? null) : null,
+            myItemId: myItem?.id ?? null,
+            myItemName: myItem?.name ?? null,
+            myItemImageUrl: myItem ? (itemPhotos(myItem)[0] ?? null) : null,
             ...toItemSummary(data, (await likedItemIds(supabase, userId, [data.id])).has(data.id), userId, counts.get(data.id)),
             description: data.description,
             imageUrls: itemPhotos(data),

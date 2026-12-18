@@ -42,6 +42,8 @@ export const ItemDetail = ItemSummary.extend({
   webUrl: z.string(),
   // The signed-in person's own listing this one matches both ways, or null when it is no match.
   myItemId: z.uuid().nullable(),
+  myItemName: z.string().nullable(),
+  myItemImageUrl: z.string().nullable(),
   // Null when the listing has no owner on record or their profile is gone.
   owner: ItemOwner.nullable(),
 });
