@@ -84,7 +84,7 @@ async def main():
             await expect(btn("Edit profile")).to_be_visible(); await expect(btn("Edit Old Lamp")).to_have_count(0)
             await btn("Edit items").click(); await expect(btn("Edit Old Lamp")).to_be_visible()
             await pg.screenshot(path="/tmp/edit-items.png",clip={"x":0,"y":0,"width":390,"height":560})
-            await btn("Done").click(); await expect(btn("Edit Old Lamp")).to_have_count(0)
+            await btn("Turn off edit mode").click(); await expect(btn("Edit Old Lamp")).to_have_count(0)
             await btn("Edit items").click()
             # anywhere on the photo opens editing, not only the pencil
             box=await pg.get_by_test_id("edit-item-card").filter(visible=True).first.bounding_box(); await pg.mouse.click(box["x"]+box["width"]*0.7, box["y"]+box["width"]*0.7)

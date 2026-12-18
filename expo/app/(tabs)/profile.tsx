@@ -72,7 +72,7 @@ export default function ProfileScreen() {
             </Button>
             {hasItems ? (
               <Button variant={editingItems ? "default" : "tinted"} className="flex-1" onPress={() => setEditing((on) => !on)}>
-                {editingItems ? "Done" : "Edit items"}
+                {editingItems ? "Turn off edit mode" : "Edit items"}
               </Button>
             ) : null}
           </View>
