@@ -1,5 +1,5 @@
 import { Image } from "expo-image";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useCallback, useEffect, useState } from "react";
 import { FlatList, ScrollView, Share, Text, useWindowDimensions, View } from "react-native";
@@ -8,10 +8,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HeaderActions } from "@/components/native";
 import { Button } from "@/components/ui/Button";
 import { ZoomTarget } from "@/components/ui/ZoomLink";
-import { ApiError, getItem, type GetItemOutput } from "@/lib/api.gen";
+import { ApiError, getItem, getItemLiked, setItemLiked, type GetItemOutput } from "@/lib/api.gen";
 import { READABLE_WIDTH } from "@/lib/layout";
 import { valueRange } from "@/lib/listing";
 import { isBackendAvailable } from "@/lib/lovable-api";
+import { useSession } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 
@@ -28,6 +29,33 @@ export default function ItemScreen() {
   const photoWidth = Math.min(window.width, READABLE_WIDTH);
   const [state, setState] = useState<State>({ status: "loading" });
   const [photo, setPhoto] = useState(0);
+  const { session } = useSession();
+  const [liked, setLiked] = useState(false);
+
+  useEffect(() => {
+    if (!session || !isBackendAvailable()) {
+      setLiked(false);
+      return;
+    }
+    let current = true;
+    getItemLiked({ id })
+      .then((result) => current && setLiked(result.liked))
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [session, id]);
+
+  const toggleLike = () => {
+    if (!session) {
+      router.push("/login");
+      return;
+    }
+    const next = !liked;
+    // The heart answers at once; a failed save puts it back.
+    setLiked(next);
+    setItemLiked({ id, liked: next }).catch(() => setLiked(!next));
+  };
 
   const load = useCallback(async () => {
     if (!isBackendAvailable()) {
@@ -60,6 +88,7 @@ export default function ItemScreen() {
       {item ? (
         <HeaderActions
           actions={[
+            { icon: liked ? "heart.fill" : "heart", label: liked ? "Unlike" : "Like", onPress: toggleLike },
             {
               icon: "square.and.arrow.up",
               label: "Share",

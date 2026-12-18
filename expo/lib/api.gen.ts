@@ -31,6 +31,59 @@ export function getItem(input: GetItemInput): Promise<GetItemOutput> {
   return api.get<GetItemOutput>(`/api/public/items/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface GetItemLikedInput {
+  id: string;
+}
+export interface GetItemLikedOutput {
+  liked: boolean;
+}
+/** Whether the signed-in person liked this listing. */
+export function getItemLiked(input: GetItemLikedInput): Promise<GetItemLikedOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetItemLikedOutput>(`/api/public/items/${encodeURIComponent(String(id))}/like` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GetMyProfileOutput {
+  name: string;
+  avatarUrl: string | null;
+  bio: string | null;
+  memberSince: number | null;
+  tradesCompleted: number;
+  rating: number | null;
+  reviewCount: number;
+  items: {
+    id: string;
+    name: string;
+    imageUrl: string | null;
+    category: string | null;
+    condition: string | null;
+    priceMin: number | null;
+    priceMax: number | null;
+    wants: string[];
+  }[];
+}
+/** The signed-in person's own profile, standing and published listings. */
+export function getMyProfile(): Promise<GetMyProfileOutput> {
+  return api.get<GetMyProfileOutput>(`/api/public/me/profile`);
+}
+
+export interface ListConversationsOutput {
+  conversations: {
+    id: string;
+    otherName: string;
+    otherAvatarUrl: string | null;
+    theirItemName: string | null;
+    theirItemImageUrl: string | null;
+    lastMessage: string | null;
+    updatedAt: string | null;
+    status: string | null;
+  }[];
+}
+/** The signed-in person's trade chats, the most recently active first. */
+export function listConversations(): Promise<ListConversationsOutput> {
+  return api.get<ListConversationsOutput>(`/api/public/me/conversations`);
+}
+
 export interface ListItemCategoriesOutput {
   categories: string[];
 }
@@ -60,4 +113,67 @@ export interface ListItemsOutput {
 /** Published listings, newest first, optionally narrowed by a search text or category. */
 export function listItems(input: ListItemsInput = {}): Promise<ListItemsOutput> {
   return api.get<ListItemsOutput>(`/api/public/items` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ListLikedItemsOutput {
+  items: {
+    id: string;
+    name: string;
+    imageUrl: string | null;
+    category: string | null;
+    condition: string | null;
+    priceMin: number | null;
+    priceMax: number | null;
+    wants: string[];
+  }[];
+}
+/** The listings the signed-in person liked, the newest like first. */
+export function listLikedItems(): Promise<ListLikedItemsOutput> {
+  return api.get<ListLikedItemsOutput>(`/api/public/me/likes`);
+}
+
+export interface ListMessagesInput {
+  id: string;
+}
+export interface ListMessagesOutput {
+  messages: {
+    id: string;
+    text: string;
+    mine: boolean;
+    sentAt: string | null;
+  }[];
+}
+/** The messages of one of the signed-in person's trade chats, the newest first. */
+export function listMessages(input: ListMessagesInput): Promise<ListMessagesOutput> {
+  const { id, ...rest } = input;
+  return api.get<ListMessagesOutput>(`/api/public/conversations/${encodeURIComponent(String(id))}/messages` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface SendMessageInput {
+  id: string;
+  text: string;
+}
+export interface SendMessageOutput {
+  id: string;
+  text: string;
+  mine: boolean;
+  sentAt: string | null;
+}
+/** Sends a message in one of the signed-in person's trade chats. */
+export function sendMessage(input: SendMessageInput): Promise<SendMessageOutput> {
+  const { id, ...rest } = input;
+  return api.post<SendMessageOutput>(`/api/public/conversations/${encodeURIComponent(String(id))}/messages`, rest);
+}
+
+export interface SetItemLikedInput {
+  id: string;
+  liked: boolean;
+}
+export interface SetItemLikedOutput {
+  liked: boolean;
+}
+/** Likes or unlikes a listing for the signed-in person. */
+export function setItemLiked(input: SetItemLikedInput): Promise<SetItemLikedOutput> {
+  const { id, ...rest } = input;
+  return api.put<SetItemLikedOutput>(`/api/public/items/${encodeURIComponent(String(id))}/like`, rest);
 }

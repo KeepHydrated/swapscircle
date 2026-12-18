@@ -1,14 +1,15 @@
-import { Stack } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, FlatList, Platform, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 
 import { ItemCard, ItemCardSkeleton, type Listing } from "@/components/listings/ItemCard";
+import { ScreenTitle } from "@/components/app/ScreenTitle";
 import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
 import { listItemCategories, listItems } from "@/lib/api.gen";
 import { tick } from "@/lib/haptics";
 import { useColumns } from "@/lib/layout";
 import { isBackendAvailable } from "@/lib/lovable-api";
+import { useTabScreenPadding } from "@/lib/tab-screen";
 import { space, useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
@@ -16,7 +17,7 @@ type Status = "loading" | "ready" | "failed" | "unavailable";
 
 export default function BrowseScreen() {
   const c = useThemeColors();
-  const insets = useSafeAreaInsets();
+  const padding = useTabScreenPadding();
   const { columns, width } = useColumns(150, space.item, space.inset);
 
   const [items, setItems] = useState<Listing[]>([]);
@@ -104,20 +105,36 @@ export default function BrowseScreen() {
   };
 
   const filtered = search.trim().length > 0 || category !== null;
-  const chips = categories.length > 0 ? (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={{ paddingHorizontal: space.inset, gap: space.stack }}
-      style={{ marginHorizontal: -space.inset, marginBottom: space.item }}
-    >
-      <Chip label="All" selected={category === null} onPress={() => pick(null)} />
-      {categories.map((name) => (
-        <Chip key={name} label={name} selected={category === name} onPress={() => pick(name)} />
-      ))}
-    </ScrollView>
-  ) : undefined;
+  const header = (
+    <View>
+      <ScreenTitle>Browse</ScreenTitle>
+      <Input
+        value={search}
+        onChangeText={setSearch}
+        placeholder="Search listings"
+        accessibilityLabel="Search listings"
+        returnKeyType="search"
+        autoCapitalize="none"
+        autoCorrect={false}
+        clearButtonMode="while-editing"
+        className="mb-item"
+      />
+      {categories.length > 0 ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ paddingHorizontal: space.inset, gap: space.stack }}
+          style={{ marginHorizontal: -space.inset, marginBottom: space.item }}
+        >
+          <Chip label="All" selected={category === null} onPress={() => pick(null)} />
+          {categories.map((name) => (
+            <Chip key={name} label={name} selected={category === name} onPress={() => pick(name)} />
+          ))}
+        </ScrollView>
+      ) : null}
+    </View>
+  );
 
   const empty =
     status === "loading" ? (
@@ -149,23 +166,7 @@ export default function BrowseScreen() {
     );
 
   return (
-    <>
-      <Stack.Screen
-        options={{
-          headerShown: true,
-          title: "Browse",
-          headerLargeTitleEnabled: true,
-          headerShadowVisible: false,
-          headerStyle: Platform.OS === "web" ? { backgroundColor: c.background } : undefined,
-          contentStyle: { backgroundColor: c.background },
-          headerSearchBarOptions: {
-            placeholder: "Search listings",
-            hideWhenScrolling: false,
-            onChangeText: (event) => setSearch(event.nativeEvent.text),
-            onCancelButtonPress: () => setSearch(""),
-          },
-        }}
-      />
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.background }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <FlatList
         key={columns}
         data={status === "ready" ? items : []}
@@ -178,19 +179,19 @@ export default function BrowseScreen() {
         keyboardDismissMode="on-drag"
         contentContainerStyle={{
           paddingHorizontal: space.inset,
-          paddingTop: space.stack,
-          paddingBottom: insets.bottom + space.group,
+          paddingTop: padding.top,
+          paddingBottom: padding.bottom,
           rowGap: space.margin,
           flexGrow: 1,
         }}
-        ListHeaderComponent={chips}
+        ListHeaderComponent={header}
         ListEmptyComponent={empty}
         ListFooterComponent={loadingMore ? <ActivityIndicator color={c.mutedForeground} /> : undefined}
         onEndReached={() => void loadMore()}
         onEndReachedThreshold={0.6}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={c.mutedForeground} />}
       />
-    </>
+    </KeyboardAvoidingView>
   );
 }
 

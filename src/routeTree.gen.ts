@@ -33,6 +33,11 @@ import { Route as ApiPublicItemCategoriesRouteImport } from './routes/api/public
 import { Route as ApiPublicItemsRouteImport } from './routes/api/public/items'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicItemsIdRouteImport } from './routes/api/public/items.$id'
+import { Route as ApiPublicMeConversationsRouteImport } from './routes/api/public/me.conversations'
+import { Route as ApiPublicMeLikesRouteImport } from './routes/api/public/me.likes'
+import { Route as ApiPublicMeProfileRouteImport } from './routes/api/public/me.profile'
+import { Route as ApiPublicConversationsIdMessagesRouteImport } from './routes/api/public/conversations.$id.messages'
+import { Route as ApiPublicItemsIdLikeRouteImport } from './routes/api/public/items.$id.like'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -154,6 +159,33 @@ const ApiPublicItemsIdRoute = ApiPublicItemsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ApiPublicItemsRoute,
 } as any)
+const ApiPublicMeConversationsRoute =
+  ApiPublicMeConversationsRouteImport.update({
+    id: '/api/public/me/conversations',
+    path: '/api/public/me/conversations',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicMeLikesRoute = ApiPublicMeLikesRouteImport.update({
+  id: '/api/public/me/likes',
+  path: '/api/public/me/likes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMeProfileRoute = ApiPublicMeProfileRouteImport.update({
+  id: '/api/public/me/profile',
+  path: '/api/public/me/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicConversationsIdMessagesRoute =
+  ApiPublicConversationsIdMessagesRouteImport.update({
+    id: '/api/public/conversations/$id/messages',
+    path: '/api/public/conversations/$id/messages',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicItemsIdLikeRoute = ApiPublicItemsIdLikeRouteImport.update({
+  id: '/like',
+  path: '/like',
+  getParentRoute: () => ApiPublicItemsIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -179,7 +211,12 @@ export interface FileRoutesByFullPath {
   '/api/public/item-categories': typeof ApiPublicItemCategoriesRoute
   '/api/public/items': typeof ApiPublicItemsRouteWithChildren
   '/api/public/version': typeof ApiPublicVersionRoute
-  '/api/public/items/$id': typeof ApiPublicItemsIdRoute
+  '/api/public/items/$id': typeof ApiPublicItemsIdRouteWithChildren
+  '/api/public/me/conversations': typeof ApiPublicMeConversationsRoute
+  '/api/public/me/likes': typeof ApiPublicMeLikesRoute
+  '/api/public/me/profile': typeof ApiPublicMeProfileRoute
+  '/api/public/conversations/$id/messages': typeof ApiPublicConversationsIdMessagesRoute
+  '/api/public/items/$id/like': typeof ApiPublicItemsIdLikeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -205,7 +242,12 @@ export interface FileRoutesByTo {
   '/api/public/item-categories': typeof ApiPublicItemCategoriesRoute
   '/api/public/items': typeof ApiPublicItemsRouteWithChildren
   '/api/public/version': typeof ApiPublicVersionRoute
-  '/api/public/items/$id': typeof ApiPublicItemsIdRoute
+  '/api/public/items/$id': typeof ApiPublicItemsIdRouteWithChildren
+  '/api/public/me/conversations': typeof ApiPublicMeConversationsRoute
+  '/api/public/me/likes': typeof ApiPublicMeLikesRoute
+  '/api/public/me/profile': typeof ApiPublicMeProfileRoute
+  '/api/public/conversations/$id/messages': typeof ApiPublicConversationsIdMessagesRoute
+  '/api/public/items/$id/like': typeof ApiPublicItemsIdLikeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -232,7 +274,12 @@ export interface FileRoutesById {
   '/api/public/item-categories': typeof ApiPublicItemCategoriesRoute
   '/api/public/items': typeof ApiPublicItemsRouteWithChildren
   '/api/public/version': typeof ApiPublicVersionRoute
-  '/api/public/items/$id': typeof ApiPublicItemsIdRoute
+  '/api/public/items/$id': typeof ApiPublicItemsIdRouteWithChildren
+  '/api/public/me/conversations': typeof ApiPublicMeConversationsRoute
+  '/api/public/me/likes': typeof ApiPublicMeLikesRoute
+  '/api/public/me/profile': typeof ApiPublicMeProfileRoute
+  '/api/public/conversations/$id/messages': typeof ApiPublicConversationsIdMessagesRoute
+  '/api/public/items/$id/like': typeof ApiPublicItemsIdLikeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -261,6 +308,11 @@ export interface FileRouteTypes {
     | '/api/public/items'
     | '/api/public/version'
     | '/api/public/items/$id'
+    | '/api/public/me/conversations'
+    | '/api/public/me/likes'
+    | '/api/public/me/profile'
+    | '/api/public/conversations/$id/messages'
+    | '/api/public/items/$id/like'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -287,6 +339,11 @@ export interface FileRouteTypes {
     | '/api/public/items'
     | '/api/public/version'
     | '/api/public/items/$id'
+    | '/api/public/me/conversations'
+    | '/api/public/me/likes'
+    | '/api/public/me/profile'
+    | '/api/public/conversations/$id/messages'
+    | '/api/public/items/$id/like'
   id:
     | '__root__'
     | '/'
@@ -313,6 +370,11 @@ export interface FileRouteTypes {
     | '/api/public/items'
     | '/api/public/version'
     | '/api/public/items/$id'
+    | '/api/public/me/conversations'
+    | '/api/public/me/likes'
+    | '/api/public/me/profile'
+    | '/api/public/conversations/$id/messages'
+    | '/api/public/items/$id/like'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -339,6 +401,10 @@ export interface RootRouteChildren {
   ApiPublicItemCategoriesRoute: typeof ApiPublicItemCategoriesRoute
   ApiPublicItemsRoute: typeof ApiPublicItemsRouteWithChildren
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicMeConversationsRoute: typeof ApiPublicMeConversationsRoute
+  ApiPublicMeLikesRoute: typeof ApiPublicMeLikesRoute
+  ApiPublicMeProfileRoute: typeof ApiPublicMeProfileRoute
+  ApiPublicConversationsIdMessagesRoute: typeof ApiPublicConversationsIdMessagesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -511,15 +577,61 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicItemsIdRouteImport
       parentRoute: typeof ApiPublicItemsRoute
     }
+    '/api/public/me/conversations': {
+      id: '/api/public/me/conversations'
+      path: '/api/public/me/conversations'
+      fullPath: '/api/public/me/conversations'
+      preLoaderRoute: typeof ApiPublicMeConversationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/me/likes': {
+      id: '/api/public/me/likes'
+      path: '/api/public/me/likes'
+      fullPath: '/api/public/me/likes'
+      preLoaderRoute: typeof ApiPublicMeLikesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/me/profile': {
+      id: '/api/public/me/profile'
+      path: '/api/public/me/profile'
+      fullPath: '/api/public/me/profile'
+      preLoaderRoute: typeof ApiPublicMeProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/conversations/$id/messages': {
+      id: '/api/public/conversations/$id/messages'
+      path: '/api/public/conversations/$id/messages'
+      fullPath: '/api/public/conversations/$id/messages'
+      preLoaderRoute: typeof ApiPublicConversationsIdMessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/items/$id/like': {
+      id: '/api/public/items/$id/like'
+      path: '/like'
+      fullPath: '/api/public/items/$id/like'
+      preLoaderRoute: typeof ApiPublicItemsIdLikeRouteImport
+      parentRoute: typeof ApiPublicItemsIdRoute
+    }
   }
 }
 
+interface ApiPublicItemsIdRouteChildren {
+  ApiPublicItemsIdLikeRoute: typeof ApiPublicItemsIdLikeRoute
+}
+
+const ApiPublicItemsIdRouteChildren: ApiPublicItemsIdRouteChildren = {
+  ApiPublicItemsIdLikeRoute: ApiPublicItemsIdLikeRoute,
+}
+
+const ApiPublicItemsIdRouteWithChildren =
+  ApiPublicItemsIdRoute._addFileChildren(ApiPublicItemsIdRouteChildren)
+
 interface ApiPublicItemsRouteChildren {
-  ApiPublicItemsIdRoute: typeof ApiPublicItemsIdRoute
+  ApiPublicItemsIdRoute: typeof ApiPublicItemsIdRouteWithChildren
 }
 
 const ApiPublicItemsRouteChildren: ApiPublicItemsRouteChildren = {
-  ApiPublicItemsIdRoute: ApiPublicItemsIdRoute,
+  ApiPublicItemsIdRoute: ApiPublicItemsIdRouteWithChildren,
 }
 
 const ApiPublicItemsRouteWithChildren = ApiPublicItemsRoute._addFileChildren(
@@ -550,6 +662,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicItemCategoriesRoute: ApiPublicItemCategoriesRoute,
   ApiPublicItemsRoute: ApiPublicItemsRouteWithChildren,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicMeConversationsRoute: ApiPublicMeConversationsRoute,
+  ApiPublicMeLikesRoute: ApiPublicMeLikesRoute,
+  ApiPublicMeProfileRoute: ApiPublicMeProfileRoute,
+  ApiPublicConversationsIdMessagesRoute: ApiPublicConversationsIdMessagesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
