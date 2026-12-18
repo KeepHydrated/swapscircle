@@ -1,6 +1,6 @@
 import { SymbolView } from "expo-symbols";
 import { type ReactNode, useEffect, useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
@@ -9,6 +9,7 @@ import { tempo } from "@/lib/motion";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 
+// `title` names the panel for screen readers only; no heading is drawn.
 // A panel that slides in from the right over the page it was opened from; the dimmed page behind closes it.
 export function SidePanel({ open, title, onClose, children }: { open: boolean; title: string; onClose: () => void; children: ReactNode }) {
   const c = useThemeColors();
@@ -40,12 +41,11 @@ export function SidePanel({ open, title, onClose, children }: { open: boolean; t
       </Animated.View>
       <Animated.View
         testID="side-panel"
+        accessibilityLabel={title}
         style={[{ position: "absolute", top: 0, bottom: 0, right: 0, width, backgroundColor: c.background, borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: c.border }, panel]}
       >
         <View style={{ paddingTop: insets.top + space.stack, paddingLeft: space.margin, paddingRight: space.stack }} className="flex-row items-center">
-          <Text accessibilityRole="header" className="flex-1 text-[20px] font-bold leading-[25px] text-foreground" numberOfLines={1}>
-            {title}
-          </Text>
+          <View className="flex-1" />
           <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} className="h-[44px] w-[44px] items-center justify-center active:opacity-60">
             <SymbolView {...symbolProps("xmark")} size={18} tintColor={c.foreground} />
           </Pressable>
