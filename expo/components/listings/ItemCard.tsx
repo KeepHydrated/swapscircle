@@ -2,7 +2,7 @@ import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useToast } from "@/components/ui/Toast";
 import { ZoomLink } from "@/components/ui/ZoomLink";
@@ -56,10 +56,6 @@ export function ItemCard({
   // Any other listing gets the two arrows, which open the page for choosing what to offer.
   const match = item as { myItemId?: string | null; myItemName?: string | null; myItemImageUrl?: string | null };
   const matchedWith = match.myItemId ?? undefined;
-  // With a mouse the trade button appears while the pointer is over the card. A phone has no hover, so there it stays.
-  const canHover = Platform.OS === "web";
-  const [hovered, setHovered] = useState(false);
-  const hover = canHover ? { onMouseEnter: () => setHovered(true), onMouseLeave: () => setHovered(false) } : {};
   const [trading, setTrading] = useState(false);
   const pickItems = () => router.push({ pathname: "/trade/[id]", params: { id: item.id, name: item.name } });
   const toast = useToast();
@@ -154,7 +150,7 @@ export function ItemCard({
     </>
   );
   return (
-    <View style={{ width }} {...hover}
+    <View style={{ width }}
       // Seen before the tap reaches the link, with a finger or a mouse, and never claims the touch.
       onStartShouldSetResponderCapture={() => {
         if (trail) setItemTrail(trail());
@@ -211,8 +207,8 @@ export function ItemCard({
         </View>
       </Pressable>
       )}
-      {/* Under the heart: the check on a match, the two arrows on anything else. */}
-      {mine || onEdit || (canHover && !hovered) ? null : (
+      {/* Under the heart, always there since a phone has no hover: the check on a match, the two arrows on anything else. */}
+      {mine || onEdit ? null : (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={matchedWith ? `Trade for ${item.name}` : `Suggest a trade for ${item.name}`}

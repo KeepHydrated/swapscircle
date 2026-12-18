@@ -28,10 +28,8 @@ async def main():
         async def tr(r): sent.append(r.request.post_data_json); await J(r,{"conversationId":"99999999-9999-4999-8999-999999999999","otherName":"Sam"})
         await pg.route("**/api/public/items/*/trade",tr)
         await pg.route("**/api/public/conversations/**",lambda r: J(r,{"messages":[]}))
-        # the trade button is hidden until the pointer is over the card
-        await expect(pg.get_by_test_id("trade-match")).to_have_count(0)
-        await txt("Guitar").hover()
-        await expect(pg.get_by_test_id("trade-match").filter(visible=True)).to_have_count(1)
+        # the trade button is always there, with no hover: a phone has none
+        await expect(pg.get_by_role("button",name="Trade for Guitar",exact=True).filter(visible=True)).to_be_visible()
         await expect(pg.get_by_test_id("trade-suggest")).to_have_count(0)
         await pg.screenshot(path="/tmp/matches.png",clip={"x":0,"y":0,"width":390,"height":420})
         await pg.get_by_role("button",name="Trade for Guitar",exact=True).filter(visible=True).click()
@@ -43,14 +41,12 @@ async def main():
         await pg.route("**/api/public/items?*",lambda r: J(r,{"items":[plain,hit],"nextOffset":None}))
         await pg.route("**/api/public/me/profile*",lambda r: J(r,{"items":[]}))
         await pg.goto("http://localhost:8081/")
-        # in Browse only the matching listing carries the circle of your item; arrows and check appear on hover
+        # in Browse only the matching listing carries the circle of your item; arrows and check are always there
         await expect(txt("Camera")).to_be_visible()
         await expect(pg.get_by_test_id("matched-with").filter(visible=True)).to_have_count(1)
-        await expect(pg.get_by_test_id("trade-suggest")).to_have_count(0); await expect(pg.get_by_test_id("trade-match")).to_have_count(0)
-        await txt("Drum Kit").hover()
         await expect(pg.get_by_role("button",name="Trade for Drum Kit",exact=True).filter(visible=True)).to_be_visible()
-        await txt("Camera").hover()
-        await expect(pg.get_by_test_id("trade-match")).to_have_count(0)
+        await expect(pg.get_by_test_id("trade-match").filter(visible=True)).to_have_count(1)
+        await expect(pg.get_by_test_id("trade-suggest").filter(visible=True)).to_have_count(1)
         await pg.screenshot(path="/tmp/browse-hover.png",clip={"x":0,"y":120,"width":390,"height":300})
         await pg.get_by_role("button",name="Suggest a trade for Camera",exact=True).filter(visible=True).click()
         await pg.wait_for_url("**/trade/**")
@@ -63,13 +59,12 @@ async def main():
         await expect(pg.get_by_test_id("sample-note").filter(visible=True)).to_contain_text("These are samples. Post an item")
         await expect(pg.get_by_test_id("sample-badge").filter(visible=True)).to_have_count(4)
         await expect(pg.get_by_test_id("matched-with").filter(visible=True)).to_have_count(4)
-        await expect(pg.get_by_test_id("like-heart")).to_have_count(0); await expect(pg.get_by_test_id("trade-match")).to_have_count(0)
+        await expect(pg.get_by_test_id("like-heart")).to_have_count(0)
         await expect(pg.get_by_role("link")).to_have_count(0)
-        # a sample match shows the check on hover, never the arrows, and sends nothing
-        await pg.get_by_label("Sample: Mixing Console",exact=True).filter(visible=True).hover()
-        await expect(pg.get_by_test_id("trade-match").filter(visible=True)).to_have_count(1)
+        # every sample match shows the check, never the arrows, and sends nothing
+        await expect(pg.get_by_test_id("trade-match").filter(visible=True)).to_have_count(4)
         await expect(pg.get_by_test_id("trade-suggest")).to_have_count(0)
-        await pg.get_by_test_id("trade-match").filter(visible=True).click()
+        await pg.get_by_role("button",name="Trade for Mixing Console",exact=True).filter(visible=True).click()
         await expect(pg.get_by_text("This is a sample match, so no trade was sent.").filter(visible=True)).to_be_visible()
         assert "/matches" in pg.url, pg.url
         await pg.screenshot(path="/tmp/sample-check.png",clip={"x":0,"y":0,"width":390,"height":520})
