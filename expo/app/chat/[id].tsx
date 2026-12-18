@@ -22,6 +22,15 @@ type Pending = { key: string; text: string; photo: PickedPhoto | null; failed: b
 // The text the website stores for a photo-only message; the photos stand in for it here.
 const PHOTO_ONLY = /^Sent \d+ images?$/;
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+// When a message was sent, such as "Dec 18, 2026 2:41 AM": always 12-hour, in the phone's own time zone.
+function sentLabel(sentAt: string | null): string {
+  const at = sentAt ? new Date(sentAt) : null;
+  if (!at || Number.isNaN(at.getTime())) return "";
+  const minutes = String(at.getMinutes()).padStart(2, "0");
+  return `${MONTHS[at.getMonth()]} ${at.getDate()}, ${at.getFullYear()} ${at.getHours() % 12 || 12}:${minutes} ${at.getHours() < 12 ? "AM" : "PM"}`;
+}
+
 export default function ChatScreen() {
   const { id, name } = useLocalSearchParams<{ id: string; name?: string }>();
   const c = useThemeColors();
@@ -132,6 +141,7 @@ export default function ChatScreen() {
             const sending = "key" in item && !failed;
             const photos = "key" in item ? (item.photo ? [item.photo.uri] : []) : item.imageUrls;
             const text = photos.length > 0 && PHOTO_ONLY.test(item.text) ? "" : item.text;
+            const when = "key" in item ? "" : sentLabel(item.sentAt);
             return (
               <View className={`gap-[4px] ${mine ? "items-end" : "items-start"}`}>
                 {photos.map((uri) => (
@@ -151,6 +161,11 @@ export default function ChatScreen() {
                       {text}
                     </Text>
                   </View>
+                ) : null}
+                {when ? (
+                  <Text testID="message-date" className="px-[6px] text-[12px] leading-4 text-muted-foreground">
+                    {when}
+                  </Text>
                 ) : null}
                 {failed ? (
                   <Pressable
