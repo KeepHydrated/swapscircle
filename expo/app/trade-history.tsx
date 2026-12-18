@@ -141,7 +141,7 @@ function TradeRow({ trade, onOpen: open }: { trade: Trade; onOpen: (view: Panel[
         {date ? <Text testID="trade-date" className="text-[13px] leading-[18px] text-muted-foreground">{date}</Text> : null}
       </View>
       {/* The preview: one photo of your side, then one of theirs, each with how many items that side traded at its bottom right. */}
-      <View testID="trade-preview" accessibilityLabel={swap} className="flex-row items-center gap-stack pt-item">
+      <View testID="trade-preview" accessibilityLabel={swap} className="flex-row items-center gap-margin pt-item">
         {sides.map((side) => (
           <View key={side.key} testID={`trade-side-${side.key}`} accessibilityLabel={`${side.label}: ${side.items.length}`} style={{ width: 56, height: 56 }}>
             <Image
