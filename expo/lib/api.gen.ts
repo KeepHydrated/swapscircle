@@ -6,6 +6,43 @@ export { ApiError } from "./lovable-api";
 
 setTokenProvider(getAccessToken);
 
+// An enum value in a response that this build was not generated with reaches screens as this literal.
+export const UNKNOWN_ENUM_VALUE = "__unknown__";
+
+interface EnumShape {
+  enum?: unknown[];
+  props?: Record<string, EnumShape>;
+  items?: EnumShape;
+  anyOf?: Record<string, EnumShape>;
+}
+
+function _knownEnums(value: unknown, shape: EnumShape): unknown {
+  if (shape.enum) return shape.enum.includes(value) ? value : UNKNOWN_ENUM_VALUE;
+  if (shape.anyOf) {
+    const branch = shape.anyOf[value === null ? "null" : Array.isArray(value) ? "array" : typeof value];
+    return branch ? _knownEnums(value, branch) : value;
+  }
+  if (Array.isArray(value)) {
+    const items = shape.items;
+    return items ? value.map((item) => _knownEnums(item, items)) : value;
+  }
+  if (value !== null && typeof value === "object" && shape.props) {
+    const record = value as Record<string, unknown>;
+    for (const [key, prop] of Object.entries(shape.props)) {
+      if (Object.prototype.hasOwnProperty.call(record, key)) record[key] = _knownEnums(record[key], prop);
+    }
+  }
+  return value;
+}
+
+export interface DeleteMyAccountOutput {
+  deleted: true | "__unknown__";
+}
+/** Permanently deletes the signed-in person's account and everything in it. */
+export function deleteMyAccount(): Promise<DeleteMyAccountOutput> {
+  return api.delete<DeleteMyAccountOutput>(`/api/public/me/account`).then((data) => _knownEnums(data, {"props":{"deleted":{"enum":[true]}}}) as DeleteMyAccountOutput);
+}
+
 export interface GetItemInput {
   id: string;
 }
@@ -71,6 +108,18 @@ export function getMyProfile(): Promise<GetMyProfileOutput> {
   return api.get<GetMyProfileOutput>(`/api/public/me/profile`);
 }
 
+export interface ListBlockedPeopleOutput {
+  people: {
+    userId: string;
+    name: string;
+    avatarUrl: string | null;
+  }[];
+}
+/** The people the signed-in person blocked, newest first. */
+export function listBlockedPeople(): Promise<ListBlockedPeopleOutput> {
+  return api.get<ListBlockedPeopleOutput>(`/api/public/me/blocked`);
+}
+
 export interface ListConversationsOutput {
   conversations: {
     id: string;
@@ -86,6 +135,19 @@ export interface ListConversationsOutput {
 /** The signed-in person's trade chats, the most recently active first. */
 export function listConversations(): Promise<ListConversationsOutput> {
   return api.get<ListConversationsOutput>(`/api/public/me/conversations`);
+}
+
+export interface ListHiddenItemsOutput {
+  items: {
+    id: string;
+    itemId: string;
+    name: string;
+    imageUrl: string | null;
+  }[];
+}
+/** The listings the signed-in person hid, newest first. */
+export function listHiddenItems(): Promise<ListHiddenItemsOutput> {
+  return api.get<ListHiddenItemsOutput>(`/api/public/me/hidden-items`);
 }
 
 export interface ListItemCategoriesOutput {
@@ -188,6 +250,30 @@ export interface SetItemLikedOutput {
 export function setItemLiked(input: SetItemLikedInput): Promise<SetItemLikedOutput> {
   const { id, ...rest } = input;
   return api.put<SetItemLikedOutput>(`/api/public/items/${encodeURIComponent(String(id))}/like`, rest);
+}
+
+export interface UnblockPersonInput {
+  userId: string;
+}
+export interface UnblockPersonOutput {
+  userId: string;
+}
+/** Removes the signed-in person's block on someone. */
+export function unblockPerson(input: UnblockPersonInput): Promise<UnblockPersonOutput> {
+  const { userId, ...rest } = input;
+  return api.delete<UnblockPersonOutput>(`/api/public/me/blocked/${encodeURIComponent(String(userId))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface UnhideItemInput {
+  id: string;
+}
+export interface UnhideItemOutput {
+  id: string;
+}
+/** Shows a hidden listing to the signed-in person again. */
+export function unhideItem(input: UnhideItemInput): Promise<UnhideItemOutput> {
+  const { id, ...rest } = input;
+  return api.delete<UnhideItemOutput>(`/api/public/me/hidden-items/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface UpdateMyProfileInput {

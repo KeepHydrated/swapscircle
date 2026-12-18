@@ -1,7 +1,6 @@
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useCallback } from "react";
-import { FlatList, Text, View } from "react-native";
+import { FlatList, Pressable, Text, View } from "react-native";
 
 import { Avatar } from "@/components/app/Avatar";
 import { LogInNotice, Notice } from "@/components/app/Notice";
@@ -9,8 +8,7 @@ import { ItemCard } from "@/components/listings/ItemCard";
 import { Button } from "@/components/ui/Button";
 import { getMyProfile } from "@/lib/api.gen";
 import { useColumns } from "@/lib/layout";
-import { forgetLikes } from "@/lib/liked-store";
-import { signOut, useSession } from "@/lib/supabase-auth";
+import { useSession } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
 import { useTabScreenPadding } from "@/lib/tab-screen";
 import { space, useThemeColors } from "@/lib/theme";
@@ -24,8 +22,20 @@ export default function ProfileScreen() {
   const { state, reload } = useLoaded(getMyProfile, Boolean(session));
   const profile = session && state.status === "ready" ? state.data : null;
 
+  const gear = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Settings"
+      onPress={() => router.push("/settings")}
+      className="h-[44px] w-[44px] items-center justify-center self-start active:opacity-60"
+    >
+      <SymbolView {...symbolProps("gearshape")} size={24} tintColor={c.foreground} />
+    </Pressable>
+  );
   const header = (
     <View>
+      {/* Settings hold log out, so the gear stays reachable even when the profile fails to load. */}
+      {session && !profile ? <View className="items-end">{gear}</View> : null}
       {profile ? (
         <View className="pb-margin">
           <View className="flex-row items-center gap-item">
@@ -48,6 +58,7 @@ export default function ProfileScreen() {
                   .join(" · ")}
               </Text>
             </View>
+            {gear}
           </View>
           {profile.bio ? <Text className="pt-item text-[15px] leading-5 text-foreground">{profile.bio}</Text> : null}
           <Button variant="tinted" className="mt-item" onPress={() => router.push("/edit-profile")}>
@@ -97,18 +108,6 @@ export default function ProfileScreen() {
       }}
       ListHeaderComponent={header}
       ListEmptyComponent={empty}
-      ListFooterComponent={
-        session ? (
-          <View className="items-center pt-group">
-            <Button variant="ghost" onPress={() => {
-                forgetLikes();
-                void signOut();
-              }}>
-              Log out
-            </Button>
-          </View>
-        ) : undefined
-      }
     />
   );
 }
