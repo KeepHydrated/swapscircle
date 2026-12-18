@@ -45,6 +45,7 @@ import { Route as ApiPublicMeItemPhotosRouteImport } from './routes/api/public/m
 import { Route as ApiPublicMeItemsRouteImport } from './routes/api/public/me.items'
 import { Route as ApiPublicMeLikesRouteImport } from './routes/api/public/me.likes'
 import { Route as ApiPublicMeProfileRouteImport } from './routes/api/public/me.profile'
+import { Route as ApiPublicMeTradesRouteImport } from './routes/api/public/me.trades'
 import { Route as ApiPublicConversationsIdMessagesRouteImport } from './routes/api/public/conversations.$id.messages'
 import { Route as ApiPublicItemsIdLikeRouteImport } from './routes/api/public/items.$id.like'
 import { Route as ApiPublicItemsIdReportRouteImport } from './routes/api/public/items.$id.report'
@@ -236,6 +237,11 @@ const ApiPublicMeProfileRoute = ApiPublicMeProfileRouteImport.update({
   path: '/api/public/me/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMeTradesRoute = ApiPublicMeTradesRouteImport.update({
+  id: '/api/public/me/trades',
+  path: '/api/public/me/trades',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicConversationsIdMessagesRoute =
   ApiPublicConversationsIdMessagesRouteImport.update({
     id: '/messages',
@@ -312,6 +318,7 @@ export interface FileRoutesByFullPath {
   '/api/public/me/items': typeof ApiPublicMeItemsRouteWithChildren
   '/api/public/me/likes': typeof ApiPublicMeLikesRoute
   '/api/public/me/profile': typeof ApiPublicMeProfileRoute
+  '/api/public/me/trades': typeof ApiPublicMeTradesRoute
   '/api/public/conversations/$id/messages': typeof ApiPublicConversationsIdMessagesRoute
   '/api/public/items/$id/like': typeof ApiPublicItemsIdLikeRoute
   '/api/public/items/$id/report': typeof ApiPublicItemsIdReportRoute
@@ -357,6 +364,7 @@ export interface FileRoutesByTo {
   '/api/public/me/items': typeof ApiPublicMeItemsRouteWithChildren
   '/api/public/me/likes': typeof ApiPublicMeLikesRoute
   '/api/public/me/profile': typeof ApiPublicMeProfileRoute
+  '/api/public/me/trades': typeof ApiPublicMeTradesRoute
   '/api/public/conversations/$id/messages': typeof ApiPublicConversationsIdMessagesRoute
   '/api/public/items/$id/like': typeof ApiPublicItemsIdLikeRoute
   '/api/public/items/$id/report': typeof ApiPublicItemsIdReportRoute
@@ -403,6 +411,7 @@ export interface FileRoutesById {
   '/api/public/me/items': typeof ApiPublicMeItemsRouteWithChildren
   '/api/public/me/likes': typeof ApiPublicMeLikesRoute
   '/api/public/me/profile': typeof ApiPublicMeProfileRoute
+  '/api/public/me/trades': typeof ApiPublicMeTradesRoute
   '/api/public/conversations/$id/messages': typeof ApiPublicConversationsIdMessagesRoute
   '/api/public/items/$id/like': typeof ApiPublicItemsIdLikeRoute
   '/api/public/items/$id/report': typeof ApiPublicItemsIdReportRoute
@@ -450,6 +459,7 @@ export interface FileRouteTypes {
     | '/api/public/me/items'
     | '/api/public/me/likes'
     | '/api/public/me/profile'
+    | '/api/public/me/trades'
     | '/api/public/conversations/$id/messages'
     | '/api/public/items/$id/like'
     | '/api/public/items/$id/report'
@@ -495,6 +505,7 @@ export interface FileRouteTypes {
     | '/api/public/me/items'
     | '/api/public/me/likes'
     | '/api/public/me/profile'
+    | '/api/public/me/trades'
     | '/api/public/conversations/$id/messages'
     | '/api/public/items/$id/like'
     | '/api/public/items/$id/report'
@@ -540,6 +551,7 @@ export interface FileRouteTypes {
     | '/api/public/me/items'
     | '/api/public/me/likes'
     | '/api/public/me/profile'
+    | '/api/public/me/trades'
     | '/api/public/conversations/$id/messages'
     | '/api/public/items/$id/like'
     | '/api/public/items/$id/report'
@@ -585,6 +597,7 @@ export interface RootRouteChildren {
   ApiPublicMeItemsRoute: typeof ApiPublicMeItemsRouteWithChildren
   ApiPublicMeLikesRoute: typeof ApiPublicMeLikesRoute
   ApiPublicMeProfileRoute: typeof ApiPublicMeProfileRoute
+  ApiPublicMeTradesRoute: typeof ApiPublicMeTradesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -841,6 +854,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMeProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/me/trades': {
+      id: '/api/public/me/trades'
+      path: '/api/public/me/trades'
+      fullPath: '/api/public/me/trades'
+      preLoaderRoute: typeof ApiPublicMeTradesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/conversations/$id/messages': {
       id: '/api/public/conversations/$id/messages'
       path: '/messages'
@@ -1007,6 +1027,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMeItemsRoute: ApiPublicMeItemsRouteWithChildren,
   ApiPublicMeLikesRoute: ApiPublicMeLikesRoute,
   ApiPublicMeProfileRoute: ApiPublicMeProfileRoute,
+  ApiPublicMeTradesRoute: ApiPublicMeTradesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

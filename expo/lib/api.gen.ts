@@ -384,6 +384,37 @@ export function listMessages(input: ListMessagesInput): Promise<ListMessagesOutp
   return api.get<ListMessagesOutput>(`/api/public/conversations/${encodeURIComponent(String(id))}/messages` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface ListMyCompletedTradesOutput {
+  trades: {
+    id: string;
+    otherName: string;
+    otherAvatarUrl: string | null;
+    completedAt: string | null;
+    theirItems: {
+      id: string;
+      name: string;
+      imageUrl: string | null;
+    }[];
+    myItems: {
+      id: string;
+      name: string;
+      imageUrl: string | null;
+    }[];
+    myReview: {
+      rating: number;
+      comment: string;
+    } | null;
+    theirReview: {
+      rating: number;
+      comment: string;
+    } | null;
+  }[];
+}
+/** The signed-in person's finished trades with both people's reviews, the most recent first. */
+export function listMyCompletedTrades(): Promise<ListMyCompletedTradesOutput> {
+  return api.get<ListMyCompletedTradesOutput>(`/api/public/me/trades`);
+}
+
 export interface ListMyFriendsOutput {
   friends: {
     userId: string;

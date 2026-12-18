@@ -12,6 +12,7 @@ import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 
 const pages: { label: string; href: Href }[] = [
+  { label: "Trade history", href: "/trade-history" },
   { label: "Hidden items", href: "/hidden-items" },
   { label: "Blocked people", href: "/blocked-people" },
 ];

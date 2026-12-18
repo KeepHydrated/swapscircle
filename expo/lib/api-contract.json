@@ -1642,6 +1642,184 @@
       }
     },
     {
+      "name": "listMyCompletedTrades",
+      "method": "GET",
+      "path": "/api/public/me/trades",
+      "file": "src/routes/api/public/me.trades.ts",
+      "summary": "The signed-in person's finished trades with both people's reviews, the most recent first.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "trades": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "otherName": {
+                  "type": "string"
+                },
+                "otherAvatarUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "completedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "theirItems": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "imageUrl": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "imageUrl"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "myItems": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "imageUrl": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "imageUrl"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "myReview": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "rating": {
+                          "type": "number"
+                        },
+                        "comment": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "rating",
+                        "comment"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "theirReview": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "rating": {
+                          "type": "number"
+                        },
+                        "comment": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "rating",
+                        "comment"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "otherName",
+                "otherAvatarUrl",
+                "completedAt",
+                "theirItems",
+                "myItems",
+                "myReview",
+                "theirReview"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "trades"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listMyFriends",
       "method": "GET",
       "path": "/api/public/me/friends",
@@ -2361,7 +2539,7 @@
     "src/lib/api-schemas/profile.ts": "sha256:45783f54c9892aff71890f6a447859be6faa5d07703e8b39c329fe6062c1f8d1",
     "src/lib/api-schemas/report.ts": "sha256:be7abafb4210019aec05d748cfd7a3187c54a5c13c2a33fb09222445afbee869",
     "src/lib/api-schemas/settings.ts": "sha256:3d9aa9806d9ba29059eae8c8ea69566afd06be2facded601d214b9d6636f5197",
-    "src/lib/api-schemas/trade.ts": "sha256:392f723585b94ac737d80978bb25e9bb099c2bd6f7472a3fa429ccada3285fde",
+    "src/lib/api-schemas/trade.ts": "sha256:e644afeb5e3b87010cdb5d4420b2f93dbe91ed17b93e38a1ca2660d48564846c",
     "src/lib/liked-items.server.ts": "sha256:0455087e9eb4b75f88ab3c4ee7cb63ccf06e04135de474fb576d47c7ab6c274a",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/conversations.$id.messages.ts": "sha256:242539717b8db75480ebac67454ca44a4ba2fc8a3773fb0ea1714aef52e00dad",
@@ -2385,6 +2563,7 @@
     "src/routes/api/public/me.items.ts": "sha256:db16f89df57ec3074d84622e067e09fcaa130b2c4ce06e7c0c6b146231f54b64",
     "src/routes/api/public/me.likes.ts": "sha256:96efba7c4a911d80ee4313fef740fc899b776fa95c5b3f682db393f81faaab14",
     "src/routes/api/public/me.profile.ts": "sha256:1fc93abfc595be40110a471491776bf2e8c915064927a9ac06aef83891a51f95",
+    "src/routes/api/public/me.trades.ts": "sha256:fe0b9665f8b219f8cab85ce003b89828d00e31ac09ad8e516a072763f2ca947f",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }
 }

@@ -100,3 +100,31 @@ export const TradeDetails = z.object({
 export function tradeItemIds(list: readonly (string | null)[] | null, single: string | null): string[] {
   return [...new Set([...(list ?? []), single].filter(isUuid))];
 }
+
+// A review left after a trade: the stars and what was written.
+export const TradeReview = z.object({ rating: z.number(), comment: z.string() });
+
+// One finished trade as the phone's trade history shows it.
+export const CompletedTrade = z.object({
+  id: z.uuid(),
+  otherName: z.string(),
+  otherAvatarUrl: z.string().nullable(),
+  completedAt: z.iso.datetime({ offset: true }).nullable(),
+  theirItems: z.array(TradeItem),
+  myItems: z.array(TradeItem),
+  // What the signed-in person wrote about the other, and what the other wrote about them.
+  myReview: TradeReview.nullable(),
+  theirReview: TradeReview.nullable(),
+});
+
+// The two reviews of one trade, told apart by who wrote them.
+export function tradeReviews(
+  reviews: readonly { reviewer_id: string | null; rating: number; comment: string }[],
+  viewerId: string,
+): { myReview: z.infer<typeof TradeReview> | null; theirReview: z.infer<typeof TradeReview> | null } {
+  const pick = (mine: boolean) => {
+    const review = reviews.find((entry) => Boolean(entry.reviewer_id) && (entry.reviewer_id === viewerId) === mine);
+    return review ? { rating: review.rating, comment: review.comment } : null;
+  };
+  return { myReview: pick(true), theirReview: pick(false) };
+}
