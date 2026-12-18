@@ -23,7 +23,27 @@ async def main():
         await pg.get_by_role("button",name="Matches",exact=True).filter(visible=True).click()
         await expect(txt("Guitar")).to_be_visible(); await expect(txt("Record Player")).to_be_visible()
         await expect(pg.get_by_test_id("matched-with").filter(visible=True)).to_have_count(2)
+        # a match offers the check, which sends the matched item and opens the chat
+        sent=[]
+        async def tr(r): sent.append(r.request.post_data_json); await J(r,{"conversationId":"99999999-9999-4999-8999-999999999999","otherName":"Sam"})
+        await pg.route("**/api/public/items/*/trade",tr)
+        await pg.route("**/api/public/conversations/**",lambda r: J(r,{"messages":[]}))
+        await expect(pg.get_by_test_id("trade-match").filter(visible=True)).to_have_count(2)
+        await expect(pg.get_by_test_id("trade-suggest")).to_have_count(0)
         await pg.screenshot(path="/tmp/matches.png",clip={"x":0,"y":0,"width":390,"height":420})
+        await pg.get_by_role("button",name="Trade for Guitar",exact=True).filter(visible=True).click()
+        await pg.wait_for_url("**/chat/**")
+        assert sent[0]["offeredItemIds"]==["88888888-8888-4888-8888-888888888888"], sent
+        # an ordinary listing offers the two arrows, which open the pick-your-items page
+        plain={k:v for k,v in m(3,"Camera").items() if not k.startswith("my")}
+        await pg.unroute("**/api/public/items?*")
+        await pg.route("**/api/public/items?*",lambda r: J(r,{"items":[plain],"nextOffset":None}))
+        await pg.route("**/api/public/me/profile*",lambda r: J(r,{"items":[]}))
+        await pg.goto("http://localhost:8081/")
+        await pg.get_by_role("button",name="Suggest a trade for Camera",exact=True).filter(visible=True).click()
+        await pg.wait_for_url("**/trade/**")
+        await pg.goto("http://localhost:8081/matches"); await expect(txt("Guitar")).to_be_visible()
+        await pg.screenshot(path="/tmp/matches0.png",clip={"x":0,"y":0,"width":390,"height":420})
         # someone with nothing posted is pointed to posting
         box["matches"]=[]; box["hasListings"]=False
         await pg.goto("http://localhost:8081/matches")

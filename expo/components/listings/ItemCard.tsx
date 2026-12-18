@@ -1,10 +1,11 @@
 import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
 import { router } from "expo-router";
+import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { ZoomLink } from "@/components/ui/ZoomLink";
-import { setItemLiked, type ListItemsOutput } from "@/lib/api.gen";
+import { setItemLiked, suggestTrade, type ListItemsOutput } from "@/lib/api.gen";
 import { setItemTrail } from "@/lib/item-trail";
 import { noteLiked, useLiked } from "@/lib/liked-store";
 import { useSession } from "@/lib/supabase-auth";
@@ -43,6 +44,28 @@ export function ItemCard({
     // The heart answers at once; a failed save puts it back.
     noteLiked(item.id, next);
     setItemLiked({ id: item.id, liked: next }).catch(() => noteLiked(item.id, !next));
+  };
+  // A match carries the listing of yours it fits: the check offers that one straight away.
+  // Any other listing gets the two arrows, which open the page for choosing what to offer.
+  const matchedWith = (item as { myItemId?: string }).myItemId;
+  const [trading, setTrading] = useState(false);
+  const pickItems = () => router.push({ pathname: "/trade/[id]", params: { id: item.id, name: item.name } });
+  const trade = () => {
+    if (!session) {
+      router.push("/login");
+      return;
+    }
+    if (!matchedWith) {
+      pickItems();
+      return;
+    }
+    if (trading) return;
+    setTrading(true);
+    suggestTrade({ id: item.id, offeredItemIds: [matchedWith] })
+      .then((sent) => router.push({ pathname: "/chat/[id]", params: { id: sent.conversationId, name: sent.otherName } }))
+      // If the direct offer can't be sent, they can still choose items themselves.
+      .catch(pickItems)
+      .finally(() => setTrading(false));
   };
   const content = (
     <>
@@ -132,6 +155,21 @@ export function ItemCard({
           />
         </View>
       </Pressable>
+      )}
+      {/* A phone has no hover, so the trade button is always there, under the heart. */}
+      {mine || onEdit ? null : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={matchedWith ? `Trade for ${item.name}` : `Suggest a trade for ${item.name}`}
+          testID={matchedWith ? "trade-match" : "trade-suggest"}
+          disabled={trading}
+          onPress={trade}
+          className="absolute right-[2px] top-[40px] h-[44px] w-[44px] items-center justify-center active:opacity-70"
+        >
+          <View className="h-[32px] w-[32px] items-center justify-center rounded-full bg-card">
+            <SymbolView {...symbolProps(matchedWith ? "checkmark" : "repeat")} size={18} tintColor={c.primary} />
+          </View>
+        </Pressable>
       )}
     </View>
   );
