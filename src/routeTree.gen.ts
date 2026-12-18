@@ -30,6 +30,7 @@ import { Route as ItemItemIdRouteImport } from './routes/item.$itemId'
 import { Route as NotificationsIndexRouteImport } from './routes/notifications.index'
 import { Route as NotificationsIdRouteImport } from './routes/notifications.$id'
 import { Route as ApiPublicItemCategoriesRouteImport } from './routes/api/public/item-categories'
+import { Route as ApiPublicItemFormOptionsRouteImport } from './routes/api/public/item-form-options'
 import { Route as ApiPublicItemsRouteImport } from './routes/api/public/items'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicItemsIdRouteImport } from './routes/api/public/items.$id'
@@ -37,12 +38,15 @@ import { Route as ApiPublicMeAccountRouteImport } from './routes/api/public/me.a
 import { Route as ApiPublicMeBlockedRouteImport } from './routes/api/public/me.blocked'
 import { Route as ApiPublicMeConversationsRouteImport } from './routes/api/public/me.conversations'
 import { Route as ApiPublicMeHiddenItemsRouteImport } from './routes/api/public/me.hidden-items'
+import { Route as ApiPublicMeItemPhotosRouteImport } from './routes/api/public/me.item-photos'
+import { Route as ApiPublicMeItemsRouteImport } from './routes/api/public/me.items'
 import { Route as ApiPublicMeLikesRouteImport } from './routes/api/public/me.likes'
 import { Route as ApiPublicMeProfileRouteImport } from './routes/api/public/me.profile'
 import { Route as ApiPublicConversationsIdMessagesRouteImport } from './routes/api/public/conversations.$id.messages'
 import { Route as ApiPublicItemsIdLikeRouteImport } from './routes/api/public/items.$id.like'
 import { Route as ApiPublicMeBlockedUserIdRouteImport } from './routes/api/public/me.blocked.$userId'
 import { Route as ApiPublicMeHiddenItemsIdRouteImport } from './routes/api/public/me.hidden-items.$id'
+import { Route as ApiPublicMeItemsIdRouteImport } from './routes/api/public/me.items.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -149,6 +153,12 @@ const ApiPublicItemCategoriesRoute = ApiPublicItemCategoriesRouteImport.update({
   path: '/api/public/item-categories',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicItemFormOptionsRoute =
+  ApiPublicItemFormOptionsRouteImport.update({
+    id: '/api/public/item-form-options',
+    path: '/api/public/item-form-options',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicItemsRoute = ApiPublicItemsRouteImport.update({
   id: '/api/public/items',
   path: '/api/public/items',
@@ -185,6 +195,16 @@ const ApiPublicMeHiddenItemsRoute = ApiPublicMeHiddenItemsRouteImport.update({
   path: '/api/public/me/hidden-items',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMeItemPhotosRoute = ApiPublicMeItemPhotosRouteImport.update({
+  id: '/api/public/me/item-photos',
+  path: '/api/public/me/item-photos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMeItemsRoute = ApiPublicMeItemsRouteImport.update({
+  id: '/api/public/me/items',
+  path: '/api/public/me/items',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMeLikesRoute = ApiPublicMeLikesRouteImport.update({
   id: '/api/public/me/likes',
   path: '/api/public/me/likes',
@@ -218,6 +238,11 @@ const ApiPublicMeHiddenItemsIdRoute =
     path: '/$id',
     getParentRoute: () => ApiPublicMeHiddenItemsRoute,
   } as any)
+const ApiPublicMeItemsIdRoute = ApiPublicMeItemsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicMeItemsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -241,6 +266,7 @@ export interface FileRoutesByFullPath {
   '/notifications/$id': typeof NotificationsIdRoute
   '/notifications/': typeof NotificationsIndexRoute
   '/api/public/item-categories': typeof ApiPublicItemCategoriesRoute
+  '/api/public/item-form-options': typeof ApiPublicItemFormOptionsRoute
   '/api/public/items': typeof ApiPublicItemsRouteWithChildren
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/items/$id': typeof ApiPublicItemsIdRouteWithChildren
@@ -248,12 +274,15 @@ export interface FileRoutesByFullPath {
   '/api/public/me/blocked': typeof ApiPublicMeBlockedRouteWithChildren
   '/api/public/me/conversations': typeof ApiPublicMeConversationsRoute
   '/api/public/me/hidden-items': typeof ApiPublicMeHiddenItemsRouteWithChildren
+  '/api/public/me/item-photos': typeof ApiPublicMeItemPhotosRoute
+  '/api/public/me/items': typeof ApiPublicMeItemsRouteWithChildren
   '/api/public/me/likes': typeof ApiPublicMeLikesRoute
   '/api/public/me/profile': typeof ApiPublicMeProfileRoute
   '/api/public/conversations/$id/messages': typeof ApiPublicConversationsIdMessagesRoute
   '/api/public/items/$id/like': typeof ApiPublicItemsIdLikeRoute
   '/api/public/me/blocked/$userId': typeof ApiPublicMeBlockedUserIdRoute
   '/api/public/me/hidden-items/$id': typeof ApiPublicMeHiddenItemsIdRoute
+  '/api/public/me/items/$id': typeof ApiPublicMeItemsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -277,6 +306,7 @@ export interface FileRoutesByTo {
   '/notifications/$id': typeof NotificationsIdRoute
   '/notifications': typeof NotificationsIndexRoute
   '/api/public/item-categories': typeof ApiPublicItemCategoriesRoute
+  '/api/public/item-form-options': typeof ApiPublicItemFormOptionsRoute
   '/api/public/items': typeof ApiPublicItemsRouteWithChildren
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/items/$id': typeof ApiPublicItemsIdRouteWithChildren
@@ -284,12 +314,15 @@ export interface FileRoutesByTo {
   '/api/public/me/blocked': typeof ApiPublicMeBlockedRouteWithChildren
   '/api/public/me/conversations': typeof ApiPublicMeConversationsRoute
   '/api/public/me/hidden-items': typeof ApiPublicMeHiddenItemsRouteWithChildren
+  '/api/public/me/item-photos': typeof ApiPublicMeItemPhotosRoute
+  '/api/public/me/items': typeof ApiPublicMeItemsRouteWithChildren
   '/api/public/me/likes': typeof ApiPublicMeLikesRoute
   '/api/public/me/profile': typeof ApiPublicMeProfileRoute
   '/api/public/conversations/$id/messages': typeof ApiPublicConversationsIdMessagesRoute
   '/api/public/items/$id/like': typeof ApiPublicItemsIdLikeRoute
   '/api/public/me/blocked/$userId': typeof ApiPublicMeBlockedUserIdRoute
   '/api/public/me/hidden-items/$id': typeof ApiPublicMeHiddenItemsIdRoute
+  '/api/public/me/items/$id': typeof ApiPublicMeItemsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -314,6 +347,7 @@ export interface FileRoutesById {
   '/notifications/$id': typeof NotificationsIdRoute
   '/notifications/': typeof NotificationsIndexRoute
   '/api/public/item-categories': typeof ApiPublicItemCategoriesRoute
+  '/api/public/item-form-options': typeof ApiPublicItemFormOptionsRoute
   '/api/public/items': typeof ApiPublicItemsRouteWithChildren
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/items/$id': typeof ApiPublicItemsIdRouteWithChildren
@@ -321,12 +355,15 @@ export interface FileRoutesById {
   '/api/public/me/blocked': typeof ApiPublicMeBlockedRouteWithChildren
   '/api/public/me/conversations': typeof ApiPublicMeConversationsRoute
   '/api/public/me/hidden-items': typeof ApiPublicMeHiddenItemsRouteWithChildren
+  '/api/public/me/item-photos': typeof ApiPublicMeItemPhotosRoute
+  '/api/public/me/items': typeof ApiPublicMeItemsRouteWithChildren
   '/api/public/me/likes': typeof ApiPublicMeLikesRoute
   '/api/public/me/profile': typeof ApiPublicMeProfileRoute
   '/api/public/conversations/$id/messages': typeof ApiPublicConversationsIdMessagesRoute
   '/api/public/items/$id/like': typeof ApiPublicItemsIdLikeRoute
   '/api/public/me/blocked/$userId': typeof ApiPublicMeBlockedUserIdRoute
   '/api/public/me/hidden-items/$id': typeof ApiPublicMeHiddenItemsIdRoute
+  '/api/public/me/items/$id': typeof ApiPublicMeItemsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -352,6 +389,7 @@ export interface FileRouteTypes {
     | '/notifications/$id'
     | '/notifications/'
     | '/api/public/item-categories'
+    | '/api/public/item-form-options'
     | '/api/public/items'
     | '/api/public/version'
     | '/api/public/items/$id'
@@ -359,12 +397,15 @@ export interface FileRouteTypes {
     | '/api/public/me/blocked'
     | '/api/public/me/conversations'
     | '/api/public/me/hidden-items'
+    | '/api/public/me/item-photos'
+    | '/api/public/me/items'
     | '/api/public/me/likes'
     | '/api/public/me/profile'
     | '/api/public/conversations/$id/messages'
     | '/api/public/items/$id/like'
     | '/api/public/me/blocked/$userId'
     | '/api/public/me/hidden-items/$id'
+    | '/api/public/me/items/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -388,6 +429,7 @@ export interface FileRouteTypes {
     | '/notifications/$id'
     | '/notifications'
     | '/api/public/item-categories'
+    | '/api/public/item-form-options'
     | '/api/public/items'
     | '/api/public/version'
     | '/api/public/items/$id'
@@ -395,12 +437,15 @@ export interface FileRouteTypes {
     | '/api/public/me/blocked'
     | '/api/public/me/conversations'
     | '/api/public/me/hidden-items'
+    | '/api/public/me/item-photos'
+    | '/api/public/me/items'
     | '/api/public/me/likes'
     | '/api/public/me/profile'
     | '/api/public/conversations/$id/messages'
     | '/api/public/items/$id/like'
     | '/api/public/me/blocked/$userId'
     | '/api/public/me/hidden-items/$id'
+    | '/api/public/me/items/$id'
   id:
     | '__root__'
     | '/'
@@ -424,6 +469,7 @@ export interface FileRouteTypes {
     | '/notifications/$id'
     | '/notifications/'
     | '/api/public/item-categories'
+    | '/api/public/item-form-options'
     | '/api/public/items'
     | '/api/public/version'
     | '/api/public/items/$id'
@@ -431,12 +477,15 @@ export interface FileRouteTypes {
     | '/api/public/me/blocked'
     | '/api/public/me/conversations'
     | '/api/public/me/hidden-items'
+    | '/api/public/me/item-photos'
+    | '/api/public/me/items'
     | '/api/public/me/likes'
     | '/api/public/me/profile'
     | '/api/public/conversations/$id/messages'
     | '/api/public/items/$id/like'
     | '/api/public/me/blocked/$userId'
     | '/api/public/me/hidden-items/$id'
+    | '/api/public/me/items/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -461,12 +510,15 @@ export interface RootRouteChildren {
   NotificationsIdRoute: typeof NotificationsIdRoute
   NotificationsIndexRoute: typeof NotificationsIndexRoute
   ApiPublicItemCategoriesRoute: typeof ApiPublicItemCategoriesRoute
+  ApiPublicItemFormOptionsRoute: typeof ApiPublicItemFormOptionsRoute
   ApiPublicItemsRoute: typeof ApiPublicItemsRouteWithChildren
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicMeAccountRoute: typeof ApiPublicMeAccountRoute
   ApiPublicMeBlockedRoute: typeof ApiPublicMeBlockedRouteWithChildren
   ApiPublicMeConversationsRoute: typeof ApiPublicMeConversationsRoute
   ApiPublicMeHiddenItemsRoute: typeof ApiPublicMeHiddenItemsRouteWithChildren
+  ApiPublicMeItemPhotosRoute: typeof ApiPublicMeItemPhotosRoute
+  ApiPublicMeItemsRoute: typeof ApiPublicMeItemsRouteWithChildren
   ApiPublicMeLikesRoute: typeof ApiPublicMeLikesRoute
   ApiPublicMeProfileRoute: typeof ApiPublicMeProfileRoute
   ApiPublicConversationsIdMessagesRoute: typeof ApiPublicConversationsIdMessagesRoute
@@ -621,6 +673,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicItemCategoriesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/item-form-options': {
+      id: '/api/public/item-form-options'
+      path: '/api/public/item-form-options'
+      fullPath: '/api/public/item-form-options'
+      preLoaderRoute: typeof ApiPublicItemFormOptionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/items': {
       id: '/api/public/items'
       path: '/api/public/items'
@@ -670,6 +729,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMeHiddenItemsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/me/item-photos': {
+      id: '/api/public/me/item-photos'
+      path: '/api/public/me/item-photos'
+      fullPath: '/api/public/me/item-photos'
+      preLoaderRoute: typeof ApiPublicMeItemPhotosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/me/items': {
+      id: '/api/public/me/items'
+      path: '/api/public/me/items'
+      fullPath: '/api/public/me/items'
+      preLoaderRoute: typeof ApiPublicMeItemsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/me/likes': {
       id: '/api/public/me/likes'
       path: '/api/public/me/likes'
@@ -711,6 +784,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/me/hidden-items/$id'
       preLoaderRoute: typeof ApiPublicMeHiddenItemsIdRouteImport
       parentRoute: typeof ApiPublicMeHiddenItemsRoute
+    }
+    '/api/public/me/items/$id': {
+      id: '/api/public/me/items/$id'
+      path: '/$id'
+      fullPath: '/api/public/me/items/$id'
+      preLoaderRoute: typeof ApiPublicMeItemsIdRouteImport
+      parentRoute: typeof ApiPublicMeItemsRoute
     }
   }
 }
@@ -763,6 +843,17 @@ const ApiPublicMeHiddenItemsRouteWithChildren =
     ApiPublicMeHiddenItemsRouteChildren,
   )
 
+interface ApiPublicMeItemsRouteChildren {
+  ApiPublicMeItemsIdRoute: typeof ApiPublicMeItemsIdRoute
+}
+
+const ApiPublicMeItemsRouteChildren: ApiPublicMeItemsRouteChildren = {
+  ApiPublicMeItemsIdRoute: ApiPublicMeItemsIdRoute,
+}
+
+const ApiPublicMeItemsRouteWithChildren =
+  ApiPublicMeItemsRoute._addFileChildren(ApiPublicMeItemsRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
@@ -785,12 +876,15 @@ const rootRouteChildren: RootRouteChildren = {
   NotificationsIdRoute: NotificationsIdRoute,
   NotificationsIndexRoute: NotificationsIndexRoute,
   ApiPublicItemCategoriesRoute: ApiPublicItemCategoriesRoute,
+  ApiPublicItemFormOptionsRoute: ApiPublicItemFormOptionsRoute,
   ApiPublicItemsRoute: ApiPublicItemsRouteWithChildren,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicMeAccountRoute: ApiPublicMeAccountRoute,
   ApiPublicMeBlockedRoute: ApiPublicMeBlockedRouteWithChildren,
   ApiPublicMeConversationsRoute: ApiPublicMeConversationsRoute,
   ApiPublicMeHiddenItemsRoute: ApiPublicMeHiddenItemsRouteWithChildren,
+  ApiPublicMeItemPhotosRoute: ApiPublicMeItemPhotosRoute,
+  ApiPublicMeItemsRoute: ApiPublicMeItemsRouteWithChildren,
   ApiPublicMeLikesRoute: ApiPublicMeLikesRoute,
   ApiPublicMeProfileRoute: ApiPublicMeProfileRoute,
   ApiPublicConversationsIdMessagesRoute: ApiPublicConversationsIdMessagesRoute,

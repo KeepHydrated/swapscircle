@@ -13,7 +13,8 @@ import { hairline, radius, useAppColorScheme, useThemeColors } from "@/lib/theme
 export type Listing = ListItemsOutput["items"][number];
 
 // One listing in the grid: its photo and its name, with a heart that is always there and fills in once liked.
-export function ItemCard({ item, width }: { item: Listing; width: number }) {
+// `onEdit` adds a pencil, for the owner's own listings.
+export function ItemCard({ item, width, onEdit }: { item: Listing; width: number; onEdit?: () => void }) {
   const c = useThemeColors();
   const dark = useAppColorScheme() === "dark";
   const liked = useLiked(item.id, item.liked);
@@ -79,6 +80,19 @@ export function ItemCard({ item, width }: { item: Listing; width: number }) {
           />
         </View>
       </Pressable>
+      {onEdit ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Edit ${item.name}`}
+          testID="edit-item"
+          onPress={onEdit}
+          className="absolute left-[2px] top-[2px] h-[44px] w-[44px] items-center justify-center active:opacity-70"
+        >
+          <View className="h-[32px] w-[32px] items-center justify-center rounded-full bg-card">
+            <SymbolView {...symbolProps("pencil")} size={18} tintColor={c.foreground} />
+          </View>
+        </Pressable>
+      ) : null}
     </View>
   );
 }

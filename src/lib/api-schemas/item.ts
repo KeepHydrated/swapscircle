@@ -116,3 +116,120 @@ export function matchesSubcategories(
   const own = row.tags?.[0];
   return own !== undefined && wanted.includes(own);
 }
+
+// The categories a listing can be posted in, the same list as the website's posting form.
+export const POSTING_CATEGORIES = [
+  "Electronics",
+  "Home & Garden",
+  "Sports & Outdoors",
+  "Clothing",
+  "Business",
+  "Entertainment",
+  "Collectibles",
+  "Books & Media",
+  "Tools & Equipment",
+  "Food",
+] as const;
+export const MAX_ITEM_PHOTOS = 6;
+
+// What a person fills in to post or change a listing; every part the website's form requires is required here.
+export const ItemForm = z.object({
+  name: z.string().trim().min(1).max(100),
+  description: z.string().trim().min(1).max(2000),
+  category: z.string().trim().min(1).max(80),
+  condition: z.enum(ITEM_CONDITIONS),
+  priceRange: z.enum(PRICE_RANGES),
+  // Photos already uploaded with uploadItemPhoto, the first one shown on cards.
+  photoUrls: z.array(z.string().max(600)).min(1).max(MAX_ITEM_PHOTOS),
+  wantsCategories: z.array(z.string().trim().min(1).max(80)).min(1).max(20),
+  wantsConditions: z.array(z.enum(ITEM_CONDITIONS)).min(1).max(ITEM_CONDITIONS.length),
+  wantsPriceRanges: z.array(z.enum(PRICE_RANGES)).min(1).max(PRICE_RANGES.length),
+  wantsDescription: z.string().trim().max(1000).optional(),
+});
+
+// A person's own listing as the edit form starts from it; older listings may lack some parts.
+export const EditableItem = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  description: z.string(),
+  category: z.string().nullable(),
+  condition: z.string().nullable(),
+  priceRange: z.string().nullable(),
+  photoUrls: z.array(z.string()),
+  wantsCategories: z.array(z.string()),
+  wantsConditions: z.array(z.string()),
+  wantsPriceRanges: z.array(z.string()),
+  wantsDescription: z.string(),
+});
+
+export const EDITABLE_ITEM_COLUMNS =
+  "id, name, description, image_url, image_urls, category, condition, price_range_min, looking_for_categories, looking_for_conditions, looking_for_price_ranges, looking_for_description";
+
+// The range a listing's starting value falls in.
+export function priceRangeOf(priceMin: number | null): PriceRange | null {
+  return PRICE_RANGES.find((range) => inPriceRange(priceMin, range)) ?? null;
+}
+
+// The website stores wanted ranges without the dollar sign ("0-50"); the phone shows them with it.
+export function shownPriceRanges(stored: string[] | null): PriceRange[] {
+  const wanted = new Set((stored ?? []).map((range) => (range.startsWith("$") ? range : `$${range}`)));
+  return PRICE_RANGES.filter((range) => wanted.has(range));
+}
+
+// The listing columns a filled-in form saves, the way the website saves them.
+export function itemColumns(form: z.output<typeof ItemForm>) {
+  const [low, high] = priceBounds[form.priceRange];
+  return {
+    name: form.name,
+    description: form.description,
+    category: form.category,
+    condition: form.condition,
+    price_range_min: low,
+    price_range_max: high,
+    image_url: form.photoUrls[0] ?? null,
+    image_urls: form.photoUrls,
+    looking_for_categories: form.wantsCategories,
+    looking_for_conditions: form.wantsConditions,
+    looking_for_price_ranges: form.wantsPriceRanges.map((range) => range.replace("$", "")),
+    looking_for_description: form.wantsDescription ?? "",
+  };
+}
+
+// A listing may only show photos its owner uploaded, or ones it already had.
+export function photosAllowed(urls: string[], ownFolderUrl: string, existing: string[] = []): boolean {
+  return urls.every((url) => (url.startsWith(ownFolderUrl) && !url.includes("..")) || existing.includes(url));
+}
+
+// A listing may be posted in any posting category, or stay in the one it already had.
+export function categoryAllowed(category: string, existing: string | null = null): boolean {
+  return (POSTING_CATEGORIES as readonly string[]).includes(category) || category === existing;
+}
+
+export function toEditableItem(row: {
+  id: string;
+  name: string;
+  description: string | null;
+  image_url: string | null;
+  image_urls: string[] | null;
+  category: string | null;
+  condition: string | null;
+  price_range_min: number | null;
+  looking_for_categories: string[] | null;
+  looking_for_conditions: string[] | null;
+  looking_for_price_ranges: string[] | null;
+  looking_for_description: string | null;
+}): z.input<typeof EditableItem> {
+  return {
+    id: row.id,
+    name: row.name,
+    description: row.description ?? "",
+    category: row.category,
+    condition: row.condition,
+    priceRange: priceRangeOf(row.price_range_min),
+    photoUrls: itemPhotos(row),
+    wantsCategories: row.looking_for_categories ?? [],
+    wantsConditions: row.looking_for_conditions ?? [],
+    wantsPriceRanges: shownPriceRanges(row.looking_for_price_ranges),
+    wantsDescription: row.looking_for_description ?? "",
+  };
+}

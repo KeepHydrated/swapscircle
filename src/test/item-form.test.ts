@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+
+import { categoryAllowed, itemColumns, ItemForm, photosAllowed, priceRangeOf, shownPriceRanges } from "@/lib/api-schemas/item";
+
+const mine = "https://x.supabase.co/storage/v1/object/public/item-images/me/";
+const form = {
+  name: " Bike ",
+  description: "Rides well",
+  category: "Sports & Outdoors",
+  condition: "Good",
+  priceRange: "$500+",
+  photoUrls: [`${mine}a.jpg`, `${mine}b.jpg`],
+  wantsCategories: ["Electronics"],
+  wantsConditions: ["New", "Like New"],
+  wantsPriceRanges: ["$250-500", "$500+"],
+};
+
+describe("posting a listing", () => {
+  it("requires a photo, a name, a description and something wanted in return", () => {
+    expect(ItemForm.safeParse(form).success).toBe(true);
+    expect(ItemForm.safeParse({ ...form, photoUrls: [] }).success).toBe(false);
+    expect(ItemForm.safeParse({ ...form, name: "  " }).success).toBe(false);
+    expect(ItemForm.safeParse({ ...form, description: "" }).success).toBe(false);
+    expect(ItemForm.safeParse({ ...form, wantsCategories: [] }).success).toBe(false);
+    expect(ItemForm.safeParse({ ...form, wantsConditions: [] }).success).toBe(false);
+    expect(ItemForm.safeParse({ ...form, wantsPriceRanges: [] }).success).toBe(false);
+  });
+
+  it("saves the value and wanted ranges the way the website does", () => {
+    const columns = itemColumns(ItemForm.parse(form));
+    expect(columns).toMatchObject({
+      name: "Bike",
+      price_range_min: 500,
+      price_range_max: null,
+      image_url: `${mine}a.jpg`,
+      looking_for_price_ranges: ["250-500", "500+"],
+    });
+    expect(itemColumns(ItemForm.parse({ ...form, priceRange: "$50-100" }))).toMatchObject({ price_range_min: 50, price_range_max: 100 });
+  });
+
+  it("reads a saved value and wanted ranges back into the form's choices", () => {
+    expect(priceRangeOf(50)).toBe("$50-100");
+    expect(priceRangeOf(null)).toBeNull();
+    expect(shownPriceRanges(["500+", "$0-50", "odd"])).toEqual(["$0-50", "$500+"]);
+  });
+
+  it("only accepts photos the person uploaded or the listing already had", () => {
+    expect(photosAllowed([`${mine}a.jpg`], mine)).toBe(true);
+    expect(photosAllowed(["https://elsewhere.com/a.jpg"], mine)).toBe(false);
+    expect(photosAllowed([`${mine}../other/a.jpg`], mine)).toBe(false);
+    expect(photosAllowed(["https://elsewhere.com/a.jpg"], mine, ["https://elsewhere.com/a.jpg"])).toBe(true);
+  });
+
+  it("keeps a listing's old category but offers only the posting categories", () => {
+    expect(categoryAllowed("Electronics")).toBe(true);
+    expect(categoryAllowed("Fashion")).toBe(false);
+    expect(categoryAllowed("Fashion", "Fashion")).toBe(true);
+  });
+});

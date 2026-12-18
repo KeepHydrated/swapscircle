@@ -35,6 +35,52 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface CreateMyItemInput {
+  name: string;
+  description: string;
+  category: string;
+  condition: "New" | "Like New" | "Good" | "Fair" | "Poor";
+  priceRange: "$0-50" | "$50-100" | "$100-250" | "$250-500" | "$500+";
+  /**
+   * @minItems 1
+   * @maxItems 6
+   */
+  photoUrls: string[];
+  /**
+   * @minItems 1
+   * @maxItems 20
+   */
+  wantsCategories: string[];
+  /**
+   * @minItems 1
+   * @maxItems 5
+   */
+  wantsConditions: ("New" | "Like New" | "Good" | "Fair" | "Poor")[];
+  /**
+   * @minItems 1
+   * @maxItems 5
+   */
+  wantsPriceRanges: ("$0-50" | "$50-100" | "$100-250" | "$250-500" | "$500+")[];
+  wantsDescription?: string;
+}
+export interface CreateMyItemOutput {
+  id: string;
+  name: string;
+  description: string;
+  category: string | null;
+  condition: string | null;
+  priceRange: string | null;
+  photoUrls: string[];
+  wantsCategories: string[];
+  wantsConditions: string[];
+  wantsPriceRanges: string[];
+  wantsDescription: string;
+}
+/** Posts a new listing for the signed-in person. */
+export function createMyItem(input: CreateMyItemInput): Promise<CreateMyItemOutput> {
+  return api.post<CreateMyItemOutput>(`/api/public/me/items`, input);
+}
+
 export interface DeleteMyAccountOutput {
   deleted: true | "__unknown__";
 }
@@ -69,6 +115,15 @@ export function getItem(input: GetItemInput): Promise<GetItemOutput> {
   return api.get<GetItemOutput>(`/api/public/items/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface GetItemFormOptionsOutput {
+  categories: string[];
+  maxPhotos: number;
+}
+/** The categories a listing can be posted in and how many photos it can have. */
+export function getItemFormOptions(): Promise<GetItemFormOptionsOutput> {
+  return api.get<GetItemFormOptionsOutput>(`/api/public/item-form-options`);
+}
+
 export interface GetItemLikedInput {
   id: string;
 }
@@ -79,6 +134,28 @@ export interface GetItemLikedOutput {
 export function getItemLiked(input: GetItemLikedInput): Promise<GetItemLikedOutput> {
   const { id, ...rest } = input;
   return api.get<GetItemLikedOutput>(`/api/public/items/${encodeURIComponent(String(id))}/like` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GetMyItemInput {
+  id: string;
+}
+export interface GetMyItemOutput {
+  id: string;
+  name: string;
+  description: string;
+  category: string | null;
+  condition: string | null;
+  priceRange: string | null;
+  photoUrls: string[];
+  wantsCategories: string[];
+  wantsConditions: string[];
+  wantsPriceRanges: string[];
+  wantsDescription: string;
+}
+/** One of the signed-in person's own published listings, as the edit form starts from it. */
+export function getMyItem(input: GetMyItemInput): Promise<GetMyItemOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetMyItemOutput>(`/api/public/me/items/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface GetMyProfileOutput {
@@ -298,6 +375,54 @@ export function unhideItem(input: UnhideItemInput): Promise<UnhideItemOutput> {
   return api.delete<UnhideItemOutput>(`/api/public/me/hidden-items/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface UpdateMyItemInput {
+  name: string;
+  description: string;
+  category: string;
+  condition: "New" | "Like New" | "Good" | "Fair" | "Poor";
+  priceRange: "$0-50" | "$50-100" | "$100-250" | "$250-500" | "$500+";
+  /**
+   * @minItems 1
+   * @maxItems 6
+   */
+  photoUrls: string[];
+  /**
+   * @minItems 1
+   * @maxItems 20
+   */
+  wantsCategories: string[];
+  /**
+   * @minItems 1
+   * @maxItems 5
+   */
+  wantsConditions: ("New" | "Like New" | "Good" | "Fair" | "Poor")[];
+  /**
+   * @minItems 1
+   * @maxItems 5
+   */
+  wantsPriceRanges: ("$0-50" | "$50-100" | "$100-250" | "$250-500" | "$500+")[];
+  wantsDescription?: string;
+  id: string;
+}
+export interface UpdateMyItemOutput {
+  id: string;
+  name: string;
+  description: string;
+  category: string | null;
+  condition: string | null;
+  priceRange: string | null;
+  photoUrls: string[];
+  wantsCategories: string[];
+  wantsConditions: string[];
+  wantsPriceRanges: string[];
+  wantsDescription: string;
+}
+/** Saves changes to one of the signed-in person's own published listings. */
+export function updateMyItem(input: UpdateMyItemInput): Promise<UpdateMyItemOutput> {
+  const { id, ...rest } = input;
+  return api.put<UpdateMyItemOutput>(`/api/public/me/items/${encodeURIComponent(String(id))}`, rest);
+}
+
 export interface UpdateMyProfileInput {
   username?: string;
   bio?: string;
@@ -313,4 +438,15 @@ export interface UpdateMyProfileOutput {
 /** Changes the signed-in person's username, bio, ZIP code or profile photo. */
 export function updateMyProfile(input: UpdateMyProfileInput = {}): Promise<UpdateMyProfileOutput> {
   return api.patch<UpdateMyProfileOutput>(`/api/public/me/profile`, input);
+}
+
+export interface UploadItemPhotoInput {
+  photo: string;
+}
+export interface UploadItemPhotoOutput {
+  url: string;
+}
+/** Stores one photo for a listing the signed-in person is posting or changing. */
+export function uploadItemPhoto(input: UploadItemPhotoInput): Promise<UploadItemPhotoOutput> {
+  return api.post<UploadItemPhotoOutput>(`/api/public/me/item-photos`, input);
 }

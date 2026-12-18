@@ -86,7 +86,9 @@ export default function ProfileScreen() {
   ) : state.status === "unavailable" ? (
     <Notice title="Your profile isn't available here" body="It appears once the app is connected to SwapsCircle." />
   ) : (
-    <Notice title="No listings yet" body="Items you put up for trade on swapscircle.com appear here." />
+    <Notice title="No listings yet" body="Items you put up for trade appear here.">
+      <Button onPress={() => router.navigate("/post")}>Add an item</Button>
+    </Notice>
   );
 
   return (
@@ -95,7 +97,9 @@ export default function ProfileScreen() {
       data={profile ? profile.items : []}
       keyExtractor={(item) => item.id}
       numColumns={columns}
-      renderItem={({ item }) => <ItemCard item={item} width={width} />}
+      renderItem={({ item }) => (
+        <ItemCard item={item} width={width} onEdit={() => router.push({ pathname: "/edit-item/[id]", params: { id: item.id } })} />
+      )}
       columnWrapperStyle={columns > 1 ? { gap: space.item } : undefined}
       contentInsetAdjustmentBehavior="automatic"
       style={{ backgroundColor: c.background }}
