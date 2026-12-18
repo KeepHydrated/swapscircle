@@ -86,9 +86,17 @@ async def main():
         await expect(pg.get_by_text("Electronics · Audio").filter(visible=True)).to_be_visible()
         top=lambda n: pg.get_by_role("button",name=n,exact=True).filter(visible=True)
         await top("Like, 4 likes").click(); await expect(top("Unlike, 5 likes")).to_be_visible()
-        await top("Suggest a trade").click()
+        # a match's top button is the check, not the arrows, and it has the three-dot menu
+        await expect(top("Suggest a trade")).to_have_count(0)
+        await top("Trade").click()
         await expect(pg.get_by_text("This is a sample match, so no trade was sent.").filter(visible=True)).to_be_visible()
-        await expect(top("More")).to_have_count(0)
+        await top("More").click()
+        for n in ["Trade for another item","Share link","Don't show this item again","Report item"]:
+            await expect(pg.get_by_role("menuitem",name=n,exact=True)).to_be_visible()
+        await pg.screenshot(path="/tmp/sample-menu.png")
+        await pg.get_by_role("menuitem",name="Report item",exact=True).click()
+        await expect(pg.get_by_text("This is a sample match, so there is nothing to report.").filter(visible=True)).to_be_visible()
+        assert pg.url.endswith("/item/sample-1"), pg.url
         await pg.screenshot(path="/tmp/sample-page.png")
         assert asked==[] and saved==[], (asked,saved)
         await pg.goto("http://localhost:8081/"); await expect(pg.get_by_role("button",name="Matches",exact=True).filter(visible=True)).to_be_visible(); await pg.screenshot(path="/tmp/browse-m.png",clip={"x":0,"y":0,"width":390,"height":200})

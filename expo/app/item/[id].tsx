@@ -13,7 +13,7 @@ import { ZoomTarget } from "@/components/ui/ZoomLink";
 import { noteHidden } from "@/lib/hidden-store";
 import { itemTrail } from "@/lib/item-trail";
 import { noteLiked, shownLikeCount, useLiked } from "@/lib/liked-store";
-import { ApiError, getItem, getItemLiked, hideItem, setItemLiked, unhideItem, type GetItemOutput } from "@/lib/api.gen";
+import { ApiError, getItem, getItemLiked, hideItem, setItemLiked, suggestTrade, unhideItem, type GetItemOutput } from "@/lib/api.gen";
 import { READABLE_WIDTH } from "@/lib/layout";
 import { valueRange } from "@/lib/listing";
 import { isBackendAvailable } from "@/lib/lovable-api";
@@ -95,7 +95,30 @@ export default function ItemScreen() {
         toast.show({ message: "The item wasn't hidden. Try again." });
       });
   };
+  const sampleNote = (message: string) => () => toast.show({ message });
+  const pickItems = (target: GetItemOutput) => router.push({ pathname: "/trade/[id]", params: { id: target.id, name: target.name } });
+  const [trading, setTrading] = useState(false);
+  // The check on a match offers your matching listing straight away and opens the chat.
+  const tradeMatch = (target: GetItemOutput, mine: string) => {
+    if (trading) return;
+    setTrading(true);
+    suggestTrade({ id: target.id, offeredItemIds: [mine] })
+      .then((sent) => router.push({ pathname: "/chat/[id]", params: { id: sent.conversationId, name: sent.otherName } }))
+      // If the direct offer can't be sent, they can still choose items themselves.
+      .catch(() => pickItems(target))
+      .finally(() => setTrading(false));
+  };
   const menu = (target: GetItemOutput): HeaderMenuItem[] => {
+    // A sample has the same menu, but there is nothing behind it to trade, share, hide or report.
+    if (isSampleId(target.id)) {
+      const nothing = (what: string) => sampleNote(`This is a sample match, so ${what}.`);
+      return [
+        { label: "Trade for another item", icon: "repeat", onPress: nothing("no trade was sent") },
+        { label: "Share link", icon: "square.and.arrow.up", onPress: nothing("there is no link to share") },
+        { label: "Don't show this item again", icon: "eye.slash", onPress: nothing("it can't be hidden") },
+        { label: "Report item", icon: "flag", onPress: nothing("there is nothing to report") },
+      ];
+    }
     const share: HeaderMenuItem = {
       label: "Share link",
       icon: "square.and.arrow.up",
@@ -136,13 +159,17 @@ export default function ItemScreen() {
                 ...(isMine(item)
                   ? []
                   : [
-                      // The two arrows sit left of the heart and open the trade page for this listing.
+                      // Left of the heart: the check on a match, the two arrows on anything else.
                       {
-                        icon: "repeat",
-                        label: "Suggest a trade",
+                        icon: matchId(item) ? "checkmark" : "repeat",
+                        label: matchId(item) ? "Trade" : "Suggest a trade",
                         onPress: isSampleId(item.id)
-                          ? () => toast.show({ message: "This is a sample match, so no trade was sent." })
-                          : signedIn(() => router.push({ pathname: "/trade/[id]", params: { id: item.id, name: item.name } })),
+                          ? sampleNote("This is a sample match, so no trade was sent.")
+                          : signedIn(() => {
+                              const mine = matchId(item);
+                              if (mine) tradeMatch(item, mine);
+                              else pickItems(item);
+                            }),
                       } as const,
                       {
                         icon: liked ? "heart.fill" : "heart",
@@ -151,8 +178,7 @@ export default function ItemScreen() {
                         onPress: toggleLike,
                       } as const,
                     ]),
-                // A sample has nothing to share, hide or report.
-                ...(isSampleId(item.id) ? [] : [{ icon: "ellipsis.circle", label: "More", menu: menu(item) } as const]),
+                { icon: "ellipsis.circle", label: "More", menu: menu(item) },
               ]
             : []
         }
@@ -184,7 +210,8 @@ export default function ItemScreen() {
 const isMine = (item: GetItemOutput) => (item as { mine?: boolean }).mine === true;
 
 // Read loosely: an older saved backend sends no `myItemId`.
-const isMatch = (item: GetItemOutput) => Boolean((item as { myItemId?: string | null }).myItemId);
+const matchId = (item: GetItemOutput) => (item as { myItemId?: string | null }).myItemId ?? null;
+const isMatch = (item: GetItemOutput) => matchId(item) !== null;
 
 // One listing, a page of the sideways pager.
 const ItemPage = memo(function ItemPage({

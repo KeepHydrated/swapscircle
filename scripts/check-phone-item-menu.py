@@ -52,8 +52,15 @@ async def main():
             await expect(mi(n)).to_be_visible()
         await expect(mi("Trade for another item")).to_have_count(0)
         await pg.screenshot(path="menu-no-match.png")
+        await expect(btn("Suggest a trade")).to_be_visible(); await expect(btn("Trade")).to_have_count(0)
         # a match has it
         match["on"]=True; await pg.keyboard.press("Escape"); await pg.reload()
+        # a match shows the check instead of the arrows: it offers the matching item straight away and opens the chat
+        await expect(btn("Suggest a trade")).to_have_count(0)
+        await btn("Trade").click()
+        import re; await expect(pg).to_have_url(re.compile(f"/chat/{CONV}"))
+        assert sent["trade"]=={"offeredItemIds":[MINE]}, sent
+        await pg.go_back()
         await btn("More").click()
         for n in ["Trade for another item","Share link","Don't show this item again","Report item"]:
             await expect(mi(n)).to_be_visible()
