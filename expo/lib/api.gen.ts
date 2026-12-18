@@ -251,6 +251,7 @@ export interface GetUserProfileOutput {
   tradesCompleted: number;
   rating: number | null;
   reviewCount: number;
+  friendCount: number;
   items: {
     id: string;
     name: string;
@@ -505,6 +506,22 @@ export interface ListOwnerItemsOutput {
 export function listOwnerItems(input: ListOwnerItemsInput): Promise<ListOwnerItemsOutput> {
   const { id, ...rest } = input;
   return api.get<ListOwnerItemsOutput>(`/api/public/items/${encodeURIComponent(String(id))}/owner-items` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface ListUserFriendsInput {
+  id: string;
+}
+export interface ListUserFriendsOutput {
+  friends: {
+    userId: string;
+    name: string;
+    avatarUrl: string | null;
+  }[];
+}
+/** Another person's friends, by name. */
+export function listUserFriends(input: ListUserFriendsInput): Promise<ListUserFriendsOutput> {
+  const { id, ...rest } = input;
+  return api.get<ListUserFriendsOutput>(`/api/public/users/${encodeURIComponent(String(id))}/friends` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface ReportItemInput {

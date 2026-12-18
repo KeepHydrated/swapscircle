@@ -3,6 +3,7 @@ import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
 import { ItemSummary, toItemSummary } from "@/lib/api-schemas/item";
+import { friendIdsOf } from "@/lib/friends.server";
 import { likeCounts, likedItemIds } from "@/lib/liked-items.server";
 
 export const Route = createFileRoute("/api/public/users/$id")({
@@ -20,10 +21,11 @@ export const Route = createFileRoute("/api/public/users/$id")({
           tradesCompleted: z.number(),
           rating: z.number().nullable(),
           reviewCount: z.number(),
+          friendCount: z.number(),
           items: z.array(ItemSummary),
         }),
         handler: async ({ input, supabase, userId }) => {
-          const [profile, reviews, trades, items] = await Promise.all([
+          const [profile, reviews, trades, items, friends] = await Promise.all([
             // The public view: no email and no private settings.
             supabase.from("public_profiles").select("name, username, avatar_url, bio, created_at").eq("id", input.id).maybeSingle(),
             supabase.from("reviews").select("rating").eq("reviewee_id", input.id),
@@ -40,6 +42,7 @@ export const Route = createFileRoute("/api/public/users/$id")({
               .eq("is_hidden", false)
               .order("created_at", { ascending: false })
               .limit(200),
+            friendIdsOf(supabase, input.id),
           ]);
           if (profile.error) throw profile.error;
           if (reviews.error) throw reviews.error;
@@ -59,6 +62,7 @@ export const Route = createFileRoute("/api/public/users/$id")({
             tradesCompleted: trades.count ?? 0,
             rating: ratings.length > 0 ? ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length : null,
             reviewCount: ratings.length,
+            friendCount: friends.length,
             items: listed.map((item) => toItemSummary(item, liked.has(item.id), userId, counts.get(item.id))),
           };
         },

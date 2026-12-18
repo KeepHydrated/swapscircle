@@ -3282,6 +3282,7 @@ export type Database = {
         Args: { p_limit: number; p_offset: number; p_user_id: string }
         Returns: Json[]
       }
+      get_user_friend_ids: { Args: { target_user: string }; Returns: string[] }
       get_user_notifications: {
         Args: { p_user_id: string }
         Returns: {

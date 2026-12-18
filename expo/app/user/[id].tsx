@@ -1,7 +1,7 @@
-import { Stack, useLocalSearchParams } from "expo-router";
+import { router, Stack, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useCallback } from "react";
-import { FlatList, Text, View } from "react-native";
+import { FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Avatar } from "@/components/app/Avatar";
@@ -26,6 +26,8 @@ export default function UserProfileScreen() {
   const load = useCallback(() => getUserProfile({ id }), [id]);
   const { state, reload } = useLoaded(load, Boolean(session));
   const profile = session && state.status === "ready" ? state.data : null;
+  // A backend saved before friends were shown sends no count; the line then just isn't drawn.
+  const friendCount = (profile as { friendCount?: number } | null)?.friendCount;
 
   const header = profile ? (
     <View className="pb-margin">
@@ -46,6 +48,18 @@ export default function UserProfileScreen() {
               .filter(Boolean)
               .join(" · ")}
           </Text>
+          {friendCount === undefined ? null : (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${friendCount} ${friendCount === 1 ? "friend" : "friends"}`}
+              onPress={() => router.push({ pathname: "/friends", params: { userId: id, name: profile.name } })}
+              className="min-h-[44px] justify-center self-start active:opacity-60"
+            >
+              <Text className="text-[15px] font-semibold leading-5 text-primary">
+                {friendCount} {friendCount === 1 ? "friend" : "friends"}
+              </Text>
+            </Pressable>
+          )}
         </View>
       </View>
       {profile.bio ? <Text className="pt-item text-[15px] leading-5 text-foreground">{profile.bio}</Text> : null}

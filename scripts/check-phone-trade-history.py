@@ -26,12 +26,22 @@ async def main():
         # the person's name sits beside their picture, and tapping it opens their profile
         await expect(pg.get_by_test_id("trade-person").filter(visible=True)).to_have_text(["Itamar","umba"])
         card={"id":"88888888-8888-4888-8888-888888888888","name":"Her Bike","imageUrl":None,"category":"Sports & Outdoors","condition":"Good","priceMin":None,"priceMax":None,"wants":[],"liked":False,"mine":False,"likeCount":3}
-        await pg.route("**/api/public/users/55555551-*",lambda r: J(r,{"name":"Itamar","avatarUrl":None,"bio":"Trades bikes","memberSince":2026,"tradesCompleted":1,"rating":4.5,"reviewCount":2,"items":[card]}))
+        await pg.route("**/api/public/users/55555551-**",lambda r: J(r,{"name":"Itamar","avatarUrl":None,"bio":"Trades bikes","memberSince":2026,"tradesCompleted":1,"rating":4.5,"reviewCount":2,"friendCount":2,"items":[card]}) if "/friends" not in r.request.url else J(r,{"friends":[{"userId":"66666666-6666-4666-8666-666666666661","name":"Aneesha D","avatarUrl":None},{"userId":"66666666-6666-4666-8666-666666666662","name":"Zed","avatarUrl":None}]}))
         await pg.get_by_role("button",name="Itamar's profile",exact=True).filter(visible=True).click()
         await pg.wait_for_url("**/user/55555551-5555-4555-8555-555555555555*")
         await expect(txt("Trades bikes")).to_be_visible(); await expect(txt("4.5 (2)")).to_be_visible(); await expect(txt("Since 2026 · 1 trade")).to_be_visible()
         await expect(txt("Her Bike")).to_be_visible()
         await pg.screenshot(path="/tmp/user-profile.png")
+        # their friend count opens their friends, and a friend opens that friend's profile
+        await pg.route("**/api/public/users/66666666-*",lambda r: J(r,{"name":"Aneesha D","avatarUrl":None,"bio":None,"memberSince":2025,"tradesCompleted":0,"rating":None,"reviewCount":0,"friendCount":1,"items":[]}))
+        await pg.get_by_role("button",name="2 friends",exact=True).filter(visible=True).click()
+        await expect(pg.get_by_test_id("friend-row").filter(visible=True)).to_have_count(2)
+        await pg.screenshot(path="/tmp/their-friends.png",clip={"x":0,"y":0,"width":390,"height":300})
+        await pg.get_by_role("button",name="Aneesha D's profile",exact=True).filter(visible=True).click()
+        await expect(pg.get_by_role("button",name="1 friend",exact=True).filter(visible=True)).to_be_visible()
+        await pg.go_back(); await pg.go_back()
+        await expect(pg.get_by_role("button",name="2 friends",exact=True).filter(visible=True)).to_be_visible()
+        await pg.screenshot(path="/tmp/their-profile.png",clip={"x":0,"y":0,"width":390,"height":300})
         await pg.go_back(); await expect(pg.get_by_test_id("completed-trade").filter(visible=True)).to_have_count(2)
         # each row is a preview with Trades, Reviews and Go to chat on one line; details open in a sheet
         first=pg.get_by_test_id("completed-trade").filter(visible=True).first
@@ -72,5 +82,6 @@ async def main():
         await pg.wait_for_url("**/chat/66666666-6666-4666-8666-666666666661*")
         r=await ctx.request.get("http://localhost:8080/api/public/me/trades"); assert r.status==401, r.status
         r=await ctx.request.get("http://localhost:8080/api/public/users/55555551-5555-4555-8555-555555555555"); assert r.status==401, r.status
+        r=await ctx.request.get("http://localhost:8080/api/public/users/55555551-5555-4555-8555-555555555555/friends"); assert r.status==401, r.status
         print("OK",errs); await b.close()
 asyncio.run(main())
