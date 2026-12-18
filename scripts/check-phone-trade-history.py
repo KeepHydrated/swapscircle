@@ -36,7 +36,7 @@ async def main():
         # each row is a preview with Trades, Reviews and Go to chat on one line; details open in a sheet
         first=pg.get_by_test_id("completed-trade").filter(visible=True).first
         await expect(pg.get_by_test_id("trade-preview").filter(visible=True)).to_have_count(2)
-        await expect(txt("Guitar for Old Lamp")).to_have_count(2); await expect(txt("Great trade")).to_have_count(0)
+        await expect(txt("Guitar for Old Lamp")).to_have_count(0); await expect(txt("2 items traded")).to_have_count(2); await expect(txt("Great trade")).to_have_count(0)
         btn=lambda n: first.get_by_role("button",name=n,exact=True)
         ys={round((await btn(n).bounding_box())["y"]) for n in ["Trades","Reviews","Go to chat"]}
         assert len(ys)==1, ys

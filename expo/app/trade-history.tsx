@@ -118,6 +118,7 @@ function TradeRow({ trade, onOpen: open }: { trade: Trade; onOpen: (view: Panel[
       </Text>
     </>
   );
+  const traded = trade.theirItems.length + trade.myItems.length;
   const thumbs = [...trade.theirItems, ...trade.myItems].slice(0, 4);
   return (
     <View testID="completed-trade" className="py-margin">
@@ -137,20 +138,20 @@ function TradeRow({ trade, onOpen: open }: { trade: Trade; onOpen: (view: Panel[
         )}
         {date ? <Text testID="trade-date" className="text-[13px] leading-[18px] text-muted-foreground">{date}</Text> : null}
       </View>
-      {/* The preview: the swapped items' photos and names on one line. */}
-      <View testID="trade-preview" className="flex-row items-center gap-item pt-item">
-        <View className="flex-row gap-[4px]">
+      {/* The preview: the swapped items' photos and how many items changed hands, no names. */}
+      <View testID="trade-preview" accessibilityLabel={swap} className="flex-row items-center gap-item pt-item">
+        <View className="flex-row gap-[6px]">
           {thumbs.map((item) => (
             <Image
               key={item.id}
               source={item.imageUrl ? { uri: item.imageUrl } : undefined}
               contentFit="cover"
-              style={{ width: 36, height: 36, borderRadius: 8, backgroundColor: c.muted }}
+              style={{ width: 56, height: 56, borderRadius: 12, backgroundColor: c.muted }}
             />
           ))}
         </View>
-        <Text className="flex-1 text-[15px] leading-5 text-foreground" numberOfLines={2}>
-          {swap}
+        <Text testID="trade-count" className="flex-1 text-[15px] leading-5 text-muted-foreground" numberOfLines={1}>
+          {traded} {traded === 1 ? "item" : "items"} traded
         </Text>
       </View>
       <View className="flex-row items-center gap-margin pt-stack">
