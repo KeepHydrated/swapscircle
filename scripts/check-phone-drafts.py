@@ -70,10 +70,12 @@ async def main():
             await pg.goto("http://localhost:8081/settings"); await btn("Drafts").click(); await expect(pg).to_have_url("http://localhost:8081/drafts"); await expect(prompt).to_have_count(0)
             await expect(pg.get_by_text("1 of 5 drafts")).to_be_visible()
             # continue the draft: unchanged, going back asks nothing
-            await btn("Continue Road bike").click(); await expect(pg).to_have_url(f"http://localhost:8081/draft/{DID}")
+            await pg.get_by_test_id("draft-row").filter(visible=True).get_by_text("Road bike",exact=True).click(); await expect(pg).to_have_url("http://localhost:8081/drafts")  # only Edit opens a draft
+            eb=await btn("Edit Road bike").bounding_box(); assert eb["height"]>=44 and eb["width"]>=44, eb
+            await btn("Edit Road bike").click(); await expect(pg).to_have_url(f"http://localhost:8081/draft/{DID}")
             await expect(btn("Remove photo 1")).to_be_visible(); await pg.go_back(); await expect(pg).to_have_url("http://localhost:8081/drafts"); await expect(prompt).to_have_count(0)
             # changed, going back asks and saves the change to the same draft
-            await btn("Continue Road bike").click(); await expect(btn("Remove photo 1")).to_be_visible(); await btn("Next").click()
+            await btn("Edit Road bike").click(); await expect(btn("Remove photo 1")).to_be_visible(); await btn("Next").click()
             field=pg.get_by_label("Name",exact=True).filter(visible=True); await expect(field).to_have_value("Road bike"); await field.fill("Road bike 2")
             await pg.go_back(); await expect(prompt).to_be_visible(); await prompt.get_by_role("button",name="Save draft",exact=True).click()
             await expect(prompt).to_have_count(0)

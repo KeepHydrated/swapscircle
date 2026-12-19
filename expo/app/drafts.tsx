@@ -25,6 +25,7 @@ const CONDITIONS = ["New", "Like New", "Good", "Fair", "Poor"] as const;
 const PRICES = ["$0-50", "$50-100", "$100-250", "$250-500", "$500+"] as const;
 
 // Items a person started posting and saved for later, one per row.
+// Only the Edit button on a row opens the draft, so scrolling the list never opens one by accident.
 export default function DraftsScreen() {
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
@@ -138,36 +139,39 @@ export default function DraftsScreen() {
           return (
             <View
               testID="draft-row"
-              className="min-h-[88px] flex-row items-center gap-stack border-b border-border"
+              className="min-h-[88px] flex-row items-center gap-item border-b border-border"
             >
+              <Image
+                source={
+                  draft.photoUrls[0] ? { uri: draft.photoUrls[0] } : undefined
+                }
+                contentFit="cover"
+                style={{
+                  width: 64,
+                  height: 64,
+                  borderRadius: 12,
+                  backgroundColor: c.muted,
+                }}
+              />
+              <Text
+                className="flex-1 text-[17px] leading-[22px] text-foreground"
+                numberOfLines={2}
+              >
+                {title}
+              </Text>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`Continue ${title}`}
+                accessibilityLabel={`Edit ${title}`}
                 onPress={() =>
                   router.push({
                     pathname: "/draft/[id]",
                     params: { id: draft.id },
                   })
                 }
-                className="min-h-[88px] flex-1 flex-row items-center gap-item active:opacity-60"
+                className="min-h-[44px] min-w-[64px] items-center justify-center rounded-full bg-secondary px-inset active:opacity-60"
               >
-                <Image
-                  source={
-                    draft.photoUrls[0] ? { uri: draft.photoUrls[0] } : undefined
-                  }
-                  contentFit="cover"
-                  style={{
-                    width: 64,
-                    height: 64,
-                    borderRadius: 12,
-                    backgroundColor: c.muted,
-                  }}
-                />
-                <Text
-                  className="flex-1 text-[17px] leading-[22px] text-foreground"
-                  numberOfLines={2}
-                >
-                  {title}
+                <Text className="text-[15px] font-semibold leading-5 text-primary">
+                  Edit
                 </Text>
               </Pressable>
               <Pressable
