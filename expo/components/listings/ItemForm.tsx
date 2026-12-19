@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-nati
 
 import { Chip } from "@/components/app/Chip";
 import { Notice } from "@/components/app/Notice";
+import { PhotoGrid } from "@/components/listings/PhotoGrid";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { getItemFormOptions, uploadItemPhoto, type CreateMyItemInput, type GetMyItemOutput } from "@/lib/api.gen";
@@ -217,46 +218,7 @@ export function ItemForm({
 
   const photosField = labelled(
     `Photos (${photos.length} of ${maxPhotos})`,
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={{ paddingHorizontal: space.margin, gap: space.stack }}
-      style={{ marginHorizontal: -space.margin }}
-    >
-      {photos.map((photo, index) => (
-        <View key={photo.uri} style={{ width: TILE, height: TILE }}>
-          <Image
-            source={{ uri: photo.uri }}
-            contentFit="cover"
-            accessibilityLabel={`Photo ${index + 1}`}
-            style={{ width: TILE, height: TILE, borderRadius: radius.control, backgroundColor: c.muted }}
-          />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Remove photo ${index + 1}`}
-            onPress={() => setPhotos((list) => list.filter((other) => other !== photo))}
-            className="absolute right-0 top-0 h-[44px] w-[44px] items-end p-[4px] active:opacity-70"
-          >
-            <View className="h-[24px] w-[24px] items-center justify-center rounded-full bg-card">
-              <SymbolView {...symbolProps("xmark")} size={14} tintColor={c.foreground} />
-            </View>
-          </Pressable>
-        </View>
-      ))}
-      {photos.length < maxPhotos ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Add a photo"
-          onPress={() => void addPhoto()}
-          className="items-center justify-center rounded-control bg-secondary active:opacity-80"
-          style={{ width: TILE, height: TILE }}
-        >
-          <SymbolView {...symbolProps("camera")} size={24} tintColor={c.mutedForeground} />
-          <Text className="pt-inline text-[13px] leading-[18px] text-muted-foreground">Add photos</Text>
-        </Pressable>
-      ) : null}
-    </ScrollView>,
+    <PhotoGrid photos={photos} max={maxPhotos} onChange={setPhotos} onAdd={() => void addPhoto()} />,
   );
   const nameField = labelled(
     "Name",

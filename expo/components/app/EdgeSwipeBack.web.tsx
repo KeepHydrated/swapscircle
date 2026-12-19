@@ -10,7 +10,8 @@ declare const document: {
   removeEventListener(type: string, listener: Listener, capture?: boolean): void;
 };
 
-const EDGE = 28;
+// Narrower than the page margin, so a drag that starts on the content is never taken for going back.
+const EDGE = 18;
 const DISTANCE = 70;
 
 export function EdgeSwipeBack() {
