@@ -106,7 +106,7 @@ export default function DraftsScreen() {
   ) : (
     <Notice
       title="No drafts"
-      body="Tap Save draft while posting an item to finish it later."
+      body="Items you start posting and save for later appear here."
     >
       <Button onPress={() => router.navigate("/post")}>Add an item</Button>
     </Notice>

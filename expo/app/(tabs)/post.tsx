@@ -64,7 +64,8 @@ export default function PostScreen() {
                 setRound((current) => current + 1);
                 router.navigate("/profile");
               }}
-              onSaveDraft={async (values) => {
+              onDiscard={() => setRound((current) => current + 1)}
+            onSaveDraft={async (values) => {
                 await saveMyDraft(values);
                 setRound((current) => current + 1);
                 toast.show({ message: "Draft saved", symbol: "checkmark" });

@@ -88,7 +88,6 @@ export default function DraftScreen() {
             onSaveDraft={async (values) => {
               await updateMyDraft({ id, ...values });
               toast.show({ message: "Draft saved", symbol: "checkmark" });
-              leave();
             }}
           />
         )}

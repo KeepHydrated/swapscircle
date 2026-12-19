@@ -10,6 +10,7 @@ import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { EdgeSwipeBack } from "../components/app/EdgeSwipeBack";
+import { LeavePrompt } from "../components/app/LeavePrompt";
 import { LovableApiGate } from "../components/lovable-api-gate";
 import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
 import { isEmbeddedWeb, LovablePreviewSafeArea } from "../components/lovable-preview-safe-area";
@@ -104,6 +105,7 @@ export default function RootLayout() {
                   </LovableApiGate>
                 </ExpandHost>
                 <EdgeSwipeBack />
+                <LeavePrompt />
                 <ToastHost />
               </ThemeProvider>
             </LovableSimulatorGuard>
