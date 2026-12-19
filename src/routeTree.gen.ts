@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as DeleteAccountRouteImport } from './routes/delete-account'
 import { Route as DemoProfileRouteImport } from './routes/demo-profile'
 import { Route as DemoTradesRouteImport } from './routes/demo-trades'
 import { Route as HomeRouteImport } from './routes/home'
@@ -77,6 +78,11 @@ const AdminRoute = AdminRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeleteAccountRoute = DeleteAccountRouteImport.update({
+  id: '/delete-account',
+  path: '/delete-account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DemoProfileRoute = DemoProfileRouteImport.update({
@@ -350,6 +356,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/demo-profile': typeof DemoProfileRoute
   '/demo-trades': typeof DemoTradesRoute
   '/home': typeof HomeRoute
@@ -406,6 +413,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/demo-profile': typeof DemoProfileRoute
   '/demo-trades': typeof DemoTradesRoute
   '/home': typeof HomeRoute
@@ -463,6 +471,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/demo-profile': typeof DemoProfileRoute
   '/demo-trades': typeof DemoTradesRoute
   '/home': typeof HomeRoute
@@ -521,6 +530,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/auth'
+    | '/delete-account'
     | '/demo-profile'
     | '/demo-trades'
     | '/home'
@@ -577,6 +587,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/auth'
+    | '/delete-account'
     | '/demo-profile'
     | '/demo-trades'
     | '/home'
@@ -633,6 +644,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/auth'
+    | '/delete-account'
     | '/demo-profile'
     | '/demo-trades'
     | '/home'
@@ -690,6 +702,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
+  DeleteAccountRoute: typeof DeleteAccountRoute
   DemoProfileRoute: typeof DemoProfileRoute
   DemoTradesRoute: typeof DemoTradesRoute
   HomeRoute: typeof HomeRoute
@@ -749,6 +762,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/delete-account': {
+      id: '/delete-account'
+      path: '/delete-account'
+      fullPath: '/delete-account'
+      preLoaderRoute: typeof DeleteAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/demo-profile': {
@@ -1216,6 +1236,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,
+  DeleteAccountRoute: DeleteAccountRoute,
   DemoProfileRoute: DemoProfileRoute,
   DemoTradesRoute: DemoTradesRoute,
   HomeRoute: HomeRoute,

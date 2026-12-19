@@ -1,4 +1,5 @@
 import MainLayout from "@/components/layout/MainLayout";
+import { Link } from "@/lib/router-compat";
 
 const UPDATED = "December 18, 2026";
 
@@ -93,6 +94,13 @@ const Privacy = () => (
             )}
           </section>
         ))}
+        <section className="py-6">
+          <p className="text-sm leading-6 text-muted-foreground">
+            <Link to="/delete-account" className="underline">
+              How to delete your account
+            </Link>
+          </p>
+        </section>
         <section className="py-6">
           <p className="text-sm leading-6 text-muted-foreground">
             <a className="underline" href="https://lovable.dev/privacy" target="_blank" rel="noreferrer">
