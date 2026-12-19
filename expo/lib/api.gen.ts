@@ -587,6 +587,7 @@ export interface ListUserFollowersOutput {
     userId: string;
     name: string;
     avatarUrl: string | null;
+    following: boolean | null;
   }[];
 }
 /** The people who follow someone, newest first. */
@@ -603,6 +604,7 @@ export interface ListUserFollowingOutput {
     userId: string;
     name: string;
     avatarUrl: string | null;
+    following: boolean | null;
   }[];
 }
 /** The people someone follows, newest first. */

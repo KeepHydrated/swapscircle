@@ -51,3 +51,13 @@ describe("who may follow someone", () => {
     expect(canFollow("me", "ann", true)).toBe(false);
   });
 });
+
+describe("following from a followers or following list", () => {
+  it("offers Follow or Following for other people and nothing on your own row", async () => {
+    const { followStateIn } = await import("@/lib/api-schemas/profile");
+    const followed = new Set(["b"]);
+    expect(followStateIn("me", "a", followed)).toBe(false);
+    expect(followStateIn("me", "b", followed)).toBe(true);
+    expect(followStateIn("me", "me", followed)).toBeNull();
+  });
+});

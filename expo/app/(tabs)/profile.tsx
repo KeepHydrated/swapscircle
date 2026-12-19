@@ -115,7 +115,7 @@ export default function ProfileScreen() {
 
   return (
     <>
-    <FollowPanel kind={followOpen} onClose={() => setFollowOpen(null)} userId={session?.user.id ?? ""} own />
+    <FollowPanel kind={followOpen} onClose={() => setFollowOpen(null)} userId={session?.user.id ?? ""} own onChanged={() => void reload()} />
     <FlatList
       ref={list}
       key={columns}

@@ -34,6 +34,14 @@ export const zipOrNull = (location: string | null): string | null =>
 // A friend as the phone's Friends list shows them.
 export const Friend = z.object({ userId: z.uuid(), name: z.string(), avatarUrl: z.string().nullable() });
 
+// A person in a followers or following list, with whether the caller follows them; null for the caller's own row.
+export const FollowPerson = Friend.extend({ following: z.boolean().nullable() });
+
+// What a list row offers the caller: Follow, Following, or nothing on their own row.
+export function followStateIn(me: string, other: string, followed: ReadonlySet<string>): boolean | null {
+  return me === other ? null : followed.has(other);
+}
+
 // The other person in each accepted friendship, each once; a friendship counts whichever of the two asked.
 export function friendIds(
   rows: readonly { requester_id: string | null; recipient_id: string | null }[],

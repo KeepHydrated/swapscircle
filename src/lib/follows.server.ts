@@ -2,6 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/integrations/supabase/types";
 
+import { followStateIn } from "@/lib/api-schemas/profile";
+
 type Client = SupabaseClient<Database>;
 
 // Shared by current and legacy phone actions; duplicate attempts never send a second notice.
@@ -55,6 +57,19 @@ export async function isFollowing(supabase: Client, me: string, other: string): 
   const { data, error } = await supabase.from("profile_follows").select("follower_id").eq("follower_id", me).eq("following_id", other).limit(1);
   if (error) throw error;
   return data.length > 0;
+}
+
+// The people in a followers or following list, each marked with whether the caller follows them.
+export async function withFollowState<T extends { userId: string }>(supabase: Client, me: string, people: T[]) {
+  if (people.length === 0) return [];
+  const { data, error } = await supabase
+    .from("profile_follows")
+    .select("following_id")
+    .eq("follower_id", me)
+    .in("following_id", people.map((person) => person.userId));
+  if (error) throw error;
+  const followed = new Set(data.map((row) => row.following_id));
+  return people.map((person) => ({ ...person, following: followStateIn(me, person.userId, followed) }));
 }
 
 // Tells someone they have a new follower. A failed notice never fails the follow.

@@ -2717,12 +2717,23 @@
                       "type": "null"
                     }
                   ]
+                },
+                "following": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
                 "userId",
                 "name",
-                "avatarUrl"
+                "avatarUrl",
+                "following"
               ],
               "additionalProperties": false
             }
@@ -2781,12 +2792,23 @@
                       "type": "null"
                     }
                   ]
+                },
+                "following": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
                 "userId",
                 "name",
-                "avatarUrl"
+                "avatarUrl",
+                "following"
               ],
               "additionalProperties": false
             }
@@ -3712,11 +3734,11 @@
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/item.ts": "sha256:e5bee998acfaa6f73e8cc6b7d525b510eb2607cf47f576ab1a925122e00cab93",
     "src/lib/api-schemas/match.ts": "sha256:580b75a7d5977dfe54fb1cbfc3e383cab07426df9141f2b9209b008a7ea4e89b",
-    "src/lib/api-schemas/profile.ts": "sha256:50ab00f00741d39c51461719ccd16c259313d2b5029d60ec712df6212f60eef6",
+    "src/lib/api-schemas/profile.ts": "sha256:57134b1da6a60eb7de95ead74b702c56634ae236ed3b90d254b54c7be65729ce",
     "src/lib/api-schemas/report.ts": "sha256:39d892e1a32943f3c8c5695834d93e45ec6db6ec08c4cfe8adf7480bc605dee2",
     "src/lib/api-schemas/settings.ts": "sha256:3d9aa9806d9ba29059eae8c8ea69566afd06be2facded601d214b9d6636f5197",
     "src/lib/api-schemas/trade.ts": "sha256:1e9bdfcd0bee250ddc8b190fe6e326b258d3a6e20a0a4732b03c9c21b4cfa4da",
-    "src/lib/follows.server.ts": "sha256:ec164ff8c204ad358b857246c019e7d76ee179ab61911aad259775245937ad9a",
+    "src/lib/follows.server.ts": "sha256:757423d610c429a8d1cc0ebb3224e466bbfe4ca6294980e81a2c6077d5c2918b",
     "src/lib/friends.server.ts": "sha256:d5a426171ec5c7a0cc764ed9fe6c1cc8e46519ae81bad0c2b7a61ff3f8fb3602",
     "src/lib/friendship.server.ts": "sha256:97a2f34af027944c19c1ef38b4dcafd978287643634aee4a9a99528b764f9fc5",
     "src/lib/liked-items.server.ts": "sha256:ae78e5593812bf6694f365a91c1cc4894a2f73f0426b3d1cd792c0207da16379",
@@ -3749,8 +3771,8 @@
     "src/routes/api/public/me.profile.ts": "sha256:fd48d1bfeb4290f3372b89c4d4e52f6a134564edbe40d0e36c3597ff97537ca6",
     "src/routes/api/public/me.trades.ts": "sha256:4572af42be923f005ddbc56aa44a1600e77e027c751cc781fbc2bd5aa6b99d3d",
     "src/routes/api/public/users.$id.follow.ts": "sha256:28d15831673bcefa9f2e66a5f905c07c5a51a0cf1fb782af138478971dd786ab",
-    "src/routes/api/public/users.$id.followers.ts": "sha256:c4a0c8e1e9a6908a28e8f6539fa2bb797a3d12837a9179f825aa6bb8936a52f1",
-    "src/routes/api/public/users.$id.following.ts": "sha256:0b0a16d05bf585a8c7497ac3bb4b480e1a26fc26f86f8b14c00dae3030ff6207",
+    "src/routes/api/public/users.$id.followers.ts": "sha256:6064d158a03e877ed28e0dfac0137414842eb9ef639330111ed58d4de6ff6a93",
+    "src/routes/api/public/users.$id.following.ts": "sha256:b22ea300232de4b0fb5c30cda3e64614b7c4763d3449f4777377e8053e92926d",
     "src/routes/api/public/users.$id.friends.ts": "sha256:41c17403beeffbe2253bb395fc6d4dc5c60d70d1b1e437b647d8ad559d7e8fe1",
     "src/routes/api/public/users.$id.friendship.ts": "sha256:a975a03e6cd9a7fe8094ab320147d00c698501de2677950f81ff2fe70b6f221f",
     "src/routes/api/public/users.$id.report.ts": "sha256:1f4a86bcece473f477e2ce8fe3c8a7728864c98ba988879aa07b5d9a5843b939",

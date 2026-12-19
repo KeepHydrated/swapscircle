@@ -8,7 +8,7 @@ jwt=f'{b64({"alg":"HS256","typ":"JWT"})}.{b64({"sub":UID,"exp":exp,"role":"authe
 sess={"access_token":jwt,"refresh_token":"r","token_type":"bearer","expires_in":3600,"expires_at":exp,"user":{"id":UID,"aud":"authenticated","role":"authenticated","email":"t@example.com","app_metadata":{},"user_metadata":{},"created_at":"2026-01-01T00:00:00Z"}}
 J=lambda r,d,s=200: r.fulfill(status=s,content_type="application/json",body=json.dumps(d))
 state={"following":False,"calls":[]}
-person=lambda i,n: {"userId":i,"name":n,"avatarUrl":None}
+person=lambda i,n,f=False: {"userId":i,"name":n,"avatarUrl":None,"following":f}
 other=lambda: {"name":"Itamar","avatarUrl":None,"bio":"Trades bikes","memberSince":2026,"tradesCompleted":1,"rating":None,"reviewCount":0,"friendCount":0,"friendship":"none","followerCount":3 if state["following"] else 2,"followingCount":1,"following":state["following"],"items":[]}
 mine={"name":"nadia_h","username":"nadia_h","location":None,"avatarUrl":None,"bio":None,"memberSince":2025,"tradesCompleted":2,"rating":None,"reviewCount":0,"friendCount":0,"friendRequestCount":0,"followerCount":1,"followingCount":2,"items":[]}
 async def users(r):
@@ -16,7 +16,7 @@ async def users(r):
     if u.endswith("/follow"):
         state["calls"].append(m); state["following"]=m=="POST"
         return await J(r,{"following":state["following"],"followerCount":3 if state["following"] else 2})
-    if u.endswith("/followers"): return await J(r,{"people":[person(ANN,"Aneesha D")]})
+    if u.endswith("/followers"): return await J(r,{"people":[person(ANN,"Aneesha D"),person(UID,"nadia_h",None)]})
     if u.endswith("/following"): return await J(r,{"people":[person(ANN,"Aneesha D"),person(OTHER,"Itamar")]})
     await J(r,other())
 async def main():
@@ -39,7 +39,15 @@ async def main():
         # no friend buttons or requests are left
         for t in ["Add friend","friend request","friends"]: await expect(pg.get_by_text(t,exact=False).filter(visible=True)).to_have_count(0)
         # their followers slide in over the profile; the preview adds four labelled samples that open no profile
-        await btn("2 followers").click(); await expect(pg.get_by_test_id("follow-row")).to_have_count(5); await expect(pg.get_by_test_id("sample-badge")).to_have_count(4)
+        await btn("2 followers").click(); await expect(pg.get_by_test_id("follow-row")).to_have_count(6); await expect(pg.get_by_test_id("sample-badge")).to_have_count(4)
+        # each person can be followed right from the list, except my own row; a sample only switches here
+        await expect(pg.get_by_test_id("row-follow")).to_have_count(5)
+        await expect(pg.get_by_role("button",name="Follow nadia_h",exact=True)).to_have_count(0)
+        n=len(state["calls"])
+        await btn("Follow Aneesha D").click(); await expect(btn("Unfollow Aneesha D")).to_be_visible(); assert state["calls"][n:]==["POST"], state["calls"]
+        await btn("Unfollow Aneesha D").click(); await expect(btn("Follow Aneesha D")).to_be_visible(); assert state["calls"][n:]==["POST","DELETE"], state["calls"]
+        await btn("Follow Maya R").click(); await expect(btn("Unfollow Maya R")).to_be_visible(); assert len(state["calls"])==n+2, state["calls"]
+        await pg.screenshot(path="/tmp/follow-rows.png")
         await pg.get_by_role("button",name="Maya R's profile",exact=True).click()
         await expect(pg.get_by_text("This is a sample person, so there's no profile to open.",exact=True)).to_be_visible()
         await btn("1 following").click(); await expect(pg.get_by_test_id("follow-row")).to_have_count(6)
