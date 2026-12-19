@@ -14,7 +14,7 @@ export const Route = createFileRoute("/api/public/users/$id/followers")({
         summary: "The people who follow someone, newest first.",
         input: z.object({ id: z.uuid() }),
         output: z.object({ people: z.array(Friend) }),
-        handler: async ({ input, supabase }) => ({ people: await friendProfiles(supabase, await followerIdsOf(supabase, input.id)) }),
+        handler: async ({ input, supabase }) => ({ people: await friendProfiles(supabase, await followerIdsOf(supabase, input.id), true) }),
       }),
     ),
   },

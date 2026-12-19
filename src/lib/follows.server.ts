@@ -4,6 +4,17 @@ import type { Database } from "@/integrations/supabase/types";
 
 type Client = SupabaseClient<Database>;
 
+// Shared by current and legacy phone actions; duplicate attempts never send a second notice.
+export async function insertFollow(supabase: Client, me: string, other: string): Promise<boolean> {
+  const { error } = await supabase.from("profile_follows").insert({ follower_id: me, following_id: other });
+  if (error) {
+    if (error.code === "23505") return false;
+    throw error;
+  }
+  await notifyFollow(supabase, me, other);
+  return true;
+}
+
 // The people who follow someone, newest first.
 export async function followerIdsOf(supabase: Client, userId: string): Promise<string[]> {
   const { data, error } = await supabase

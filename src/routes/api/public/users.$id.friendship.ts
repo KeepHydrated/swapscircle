@@ -3,7 +3,8 @@ import { z } from "zod/v4";
 
 import { apiDelete, apiError, apiHandlers, apiPatch, apiPost } from "@/lib/api-route";
 import { canRequestFriend, Friendship, friendshipFrom } from "@/lib/api-schemas/profile";
-import { blockedEitherWay, notifyFriend, requestsBetween } from "@/lib/friendship.server";
+import { blockedEitherWay, requestsBetween } from "@/lib/friendship.server";
+import { insertFollow } from "@/lib/follows.server";
 
 const Result = z.object({ friendship: Friendship });
 
@@ -29,7 +30,7 @@ export const Route = createFileRoute("/api/public/users/$id/friendship")({
           }
           const { error } = await supabase.from("friend_requests").insert({ requester_id: userId, recipient_id: input.id, status: "pending" });
           if (error) throw error;
-          await notifyFriend(supabase, userId, input.id, false);
+          await insertFollow(supabase, userId, input.id);
           return { friendship: "requested" as const };
         },
       }),
@@ -39,6 +40,9 @@ export const Route = createFileRoute("/api/public/users/$id/friendship")({
         input: z.object({ id: z.uuid(), accept: z.boolean() }),
         output: Result,
         handler: async ({ input, supabase, userId }) => {
+          if (input.accept && (userId === input.id || await blockedEitherWay(supabase, userId, input.id))) {
+            throw apiError(409, "You can't follow this person");
+          }
           // Only the person who was asked can answer, and only while the request still waits.
           const { data, error } = await supabase
             .from("friend_requests")
@@ -49,7 +53,7 @@ export const Route = createFileRoute("/api/public/users/$id/friendship")({
             .select("id");
           if (error) throw error;
           if (data.length === 0) throw apiError(404, "No friend request from this person");
-          if (input.accept) await notifyFriend(supabase, userId, input.id, true);
+          if (input.accept) await insertFollow(supabase, userId, input.id);
           return { friendship: input.accept ? ("friends" as const) : ("none" as const) };
         },
       }),
@@ -66,6 +70,8 @@ export const Route = createFileRoute("/api/public/users/$id/friendship")({
             const { error } = await supabase.from("friend_requests").delete().in("id", mine);
             if (error) throw error;
           }
+          const unfollow = await supabase.from("profile_follows").delete().eq("follower_id", userId).eq("following_id", input.id);
+          if (unfollow.error) throw unfollow.error;
           return { friendship: friendshipFrom(rows.filter((row) => !mine.includes(row.id)), userId) };
         },
       }),

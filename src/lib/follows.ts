@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { createFollowNotification } from '@/services/notificationService';
 
 export interface FollowPerson {
   id: string;
@@ -46,10 +47,21 @@ export async function fetchFollowPeople(userId: string, kind: 'followers' | 'fol
   });
 }
 
-export async function followPerson(me: string, other: string): Promise<void> {
+export async function followPerson(me: string, other: string): Promise<boolean> {
   const { error } = await supabase.from('profile_follows').insert({ follower_id: me, following_id: other });
   // Following someone already followed changes nothing.
-  if (error && error.code !== '23505') throw error;
+  if (error) {
+    if (error.code === '23505') return false;
+    throw error;
+  }
+  // All website entry points notify only for a new follow, never for a stale button.
+  try {
+    const { data: profile } = await supabase.from('profiles').select('name, username').eq('id', me).maybeSingle();
+    await createFollowNotification(other, profile?.username || profile?.name || 'Someone', me);
+  } catch (notificationError) {
+    console.error('Follow notification failed', notificationError);
+  }
+  return true;
 }
 
 export async function unfollowPerson(me: string, other: string): Promise<void> {

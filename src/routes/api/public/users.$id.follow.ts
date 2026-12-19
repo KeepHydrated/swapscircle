@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 
 import { apiDelete, apiError, apiHandlers, apiPost } from "@/lib/api-route";
 import { canFollow } from "@/lib/api-schemas/profile";
-import { followCounts, isFollowing, notifyFollow } from "@/lib/follows.server";
+import { followCounts, insertFollow } from "@/lib/follows.server";
 import { blockedEitherWay } from "@/lib/friendship.server";
 
 // Whether the signed-in person now follows them, and how many followers that person has.
@@ -19,12 +19,7 @@ export const Route = createFileRoute("/api/public/users/$id/follow")({
         output: Result,
         handler: async ({ input, supabase, userId }) => {
           if (!canFollow(userId, input.id, await blockedEitherWay(supabase, userId, input.id))) throw apiError(409, "You can't follow this person");
-          if (!(await isFollowing(supabase, userId, input.id))) {
-            const { error } = await supabase.from("profile_follows").insert({ follower_id: userId, following_id: input.id });
-            // Following someone already followed changes nothing.
-            if (error && error.code !== "23505") throw error;
-            if (!error) await notifyFollow(supabase, userId, input.id);
-          }
+          await insertFollow(supabase, userId, input.id);
           return { following: true, followerCount: (await followCounts(supabase, input.id)).followerCount };
         },
       }),

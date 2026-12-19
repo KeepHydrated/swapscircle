@@ -3,12 +3,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
 // Friends as the phone lists them: each person's public name and picture, sorted by name.
-export async function friendProfiles(supabase: SupabaseClient<Database>, ids: string[]) {
+export async function friendProfiles(supabase: SupabaseClient<Database>, ids: string[], preserveOrder = false) {
   if (ids.length === 0) return [];
   const profiles = await supabase.from("public_profiles").select("id, username, name, avatar_url").in("id", ids);
   if (profiles.error) throw profiles.error;
   const byId = new Map(profiles.data.map((profile) => [profile.id, profile]));
-  return ids
+  const people = ids
     .map((id) => {
       const profile = byId.get(id);
       return {
@@ -16,8 +16,8 @@ export async function friendProfiles(supabase: SupabaseClient<Database>, ids: st
         name: profile?.username || profile?.name || "SwapsCircle member",
         avatarUrl: profile?.avatar_url ?? null,
       };
-    })
-    .sort((a, b) => a.name.localeCompare(b.name));
+    });
+  return preserveOrder ? people : people.sort((a, b) => a.name.localeCompare(b.name));
 }
 
 // Another person's accepted friends. Friend requests are private to the two people in them,

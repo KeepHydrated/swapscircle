@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { fetchFollowingIds, followPerson } from '@/lib/follows';
-import { createFollowNotification } from '@/services/notificationService';
 import { supabase } from '@/integrations/supabase/client';
 import { UserPlus, MapPin, Check } from 'lucide-react';
 import { useNavigate } from '@/lib/router-compat';
@@ -145,8 +144,6 @@ export const RecommendedFriendsSection = () => {
     try {
       await followPerson(user.id, profileId);
       setExistingFriends(prev => new Set(prev).add(profileId));
-      const { data: me } = await supabase.from('profiles').select('name, username').eq('id', user.id).maybeSingle();
-      await createFollowNotification(profileId, me?.username || me?.name || 'Someone', user.id);
     } catch (error) {
       console.error('Error following:', error);
       toast({

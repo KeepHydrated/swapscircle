@@ -1,5 +1,10 @@
 # Roadmap
 
+## Follow review
+- [x] Keep legacy phone actions connected to following.
+- [x] Send exactly one notice from every new-follow action.
+- [x] Preserve newest-first order in phone follower/following lists and verify regression tests.
+
 - [x] Combine Users, Reports, Analytics, and Support into tabs on `/admin`.
 - [x] Redirect legacy admin URLs to their matching tabs.
 - [x] Verify legacy redirects and the preview build; update project guidance.
