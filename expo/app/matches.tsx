@@ -3,6 +3,7 @@ import { useCallback } from "react";
 import { FlatList, Platform, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { MatchesIntro } from "@/components/app/MatchesIntro";
 import { LogInNotice, Notice } from "@/components/app/Notice";
 import { ItemCard, ItemCardSkeleton } from "@/components/listings/ItemCard";
 import { Button } from "@/components/ui/Button";
@@ -98,6 +99,7 @@ export default function MatchesScreen() {
         }}
         ListEmptyComponent={empty}
       />
+      {session ? <MatchesIntro /> : null}
     </>
   );
 }

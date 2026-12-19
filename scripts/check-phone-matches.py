@@ -21,6 +21,10 @@ async def main():
         await pg.route("**/api/public/me/matches*",lambda r: J(r,box))
         await pg.goto("http://localhost:8081/")
         await pg.get_by_role("button",name="Matches",exact=True).filter(visible=True).click()
+        # the page explains itself each visit: Got it closes it for now
+        intro=pg.get_by_test_id("matches-intro").filter(visible=True)
+        await expect(intro.get_by_text("What are matches?")).to_be_visible(); await pg.screenshot(path="/tmp/matches-intro.png")
+        await intro.get_by_role("button",name="Got it",exact=True).click(); await expect(intro).to_have_count(0)
         await expect(txt("Guitar")).to_be_visible(); await expect(txt("Record Player")).to_be_visible()
         await expect(pg.get_by_test_id("matched-with").filter(visible=True)).to_have_count(2)
         # a match offers the check, which sends the matched item and opens the chat
@@ -50,7 +54,11 @@ async def main():
         await pg.screenshot(path="/tmp/browse-hover.png",clip={"x":0,"y":120,"width":390,"height":300})
         await pg.get_by_role("button",name="Suggest a trade for Camera",exact=True).filter(visible=True).click()
         await pg.wait_for_url("**/trade/**")
-        await pg.goto("http://localhost:8081/matches"); await expect(txt("Guitar")).to_be_visible()
+        await pg.goto("http://localhost:8081/matches")
+        # it comes back on the next visit until Don't show again, which is remembered on this phone
+        await expect(intro).to_be_visible(); await intro.get_by_role("button",name="Don't show again",exact=True).click(); await expect(intro).to_have_count(0)
+        await expect(txt("Guitar")).to_be_visible()
+        await pg.goto("http://localhost:8081/matches"); await expect(txt("Guitar")).to_be_visible(); await expect(intro).to_have_count(0)
         await pg.screenshot(path="/tmp/matches0.png",clip={"x":0,"y":0,"width":390,"height":420})
         # someone with nothing posted is pointed to posting
         box["matches"]=[]; box["hasListings"]=False
