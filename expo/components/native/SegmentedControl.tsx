@@ -37,7 +37,7 @@ export function SegmentedControl<T extends string>({
             >
               <Text
                 className={cn(
-                  "text-[13px]",
+                  "text-[15px] leading-5",
                   selected ? "font-semibold text-foreground" : "text-foreground",
                 )}
               >
