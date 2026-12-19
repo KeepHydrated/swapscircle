@@ -462,28 +462,24 @@ function Owner({ owner, mine, sample }: { owner: ItemOwner; mine: boolean; sampl
   );
   return (
     <View className="mt-group border-t border-border pt-margin">
-      {mine ? (
-        <View testID="item-owner" className="flex-row items-start gap-item">
-          {body}
-        </View>
-      ) : (
-        <Pressable
-          testID="item-owner"
-          accessibilityRole="button"
-          accessibilityLabel={`${owner.name}'s profile`}
-          onPress={() =>
-            sample
-              ? toast.show({ message: "This is a sample match, so there's no profile to open." })
+      <Pressable
+        testID="item-owner"
+        accessibilityRole="button"
+        accessibilityLabel={mine ? "Your profile" : `${owner.name}'s profile`}
+        onPress={() =>
+          mine
+            ? router.navigate("/profile")
+            : sample
+            ? toast.show({ message: "This is a sample match, so there's no profile to open." })
               : router.push({ pathname: "/user/[id]", params: { id: owner.userId, name: owner.name, from: "item" } })
-          }
-          className="min-h-[48px] flex-row items-start gap-item active:opacity-60"
-        >
-          {body}
-          <View className="self-center">
-            <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />
-          </View>
-        </Pressable>
-      )}
+        }
+        className="min-h-[48px] flex-row items-start gap-item active:opacity-60"
+      >
+        {body}
+        <View className="self-center">
+          <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />
+        </View>
+      </Pressable>
     </View>
   );
 }
