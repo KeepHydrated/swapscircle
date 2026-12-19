@@ -1,6 +1,6 @@
 import { router, Stack } from "expo-router";
 import { useCallback } from "react";
-import { FlatList, Text, View } from "react-native";
+import { FlatList, Platform, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { LogInNotice, Notice } from "@/components/app/Notice";
@@ -26,8 +26,8 @@ export default function MatchesScreen() {
   // Without the listings just hidden on this phone.
   const shown = useShown(ready ? ready.matches : []);
 
-  // Until there is a real match, examples show what the page looks like. Real matches are never mixed with them.
-  const samples = ready !== null && ready.matches.length === 0;
+  // Only the preview fills an empty page with labelled samples; the installed app shows its empty state. Real matches are never mixed with them.
+  const samples = Platform.OS === "web" && ready !== null && ready.matches.length === 0;
   const rows = samples ? SAMPLE_MATCHES : shown;
   const sampleNote = samples ? (
     <View className="gap-stack pb-item">
