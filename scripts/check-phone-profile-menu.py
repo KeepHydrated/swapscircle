@@ -35,6 +35,12 @@ async def main():
         shared=await pg.evaluate("window.__shared"); assert shared and OTHER in json.dumps(shared), shared
         # Report asks for a reason and a description, and goes in as a report about the person
         await more.click(); await item("Report").click()
+        # the report page is about the person: their picture and name, with Fake Profile first
+        await expect(pg.get_by_role("heading",name="Itamar",exact=True).filter(visible=True)).to_be_visible()
+        first=await pg.get_by_text("Fake Profile",exact=True).filter(visible=True).bounding_box()
+        last=await pg.get_by_text("Inappropriate Content",exact=True).filter(visible=True).bounding_box()
+        assert (first["y"],first["x"])<(last["y"],last["x"]), (first,last)
+        await pg.screenshot(path="/tmp/profile-report.png")
         await pg.get_by_text("Harassment",exact=True).filter(visible=True).click()
         await pg.get_by_label("Description").filter(visible=True).fill("Rude messages")
         await pg.get_by_role("button",name="Send report",exact=True).filter(visible=True).click()

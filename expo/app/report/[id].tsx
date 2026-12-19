@@ -3,6 +3,7 @@ import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Avatar } from "@/components/app/Avatar";
 import { Chip } from "@/components/app/Chip";
 import { Notice } from "@/components/app/Notice";
 import { Button } from "@/components/ui/Button";
@@ -22,11 +23,14 @@ const REASONS: { value: Reason; label: string }[] = [
   { value: "fake_profile", label: "Fake Profile" },
   { value: "other", label: "Other" },
 ];
+// On a profile, the reasons about the person come first.
+const PERSON_ORDER: Reason[] = ["fake_profile", "harassment", "fraud", "spam", "inappropriate_content", "other"];
+const PERSON_REASONS = PERSON_ORDER.map((value) => REASONS.find((option) => option.value === value)!);
 const MAX = 500;
 
 // Reporting a listing, or a person from their profile, to SwapsCircle's admins: a reason and a description, as on the website.
 export default function ReportScreen() {
-  const { id, name, kind } = useLocalSearchParams<{ id: string; name?: string; kind?: string }>();
+  const { id, name, kind, avatar } = useLocalSearchParams<{ id: string; name?: string; kind?: string; avatar?: string }>();
   const person = kind === "user";
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
@@ -77,7 +81,14 @@ export default function ReportScreen() {
           contentContainerStyle={{ paddingHorizontal: space.margin, paddingTop: space.stack, paddingBottom: insets.bottom + space.group }}
         >
           <View style={readable} className="gap-inset">
-            {name ? (
+            {person ? (
+              <View className="flex-row items-center gap-stack">
+                <Avatar name={name || "SwapsCircle member"} url={avatar || null} size={48} />
+                <Text accessibilityRole="header" numberOfLines={2} className="flex-1 text-[22px] font-bold leading-7 text-foreground">
+                  {name || "SwapsCircle member"}
+                </Text>
+              </View>
+            ) : name ? (
               <Text accessibilityRole="header" className="text-[22px] font-bold leading-7 text-foreground">
                 {name}
               </Text>
@@ -85,7 +96,7 @@ export default function ReportScreen() {
             <View className="gap-stack">
               <Text className="text-[15px] font-semibold leading-5 text-foreground">Reason</Text>
               <View className="flex-row flex-wrap gap-stack">
-                {REASONS.map((option) => (
+                {(person ? PERSON_REASONS : REASONS).map((option) => (
                   <Chip
                     key={option.value}
                     label={option.label}

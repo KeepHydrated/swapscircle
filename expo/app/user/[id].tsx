@@ -69,7 +69,7 @@ export default function UserProfileScreen() {
               {
                 label: "Report",
                 icon: "flag",
-                onPress: () => router.push({ pathname: "/report/[id]", params: { id, name: profile.name, kind: "user" } }),
+                onPress: () => router.push({ pathname: "/report/[id]", params: { id, name: profile.name, kind: "user", avatar: profile.avatarUrl ?? "" } }),
               },
               { label: "Block", icon: "nosign", destructive: true, onPress: block },
             ] as const)),
