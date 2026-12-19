@@ -82,12 +82,13 @@ async def main():
             put=[s for s in seen if s[0]=="PUT"][-1]; assert put[1]==f"me/drafts/{DID}" and put[2]["name"]=="Road bike 2", put
             # the trash icon asks first: Cancel keeps the draft, Delete draft removes it
             await expect(pg).to_have_url("http://localhost:8081/drafts")
+            await expect(btn("Edit Road bike 2")).to_be_visible()  # the list shows the new name without reopening
             ask=pg.get_by_test_id("delete-draft-prompt").filter(visible=True)
-            await btn("Delete Road bike").click(); await expect(ask.get_by_text("Delete this draft?")).to_be_visible(); await pg.screenshot(path="/tmp/delete-draft.png")
+            await btn("Delete Road bike 2").click(); await expect(ask.get_by_text("Delete this draft?")).to_be_visible(); await pg.screenshot(path="/tmp/delete-draft.png")
             assert not [s for s in seen if s[0]=="DELETE"], seen
-            await ask.get_by_role("button",name="Cancel",exact=True).click(); await expect(ask).to_have_count(0); await expect(btn("Edit Road bike")).to_be_visible()
-            await btn("Delete Road bike").click(); await ask.get_by_role("button",name="Delete draft",exact=True).click()
-            await expect(ask).to_have_count(0); await expect(btn("Edit Road bike")).to_have_count(0)
+            await ask.get_by_role("button",name="Cancel",exact=True).click(); await expect(ask).to_have_count(0); await expect(btn("Edit Road bike 2")).to_be_visible()
+            await btn("Delete Road bike 2").click(); await ask.get_by_role("button",name="Delete draft",exact=True).click()
+            await expect(ask).to_have_count(0); await expect(btn("Edit Road bike 2")).to_have_count(0)
             assert [s for s in seen if s[0]=="DELETE"][-1][1]==f"me/drafts/{DID}", seen
             print("OK", errs)
         except Exception as e:

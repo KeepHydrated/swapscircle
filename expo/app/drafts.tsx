@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import { router, Stack } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FlatList, Modal, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -14,6 +14,7 @@ import {
   saveMyDraft,
   type ListMyDraftsOutput,
 } from "@/lib/api.gen";
+import { useLeaveQuestion } from "@/lib/leave-prompt";
 import { screenHeader } from "@/lib/screen-header";
 import { useSession } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
@@ -32,6 +33,12 @@ export default function DraftsScreen() {
   const toast = useToast();
   const { session, loading } = useSession();
   const { state, reload } = useLoaded(listMyDrafts, Boolean(session));
+  // A draft saved from the "Save this item as a draft?" question is written after this list
+  // came back into view, so load again once that question closes.
+  const leaving = useLeaveQuestion();
+  useEffect(() => {
+    if (leaving === null) void reload();
+  }, [leaving, reload]);
   // Deleted rows leave at once; the list catches up with the server afterwards.
   const [gone, setGone] = useState<string[]>([]);
   // The draft whose trash icon was tapped, until the person confirms or cancels.
