@@ -14,6 +14,7 @@ import { space, useAppColorScheme, useThemeColors } from "@/lib/theme";
 
 const pages: { label: string; href: Href }[] = [
   { label: "Trade history", href: "/trade-history" },
+  { label: "Drafts", href: "/drafts" },
   { label: "Hidden items", href: "/hidden-items" },
   { label: "Blocked people", href: "/blocked-people" },
 ];

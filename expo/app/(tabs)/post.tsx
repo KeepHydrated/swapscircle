@@ -3,19 +3,16 @@ import { useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
-  Text,
 } from "react-native";
 
 import { LogInNotice } from "@/components/app/Notice";
 import { ItemForm } from "@/components/listings/ItemForm";
 import { useToast } from "@/components/ui/Toast";
-import { createMyItem, listMyDrafts, saveMyDraft } from "@/lib/api.gen";
+import { createMyItem, saveMyDraft } from "@/lib/api.gen";
 import { useSession } from "@/lib/supabase-auth";
 import { useTabScreenPadding } from "@/lib/tab-screen";
 import { space, useThemeColors } from "@/lib/theme";
-import { useLoaded } from "@/lib/use-loaded";
 
 // Where a person puts up an item they want to trade.
 export default function PostScreen() {
@@ -25,11 +22,6 @@ export default function PostScreen() {
   // One question at a time. A posted item leaves an empty form behind for the next one.
   const [round, setRound] = useState(0);
   const toast = useToast();
-  const { state: drafts, reload: reloadDrafts } = useLoaded(
-    listMyDrafts,
-    Boolean(session),
-  );
-  const saved = drafts.status === "ready" ? drafts.data.drafts.length : 0;
 
   return (
     <KeyboardAvoidingView
@@ -69,21 +61,8 @@ export default function PostScreen() {
                 await saveMyDraft(values);
                 setRound((current) => current + 1);
                 toast.show({ message: "Draft saved", symbol: "checkmark" });
-                void reloadDrafts();
               }}
             />
-            {saved > 0 ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Drafts, ${saved} saved`}
-                onPress={() => router.push("/drafts")}
-                className="min-h-[44px] items-center justify-center active:opacity-60"
-              >
-                <Text className="text-[15px] leading-5 text-muted-foreground">
-                  Drafts ({saved})
-                </Text>
-              </Pressable>
-            ) : null}
           </>
         )}
       </ScrollView>

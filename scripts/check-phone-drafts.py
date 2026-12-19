@@ -66,8 +66,8 @@ async def main():
             post=[s for s in seen if s[0]=="POST"][-1][2]
             assert post["name"]=="Road bike" and post["condition"] is None and len(post["photoUrls"])==1, post
             await posttab.click(); await head("Add photos of your item"); await expect(btn("Remove photo 1")).to_have_count(0)
-            link=btn("Drafts, 1 saved"); await expect(link).to_be_visible()
-            await link.click(); await expect(pg).to_have_url("http://localhost:8081/drafts"); await expect(prompt).to_have_count(0)
+            await expect(pg.get_by_role("button",name="Drafts",exact=False).filter(visible=True)).to_have_count(0)
+            await pg.goto("http://localhost:8081/settings"); await btn("Drafts").click(); await expect(pg).to_have_url("http://localhost:8081/drafts"); await expect(prompt).to_have_count(0)
             await expect(pg.get_by_text("1 of 5 drafts")).to_be_visible()
             # continue the draft: unchanged, going back asks nothing
             await btn("Continue Road bike").click(); await expect(pg).to_have_url(f"http://localhost:8081/draft/{DID}")
