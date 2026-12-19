@@ -22,7 +22,7 @@ import { useLoaded } from "@/lib/use-loaded";
 export default function UserProfileScreen() {
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
-  const { id, from } = useLocalSearchParams<{ id: string; name?: string; from?: string }>();
+  const { id } = useLocalSearchParams<{ id: string; name?: string; from?: string }>();
   const { columns, width } = useColumns(150, space.item, space.inset);
   const { session, loading } = useSession();
   const [friendsOpen, setFriendsOpen] = useState(false);
@@ -94,7 +94,7 @@ export default function UserProfileScreen() {
 
   return (
     <>
-      <Stack.Screen options={screenHeader(c, from ? `Back to ${from}` : "Back")} />
+      <Stack.Screen options={screenHeader(c, "")} />
       <FlatList
         key={columns}
         data={profile ? profile.items : []}

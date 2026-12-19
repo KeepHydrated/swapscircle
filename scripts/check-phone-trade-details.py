@@ -28,7 +28,7 @@ async def main():
         # tapping the heading opens their profile, and Back returns to the chat
         await pg.route(f"**/api/public/users/{UID}*",lambda r: J(r,{"name":"Itamar","avatarUrl":None,"bio":"Trades bikes","memberSince":2026,"tradesCompleted":1,"rating":None,"reviewCount":0,"friendCount":0,"items":[]}))
         await who.click()
-        await expect(pg.get_by_text("Trades bikes").filter(visible=True)).to_be_visible(); await expect(pg.get_by_text("Back to chat",exact=True).filter(visible=True)).to_be_visible()
+        await expect(pg.get_by_text("Trades bikes").filter(visible=True)).to_be_visible(); await expect(pg.get_by_text("Back to",exact=False).filter(visible=True)).to_have_count(0)
         await pg.go_back()
         await expect(pg.get_by_text("Hello there").filter(visible=True)).to_be_visible()
         who=pg.get_by_test_id("chat-person").filter(visible=True)

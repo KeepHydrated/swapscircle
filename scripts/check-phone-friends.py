@@ -39,7 +39,7 @@ async def main():
         await pg.route("**/api/public/users/44444444-*",lambda r: J(r,{"name":"Aneesha D","avatarUrl":None,"bio":None,"memberSince":2025,"tradesCompleted":0,"rating":None,"reviewCount":0,"friendCount":1,"items":[]}))
         await pg.get_by_role("button",name="Aneesha D's profile",exact=True).click()
         await pg.wait_for_url("**/user/44444444-4444-4444-8444-444444444441*")
-        await expect(pg.get_by_text("Back to profile",exact=True).filter(visible=True)).to_be_visible()
+        await expect(pg.get_by_text("Back to",exact=False).filter(visible=True)).to_have_count(0)  # the back arrow carries no text
         # the real route refuses a caller who isn't signed in
         r=await ctx.request.get("http://localhost:8080/api/public/me/friends"); assert r.status==401, r.status
         print("OK",errs); await b.close()

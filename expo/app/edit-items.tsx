@@ -46,7 +46,7 @@ export default function EditItemsScreen() {
 
   return (
     <>
-      <Stack.Screen options={screenHeader(c, "Back to profile")} />
+      <Stack.Screen options={screenHeader(c, "")} />
       <FlatList
         data={session && state.status === "ready" ? state.data : []}
         keyExtractor={(item) => item.id}

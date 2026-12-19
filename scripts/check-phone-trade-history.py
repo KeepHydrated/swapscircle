@@ -31,7 +31,7 @@ async def main():
         await pg.wait_for_url("**/user/55555551-5555-4555-8555-555555555555*")
         await expect(txt("Trades bikes")).to_be_visible(); await expect(txt("4.5 (2)")).to_be_visible(); await expect(txt("Since 2026 · 1 trade")).to_be_visible()
         await expect(txt("Her Bike")).to_be_visible()
-        await expect(txt("Back to trade history")).to_be_visible()
+        await expect(pg.get_by_text("Back to",exact=False).filter(visible=True)).to_have_count(0)  # the back arrow carries no text
         await pg.screenshot(path="/tmp/user-profile.png")
         # their friend count opens their friends, and a friend opens that friend's profile
         await pg.route("**/api/public/users/66666666-*",lambda r: J(r,{"name":"Aneesha D","avatarUrl":None,"bio":None,"memberSince":2025,"tradesCompleted":0,"rating":None,"reviewCount":0,"friendCount":1,"items":[]}))
