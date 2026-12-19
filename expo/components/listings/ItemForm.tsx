@@ -8,7 +8,7 @@ import { Notice } from "@/components/app/Notice";
 import { PhotoGrid } from "@/components/listings/PhotoGrid";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { getItemFormOptions, uploadItemPhoto, type CreateMyItemInput, type GetMyItemOutput } from "@/lib/api.gen";
+import { ApiError, getItemFormOptions, uploadItemPhoto, type CreateMyItemInput, type GetMyItemOutput, type SaveMyDraftInput } from "@/lib/api.gen";
 import { tick } from "@/lib/haptics";
 import { pickPhotos, photoPickerAvailable } from "@/lib/photo-picker";
 import { symbolProps } from "@/lib/symbols";
@@ -17,6 +17,7 @@ import { useLoaded } from "@/lib/use-loaded";
 import { cn } from "@/lib/utils";
 
 export type ItemFormValues = CreateMyItemInput;
+export type ItemDraftValues = SaveMyDraftInput;
 type Condition = ItemFormValues["condition"];
 type Price = ItemFormValues["priceRange"];
 // A photo already on the listing has its address; a newly picked one gets it when it is uploaded on save.
@@ -34,6 +35,7 @@ export function ItemForm({
   initial,
   saveLabel,
   onSave,
+  onSaveDraft,
   stepped = false,
 }: {
   initial?: GetMyItemOutput;
@@ -41,6 +43,8 @@ export function ItemForm({
   stepped?: boolean;
   saveLabel: string;
   onSave: (values: ItemFormValues) => Promise<void>;
+  /** Offers "Save draft", which keeps whatever is filled in so far. */
+  onSaveDraft?: (values: ItemDraftValues) => Promise<void>;
 }) {
   const c = useThemeColors();
   const { state, reload } = useLoaded(getItemFormOptions, true);
@@ -59,6 +63,7 @@ export function ItemForm({
   const [wantsSubs, setWantsSubs] = useState<Record<string, string[] | undefined>>(initial?.wantsSubcategories ?? {});
   const [wantsDescription, setWantsDescription] = useState(initial?.wantsDescription ?? "");
   const [busy, setBusy] = useState(false);
+  const [savingDraft, setSavingDraft] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   // One set of choices is open at a time, so the form stays short.
   const [open, setOpen] = useState<string | null>(null);
@@ -129,30 +134,59 @@ export function ItemForm({
     setBusy(true);
     setProblem(null);
     try {
-      // New photos go up one at a time; each keeps its address, so trying again never uploads it twice.
-      const uploaded: Photo[] = [];
-      for (const photo of photos) {
-        uploaded.push(photo.url || !photo.base64 ? photo : { ...photo, url: (await uploadItemPhoto({ photo: photo.base64 })).url });
-        setPhotos([...uploaded, ...photos.slice(uploaded.length)]);
-      }
-      await onSave({
-        name: name.trim(),
-        description: description.trim(),
-        category,
-        condition,
-        priceRange: price,
-        photoUrls: uploaded.flatMap((photo) => (photo.url ? [photo.url] : [])),
-        wantsCategories,
-        wantsConditions,
-        wantsPriceRanges: wantsPrices,
-        wantsDescription: wantsDescription.trim(),
-        subcategory: ownSubs.includes(subcategory) ? subcategory : "",
-        wantsSubcategories: Object.fromEntries(wantedWithSubs.map((wanted) => [wanted, wantsSubs[wanted] ?? []])),
-      });
+      const photoUrls = await uploadPhotos();
+      await onSave({ ...filledIn(photoUrls), condition, priceRange: price });
     } catch {
       setProblem("Your item wasn't saved. Check your connection and try again.");
     } finally {
       setBusy(false);
+    }
+  };
+
+  // New photos go up one at a time; each keeps its address, so trying again never uploads it twice.
+  const uploadPhotos = async () => {
+    const uploaded: Photo[] = [];
+    for (const photo of photos) {
+      uploaded.push(photo.url || !photo.base64 ? photo : { ...photo, url: (await uploadItemPhoto({ photo: photo.base64 })).url });
+      setPhotos([...uploaded, ...photos.slice(uploaded.length)]);
+    }
+    return uploaded.flatMap((photo) => (photo.url ? [photo.url] : []));
+  };
+  const filledIn = (photoUrls: string[]) => ({
+    name: name.trim(),
+    description: description.trim(),
+    category,
+    photoUrls,
+    wantsCategories,
+    wantsConditions,
+    wantsPriceRanges: wantsPrices,
+    wantsDescription: wantsDescription.trim(),
+    subcategory: ownSubs.includes(subcategory) ? subcategory : "",
+    wantsSubcategories: Object.fromEntries(wantedWithSubs.map((wanted) => [wanted, wantsSubs[wanted] ?? []])),
+  });
+
+  // A draft keeps whatever is filled in so far, so nothing is checked except that there is something to keep.
+  const saveDraft = async () => {
+    if (busy || !onSaveDraft) return;
+    if (photos.length === 0 && !name.trim()) {
+      setProblem("Add a photo or a name before saving a draft.");
+      return;
+    }
+    setBusy(true);
+    setSavingDraft(true);
+    setProblem(null);
+    try {
+      const photoUrls = await uploadPhotos();
+      await onSaveDraft({ ...filledIn(photoUrls), condition, priceRange: price });
+    } catch (error) {
+      setProblem(
+        error instanceof ApiError && error.status === 409
+          ? "You already have 5 drafts. Post or delete one to save another."
+          : "Your draft wasn't saved. Check your connection and try again.",
+      );
+    } finally {
+      setBusy(false);
+      setSavingDraft(false);
     }
   };
 
@@ -332,9 +366,22 @@ export function ItemForm({
       onPress={onPress}
       className={cn("min-h-[50px] flex-row items-center justify-center rounded-control bg-primary px-4 active:opacity-90", className)}
     >
-      {busy ? <ActivityIndicator color={c.primaryForeground} /> : <Text className="text-[17px] font-semibold text-primary-foreground">{text}</Text>}
+      {busy && !savingDraft ? <ActivityIndicator color={c.primaryForeground} /> : <Text className="text-[17px] font-semibold text-primary-foreground">{text}</Text>}
     </Pressable>
   );
+
+  const draftButton = onSaveDraft ? (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Save draft"
+      accessibilityState={{ disabled: busy, busy: savingDraft }}
+      disabled={busy}
+      onPress={() => void saveDraft()}
+      className="min-h-[44px] items-center justify-center rounded-control px-4 active:opacity-60"
+    >
+      {savingDraft ? <ActivityIndicator color={c.primary} /> : <Text className="text-[16px] font-semibold leading-[21px] text-primary">Save draft</Text>}
+    </Pressable>
+  ) : null;
 
   const none = () => null;
   // Every question in the order it is asked, with what makes its answer complete.
@@ -426,6 +473,7 @@ export function ItemForm({
           ) : null}
           {at === steps.length - 1 ? primary(saveLabel, () => void save(), "flex-1") : primary("Next", next, "flex-1")}
         </View>
+        {draftButton}
       </View>
     );
   }
@@ -451,6 +499,7 @@ export function ItemForm({
       {wantsDescriptionField}
       {problemText}
       {primary(saveLabel, () => void save(), "mt-stack")}
+      {draftButton}
     </View>
   );
 }

@@ -74,3 +74,35 @@ describe("posting a listing", () => {
     expect(readItemTags({ category: "Fashion", tags: null, looking_for_categories: null })).toEqual({ subcategory: "", wantsSubcategories: {} });
   });
 });
+
+describe("saving a draft", () => {
+  it("lets a person keep up to 5 drafts", async () => {
+    const { canSaveAnotherDraft, MAX_ITEM_DRAFTS } = await import("@/lib/api-schemas/item");
+    expect(MAX_ITEM_DRAFTS).toBe(5);
+    expect(canSaveAnotherDraft(0)).toBe(true);
+    expect(canSaveAnotherDraft(4)).toBe(true);
+    expect(canSaveAnotherDraft(5)).toBe(false);
+    expect(canSaveAnotherDraft(6)).toBe(false);
+  });
+
+  it("accepts an unfinished listing and keeps its empty parts empty", async () => {
+    const { ItemDraftForm, draftColumns } = await import("@/lib/api-schemas/item");
+    const empty = {
+      name: "",
+      description: "",
+      category: "",
+      condition: null,
+      priceRange: null,
+      photoUrls: [],
+      wantsCategories: [],
+      wantsConditions: [],
+      wantsPriceRanges: [],
+      wantsDescription: "",
+      subcategory: "",
+      wantsSubcategories: {},
+    };
+    expect(ItemDraftForm.safeParse(empty).success).toBe(true);
+    expect(draftColumns(ItemDraftForm.parse(empty))).toMatchObject({ category: null, price_range_min: null, image_url: null, image_urls: [] });
+    expect(ItemDraftForm.safeParse({ ...empty, photoUrls: Array(7).fill("x") }).success).toBe(false);
+  });
+});

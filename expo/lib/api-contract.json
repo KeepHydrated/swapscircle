@@ -203,6 +203,11 @@
                 "maxLength": 80
               }
             }
+          },
+          "draftId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
           }
         },
         "required": [
@@ -347,6 +352,43 @@
         },
         "required": [
           "deleted"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "deleteMyDraft",
+      "method": "DELETE",
+      "path": "/api/public/me/drafts/$id",
+      "file": "src/routes/api/public/me.drafts.$id.ts",
+      "summary": "Throws away one of the signed-in person's unfinished listings.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
         ],
         "additionalProperties": false
       }
@@ -2366,6 +2408,154 @@
       }
     },
     {
+      "name": "listMyDrafts",
+      "method": "GET",
+      "path": "/api/public/me/drafts",
+      "file": "src/routes/api/public/me.drafts.ts",
+      "summary": "The signed-in person's unfinished listings, the most recently saved first.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "drafts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "category": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "condition": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "priceRange": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "photoUrls": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "wantsCategories": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "wantsConditions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "wantsPriceRanges": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "wantsDescription": {
+                  "type": "string"
+                },
+                "subcategory": {
+                  "type": "string"
+                },
+                "wantsSubcategories": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "additionalProperties": {
+                    "maxItems": 30,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    }
+                  }
+                },
+                "savedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "description",
+                "category",
+                "condition",
+                "priceRange",
+                "photoUrls",
+                "wantsCategories",
+                "wantsConditions",
+                "wantsPriceRanges",
+                "wantsDescription",
+                "subcategory",
+                "wantsSubcategories",
+                "savedAt"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "max": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "drafts",
+          "max"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listMyFriendRequests",
       "method": "GET",
       "path": "/api/public/me/friend-requests",
@@ -3073,6 +3263,273 @@
       }
     },
     {
+      "name": "saveMyDraft",
+      "method": "POST",
+      "path": "/api/public/me/drafts",
+      "file": "src/routes/api/public/me.drafts.ts",
+      "summary": "Keeps an unfinished listing for later; a person can keep five.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "condition": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "New",
+                  "Like New",
+                  "Good",
+                  "Fair",
+                  "Poor"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priceRange": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "$0-50",
+                  "$50-100",
+                  "$100-250",
+                  "$250-500",
+                  "$500+"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "photoUrls": {
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 600
+            }
+          },
+          "wantsCategories": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          "wantsConditions": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "New",
+                "Like New",
+                "Good",
+                "Fair",
+                "Poor"
+              ]
+            }
+          },
+          "wantsPriceRanges": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "$0-50",
+                "$50-100",
+                "$100-250",
+                "$250-500",
+                "$500+"
+              ]
+            }
+          },
+          "wantsDescription": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "subcategory": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "wantsSubcategories": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "additionalProperties": {
+              "maxItems": 30,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              }
+            }
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "category",
+          "condition",
+          "priceRange",
+          "photoUrls",
+          "wantsCategories",
+          "wantsConditions",
+          "wantsPriceRanges",
+          "wantsDescription",
+          "subcategory",
+          "wantsSubcategories"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "condition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priceRange": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "photoUrls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "wantsCategories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "wantsConditions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "wantsPriceRanges": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "wantsDescription": {
+            "type": "string"
+          },
+          "subcategory": {
+            "type": "string"
+          },
+          "wantsSubcategories": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "additionalProperties": {
+              "maxItems": 30,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              }
+            }
+          },
+          "savedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "category",
+          "condition",
+          "priceRange",
+          "photoUrls",
+          "wantsCategories",
+          "wantsConditions",
+          "wantsPriceRanges",
+          "wantsDescription",
+          "subcategory",
+          "wantsSubcategories",
+          "savedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "sendMessage",
       "method": "POST",
       "path": "/api/public/conversations/$id/messages",
@@ -3359,6 +3816,279 @@
         },
         "required": [
           "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "updateMyDraft",
+      "method": "PUT",
+      "path": "/api/public/me/drafts/$id",
+      "file": "src/routes/api/public/me.drafts.$id.ts",
+      "summary": "Saves changes to one of the signed-in person's unfinished listings.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "condition": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "New",
+                  "Like New",
+                  "Good",
+                  "Fair",
+                  "Poor"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priceRange": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "$0-50",
+                  "$50-100",
+                  "$100-250",
+                  "$250-500",
+                  "$500+"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "photoUrls": {
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 600
+            }
+          },
+          "wantsCategories": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          "wantsConditions": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "New",
+                "Like New",
+                "Good",
+                "Fair",
+                "Poor"
+              ]
+            }
+          },
+          "wantsPriceRanges": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "$0-50",
+                "$50-100",
+                "$100-250",
+                "$250-500",
+                "$500+"
+              ]
+            }
+          },
+          "wantsDescription": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "subcategory": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "wantsSubcategories": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "additionalProperties": {
+              "maxItems": 30,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              }
+            }
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "category",
+          "condition",
+          "priceRange",
+          "photoUrls",
+          "wantsCategories",
+          "wantsConditions",
+          "wantsPriceRanges",
+          "wantsDescription",
+          "subcategory",
+          "wantsSubcategories",
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "condition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priceRange": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "photoUrls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "wantsCategories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "wantsConditions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "wantsPriceRanges": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "wantsDescription": {
+            "type": "string"
+          },
+          "subcategory": {
+            "type": "string"
+          },
+          "wantsSubcategories": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "additionalProperties": {
+              "maxItems": 30,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              }
+            }
+          },
+          "savedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "category",
+          "condition",
+          "priceRange",
+          "photoUrls",
+          "wantsCategories",
+          "wantsConditions",
+          "wantsPriceRanges",
+          "wantsDescription",
+          "subcategory",
+          "wantsSubcategories",
+          "savedAt"
         ],
         "additionalProperties": false
       }
@@ -3732,7 +4462,7 @@
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
-    "src/lib/api-schemas/item.ts": "sha256:e5bee998acfaa6f73e8cc6b7d525b510eb2607cf47f576ab1a925122e00cab93",
+    "src/lib/api-schemas/item.ts": "sha256:b3fdcc038dfadbc038ff3f8c1edbfb671a2dee99aadd5d9fb75fcafe079f3b85",
     "src/lib/api-schemas/match.ts": "sha256:580b75a7d5977dfe54fb1cbfc3e383cab07426df9141f2b9209b008a7ea4e89b",
     "src/lib/api-schemas/profile.ts": "sha256:57134b1da6a60eb7de95ead74b702c56634ae236ed3b90d254b54c7be65729ce",
     "src/lib/api-schemas/report.ts": "sha256:39d892e1a32943f3c8c5695834d93e45ec6db6ec08c4cfe8adf7480bc605dee2",
@@ -3759,13 +4489,15 @@
     "src/routes/api/public/me.blocked.$userId.ts": "sha256:5f22bde0fc1ce76c4d8e745c5a1b9d08ec693b450d4df9b1127c80e8b6ab4ea3",
     "src/routes/api/public/me.blocked.ts": "sha256:f077ff38ebe91a5484a0ce001f645c19f0b1f22a81f1f5f2a3b7257f67a1fb02",
     "src/routes/api/public/me.conversations.ts": "sha256:e8180c0aa651ff02b55d04d97a10ca9c49f6d3c09202e3fc23e59530303dc13f",
+    "src/routes/api/public/me.drafts.$id.ts": "sha256:cdc8d09588bc1d6d2c0877ea01b54dc49814fb4bc319ea9fb4649e77b0ed691c",
+    "src/routes/api/public/me.drafts.ts": "sha256:aec1e58094aacfd9a958c73473ffa6c9761a68e02278ebdea012f9cedf6cc750",
     "src/routes/api/public/me.friend-requests.ts": "sha256:63de9370e02157d5ff125994d08df774d8802e52d5ffdb685af4ef8c2044a971",
     "src/routes/api/public/me.friends.ts": "sha256:fe8346de0b5cdbd15ab8302acb0802b99a8f71d7250f5db75a531d5a7980f89b",
     "src/routes/api/public/me.hidden-items.$id.ts": "sha256:0aa9d82145682b5faa0db5db64921a6ad0ba43b8a80781620b0fe383a16eab95",
     "src/routes/api/public/me.hidden-items.ts": "sha256:212d5a1120912bd5bebcc0d626abeb1a31dd863fbbbd02c859c59b98ad3c0baf",
     "src/routes/api/public/me.item-photos.ts": "sha256:838c2021e4e8c901d646d003538c0b48c98d5a1d2a6279d9c4841955ecd59b9a",
     "src/routes/api/public/me.items.$id.ts": "sha256:fce4ae8ce3810590082dfe3db571e36c8b789914e62a2d1be49e65db806ce54d",
-    "src/routes/api/public/me.items.ts": "sha256:db16f89df57ec3074d84622e067e09fcaa130b2c4ce06e7c0c6b146231f54b64",
+    "src/routes/api/public/me.items.ts": "sha256:3dd5ccfc1fe52d17bf7e117c90305d66d11aee373b66cc2905499561ceddb54e",
     "src/routes/api/public/me.likes.ts": "sha256:144b3466a92bbce3390af035e0787ef2da93ca5f0286ba65f1f2361201219737",
     "src/routes/api/public/me.matches.ts": "sha256:a8a41a4a2eb7a3b1452f753d1373d9d971466df8884f1e863f5007347b50570f",
     "src/routes/api/public/me.profile.ts": "sha256:fd48d1bfeb4290f3372b89c4d4e52f6a134564edbe40d0e36c3597ff97537ca6",

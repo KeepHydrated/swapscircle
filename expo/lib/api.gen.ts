@@ -93,6 +93,7 @@ export interface CreateMyItemInput {
      */
     [k: string]: string[] | undefined;
   };
+  draftId?: string;
 }
 export interface CreateMyItemOutput {
   id: string;
@@ -125,6 +126,18 @@ export interface DeleteMyAccountOutput {
 /** Permanently deletes the signed-in person's account and everything in it. */
 export function deleteMyAccount(): Promise<DeleteMyAccountOutput> {
   return api.delete<DeleteMyAccountOutput>(`/api/public/me/account`).then((data) => _knownEnums(data, {"props":{"deleted":{"enum":[true]}}}) as DeleteMyAccountOutput);
+}
+
+export interface DeleteMyDraftInput {
+  id: string;
+}
+export interface DeleteMyDraftOutput {
+  id: string;
+}
+/** Throws away one of the signed-in person's unfinished listings. */
+export function deleteMyDraft(input: DeleteMyDraftInput): Promise<DeleteMyDraftOutput> {
+  const { id, ...rest } = input;
+  return api.delete<DeleteMyDraftOutput>(`/api/public/me/drafts/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface FollowUserInput {
@@ -515,6 +528,35 @@ export function listMyCompletedTrades(): Promise<ListMyCompletedTradesOutput> {
   return api.get<ListMyCompletedTradesOutput>(`/api/public/me/trades`);
 }
 
+export interface ListMyDraftsOutput {
+  drafts: {
+    id: string;
+    name: string;
+    description: string;
+    category: string | null;
+    condition: string | null;
+    priceRange: string | null;
+    photoUrls: string[];
+    wantsCategories: string[];
+    wantsConditions: string[];
+    wantsPriceRanges: string[];
+    wantsDescription: string;
+    subcategory: string;
+    wantsSubcategories: {
+      /**
+       * @maxItems 30
+       */
+      [k: string]: string[] | undefined;
+    };
+    savedAt: string | null;
+  }[];
+  max: number;
+}
+/** The signed-in person's unfinished listings, the most recently saved first. */
+export function listMyDrafts(): Promise<ListMyDraftsOutput> {
+  return api.get<ListMyDraftsOutput>(`/api/public/me/drafts`);
+}
+
 export interface ListMyFriendRequestsOutput {
   requests: {
     userId: string;
@@ -681,6 +723,63 @@ export function requestFriend(input: RequestFriendInput): Promise<RequestFriendO
   return api.post<RequestFriendOutput>(`/api/public/users/${encodeURIComponent(String(id))}/friendship`, rest).then((data) => _knownEnums(data, {"props":{"friendship":{"enum":["none","requested","incoming","friends"]}}}) as RequestFriendOutput);
 }
 
+export interface SaveMyDraftInput {
+  name: string;
+  description: string;
+  category: string;
+  condition: ("New" | "Like New" | "Good" | "Fair" | "Poor") | null;
+  priceRange: ("$0-50" | "$50-100" | "$100-250" | "$250-500" | "$500+") | null;
+  /**
+   * @maxItems 6
+   */
+  photoUrls: string[];
+  /**
+   * @maxItems 20
+   */
+  wantsCategories: string[];
+  /**
+   * @maxItems 5
+   */
+  wantsConditions: ("New" | "Like New" | "Good" | "Fair" | "Poor")[];
+  /**
+   * @maxItems 5
+   */
+  wantsPriceRanges: ("$0-50" | "$50-100" | "$100-250" | "$250-500" | "$500+")[];
+  wantsDescription: string;
+  subcategory: string;
+  wantsSubcategories: {
+    /**
+     * @maxItems 30
+     */
+    [k: string]: string[] | undefined;
+  };
+}
+export interface SaveMyDraftOutput {
+  id: string;
+  name: string;
+  description: string;
+  category: string | null;
+  condition: string | null;
+  priceRange: string | null;
+  photoUrls: string[];
+  wantsCategories: string[];
+  wantsConditions: string[];
+  wantsPriceRanges: string[];
+  wantsDescription: string;
+  subcategory: string;
+  wantsSubcategories: {
+    /**
+     * @maxItems 30
+     */
+    [k: string]: string[] | undefined;
+  };
+  savedAt: string | null;
+}
+/** Keeps an unfinished listing for later; a person can keep five. */
+export function saveMyDraft(input: SaveMyDraftInput): Promise<SaveMyDraftOutput> {
+  return api.post<SaveMyDraftOutput>(`/api/public/me/drafts`, input);
+}
+
 export interface SendMessageInput {
   id: string;
   text?: string;
@@ -772,6 +871,65 @@ export interface UnhideItemOutput {
 export function unhideItem(input: UnhideItemInput): Promise<UnhideItemOutput> {
   const { id, ...rest } = input;
   return api.delete<UnhideItemOutput>(`/api/public/me/hidden-items/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface UpdateMyDraftInput {
+  name: string;
+  description: string;
+  category: string;
+  condition: ("New" | "Like New" | "Good" | "Fair" | "Poor") | null;
+  priceRange: ("$0-50" | "$50-100" | "$100-250" | "$250-500" | "$500+") | null;
+  /**
+   * @maxItems 6
+   */
+  photoUrls: string[];
+  /**
+   * @maxItems 20
+   */
+  wantsCategories: string[];
+  /**
+   * @maxItems 5
+   */
+  wantsConditions: ("New" | "Like New" | "Good" | "Fair" | "Poor")[];
+  /**
+   * @maxItems 5
+   */
+  wantsPriceRanges: ("$0-50" | "$50-100" | "$100-250" | "$250-500" | "$500+")[];
+  wantsDescription: string;
+  subcategory: string;
+  wantsSubcategories: {
+    /**
+     * @maxItems 30
+     */
+    [k: string]: string[] | undefined;
+  };
+  id: string;
+}
+export interface UpdateMyDraftOutput {
+  id: string;
+  name: string;
+  description: string;
+  category: string | null;
+  condition: string | null;
+  priceRange: string | null;
+  photoUrls: string[];
+  wantsCategories: string[];
+  wantsConditions: string[];
+  wantsPriceRanges: string[];
+  wantsDescription: string;
+  subcategory: string;
+  wantsSubcategories: {
+    /**
+     * @maxItems 30
+     */
+    [k: string]: string[] | undefined;
+  };
+  savedAt: string | null;
+}
+/** Saves changes to one of the signed-in person's unfinished listings. */
+export function updateMyDraft(input: UpdateMyDraftInput): Promise<UpdateMyDraftOutput> {
+  const { id, ...rest } = input;
+  return api.put<UpdateMyDraftOutput>(`/api/public/me/drafts/${encodeURIComponent(String(id))}`, rest);
 }
 
 export interface UpdateMyItemInput {

@@ -323,3 +323,55 @@ export function toEditableItem(row: {
     ...readItemTags(row),
   };
 }
+
+// How many unfinished listings a person can keep; the database refuses a sixth too.
+export const MAX_ITEM_DRAFTS = 5;
+
+// A listing saved before it is finished: any part may still be empty.
+export const ItemDraftForm = z.object({
+  name: z.string().trim().max(100),
+  description: z.string().trim().max(2000),
+  category: z.string().trim().max(80),
+  condition: z.enum(ITEM_CONDITIONS).nullable(),
+  priceRange: z.enum(PRICE_RANGES).nullable(),
+  photoUrls: z.array(z.string().max(600)).max(MAX_ITEM_PHOTOS),
+  wantsCategories: z.array(z.string().trim().min(1).max(80)).max(20),
+  wantsConditions: z.array(z.enum(ITEM_CONDITIONS)).max(ITEM_CONDITIONS.length),
+  wantsPriceRanges: z.array(z.enum(PRICE_RANGES)).max(PRICE_RANGES.length),
+  wantsDescription: z.string().trim().max(1000),
+  subcategory: z.string().trim().max(80),
+  wantsSubcategories: SubcategoryChoices,
+});
+
+export const ItemDraft = EditableItem.extend({ savedAt: z.iso.datetime({ offset: true }).nullable() });
+
+export const ITEM_DRAFT_COLUMNS = `${EDITABLE_ITEM_COLUMNS}, updated_at`;
+
+// Whether a person with this many drafts can save one more.
+export function canSaveAnotherDraft(saved: number): boolean {
+  return saved < MAX_ITEM_DRAFTS;
+}
+
+// The listing columns a draft saves; empty parts stay empty rather than being made up.
+export function draftColumns(form: z.output<typeof ItemDraftForm>) {
+  const [low, high] = form.priceRange ? priceBounds[form.priceRange] : [null, null];
+  return {
+    name: form.name,
+    description: form.description,
+    category: form.category || null,
+    condition: form.condition,
+    price_range_min: low,
+    price_range_max: high,
+    image_url: form.photoUrls[0] ?? null,
+    image_urls: form.photoUrls,
+    looking_for_categories: form.wantsCategories,
+    looking_for_conditions: form.wantsConditions,
+    looking_for_price_ranges: form.wantsPriceRanges.map((range) => range.replace("$", "")),
+    looking_for_description: form.wantsDescription,
+    tags: itemTags(form),
+  };
+}
+
+export function toItemDraft(row: Parameters<typeof toEditableItem>[0] & { updated_at: string | null }): z.input<typeof ItemDraft> {
+  return { ...toEditableItem(row), savedAt: row.updated_at ? new Date(row.updated_at).toISOString() : null };
+}
