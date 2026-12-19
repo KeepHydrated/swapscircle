@@ -2,7 +2,7 @@ import { Image } from "expo-image";
 import { router, Stack } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
-import { FlatList, Pressable, Text, View } from "react-native";
+import { FlatList, Modal, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { LogInNotice, Notice } from "@/components/app/Notice";
@@ -34,6 +34,8 @@ export default function DraftsScreen() {
   const { state, reload } = useLoaded(listMyDrafts, Boolean(session));
   // Deleted rows leave at once; the list catches up with the server afterwards.
   const [gone, setGone] = useState<string[]>([]);
+  // The draft whose trash icon was tapped, until the person confirms or cancels.
+  const [asking, setAsking] = useState<Draft | null>(null);
   const drafts =
     session && state.status === "ready"
       ? state.data.drafts.filter((draft) => !gone.includes(draft.id))
@@ -177,7 +179,7 @@ export default function DraftsScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`Delete ${title}`}
-                onPress={() => void remove(draft)}
+                onPress={() => setAsking(draft)}
                 className="min-h-[44px] min-w-[44px] items-center justify-center active:opacity-60"
               >
                 <SymbolView
@@ -190,6 +192,56 @@ export default function DraftsScreen() {
           );
         }}
       />
+      <Modal
+        visible={asking !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setAsking(null)}
+        statusBarTranslucent
+      >
+        <View className="flex-1 items-center justify-center bg-black/50 px-margin">
+          <View
+            testID="delete-draft-prompt"
+            accessibilityViewIsModal
+            className="w-full max-w-[340px] gap-stack rounded-[20px] bg-card p-margin"
+          >
+            <Text
+              accessibilityRole="header"
+              className="text-[20px] font-bold leading-[25px] text-foreground"
+            >
+              Delete this draft?
+            </Text>
+            <Text className="pb-stack text-[15px] leading-5 text-muted-foreground">
+              {asking?.name
+                ? `"${asking.name}" will be removed from your drafts.`
+                : "It will be removed from your drafts."}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Delete draft"
+              onPress={() => {
+                if (asking) void remove(asking);
+                setAsking(null);
+              }}
+              className="min-h-[50px] items-center justify-center rounded-control bg-destructive px-4 active:opacity-90"
+            >
+              <Text className="text-[17px] font-semibold text-destructive-foreground">
+                Delete draft
+              </Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Cancel"
+              onPress={() => setAsking(null)}
+              className="min-h-[44px] items-center justify-center rounded-control px-4 active:opacity-60"
+            >
+              <Text className="text-[16px] font-semibold leading-[21px] text-foreground">
+                Cancel
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
     </>
   );
 }
