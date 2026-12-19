@@ -108,7 +108,7 @@ export default function TradeScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      <Stack.Screen options={screenHeader(c, "Suggest a trade")} />
+      <Stack.Screen options={screenHeader(c)} />
       <FlatList
         key={columns}
         data={side === "theirs" && theirs ? theirs : items}

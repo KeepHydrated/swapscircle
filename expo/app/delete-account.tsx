@@ -42,7 +42,7 @@ export default function DeleteAccountScreen() {
       style={{ backgroundColor: c.background }}
       contentContainerStyle={{ padding: space.margin, paddingBottom: insets.bottom + space.group, gap: space.item, flexGrow: 1 }}
     >
-      <Stack.Screen options={screenHeader(c, "Delete account")} />
+      <Stack.Screen options={screenHeader(c)} />
       {loading ? null : !session ? (
         <LogInNotice title="Log in to delete your account" body="Only you can delete your account." />
       ) : (

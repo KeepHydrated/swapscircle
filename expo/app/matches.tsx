@@ -76,7 +76,7 @@ export default function MatchesScreen() {
 
   return (
     <>
-      <Stack.Screen options={screenHeader(c, "Matches")} />
+      <Stack.Screen options={screenHeader(c)} />
       <FlatList
         key={columns}
         data={rows}

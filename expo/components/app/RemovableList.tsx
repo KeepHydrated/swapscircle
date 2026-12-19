@@ -78,7 +78,7 @@ export function RemovableList({
 
   return (
     <>
-      <Stack.Screen options={screenHeader(c, title)} />
+      <Stack.Screen options={screenHeader(c)} />
       <FlatList
         data={session && rows ? rows : []}
         keyExtractor={(row) => row.key}

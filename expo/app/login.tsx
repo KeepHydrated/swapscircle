@@ -37,7 +37,7 @@ export default function LoginScreen() {
       <Stack.Screen
         options={{
           headerShown: true,
-          title: "Log in",
+          title: "",
           headerShadowVisible: false,
           headerBackButtonDisplayMode: "minimal",
           headerStyle: Platform.OS === "web" ? { backgroundColor: c.background } : undefined,

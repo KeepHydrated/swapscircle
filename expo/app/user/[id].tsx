@@ -139,7 +139,7 @@ export default function UserProfileScreen() {
 
   return (
     <>
-      <Stack.Screen options={screenHeader(c, "")} />
+      <Stack.Screen options={screenHeader(c)} />
       <HeaderActions actions={profile ? [{ icon: "ellipsis.circle", label: "More", menu }] : []} />
       <FlatList
         key={columns}

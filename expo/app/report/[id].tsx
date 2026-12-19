@@ -65,7 +65,7 @@ export default function ReportScreen() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.background }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-      <Stack.Screen options={screenHeader(c, person ? "Report" : "Report item")} />
+      <Stack.Screen options={screenHeader(c)} />
       {sent ? (
         <Notice title="Report sent" body="Thank you. We'll review it soon.">
           <Button onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}>Done</Button>

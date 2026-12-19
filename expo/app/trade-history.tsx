@@ -75,7 +75,7 @@ export default function TradeHistoryScreen() {
 
   return (
     <>
-      <Stack.Screen options={screenHeader(c, "Trade history")} />
+      <Stack.Screen options={screenHeader(c)} />
       <FlatList
         data={trades}
         keyExtractor={(trade) => trade.id}

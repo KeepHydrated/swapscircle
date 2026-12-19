@@ -43,7 +43,7 @@ export default function SettingsScreen() {
         flexGrow: 1,
       }}
     >
-      <Stack.Screen options={screenHeader(c, "Settings")} />
+      <Stack.Screen options={screenHeader(c)} />
       {loading ? null : !session ? (
         <LogInNotice
           title="Log in to see your settings"

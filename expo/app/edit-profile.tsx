@@ -94,7 +94,7 @@ export default function EditProfileScreen() {
       <Stack.Screen
         options={{
           headerShown: true,
-          title: "Edit profile",
+          title: "",
           headerShadowVisible: false,
           headerBackButtonDisplayMode: "minimal",
           headerStyle: Platform.OS === "web" ? { backgroundColor: c.background } : undefined,

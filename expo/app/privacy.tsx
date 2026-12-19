@@ -58,7 +58,7 @@ export default function PrivacyScreen() {
       style={{ backgroundColor: c.background }}
       contentContainerStyle={{ paddingHorizontal: space.margin, paddingTop: space.stack, paddingBottom: insets.bottom + space.group }}
     >
-      <Stack.Screen options={screenHeader(c, "Privacy policy")} />
+      <Stack.Screen options={screenHeader(c)} />
       <View style={readable}>
         <Text className="text-[13px] leading-[18px] text-muted-foreground">Last updated December 18, 2026</Text>
         {sections.map((section) => (
