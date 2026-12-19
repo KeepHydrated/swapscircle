@@ -36,8 +36,35 @@ export async function pickPhoto(options: { square?: boolean } = {}): Promise<Pic
     ...(options.square ? { allowsEditing: true, aspect: [1, 1] as [number, number] } : {}),
   });
   const asset = result.canceled ? undefined : result.assets[0];
-  if (!asset) return null;
-  for (const step of options.square ? SQUARE_STEPS : STEPS) {
+  return asset ? prepare(asset, options.square ? SQUARE_STEPS : STEPS) : null;
+}
+
+/**
+ * Opens the photo library for up to `limit` photos at once. Resolves to an empty list when the person cancels;
+ * throws when a photo cannot be prepared.
+ */
+export async function pickPhotos(limit: number): Promise<PickedPhoto[]> {
+  if (!picker || !manipulator) throw new Error("Photo picker unavailable");
+  if (limit < 1) return [];
+  const result = await picker.launchImageLibraryAsync({
+    mediaTypes: ["images"],
+    quality: 1,
+    allowsMultipleSelection: limit > 1,
+    selectionLimit: limit,
+    orderedSelection: true,
+  });
+  if (result.canceled) return [];
+  const photos: PickedPhoto[] = [];
+  // The web picker has no limit of its own, so extra photos are dropped here.
+  for (const asset of result.assets.slice(0, limit)) photos.push(await prepare(asset, STEPS));
+  return photos;
+}
+
+type Asset = { uri: string; width: number; height: number };
+
+async function prepare(asset: Asset, steps: typeof STEPS): Promise<PickedPhoto> {
+  if (!manipulator) throw new Error("Photo picker unavailable");
+  for (const step of steps) {
     const landscape = asset.width >= asset.height;
     const longest = Math.max(asset.width, asset.height);
     const resize = longest > step.side ? [{ resize: landscape ? { width: step.side } : { height: step.side } }] : [];

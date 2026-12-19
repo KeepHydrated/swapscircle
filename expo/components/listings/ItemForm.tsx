@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { getItemFormOptions, uploadItemPhoto, type CreateMyItemInput, type GetMyItemOutput } from "@/lib/api.gen";
 import { tick } from "@/lib/haptics";
-import { pickPhoto, photoPickerAvailable } from "@/lib/photo-picker";
+import { pickPhotos, photoPickerAvailable } from "@/lib/photo-picker";
 import { symbolProps } from "@/lib/symbols";
 import { radius, space, useThemeColors } from "@/lib/theme";
 import { useLoaded } from "@/lib/use-loaded";
@@ -101,11 +101,12 @@ export function ItemForm({
       return;
     }
     try {
-      const picked = await pickPhoto();
-      if (picked) setPhotos((list) => (list.length < maxPhotos ? [...list, { uri: picked.uri, base64: picked.base64 }] : list));
+      // The picker lets the person choose as many as there is room left for.
+      const picked = await pickPhotos(maxPhotos - photos.length);
+      setPhotos((list) => [...list, ...picked.map(({ uri, base64 }) => ({ uri, base64 }))].slice(0, maxPhotos));
       setProblem(null);
     } catch {
-      setProblem("That photo couldn't be added. Try another one.");
+      setProblem("Those photos couldn't be added. Try others.");
     }
   };
 
@@ -252,7 +253,7 @@ export function ItemForm({
           style={{ width: TILE, height: TILE }}
         >
           <SymbolView {...symbolProps("camera")} size={24} tintColor={c.mutedForeground} />
-          <Text className="pt-inline text-[13px] leading-[18px] text-muted-foreground">Add photo</Text>
+          <Text className="pt-inline text-[13px] leading-[18px] text-muted-foreground">Add photos</Text>
         </Pressable>
       ) : null}
     </ScrollView>,
