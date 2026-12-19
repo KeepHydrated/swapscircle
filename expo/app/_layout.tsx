@@ -9,7 +9,6 @@ import { useLayoutEffect } from "react";
 import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { PageTabBar } from "../components/app/PageTabBar";
 import { LovableApiGate } from "../components/lovable-api-gate";
 import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
 import { isEmbeddedWeb, LovablePreviewSafeArea } from "../components/lovable-preview-safe-area";
@@ -95,14 +94,12 @@ export default function RootLayout() {
                 <StatusBar style="auto" />
                 <ExpandHost>
                   <LovableApiGate>
-                    <PageTabBar>
-                      <Stack
-                        screenOptions={{
-                          headerShown: false,
-                          ...platformStackOptions,
-                        }}
-                      />
-                    </PageTabBar>
+                  <Stack
+                    screenOptions={{
+                      headerShown: false,
+                      ...platformStackOptions,
+                    }}
+                  />
                   </LovableApiGate>
                 </ExpandHost>
                 <ToastHost />
