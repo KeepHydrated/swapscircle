@@ -257,7 +257,11 @@ const PostItemNew: React.FC = () => {
       // Upload image temporarily to check it
       const fileExt = file.name.split('.').pop();
       const fileName = `temp-check-${Math.random()}.${fileExt}`;
-      const filePath = `temp/${fileName}`;
+      // Each person's temporary copy lives in their own folder, so nobody else can add or remove it.
+      const { data: sessionData } = await supabase.auth.getSession();
+      const uploaderId = sessionData.session?.user.id;
+      if (!uploaderId) return { isOriginal: true };
+      const filePath = `temp/${uploaderId}/${fileName}`;
       const {
         data: uploadData,
         error: uploadError
