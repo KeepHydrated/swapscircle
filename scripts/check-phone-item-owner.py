@@ -31,6 +31,9 @@ async def main():
         await owner.scroll_into_view_if_needed(); await expect(owner).to_be_in_viewport()
         # who listed it: name, rating, year and trades
         for t in ["Itamar","4.5 (2)","Since 2026 · 1 trade completed"]: await expect(owner.get_by_text(t,exact=True)).to_be_visible()
+        # the picture is pinned to the top of the strip, level with the name, not centered against all three lines
+        tops=await owner.evaluate("el => { const r=el.getBoundingClientRect(); const kids=[...el.children].map(k=>k.getBoundingClientRect().top - r.top); return kids.slice(0,2); }")
+        assert abs(tops[0])<1 and abs(tops[1])<1, tops
         await pg.screenshot(path="/tmp/item-owner.png")
         # a tap opens their profile
         await owner.click(); await pg.wait_for_url(f"**/user/{OWNER}**")
