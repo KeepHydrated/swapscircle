@@ -44,7 +44,8 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#143694"
-      }
+      },
+      "versionCode": 2
     }
   }
 }
