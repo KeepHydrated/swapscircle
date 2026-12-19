@@ -5,6 +5,7 @@ import { apiError, apiGet, apiHandlers, apiPatch } from "@/lib/api-route";
 import { ItemSummary, toItemSummary } from "@/lib/api-schemas/item";
 import { EditableProfile, friendIds, ProfileEdit, zipOrNull } from "@/lib/api-schemas/profile";
 import { jpegBytes } from "@/lib/api-schemas/trade";
+import { followCounts } from "@/lib/follows.server";
 import { incomingRequesterIds } from "@/lib/friendship.server";
 import { likeCounts, likedItemIds } from "@/lib/liked-items.server";
 
@@ -28,10 +29,12 @@ export const Route = createFileRoute("/api/public/me/profile")({
           friendCount: z.number(),
           // How many friend requests wait for this person's answer.
           friendRequestCount: z.number(),
+          followerCount: z.number(),
+          followingCount: z.number(),
           items: z.array(ItemSummary),
         }),
         handler: async ({ supabase, userId }) => {
-          const [profile, reviews, trades, items, friends, asking] = await Promise.all([
+          const [profile, reviews, trades, items, friends, asking, follows] = await Promise.all([
             supabase.from("profiles").select("name, username, avatar_url, bio, location, created_at").eq("id", userId).maybeSingle(),
             supabase.from("reviews").select("rating").eq("reviewee_id", userId),
             supabase
@@ -53,6 +56,7 @@ export const Route = createFileRoute("/api/public/me/profile")({
               .or(`requester_id.eq.${userId},recipient_id.eq.${userId}`)
               .limit(1000),
             incomingRequesterIds(supabase, userId),
+            followCounts(supabase, userId),
           ]);
           if (profile.error) throw profile.error;
           if (reviews.error) throw reviews.error;
@@ -75,6 +79,7 @@ export const Route = createFileRoute("/api/public/me/profile")({
             reviewCount: ratings.length,
             friendCount: friendIds(friends.data, userId).length,
             friendRequestCount: asking.length,
+            ...follows,
             items: items.data.map((item) => toItemSummary(item, liked.has(item.id), userId, counts.get(item.id))),
           };
         },

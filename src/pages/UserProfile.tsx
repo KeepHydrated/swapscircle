@@ -9,7 +9,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { fetchUserReviews } from '@/services/authService';
 import ItemsForTradeTab from '@/components/profile/ItemsForTradeTab';
 import ReviewsTab from '@/components/profile/ReviewsTab';
-import FriendsTab from '@/components/profile/FriendsTab';
+import FollowTab from '@/components/profile/FollowTab';
+import { fetchFollowCounts } from '@/lib/follows';
 import ProfileItemsManager from '@/components/profile/ProfileItemsManager';
 import { MatchItem } from '@/types/item';
 import { toast } from 'sonner';
@@ -21,7 +22,8 @@ const UserProfile: React.FC = () => {
   const [userProfile, setUserProfile] = useState<any>(null);
   const [userItems, setUserItems] = useState<MatchItem[]>([]);
   const [userReviews, setUserReviews] = useState<any[]>([]);
-  const [userFriends, setUserFriends] = useState<any[]>([]);
+  const [followCounts, setFollowCounts] = useState<{ followers: number; following: number } | null>(null);
+  const refreshFollowCounts = (id: string) => fetchFollowCounts(id).then(setFollowCounts).catch((error) => console.error('Follow counts error:', error));
   const [tradesCompleted, setTradesCompleted] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -170,7 +172,7 @@ const UserProfile: React.FC = () => {
         setUserReviews([]);
       }
 
-      setUserFriends([]);
+      void refreshFollowCounts(user_id);
 
     } catch (e) {
       console.error('Profile fetch error:', e);
@@ -364,7 +366,7 @@ const UserProfile: React.FC = () => {
           </div>
           {/* Just the friends content */}
           <div className="p-6">
-            <FriendsTab friends={userFriends} />
+            <FollowTab onChanged={() => { if (userProfile?.id) void refreshFollowCounts(userProfile.id); }} />
           </div>
         </div>
       </MainLayout>
@@ -403,10 +405,12 @@ const UserProfile: React.FC = () => {
           {/* Just the profile header */}
           <ProfileHeader 
             profile={profileData}
-            friendCount={userFriends.length}
+            followerCount={followCounts?.followers}
+            followingCount={followCounts?.following}
             itemCount={userItems.length}
             onReviewsClick={() => setActiveTab('reviews')}
-            onFriendsClick={() => setActiveTab('friends')}
+            onFollowersClick={() => setActiveTab('friends')}
+            onFollowingClick={() => setActiveTab('friends')}
             userId={userProfile?.id}
             isOwnProfile={true}
           />
@@ -446,10 +450,12 @@ const UserProfile: React.FC = () => {
         )}
         <ProfileHeader 
           profile={profileData}
-          friendCount={userFriends.length}
+          followerCount={followCounts?.followers}
+            followingCount={followCounts?.following}
           itemCount={userItems.length}
           onReviewsClick={() => setActiveTab('reviews')}
-          onFriendsClick={() => setActiveTab('friends')}
+          onFollowersClick={() => setActiveTab('friends')}
+            onFollowingClick={() => setActiveTab('friends')}
           userId={userProfile?.id}
           isOwnProfile={true}
         />
@@ -487,7 +493,7 @@ const UserProfile: React.FC = () => {
               onClick={() => setTabPreserveScroll('friends')}
               className="flex-1 md:flex-none md:min-w-[180px] h-full -mb-px border-b-2 border-transparent data-[state=active]:border-primary rounded-none shadow-none data-[state=active]:shadow-none"
             >
-              Friends
+              Following
             </TabsTrigger>
           </TabsList>
           <TabsContent forceMount value="available" className={`p-6 ${activeTab !== 'available' ? 'hidden' : ''}`}>
@@ -497,7 +503,7 @@ const UserProfile: React.FC = () => {
             <ReviewsTab reviews={userReviews} />
           </TabsContent>
           <TabsContent forceMount value="friends" className={`p-6 ${activeTab !== 'friends' ? 'hidden' : ''}`}>
-            <FriendsTab friends={userFriends} />
+            <FollowTab onChanged={() => { if (userProfile?.id) void refreshFollowCounts(userProfile.id); }} />
           </TabsContent>
         </Tabs>
       </div>

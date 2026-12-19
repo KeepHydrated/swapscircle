@@ -13,19 +13,19 @@ import {
 } from "@/lib/api-schemas/item";
 import { BrowseItem, matchingOwnItem } from "@/lib/api-schemas/match";
 import { withoutHidden } from "@/lib/api-schemas/settings";
+import { followingIdsOf } from "@/lib/follows.server";
 import { likeCounts, likedItemIds } from "@/lib/liked-items.server";
 import { ownMatchableItems } from "@/lib/own-matchable-items.server";
 
 const PAGE_SIZE = 30;
 // A sub-category lives inside a listing's tags, so those matches are picked out here, from at most this many rows.
 const SUBCATEGORY_SCAN = 1000;
-
 export const Route = createFileRoute("/api/public/items")({
   server: {
     handlers: apiHandlers(
       apiGet({
         name: "listItems",
-        summary: "Published listings, newest first, optionally narrowed by search text, category, condition, value or friends.",
+        summary: "Published listings, newest first, optionally narrowed by search text, category, condition, value or the people the caller follows.",
         public: true,
         input: z.object({
           search: z.string().trim().max(80).optional(),
@@ -37,23 +37,18 @@ export const Route = createFileRoute("/api/public/items")({
           priceRanges: z.array(z.enum(PRICE_RANGES)).max(5).optional(),
           // Only listings from the signed-in person's friends; nobody's when signed out.
           friendsOnly: z.boolean().optional(),
+          // Only listings from people the signed-in person follows; nobody's when signed out.
+          followingOnly: z.boolean().optional(),
           offset: z.number().int().min(0).max(5000).optional(),
         }),
         output: z.object({ items: z.array(BrowseItem), nextOffset: z.number().nullable() }),
         handler: async ({ input, supabase, userId }) => {
           const offset = input.offset ?? 0;
+          // Friends became following: an older build's "friends only" now means the people the caller follows.
           let friendIds: string[] | null = null;
-          if (input.friendsOnly) {
+          if (input.followingOnly || input.friendsOnly) {
             if (!userId) return { items: [], nextOffset: null };
-            const friends = await supabase
-              .from("friend_requests")
-              .select("requester_id, recipient_id")
-              .eq("status", "accepted")
-              .or(`requester_id.eq.${userId},recipient_id.eq.${userId}`);
-            if (friends.error) throw friends.error;
-            friendIds = friends.data
-              .map((row) => (row.requester_id === userId ? row.recipient_id : row.requester_id))
-              .filter((id): id is string => id !== null);
+            friendIds = await followingIdsOf(supabase, userId);
             if (friendIds.length === 0) return { items: [], nextOffset: null };
           }
           let query = supabase

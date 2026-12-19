@@ -1,13 +1,10 @@
-import type { ListMyFriendsOutput } from "@/lib/api.gen";
+import type { ListUserFollowersOutput } from "@/lib/api.gen";
 
-type Friend = ListMyFriendsOutput["friends"][number];
+type Person = ListUserFollowersOutput["people"][number];
 
-const friend = (n: number, name: string): Friend => ({ userId: `sample-friend-${n}`, name, avatarUrl: null });
+const person = (n: number, name: string): Person => ({ userId: `sample-friend-${n}`, name, avatarUrl: null });
 
-/** Made-up friends that fill out the friends panel in the preview only; the installed app never shows them. */
-export const SAMPLE_FRIENDS: Friend[] = [friend(1, "Maya R"), friend(2, "Jordan P"), friend(3, "Sofia L"), friend(4, "Devon K")];
+/** Made-up people that fill out the followers and following panels in the preview only; the installed app never shows them. */
+export const SAMPLE_PEOPLE: Person[] = [person(1, "Maya R"), person(2, "Jordan P"), person(3, "Sofia L"), person(4, "Devon K")];
 
-export const isSampleFriend = (id: string) => id.startsWith("sample-friend-");
-
-/** Made-up friend requests for the preview's requests panel; answering one changes nothing outside the panel. */
-export const SAMPLE_FRIEND_REQUESTS: Friend[] = [friend(11, "Priya S"), friend(12, "Marcus T"), friend(13, "Elena V")];
+export const isSamplePerson = (id: string) => id.startsWith("sample-friend-");

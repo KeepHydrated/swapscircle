@@ -7,7 +7,7 @@ import { User, MapPin, Calendar, Star, Repeat, ExternalLink } from 'lucide-react
 import { Button } from '@/components/ui/button';
 import { useNavigate } from '@/lib/router-compat';
 import ProfileHeader from '@/components/profile/ProfileHeader';
-import FriendRequestButton from '@/components/profile/FriendRequestButton';
+import FollowButton from '@/components/profile/FollowButton';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { MoreVertical } from 'lucide-react';
 
@@ -80,12 +80,11 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ userId, open, onOpe
             .eq('user_id', userId)
             .eq('status', 'published')
             .eq('is_hidden', false),
-          // Friends count
+          // Followers count
           supabase
-            .from('friend_requests')
-            .select('*', { count: 'exact', head: true })
-            .or(`requester_id.eq.${userId},recipient_id.eq.${userId}`)
-            .eq('status', 'accepted'),
+            .from('profile_follows')
+            .select('follower_id', { count: 'exact', head: true })
+            .eq('following_id', userId!),
           // Completed trades
           supabase
             .from('trade_conversations')
@@ -169,11 +168,11 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ userId, open, onOpe
           tradesCompleted: stats.tradesCompleted,
           location: getLocationDisplay() || '',
         }}
-        friendCount={stats.friendsCount}
+        followerCount={stats.friendsCount}
         itemCount={stats.itemsCount}
         userId={userId || undefined}
         onReviewsClick={handleViewFullProfile}
-        onFriendsClick={handleViewFullProfile}
+        onFollowersClick={handleViewFullProfile}
         actions={<>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -186,7 +185,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ userId, open, onOpe
               <DropdownMenuItem onClick={() => navigator.clipboard.writeText(`${window.location.origin}/other-person-profile?userId=${userId}`)}>Copy Profile Link</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <FriendRequestButton userId={userId!} />
+          <FollowButton userId={userId!} />
         </>}
       />
       </div>
@@ -277,7 +276,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ userId, open, onOpe
               </div>
               <div className="bg-muted/50 rounded-lg p-3 text-center">
                 <p className="text-xl font-bold">{stats.friendsCount}</p>
-                <p className="text-xs text-muted-foreground">Friends</p>
+                <p className="text-xs text-muted-foreground">Followers</p>
               </div>
             </div>
 

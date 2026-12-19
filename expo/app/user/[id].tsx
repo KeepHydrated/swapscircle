@@ -5,15 +5,15 @@ import { FlatList, Pressable, Share, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Avatar } from "@/components/app/Avatar";
-import { FriendActions } from "@/components/app/FriendActions";
-import { FriendsPanel } from "@/components/app/FriendsPanel";
+import { FollowButton } from "@/components/app/FollowButton";
+import { FollowCounts, FollowPanel, type FollowKind } from "@/components/app/FollowPanel";
 import { LogInNotice, Notice } from "@/components/app/Notice";
 import { ItemCard } from "@/components/listings/ItemCard";
 import { HeaderActions } from "@/components/native/HeaderActions";
 import type { HeaderMenuItem } from "@/components/native/types";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
-import { blockPerson, getUserProfile, unblockPerson, type GetUserProfileOutput } from "@/lib/api.gen";
+import { blockPerson, getUserProfile, unblockPerson } from "@/lib/api.gen";
 import { useColumns } from "@/lib/layout";
 import { screenHeader } from "@/lib/screen-header";
 import { useSession } from "@/lib/supabase-auth";
@@ -28,14 +28,12 @@ export default function UserProfileScreen() {
   const { id } = useLocalSearchParams<{ id: string; name?: string; from?: string }>();
   const { columns, width } = useColumns(150, space.item, space.inset);
   const { session, loading } = useSession();
-  const [friendsOpen, setFriendsOpen] = useState(false);
+  const [followOpen, setFollowOpen] = useState<FollowKind | null>(null);
   const load = useCallback(() => getUserProfile({ id }), [id]);
   const { state, reload } = useLoaded(load, Boolean(session));
   const profile = session && state.status === "ready" ? state.data : null;
-  // A backend saved before friends were shown sends no count; the line then just isn't drawn.
-  const friendCount = (profile as { friendCount?: number } | null)?.friendCount;
-  // Missing from an older saved backend, and null on your own profile or across a block: no friend action then.
-  const friendship = (profile as { friendship?: GetUserProfileOutput["friendship"] } | null)?.friendship;
+  // A backend saved before following existed sends none of these; the counts and the button then just aren't drawn.
+  const follow = profile as { followerCount?: number; followingCount?: number; following?: boolean | null } | null;
 
   const toast = useToast();
   // A backend saved before sharing sends no link; Share is then left out.
@@ -98,22 +96,14 @@ export default function UserProfileScreen() {
               .filter(Boolean)
               .join(" · ")}
           </Text>
-          {friendCount === undefined ? null : (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${friendCount} ${friendCount === 1 ? "friend" : "friends"}`}
-              onPress={() => setFriendsOpen(true)}
-              className="min-h-[44px] justify-center self-start active:opacity-60"
-            >
-              <Text className="text-[15px] font-semibold leading-5 text-primary">
-                {friendCount} {friendCount === 1 ? "friend" : "friends"}
-              </Text>
-            </Pressable>
+          {follow?.followerCount === undefined || follow.followingCount === undefined ? null : (
+            <FollowCounts followers={follow.followerCount} following={follow.followingCount} onOpen={setFollowOpen} />
           )}
         </View>
       </View>
       {profile.bio ? <Text className="pt-item text-[15px] leading-5 text-foreground">{profile.bio}</Text> : null}
-      {friendship ? <FriendActions userId={id} friendship={friendship} onChanged={() => void reload()} /> : null}
+      {/* Null on your own profile and across a block: no Follow then. */}
+      {typeof follow?.following === "boolean" ? <FollowButton userId={id} following={follow.following} onChanged={() => void reload()} /> : null}
     </View>
   ) : undefined;
 
@@ -162,7 +152,7 @@ export default function UserProfileScreen() {
         ListHeaderComponent={header}
         ListEmptyComponent={empty}
       />
-      <FriendsPanel open={friendsOpen} onClose={() => setFriendsOpen(false)} userId={id} />
+      <FollowPanel kind={followOpen} onClose={() => setFollowOpen(null)} userId={id} />
     </>
   );
 }

@@ -127,6 +127,19 @@ export function deleteMyAccount(): Promise<DeleteMyAccountOutput> {
   return api.delete<DeleteMyAccountOutput>(`/api/public/me/account`).then((data) => _knownEnums(data, {"props":{"deleted":{"enum":[true]}}}) as DeleteMyAccountOutput);
 }
 
+export interface FollowUserInput {
+  id: string;
+}
+export interface FollowUserOutput {
+  following: boolean;
+  followerCount: number;
+}
+/** The signed-in person starts following someone; nothing needs accepting. */
+export function followUser(input: FollowUserInput): Promise<FollowUserOutput> {
+  const { id, ...rest } = input;
+  return api.post<FollowUserOutput>(`/api/public/users/${encodeURIComponent(String(id))}/follow`, rest);
+}
+
 export interface GetItemInput {
   id: string;
 }
@@ -233,6 +246,8 @@ export interface GetMyProfileOutput {
   reviewCount: number;
   friendCount: number;
   friendRequestCount: number;
+  followerCount: number;
+  followingCount: number;
   items: {
     id: string;
     name: string;
@@ -291,6 +306,9 @@ export interface GetUserProfileOutput {
   reviewCount: number;
   friendCount: number;
   friendship: ("none" | "requested" | "incoming" | "friends" | "__unknown__") | null;
+  followerCount: number;
+  followingCount: number;
+  following: boolean | null;
   items: {
     id: string;
     name: string;
@@ -400,6 +418,7 @@ export interface ListItemsInput {
    */
   priceRanges?: ("$0-50" | "$50-100" | "$100-250" | "$250-500" | "$500+")[];
   friendsOnly?: boolean;
+  followingOnly?: boolean;
   offset?: number;
 }
 export interface ListItemsOutput {
@@ -421,7 +440,7 @@ export interface ListItemsOutput {
   }[];
   nextOffset: number | null;
 }
-/** Published listings, newest first, optionally narrowed by search text, category, condition, value or friends. */
+/** Published listings, newest first, optionally narrowed by search text, category, condition, value or the people the caller follows. */
 export function listItems(input: ListItemsInput = {}): Promise<ListItemsOutput> {
   return api.get<ListItemsOutput>(`/api/public/items` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
@@ -560,6 +579,38 @@ export function listOwnerItems(input: ListOwnerItemsInput): Promise<ListOwnerIte
   return api.get<ListOwnerItemsOutput>(`/api/public/items/${encodeURIComponent(String(id))}/owner-items` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface ListUserFollowersInput {
+  id: string;
+}
+export interface ListUserFollowersOutput {
+  people: {
+    userId: string;
+    name: string;
+    avatarUrl: string | null;
+  }[];
+}
+/** The people who follow someone, newest first. */
+export function listUserFollowers(input: ListUserFollowersInput): Promise<ListUserFollowersOutput> {
+  const { id, ...rest } = input;
+  return api.get<ListUserFollowersOutput>(`/api/public/users/${encodeURIComponent(String(id))}/followers` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface ListUserFollowingInput {
+  id: string;
+}
+export interface ListUserFollowingOutput {
+  people: {
+    userId: string;
+    name: string;
+    avatarUrl: string | null;
+  }[];
+}
+/** The people someone follows, newest first. */
+export function listUserFollowing(input: ListUserFollowingInput): Promise<ListUserFollowingOutput> {
+  const { id, ...rest } = input;
+  return api.get<ListUserFollowingOutput>(`/api/public/users/${encodeURIComponent(String(id))}/following` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface ListUserFriendsInput {
   id: string;
 }
@@ -694,6 +745,19 @@ export interface UnblockPersonOutput {
 export function unblockPerson(input: UnblockPersonInput): Promise<UnblockPersonOutput> {
   const { userId, ...rest } = input;
   return api.delete<UnblockPersonOutput>(`/api/public/me/blocked/${encodeURIComponent(String(userId))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface UnfollowUserInput {
+  id: string;
+}
+export interface UnfollowUserOutput {
+  following: boolean;
+  followerCount: number;
+}
+/** The signed-in person stops following someone. */
+export function unfollowUser(input: UnfollowUserInput): Promise<UnfollowUserOutput> {
+  const { id, ...rest } = input;
+  return api.delete<UnfollowUserOutput>(`/api/public/users/${encodeURIComponent(String(id))}/follow` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface UnhideItemInput {

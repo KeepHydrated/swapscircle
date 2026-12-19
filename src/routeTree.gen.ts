@@ -57,6 +57,9 @@ import { Route as ApiPublicItemsIdTradeRouteImport } from './routes/api/public/i
 import { Route as ApiPublicMeBlockedUserIdRouteImport } from './routes/api/public/me.blocked.$userId'
 import { Route as ApiPublicMeHiddenItemsIdRouteImport } from './routes/api/public/me.hidden-items.$id'
 import { Route as ApiPublicMeItemsIdRouteImport } from './routes/api/public/me.items.$id'
+import { Route as ApiPublicUsersIdFollowRouteImport } from './routes/api/public/users.$id.follow'
+import { Route as ApiPublicUsersIdFollowersRouteImport } from './routes/api/public/users.$id.followers'
+import { Route as ApiPublicUsersIdFollowingRouteImport } from './routes/api/public/users.$id.following'
 import { Route as ApiPublicUsersIdFriendsRouteImport } from './routes/api/public/users.$id.friends'
 import { Route as ApiPublicUsersIdFriendshipRouteImport } from './routes/api/public/users.$id.friendship'
 import { Route as ApiPublicUsersIdReportRouteImport } from './routes/api/public/users.$id.report'
@@ -309,6 +312,23 @@ const ApiPublicMeItemsIdRoute = ApiPublicMeItemsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ApiPublicMeItemsRoute,
 } as any)
+const ApiPublicUsersIdFollowRoute = ApiPublicUsersIdFollowRouteImport.update({
+  id: '/follow',
+  path: '/follow',
+  getParentRoute: () => ApiPublicUsersIdRoute,
+} as any)
+const ApiPublicUsersIdFollowersRoute =
+  ApiPublicUsersIdFollowersRouteImport.update({
+    id: '/followers',
+    path: '/followers',
+    getParentRoute: () => ApiPublicUsersIdRoute,
+  } as any)
+const ApiPublicUsersIdFollowingRoute =
+  ApiPublicUsersIdFollowingRouteImport.update({
+    id: '/following',
+    path: '/following',
+    getParentRoute: () => ApiPublicUsersIdRoute,
+  } as any)
 const ApiPublicUsersIdFriendsRoute = ApiPublicUsersIdFriendsRouteImport.update({
   id: '/friends',
   path: '/friends',
@@ -375,6 +395,9 @@ export interface FileRoutesByFullPath {
   '/api/public/me/blocked/$userId': typeof ApiPublicMeBlockedUserIdRoute
   '/api/public/me/hidden-items/$id': typeof ApiPublicMeHiddenItemsIdRoute
   '/api/public/me/items/$id': typeof ApiPublicMeItemsIdRoute
+  '/api/public/users/$id/follow': typeof ApiPublicUsersIdFollowRoute
+  '/api/public/users/$id/followers': typeof ApiPublicUsersIdFollowersRoute
+  '/api/public/users/$id/following': typeof ApiPublicUsersIdFollowingRoute
   '/api/public/users/$id/friends': typeof ApiPublicUsersIdFriendsRoute
   '/api/public/users/$id/friendship': typeof ApiPublicUsersIdFriendshipRoute
   '/api/public/users/$id/report': typeof ApiPublicUsersIdReportRoute
@@ -428,6 +451,9 @@ export interface FileRoutesByTo {
   '/api/public/me/blocked/$userId': typeof ApiPublicMeBlockedUserIdRoute
   '/api/public/me/hidden-items/$id': typeof ApiPublicMeHiddenItemsIdRoute
   '/api/public/me/items/$id': typeof ApiPublicMeItemsIdRoute
+  '/api/public/users/$id/follow': typeof ApiPublicUsersIdFollowRoute
+  '/api/public/users/$id/followers': typeof ApiPublicUsersIdFollowersRoute
+  '/api/public/users/$id/following': typeof ApiPublicUsersIdFollowingRoute
   '/api/public/users/$id/friends': typeof ApiPublicUsersIdFriendsRoute
   '/api/public/users/$id/friendship': typeof ApiPublicUsersIdFriendshipRoute
   '/api/public/users/$id/report': typeof ApiPublicUsersIdReportRoute
@@ -482,6 +508,9 @@ export interface FileRoutesById {
   '/api/public/me/blocked/$userId': typeof ApiPublicMeBlockedUserIdRoute
   '/api/public/me/hidden-items/$id': typeof ApiPublicMeHiddenItemsIdRoute
   '/api/public/me/items/$id': typeof ApiPublicMeItemsIdRoute
+  '/api/public/users/$id/follow': typeof ApiPublicUsersIdFollowRoute
+  '/api/public/users/$id/followers': typeof ApiPublicUsersIdFollowersRoute
+  '/api/public/users/$id/following': typeof ApiPublicUsersIdFollowingRoute
   '/api/public/users/$id/friends': typeof ApiPublicUsersIdFriendsRoute
   '/api/public/users/$id/friendship': typeof ApiPublicUsersIdFriendshipRoute
   '/api/public/users/$id/report': typeof ApiPublicUsersIdReportRoute
@@ -537,6 +566,9 @@ export interface FileRouteTypes {
     | '/api/public/me/blocked/$userId'
     | '/api/public/me/hidden-items/$id'
     | '/api/public/me/items/$id'
+    | '/api/public/users/$id/follow'
+    | '/api/public/users/$id/followers'
+    | '/api/public/users/$id/following'
     | '/api/public/users/$id/friends'
     | '/api/public/users/$id/friendship'
     | '/api/public/users/$id/report'
@@ -590,6 +622,9 @@ export interface FileRouteTypes {
     | '/api/public/me/blocked/$userId'
     | '/api/public/me/hidden-items/$id'
     | '/api/public/me/items/$id'
+    | '/api/public/users/$id/follow'
+    | '/api/public/users/$id/followers'
+    | '/api/public/users/$id/following'
     | '/api/public/users/$id/friends'
     | '/api/public/users/$id/friendship'
     | '/api/public/users/$id/report'
@@ -643,6 +678,9 @@ export interface FileRouteTypes {
     | '/api/public/me/blocked/$userId'
     | '/api/public/me/hidden-items/$id'
     | '/api/public/me/items/$id'
+    | '/api/public/users/$id/follow'
+    | '/api/public/users/$id/followers'
+    | '/api/public/users/$id/following'
     | '/api/public/users/$id/friends'
     | '/api/public/users/$id/friendship'
     | '/api/public/users/$id/report'
@@ -1028,6 +1066,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMeItemsIdRouteImport
       parentRoute: typeof ApiPublicMeItemsRoute
     }
+    '/api/public/users/$id/follow': {
+      id: '/api/public/users/$id/follow'
+      path: '/follow'
+      fullPath: '/api/public/users/$id/follow'
+      preLoaderRoute: typeof ApiPublicUsersIdFollowRouteImport
+      parentRoute: typeof ApiPublicUsersIdRoute
+    }
+    '/api/public/users/$id/followers': {
+      id: '/api/public/users/$id/followers'
+      path: '/followers'
+      fullPath: '/api/public/users/$id/followers'
+      preLoaderRoute: typeof ApiPublicUsersIdFollowersRouteImport
+      parentRoute: typeof ApiPublicUsersIdRoute
+    }
+    '/api/public/users/$id/following': {
+      id: '/api/public/users/$id/following'
+      path: '/following'
+      fullPath: '/api/public/users/$id/following'
+      preLoaderRoute: typeof ApiPublicUsersIdFollowingRouteImport
+      parentRoute: typeof ApiPublicUsersIdRoute
+    }
     '/api/public/users/$id/friends': {
       id: '/api/public/users/$id/friends'
       path: '/friends'
@@ -1133,12 +1192,18 @@ const ApiPublicMeItemsRouteWithChildren =
   ApiPublicMeItemsRoute._addFileChildren(ApiPublicMeItemsRouteChildren)
 
 interface ApiPublicUsersIdRouteChildren {
+  ApiPublicUsersIdFollowRoute: typeof ApiPublicUsersIdFollowRoute
+  ApiPublicUsersIdFollowersRoute: typeof ApiPublicUsersIdFollowersRoute
+  ApiPublicUsersIdFollowingRoute: typeof ApiPublicUsersIdFollowingRoute
   ApiPublicUsersIdFriendsRoute: typeof ApiPublicUsersIdFriendsRoute
   ApiPublicUsersIdFriendshipRoute: typeof ApiPublicUsersIdFriendshipRoute
   ApiPublicUsersIdReportRoute: typeof ApiPublicUsersIdReportRoute
 }
 
 const ApiPublicUsersIdRouteChildren: ApiPublicUsersIdRouteChildren = {
+  ApiPublicUsersIdFollowRoute: ApiPublicUsersIdFollowRoute,
+  ApiPublicUsersIdFollowersRoute: ApiPublicUsersIdFollowersRoute,
+  ApiPublicUsersIdFollowingRoute: ApiPublicUsersIdFollowingRoute,
   ApiPublicUsersIdFriendsRoute: ApiPublicUsersIdFriendsRoute,
   ApiPublicUsersIdFriendshipRoute: ApiPublicUsersIdFriendshipRoute,
   ApiPublicUsersIdReportRoute: ApiPublicUsersIdReportRoute,

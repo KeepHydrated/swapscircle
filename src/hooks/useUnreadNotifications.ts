@@ -119,6 +119,9 @@ export function useNotifications() {
           }
         }
         
+        // A follow is stored with its title in front; the title is shown separately.
+        if (notification.action_taken === 'follower') content = content.replace(/^New follower:\s*/, '');
+
         console.log('🔔 Processing notification:', { 
           id: notification.id, 
           action_taken: notification.action_taken,
@@ -161,6 +164,8 @@ export function useNotifications() {
     switch (actionTaken) {
       case 'match':
         return 'New Match!';
+      case 'follower':
+        return 'New Follower';
       case 'friend':
         return 'Friend Request';
       case 'friend_accepted':
@@ -189,6 +194,9 @@ export function useNotifications() {
         return referenceId
           ? `/messages?conversation=${referenceId}&partnerId=${referenceId}`
           : '/messages';
+      case 'follower':
+        // The follower's profile
+        return `/other-person-profile?userId=${actionBy || referenceId}`;
       case 'friend':
         // Use action_by (requester ID) instead of reference_id (recipient ID) for friend requests
         return actionBy ? `/other-person-profile?userId=${actionBy}` : `/other-person-profile?userId=${referenceId}`;

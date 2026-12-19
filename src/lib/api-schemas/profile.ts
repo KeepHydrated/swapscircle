@@ -63,3 +63,8 @@ export function friendshipFrom(rows: readonly FriendRequestRow[], me: string): F
 export function canRequestFriend(me: string, other: string, friendship: Friendship, blocked: boolean): boolean {
   return me !== other && !blocked && friendship === "none";
 }
+
+// Following replaces friend requests: anyone may follow anyone else at once, except themselves or across a block.
+export function canFollow(me: string, other: string, blocked: boolean): boolean {
+  return me !== other && !blocked;
+}

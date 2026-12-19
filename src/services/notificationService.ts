@@ -1,6 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 
-export type NotificationType = 'system' | 'message' | 'trade' | 'friend' | 'match';
+export type NotificationType = 'system' | 'message' | 'trade' | 'friend' | 'match' | 'follower';
 
 interface CreateNotificationParams {
   userId: string;
@@ -30,6 +30,17 @@ export const createNotification = async (params: CreateNotificationParams) => {
   } catch (error) {
     console.error('Failed to create notification:', error);
   }
+};
+
+// A new follower
+export const createFollowNotification = async (followedId: string, followerName: string, followerId?: string) => {
+  await createNotification({
+    userId: followedId,
+    type: 'follower',
+    title: 'New follower',
+    content: `${followerName} started following you.`,
+    relatedId: followerId,
+  });
 };
 
 // Friend request notifications

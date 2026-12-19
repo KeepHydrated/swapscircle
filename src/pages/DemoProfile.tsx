@@ -5,7 +5,7 @@ import ProfileHeader from '@/components/profile/ProfileHeader';
 import { Star, Users, User, Package, ImageIcon } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import ReviewsTab from '@/components/profile/ReviewsTab';
-import FriendsTab from '@/components/profile/FriendsTab';
+import FollowTab from '@/components/profile/FollowTab';
 
 // Demo profile data
 const demoProfileData = {
@@ -114,6 +114,9 @@ const demoFriends = [
     items: [],
   },
 ];
+
+const demoPeople = demoFriends.map((friend) => ({ id: friend.id, name: friend.name, avatarUrl: friend.avatar }));
+const demoFollow = { following: demoPeople, followers: demoPeople };
 
 // Simple demo item card (no edit actions)
 const DemoItemCard = ({ item }: { item: typeof demoItems[0] }) => {
@@ -258,7 +261,7 @@ const DemoProfile: React.FC = () => {
             </div>
           </div>
           <div className="p-6">
-            <FriendsTab friends={demoFriends} />
+            <FollowTab demo={demoFollow} />
           </div>
         </div>
       </MainLayout>
@@ -295,10 +298,12 @@ const DemoProfile: React.FC = () => {
           </div>
           <ProfileHeader 
             profile={demoProfileData}
-            friendCount={demoFriends.length}
+            followerCount={demoFriends.length}
+            followingCount={demoFriends.length}
             itemCount={demoItems.length}
             onReviewsClick={() => setActiveTab('reviews')}
-            onFriendsClick={() => setActiveTab('friends')}
+            onFollowersClick={() => setActiveTab('friends')}
+            onFollowingClick={() => setActiveTab('friends')}
             isOwnProfile={false}
           />
         </div>
@@ -312,10 +317,12 @@ const DemoProfile: React.FC = () => {
       <div className="bg-card rounded-lg shadow-xs overflow-hidden">
         <ProfileHeader 
           profile={demoProfileData}
-          friendCount={demoFriends.length}
+          followerCount={demoFriends.length}
+            followingCount={demoFriends.length}
           itemCount={demoItems.length}
           onReviewsClick={() => setActiveTab('reviews')}
-          onFriendsClick={() => setActiveTab('friends')}
+          onFollowersClick={() => setActiveTab('friends')}
+            onFollowingClick={() => setActiveTab('friends')}
           isOwnProfile={false}
         />
         <Tabs 
@@ -340,7 +347,7 @@ const DemoProfile: React.FC = () => {
               value="friends"
               className="flex-1 data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none"
             >
-              Friends ({demoFriends.length})
+              Following ({demoFriends.length})
             </TabsTrigger>
           </TabsList>
           
@@ -353,7 +360,7 @@ const DemoProfile: React.FC = () => {
           </TabsContent>
           
           <TabsContent value="friends" className="mt-0 p-6">
-            <FriendsTab friends={demoFriends} />
+            <FollowTab demo={demoFollow} />
           </TabsContent>
         </Tabs>
       </div>

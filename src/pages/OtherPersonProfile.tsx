@@ -5,8 +5,9 @@ import { createPortal } from 'react-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ProfileHeader from '@/components/profile/ProfileHeader';
-import FriendRequestButton from '@/components/profile/FriendRequestButton';
-import FriendsSheet from '@/components/profile/FriendsSheet';
+import FollowButton from '@/components/profile/FollowButton';
+import FollowSheet, { type FollowKind } from '@/components/profile/FollowSheet';
+import { fetchFollowCounts } from '@/lib/follows';
 import { ReportButton } from '@/components/profile/ReportButton';
 import BlockUserButton from '@/components/profile/BlockUserButton';
 import { Star, UserX, MoreVertical, Calendar, Repeat, ChevronUp } from 'lucide-react';
@@ -50,6 +51,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
   const [profileData, setProfileData] = useState({
     ...otherPersonProfileData,
     avatar_url: undefined as string | undefined,
+    followingCount: 0,
     tradesCompleted: 0
   });
   const [isLoading, setIsLoading] = useState(!!userId); // Only show loading if we have a userId to fetch
@@ -150,15 +152,14 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
           const userIsBlocked = await blockingService.isUserBlocked(userId);
           setIsUserBlocked(userIsBlocked);
 
-          const { data: friendRequests } = await supabase
-            .from('friend_requests')
-            .select('*')
-            .or(`and(requester_id.eq.${currentUser.id},recipient_id.eq.${userId}),and(requester_id.eq.${userId},recipient_id.eq.${currentUser.id})`)
-            .eq('status', 'accepted');
-          
-          const areFriends = friendRequests && friendRequests.length > 0;
-          setIsFriend(areFriends ?? false);
-          console.log('Friend status:', areFriends);
+          // Whether the signed-in person follows them
+          const { data: followRows } = await supabase
+            .from('profile_follows')
+            .select('follower_id')
+            .eq('follower_id', currentUser.id)
+            .eq('following_id', userId)
+            .limit(1);
+          setIsFriend(Boolean(followRows && followRows.length > 0));
         }
 
         const { data: profileData, error: profileError } = await supabase
@@ -201,9 +202,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
             averageRating = Math.round((totalRating / reviews.length) * 10) / 10;
           }
           
-          // Accepted friends only, counted through the database function signed-in people may call.
-          const { data: friendIds } = await supabase.rpc('get_user_friend_ids', { target_user: userId });
-          const friendTotal = new Set((friendIds ?? []).filter((id) => id && id !== userId)).size;
+          const follows = await fetchFollowCounts(userId).catch(() => ({ followers: 0, following: 0 }));
 
           setProfileData({
             name: profileData.username || profileData.name || 'Unknown User',
@@ -213,7 +212,8 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
             tradesCompleted: 0,
             location: profileData.location || '',
             memberSince: new Date(profileData.created_at).getFullYear().toString(),
-            friendCount: friendTotal,
+            friendCount: follows.followers,
+            followingCount: follows.following,
             avatar_url: profileData.avatar_url ?? undefined
           });
         }
@@ -262,7 +262,15 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
   const [reportModal, setReportModal] = useState<{ id: string; name: string } | null>(null);
   const [showReportModal, setShowReportModal] = useState(false);
   const [showBlockDialog, setShowBlockDialog] = useState(false);
-  const [showFriends, setShowFriends] = useState(false);
+  const [followKind, setFollowKind] = useState<FollowKind | null>(null);
+  // After following or unfollowing, the counts on the profile follow suit.
+  const handleFollowChange = (following: boolean) => {
+    setIsFriend(following);
+    if (!userId) return;
+    fetchFollowCounts(userId)
+      .then((counts) => setProfileData((prev) => ({ ...prev, friendCount: counts.followers, followingCount: counts.following })))
+      .catch(() => undefined);
+  };
   // Track index of the popup item among visible items for navigation arrows
   const [currentPopupIndex, setCurrentPopupIndex] = useState<number>(0);
 
@@ -286,7 +294,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
     window.addEventListener('likedItemsChanged', handler as EventListener);
     return () => window.removeEventListener('likedItemsChanged', handler as EventListener);
   }, [userItems]);
-  // State for friendship status - defaulting to false (not friends)
+  // Whether the signed-in person follows this profile
   const [isFriend, setIsFriend] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [isUserBlocked, setIsUserBlocked] = useState(false);
@@ -558,12 +566,14 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
   return (
     <ProfileLayout>
       <div>
-        {/* Profile Header with Friend Request Button */}
+        {/* Profile Header with Follow button */}
         <div className="relative">
           <ProfileHeader 
             profile={profileData} 
-            friendCount={profileData.friendCount}
-            onFriendsClick={() => setShowFriends(true)}
+            followerCount={profileData.friendCount}
+            followingCount={profileData.followingCount}
+            onFollowersClick={() => setFollowKind('followers')}
+            onFollowingClick={() => setFollowKind('following')}
             itemCount={userItems.length}
             onReviewsClick={() => navigateToTab('reviews')}
             userId={userId || undefined}
@@ -606,7 +616,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
                 </div>
               )}
               
-              {/* 3-dot menu and Friend Request button together */}
+              {/* 3-dot menu and Follow button together */}
               <div className="flex items-center gap-2">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -640,10 +650,9 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
-                <FriendRequestButton 
-                  userId={userId || "profile1"} 
-                  initialStatus="none" 
-                  onStatusChange={(status) => setIsFriend(status === 'accepted')}
+                <FollowButton
+                  userId={userId || "profile1"}
+                  onChange={handleFollowChange}
                 />
               </div>
             </div>
@@ -684,10 +693,9 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
-                <FriendRequestButton 
-                  userId={userId || "profile1"} 
-                  initialStatus="none" 
-                  onStatusChange={(status) => setIsFriend(status === 'accepted')}
+                <FollowButton
+                  userId={userId || "profile1"}
+                  onChange={handleFollowChange}
                 />
               </div>,
               document.getElementById('profile-action-buttons')!
@@ -793,11 +801,10 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
-                    <FriendRequestButton
-                      userId={userId || 'profile1'}
-                      initialStatus="none"
-                      onStatusChange={(status) => setIsFriend(status === 'accepted')}
-                    />
+                    <FollowButton
+                  userId={userId || "profile1"}
+                  onChange={handleFollowChange}
+                />
                   </div>
                 </div>
 
@@ -884,7 +891,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
       />
 
       {/* Block Dialog triggered from 3-dots menu */}
-      {userId && <FriendsSheet userId={userId} open={showFriends} onOpenChange={setShowFriends} />}
+      {userId && <FollowSheet userId={userId} kind={followKind} onClose={() => setFollowKind(null)} />}
       <AlertDialog open={showBlockDialog} onOpenChange={setShowBlockDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -896,7 +903,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
                 <>
                   This user will be able to:
                   <ul className="list-disc list-inside mt-2 space-y-1">
-                    <li>Send you friend requests again</li>
+                    <li>Follow you again</li>
                     <li>See your items and profile</li>
                     <li>Contact you through the app</li>
                   </ul>
@@ -905,7 +912,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
                 <>
                   This user will no longer be able to:
                   <ul className="list-disc list-inside mt-2 space-y-1">
-                    <li>Send you friend requests</li>
+                    <li>Follow you</li>
                     <li>See your items or profile</li>
                     <li>Contact you through the app</li>
                   </ul>

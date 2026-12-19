@@ -5,9 +5,10 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import ProfileHeader from '@/components/profile/ProfileHeader';
 import ItemsForTradeTab from '@/components/profile/ItemsForTradeTab';
 import ReviewsTab from '@/components/profile/ReviewsTab';
-import FriendsTab from '@/components/profile/FriendsTab';
+import FollowTab from '@/components/profile/FollowTab';
 import { Star, Users, ArrowLeft } from 'lucide-react';
-import FriendRequestButton, { FriendRequestStatus } from '@/components/profile/FriendRequestButton';
+import FollowButton from '@/components/profile/FollowButton';
+import type { FriendRequestStatus } from '@/types/profile';
 import { ReportButton } from '@/components/profile/ReportButton';
 import BlockUserButton from '@/components/profile/BlockUserButton';
 import { useParams, useNavigate } from '@/lib/router-compat';
@@ -201,11 +202,7 @@ const OtherProfile: React.FC = () => {
             reportedUserId={profile.id}
             reportedUsername={profile.name}
           />
-          <FriendRequestButton 
-            userId={profile.id} 
-            initialStatus={profile.friendStatus}
-            onStatusChange={handleFriendStatusChange}
-          />
+          <FollowButton userId={profile.id} />
         </div>
       </div>
       
@@ -220,10 +217,10 @@ const OtherProfile: React.FC = () => {
             memberSince: profile.memberSince,
             avatar_url: profile.avatar_url,
           }}
-          friendCount={userFriends.length}
+          followerCount={userFriends.length}
           itemCount={userItems.length}
           onReviewsClick={() => setActiveTab('reviews')}
-          onFriendsClick={() => setActiveTab('friends')}
+          onFollowersClick={() => setActiveTab('friends')}
           userId={userId}
           isOwnProfile={false}
         />
@@ -253,7 +250,7 @@ const OtherProfile: React.FC = () => {
               className="flex-1 md:flex-none md:min-w-[180px] h-full -mb-px border-b-2 border-transparent data-[state=active]:border-primary rounded-none shadow-none data-[state=active]:shadow-none"
             >
               <Users className="mr-2 h-4 w-4" />
-              Friends
+              Following
             </TabsTrigger>
           </TabsList>
 
@@ -269,7 +266,7 @@ const OtherProfile: React.FC = () => {
           
           {/* Friends Tab Content */}
           <TabsContent value="friends" className="p-6">
-            <FriendsTab friends={userFriends} />
+            <FollowTab />
           </TabsContent>
         </Tabs>
       </div>

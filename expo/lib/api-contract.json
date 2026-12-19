@@ -352,6 +352,45 @@
       }
     },
     {
+      "name": "followUser",
+      "method": "POST",
+      "path": "/api/public/users/$id/follow",
+      "file": "src/routes/api/public/users.$id.follow.ts",
+      "summary": "The signed-in person starts following someone; nothing needs accepting.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "following": {
+            "type": "boolean"
+          },
+          "followerCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "following",
+          "followerCount"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getItem",
       "method": "GET",
       "path": "/api/public/items/$id",
@@ -915,6 +954,12 @@
           "friendRequestCount": {
             "type": "number"
           },
+          "followerCount": {
+            "type": "number"
+          },
+          "followingCount": {
+            "type": "number"
+          },
           "items": {
             "type": "array",
             "items": {
@@ -1023,6 +1068,8 @@
           "reviewCount",
           "friendCount",
           "friendRequestCount",
+          "followerCount",
+          "followingCount",
           "items"
         ],
         "additionalProperties": false
@@ -1263,6 +1310,22 @@
               }
             ]
           },
+          "followerCount": {
+            "type": "number"
+          },
+          "followingCount": {
+            "type": "number"
+          },
+          "following": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "items": {
             "type": "array",
             "items": {
@@ -1372,6 +1435,9 @@
           "reviewCount",
           "friendCount",
           "friendship",
+          "followerCount",
+          "followingCount",
+          "following",
           "items",
           "webUrl"
         ],
@@ -1691,7 +1757,7 @@
       "method": "GET",
       "path": "/api/public/items",
       "file": "src/routes/api/public/items.ts",
-      "summary": "Published listings, newest first, optionally narrowed by search text, category, condition, value or friends.",
+      "summary": "Published listings, newest first, optionally narrowed by search text, category, condition, value or the people the caller follows.",
       "public": true,
       "input": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -1760,6 +1826,9 @@
             }
           },
           "friendsOnly": {
+            "type": "boolean"
+          },
+          "followingOnly": {
             "type": "boolean"
           },
           "offset": {
@@ -2602,6 +2671,134 @@
       }
     },
     {
+      "name": "listUserFollowers",
+      "method": "GET",
+      "path": "/api/public/users/$id/followers",
+      "file": "src/routes/api/public/users.$id.followers.ts",
+      "summary": "The people who follow someone, newest first.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "people": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "avatarUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "userId",
+                "name",
+                "avatarUrl"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "people"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listUserFollowing",
+      "method": "GET",
+      "path": "/api/public/users/$id/following",
+      "file": "src/routes/api/public/users.$id.following.ts",
+      "summary": "The people someone follows, newest first.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "people": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "avatarUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "userId",
+                "name",
+                "avatarUrl"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "people"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listUserFriends",
       "method": "GET",
       "path": "/api/public/users/$id/friends",
@@ -3069,6 +3266,45 @@
       }
     },
     {
+      "name": "unfollowUser",
+      "method": "DELETE",
+      "path": "/api/public/users/$id/follow",
+      "file": "src/routes/api/public/users.$id.follow.ts",
+      "summary": "The signed-in person stops following someone.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "following": {
+            "type": "boolean"
+          },
+          "followerCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "following",
+          "followerCount"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "unhideItem",
       "method": "DELETE",
       "path": "/api/public/me/hidden-items/$id",
@@ -3476,10 +3712,11 @@
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/item.ts": "sha256:e5bee998acfaa6f73e8cc6b7d525b510eb2607cf47f576ab1a925122e00cab93",
     "src/lib/api-schemas/match.ts": "sha256:580b75a7d5977dfe54fb1cbfc3e383cab07426df9141f2b9209b008a7ea4e89b",
-    "src/lib/api-schemas/profile.ts": "sha256:bba94f5d300dcf68ff1d927b95d2253d40d366863aad0f8a9f4065c838ed9f48",
+    "src/lib/api-schemas/profile.ts": "sha256:50ab00f00741d39c51461719ccd16c259313d2b5029d60ec712df6212f60eef6",
     "src/lib/api-schemas/report.ts": "sha256:39d892e1a32943f3c8c5695834d93e45ec6db6ec08c4cfe8adf7480bc605dee2",
     "src/lib/api-schemas/settings.ts": "sha256:3d9aa9806d9ba29059eae8c8ea69566afd06be2facded601d214b9d6636f5197",
     "src/lib/api-schemas/trade.ts": "sha256:1e9bdfcd0bee250ddc8b190fe6e326b258d3a6e20a0a4732b03c9c21b4cfa4da",
+    "src/lib/follows.server.ts": "sha256:0118a15df2cd56e69c0f58a58beadb3970697f94b7f84f2457b031d9e31552f5",
     "src/lib/friends.server.ts": "sha256:b680c788c274605edb6c24bdf9519ad7f5ceb5a55f4723fa6413dfb7b7f650df",
     "src/lib/friendship.server.ts": "sha256:97a2f34af027944c19c1ef38b4dcafd978287643634aee4a9a99528b764f9fc5",
     "src/lib/liked-items.server.ts": "sha256:ae78e5593812bf6694f365a91c1cc4894a2f73f0426b3d1cd792c0207da16379",
@@ -3495,7 +3732,7 @@
     "src/routes/api/public/items.$id.report.ts": "sha256:4dbaf5723c56c1be89cca79bec6af4cbfbcc291c41744065d9312e2a6c9ef19d",
     "src/routes/api/public/items.$id.trade.ts": "sha256:865ee8d900cff8bba09e9bd5820bdc1b01ae1a8015612fd51f4fd9879924bdc8",
     "src/routes/api/public/items.$id.ts": "sha256:5e69b837a5716f66c2224d8387b92378579bd0ef4cb3a69e70453530505ddd2c",
-    "src/routes/api/public/items.ts": "sha256:eb9a7c334a8c374ebf0685f4cb0f1d2aa71e3158fd262a746f51d027f826baf3",
+    "src/routes/api/public/items.ts": "sha256:5d403451a0f5113de4c607fd72ff8cc66bbe2183ce18ead4d23f2d12545bd75e",
     "src/routes/api/public/me.account.ts": "sha256:a1f5fd84d6662ed77107ca1bcdfe8599e9205e2dda3824692dc079f3afdab53f",
     "src/routes/api/public/me.blocked.$userId.ts": "sha256:5f22bde0fc1ce76c4d8e745c5a1b9d08ec693b450d4df9b1127c80e8b6ab4ea3",
     "src/routes/api/public/me.blocked.ts": "sha256:f077ff38ebe91a5484a0ce001f645c19f0b1f22a81f1f5f2a3b7257f67a1fb02",
@@ -3509,12 +3746,15 @@
     "src/routes/api/public/me.items.ts": "sha256:db16f89df57ec3074d84622e067e09fcaa130b2c4ce06e7c0c6b146231f54b64",
     "src/routes/api/public/me.likes.ts": "sha256:144b3466a92bbce3390af035e0787ef2da93ca5f0286ba65f1f2361201219737",
     "src/routes/api/public/me.matches.ts": "sha256:a8a41a4a2eb7a3b1452f753d1373d9d971466df8884f1e863f5007347b50570f",
-    "src/routes/api/public/me.profile.ts": "sha256:cc1f39eb41b086be3000b29f5585fceba4b1bf6e83393b0fa0acd1c3c1e43940",
+    "src/routes/api/public/me.profile.ts": "sha256:fd48d1bfeb4290f3372b89c4d4e52f6a134564edbe40d0e36c3597ff97537ca6",
     "src/routes/api/public/me.trades.ts": "sha256:4572af42be923f005ddbc56aa44a1600e77e027c751cc781fbc2bd5aa6b99d3d",
+    "src/routes/api/public/users.$id.follow.ts": "sha256:966911670a9732ebf2e53aed8627142f1e27cd3adf0b46c795c292e94303ec47",
+    "src/routes/api/public/users.$id.followers.ts": "sha256:9f0fc865a2efa01f6038c96c2d9367b9f737e946714654f495786d0d0ff0c928",
+    "src/routes/api/public/users.$id.following.ts": "sha256:db2356814315ccd8f4da5413703d772eb748bd3183c25740dcda4723f744181a",
     "src/routes/api/public/users.$id.friends.ts": "sha256:41c17403beeffbe2253bb395fc6d4dc5c60d70d1b1e437b647d8ad559d7e8fe1",
     "src/routes/api/public/users.$id.friendship.ts": "sha256:7b9347f0f71696655c328cd2e97f57a431f5cb36a11985dbe981c782dd7cb05c",
     "src/routes/api/public/users.$id.report.ts": "sha256:1f4a86bcece473f477e2ce8fe3c8a7728864c98ba988879aa07b5d9a5843b939",
-    "src/routes/api/public/users.$id.ts": "sha256:6cc6852dbe9fa93b4702efa9a48b331b3217319923dab87be72b9292be350b7a",
+    "src/routes/api/public/users.$id.ts": "sha256:03a785086ec0bdb4f15958bba31e145410f0fb24992101c2ecb8b616a02773cd",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }
 }

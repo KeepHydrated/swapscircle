@@ -13,7 +13,7 @@ const sections: { title: string; body: (string | string[])[] }[] = [
         "Your profile: username, bio, ZIP code and profile photo.",
         "Your listings: photos, names, descriptions and what you want in return.",
         "Your trades and the messages and photos you send in trade chats and to SwapsCircle Support.",
-        "Your likes, friends, reviews, the items you hide, the people you block and the reports you send.",
+        "Your likes, the people you follow, reviews, the items you hide, the people you block and the reports you send.",
       ],
       "The phone app opens your photo library only when you choose a photo to add. It does not use your camera, microphone, contacts or precise location.",
     ],

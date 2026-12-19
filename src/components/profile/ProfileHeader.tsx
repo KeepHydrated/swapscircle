@@ -23,8 +23,10 @@ interface ProfileHeaderProps {
   };
   itemCount?: number | undefined;
   onReviewsClick?: (() => void) | undefined;
-  onFriendsClick?: (() => void) | undefined;
-  friendCount?: number | undefined;
+  onFollowersClick?: (() => void) | undefined;
+  onFollowingClick?: (() => void) | undefined;
+  followerCount?: number | undefined;
+  followingCount?: number | undefined;
   userId?: string | undefined; // Add userId prop for shareable profile links
   isOwnProfile?: boolean | undefined; // Add prop to determine if this is the user's own profile
   menuItems?: { label: string; onClick: () => void; variant?: 'default' | 'destructive' }[];
@@ -34,8 +36,10 @@ interface ProfileHeaderProps {
 const ProfileHeader: React.FC<ProfileHeaderProps> = ({ 
   profile, 
   onReviewsClick, 
-  onFriendsClick,
-  friendCount = 0,
+  onFollowersClick,
+  onFollowingClick,
+  followerCount,
+  followingCount,
   itemCount,
   userId,
   isOwnProfile = false,
@@ -227,14 +231,23 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                   <span>{itemCount} item{itemCount !== 1 ? 's' : ''}</span>
                 </div>
               )}
-              {friendCount > 0 && (
+              {followerCount !== undefined && (
                 <Button
                   variant="link"
                   className="p-0 h-auto text-gray-500 hover:text-primary"
-                  onClick={onFriendsClick}
+                  onClick={onFollowersClick}
                 >
                   <Users className="h-4 w-4 mr-1" />
-                  <span>{friendCount} friends</span>
+                  <span>{followerCount} follower{followerCount !== 1 ? 's' : ''}</span>
+                </Button>
+              )}
+              {followingCount !== undefined && (
+                <Button
+                  variant="link"
+                  className="p-0 h-auto text-gray-500 hover:text-primary"
+                  onClick={onFollowingClick}
+                >
+                  <span>{followingCount} following</span>
                 </Button>
               )}
             </div>

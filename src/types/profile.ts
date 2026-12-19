@@ -1,5 +1,5 @@
 
-import { FriendRequestStatus } from "@/components/profile/FriendRequestButton";
+export type FriendRequestStatus = 'none' | 'pending' | 'pending-received' | 'accepted' | 'rejected';
 import { MatchItem } from "@/types/item";
 
 export interface ProfileUser {

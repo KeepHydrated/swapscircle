@@ -1,5 +1,6 @@
 import ItemLikeIcon from '@/components/items/ItemLikeIcon';
 import React, { useState, useEffect } from 'react';
+import { fetchFollowingIds } from '@/lib/follows';
 import { supabase } from '@/integrations/supabase/client';
 import { Users, Repeat, Heart, Check } from 'lucide-react';
 import ExploreItemModal from '@/components/items/ExploreItemModal';
@@ -50,23 +51,15 @@ const FriendsFeedSection: React.FC = () => {
 
         const currentUserId = session.session.user.id;
 
-        // Get accepted friend requests where user is either requester or recipient
-        const { data: friendRequests, error: friendError } = await supabase
-          .from('friend_requests')
-          .select('requester_id, recipient_id')
-          .eq('status', 'accepted')
-          .or(`requester_id.eq.${currentUserId},recipient_id.eq.${currentUserId}`);
-
-        if (friendError) {
-          console.error('Error fetching friends:', friendError);
+        // The people the user follows
+        let friendIds: string[];
+        try {
+          friendIds = await fetchFollowingIds(currentUserId);
+        } catch (followError) {
+          console.error('Error fetching following:', followError);
           setLoading(false);
           return;
         }
-
-        // Extract friend IDs
-        const friendIds = friendRequests?.map(fr => 
-          fr.requester_id === currentUserId ? fr.recipient_id : fr.requester_id
-        ).filter(Boolean) as string[];
 
         if (friendIds.length === 0) {
           setLoading(false);
@@ -180,7 +173,7 @@ const FriendsFeedSection: React.FC = () => {
     return (
       <section className="space-y-4">
         <h2 className="text-xl font-bold text-foreground">
-          Recent From Friends
+          Recent From People You Follow
         </h2>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map(i => (
@@ -201,7 +194,7 @@ const FriendsFeedSection: React.FC = () => {
   return (
     <section className="space-y-4">
       <h2 className="text-xl font-bold text-foreground">
-        Recent From Friends
+        Recent From People You Follow
       </h2>
       
       <div className="overflow-x-auto overflow-y-hidden pb-2 -mx-4 px-4">

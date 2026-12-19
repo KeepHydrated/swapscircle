@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { canRequestFriend, friendIds, friendshipFrom } from "@/lib/api-schemas/profile";
+import { canFollow, canRequestFriend, friendIds, friendshipFrom } from "@/lib/api-schemas/profile";
 
 describe("who counts as a friend", () => {
   it("counts the other person whichever of the two sent the request, each once", () => {
@@ -39,5 +39,15 @@ describe("who may send a friend request", () => {
   it("never to yourself and never across a block", () => {
     expect(canRequestFriend("me", "me", "none", false)).toBe(false);
     expect(canRequestFriend("me", "ann", "none", true)).toBe(false);
+  });
+});
+
+describe("who may follow someone", () => {
+  it("allows anyone to follow anyone else at once, with nothing to accept", () => {
+    expect(canFollow("me", "ann", false)).toBe(true);
+  });
+  it("never yourself and never across a block", () => {
+    expect(canFollow("me", "me", false)).toBe(false);
+    expect(canFollow("me", "ann", true)).toBe(false);
   });
 });

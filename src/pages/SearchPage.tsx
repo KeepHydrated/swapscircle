@@ -19,6 +19,7 @@ import TradeItemSelectionModal from '@/components/trade/TradeItemSelectionModal'
 import { Item } from '@/types/item';
 import { useDbItems } from '@/hooks/useDbItems';
 import { useAuth } from '@/context/AuthContext';
+import { fetchFollowingIds } from '@/lib/follows';
 import { supabase } from '@/integrations/supabase/client';
 import { useItemsInActiveTrades } from '@/hooks/useItemsInActiveTrades';
 import { useSponsoredProducts } from '@/hooks/useSponsoredProducts';
@@ -73,20 +74,11 @@ const SearchPage = () => {
         return;
       }
 
-      // Fetch friends
-      const { data: friendData, error: friendError } = await supabase
-        .from('friend_requests')
-        .select('requester_id, recipient_id')
-        .eq('status', 'accepted')
-        .or(`requester_id.eq.${user.id},recipient_id.eq.${user.id}`);
-
-      if (friendError) {
-        console.error('Error fetching friends:', friendError);
-      } else {
-        const ids = friendData.map(fr => 
-          fr.requester_id === user.id ? fr.recipient_id : fr.requester_id
-        ).filter((id): id is string => id !== null);
-        setFriendUserIds(ids);
+      // Fetch the people the user follows
+      try {
+        setFriendUserIds(await fetchFollowingIds(user.id));
+      } catch (followError) {
+        console.error('Error fetching following:', followError);
       }
 
       // Fetch liked items
@@ -398,7 +390,7 @@ const SearchPage = () => {
                 <RotateCcw className="h-4 w-4" />
               </Button>
 
-              {/* Friends Only Toggle */}
+              {/* Following-only toggle */}
               <Button 
                 variant="outline"
                 onClick={() => setFriendsOnly(!friendsOnly)}
@@ -409,7 +401,7 @@ const SearchPage = () => {
                 }`}
               >
                 <Users className="mr-2 h-4 w-4" />
-                Friends Only
+                Following
               </Button>
 
               {/* Conditions Dropdown */}

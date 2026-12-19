@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { fetchFollowingIds, followPerson } from '@/lib/follows';
+import { createFollowNotification } from '@/services/notificationService';
 import { supabase } from '@/integrations/supabase/client';
 import { UserPlus, MapPin, Check } from 'lucide-react';
 import { useNavigate } from '@/lib/router-compat';
@@ -88,7 +90,6 @@ const getSampleAvatar = (profileId: string, index: number): string => {
 export const RecommendedFriendsSection = () => {
   const [profiles, setProfiles] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
-  const [sentRequests, setSentRequests] = useState<Set<string>>(new Set());
   const [existingFriends, setExistingFriends] = useState<Set<string>>(new Set());
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -120,23 +121,11 @@ export const RecommendedFriendsSection = () => {
         setProfiles(enhancedProfiles);
       }
 
-      // Check for existing friendships
+      // Who the user already follows
       if (user && data && data.length > 0) {
         const profileIds = data.map(p => p.id);
-        const { data: friendships } = await supabase
-          .from('friend_requests')
-          .select('requester_id, recipient_id')
-          .eq('status', 'accepted')
-          .or(`requester_id.eq.${user.id},recipient_id.eq.${user.id}`);
-
-        if (friendships) {
-          const friendIds = new Set(
-            friendships.map(f => 
-              f.requester_id === user.id ? f.recipient_id : f.requester_id
-            ).filter((id): id is string => id !== null && profileIds.includes(id))
-          );
-          setExistingFriends(friendIds);
-        }
+        const followingIds = await fetchFollowingIds(user.id);
+        setExistingFriends(new Set(followingIds.filter((id) => profileIds.includes(id))));
       }
     } catch (error) {
       console.error('Error fetching recommended friends:', error);
@@ -147,30 +136,22 @@ export const RecommendedFriendsSection = () => {
     }
   };
 
+  // Following takes effect at once and completes silently.
   const handleAddFriend = async (profileId: string) => {
-    if (!user) return;
-    
+    if (!user) {
+      navigate('/auth');
+      return;
+    }
     try {
-      const { error } = await supabase
-        .from('friend_requests')
-        .insert({
-          requester_id: user.id,
-          recipient_id: profileId,
-          status: 'pending'
-        });
-
-      if (error) throw error;
-      
-      setSentRequests(prev => new Set(prev).add(profileId));
-      toast({
-        title: "Friend request sent",
-        description: "Your friend request has been sent successfully.",
-      });
+      await followPerson(user.id, profileId);
+      setExistingFriends(prev => new Set(prev).add(profileId));
+      const { data: me } = await supabase.from('profiles').select('name, username').eq('id', user.id).maybeSingle();
+      await createFollowNotification(profileId, me?.username || me?.name || 'Someone', user.id);
     } catch (error) {
-      console.error('Error sending friend request:', error);
+      console.error('Error following:', error);
       toast({
         title: "Error",
-        description: "Failed to send friend request. Please try again.",
+        description: "Failed to follow. Please try again.",
         variant: "destructive",
       });
     }
@@ -193,7 +174,7 @@ export const RecommendedFriendsSection = () => {
   if (profiles.length === 0) {
     return (
       <div className="w-full">
-        <h2 className="text-xl font-bold mb-4 text-foreground">Recommended Friends</h2>
+        <h2 className="text-xl font-bold mb-4 text-foreground">People to Follow</h2>
         <p className="text-muted-foreground">No recommendations available at the moment.</p>
       </div>
     );
@@ -202,7 +183,7 @@ export const RecommendedFriendsSection = () => {
   return (
     <div className="w-full">
       <div className="mb-4">
-        <h2 className="text-xl font-bold text-foreground">Recommended Friends</h2>
+        <h2 className="text-xl font-bold text-foreground">People to Follow</h2>
       </div>
       
       <div className="overflow-x-auto pb-4">
@@ -229,12 +210,13 @@ export const RecommendedFriendsSection = () => {
                         ? 'bg-green-600 border-green-600 hover:bg-green-700'
                         : 'bg-background border-border hover:bg-accent'
                     }`}
-                    onClick={() => !sentRequests.has(profile.id) && !existingFriends.has(profile.id) && handleAddFriend(profile.id)}
+                    aria-label={existingFriends.has(profile.id) ? 'Following' : 'Follow'}
+                    onClick={() => !existingFriends.has(profile.id) && handleAddFriend(profile.id)}
                   >
-                    {sentRequests.has(profile.id) ? (
-                      <Check className="w-4 h-4" />
+                    {existingFriends.has(profile.id) ? (
+                      <Check className="w-4 h-4 text-white" />
                     ) : (
-                      <UserPlus className={existingFriends.has(profile.id) ? "w-4 h-4 text-white" : "w-4 h-4"} />
+                      <UserPlus className="w-4 h-4" />
                     )}
                   </Button>
                 </div>

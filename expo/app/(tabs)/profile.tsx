@@ -5,8 +5,7 @@ import { SymbolView } from "expo-symbols";
 import { FlatList, Pressable, Text, View, type FlatListInstance } from "react-native";
 
 import { Avatar } from "@/components/app/Avatar";
-import { FriendRequestsPanel } from "@/components/app/FriendRequestsPanel";
-import { FriendsPanel } from "@/components/app/FriendsPanel";
+import { FollowCounts, FollowPanel, type FollowKind } from "@/components/app/FollowPanel";
 import { LogInNotice, Notice } from "@/components/app/Notice";
 import { ItemCard } from "@/components/listings/ItemCard";
 import { Button } from "@/components/ui/Button";
@@ -23,14 +22,11 @@ export default function ProfileScreen() {
   const padding = useTabScreenPadding();
   const { columns, width } = useColumns(150, space.item, space.inset);
   const { session, loading } = useSession();
-  const [friendsOpen, setFriendsOpen] = useState(false);
-  const [requestsOpen, setRequestsOpen] = useState(false);
+  const [followOpen, setFollowOpen] = useState<FollowKind | null>(null);
   const { state, reload } = useLoaded(getMyProfile, Boolean(session));
   const profile = session && state.status === "ready" ? state.data : null;
-  // A backend saved before friend counts existed sends none; the line stays off until it does.
-  const friendCount = (profile as { friendCount?: number } | null)?.friendCount;
-  // Shown even at zero, so people know where requests arrive; off only for an older saved backend that sends no count.
-  const requestCount = (profile as { friendRequestCount?: number } | null)?.friendRequestCount;
+  // A backend saved before following existed sends no counts; the line stays off until it does.
+  const follow = profile as { followerCount?: number; followingCount?: number } | null;
   const hasItems = Boolean(profile && profile.items.length > 0);
 
   const gear = (
@@ -68,32 +64,9 @@ export default function ProfileScreen() {
                   .filter(Boolean)
                   .join(" · ")}
               </Text>
-              <View className="flex-row flex-wrap gap-x-item">
-                {friendCount === undefined ? null : (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`${friendCount} ${friendCount === 1 ? "friend" : "friends"}`}
-                    onPress={() => setFriendsOpen(true)}
-                    className="min-h-[44px] justify-center active:opacity-60"
-                  >
-                    <Text className="text-[15px] font-semibold leading-5 text-primary">
-                      {friendCount} {friendCount === 1 ? "friend" : "friends"}
-                    </Text>
-                  </Pressable>
-                )}
-                {requestCount === undefined ? null : (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`${requestCount} friend ${requestCount === 1 ? "request" : "requests"}`}
-                    onPress={() => setRequestsOpen(true)}
-                    className="min-h-[44px] justify-center active:opacity-60"
-                  >
-                    <Text className="text-[15px] font-semibold leading-5 text-primary">
-                      {requestCount} friend {requestCount === 1 ? "request" : "requests"}
-                    </Text>
-                  </Pressable>
-                )}
-              </View>
+              {follow?.followerCount === undefined || follow.followingCount === undefined ? null : (
+                <FollowCounts followers={follow.followerCount} following={follow.followingCount} onOpen={setFollowOpen} />
+              )}
             </View>
             {gear}
           </View>
@@ -142,8 +115,7 @@ export default function ProfileScreen() {
 
   return (
     <>
-    <FriendsPanel open={friendsOpen} onClose={() => setFriendsOpen(false)} />
-    <FriendRequestsPanel open={requestsOpen} onClose={() => setRequestsOpen(false)} onAnswered={() => void reload()} />
+    <FollowPanel kind={followOpen} onClose={() => setFollowOpen(null)} userId={session?.user.id ?? ""} own />
     <FlatList
       ref={list}
       key={columns}

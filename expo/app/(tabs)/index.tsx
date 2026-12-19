@@ -68,7 +68,7 @@ export default function BrowseScreen() {
     const timer = setTimeout(() => filterRow.current?.scrollToEnd({ animated: true }), 80);
     return () => clearTimeout(timer);
   }, [picked]);
-  // Friends only means nothing without an account, so signing out switches it off.
+  // Following only means nothing without an account, so signing out switches it off.
   const friends = friendsOnly && Boolean(session);
   const filters = useMemo<ListItemsInput>(
     () => ({
@@ -77,7 +77,7 @@ export default function BrowseScreen() {
       ...(Object.keys(pickedSubs).length > 0 ? { subcategories: pickedSubs } : {}),
       ...(conditions.length > 0 ? { conditions } : {}),
       ...(prices.length > 0 ? { priceRanges: prices } : {}),
-      ...(friends ? { friendsOnly: true } : {}),
+      ...(friends ? { followingOnly: true } : {}),
     }),
     [search, picked, pickedSubs, conditions, prices, friends],
   );
@@ -258,7 +258,7 @@ export default function BrowseScreen() {
         >
           <SymbolView {...symbolProps("arrow.clockwise")} size={18} tintColor={c.foreground} />
         </Pressable>
-        <Chip label="Friends only" icon="person.2" selected={friends} onPress={toggleFriends} />
+        <Chip label="Following" icon="person.2" selected={friends} onPress={toggleFriends} />
         <Chip label="Condition" count={conditions.length} expanded={menu === "condition"} onPress={() => openMenu("condition")} />
         <Chip label="Price" count={prices.length} expanded={menu === "price"} onPress={() => openMenu("price")} />
         {categories.length > 0 ? (

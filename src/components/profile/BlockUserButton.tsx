@@ -144,7 +144,7 @@ const BlockUserButton: React.FC<BlockUserButtonProps> = ({
             <AlertDialogDescription>
               This user will be able to:
               <ul className="list-disc list-inside mt-2 space-y-1">
-                <li>Send you friend requests again</li>
+                <li>Follow you again</li>
                 <li>See your items and profile</li>
                 <li>Contact you through the app</li>
               </ul>
@@ -183,7 +183,7 @@ const BlockUserButton: React.FC<BlockUserButtonProps> = ({
           <AlertDialogDescription>
             This user will no longer be able to:
             <ul className="list-disc list-inside mt-2 space-y-1">
-              <li>Send you friend requests</li>
+              <li>Follow you</li>
               <li>See your items or profile</li>
               <li>Contact you through the app</li>
             </ul>
