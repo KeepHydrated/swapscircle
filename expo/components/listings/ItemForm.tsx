@@ -333,7 +333,7 @@ export function ItemForm({
     "Sub-category",
     ownSubs,
     ownSubs.includes(subcategory) ? [subcategory] : [],
-    (value) => setSubcategory(!stepped && value === subcategory ? "" : value),
+    (value) => setSubcategory(value === subcategory ? "" : value),
     false,
   );
   const conditionField = select("condition", "Condition", CONDITIONS, condition ? [condition] : [], setCondition, false);
@@ -417,8 +417,22 @@ export function ItemForm({
     },
     { title: "What is it?", body: nameField, check: () => (!name.trim() ? "Give your item a name." : null) },
     { title: "Tell people about it", body: descriptionField, check: () => (!description.trim() ? "Describe your item." : null) },
-    { title: "Which category fits best?", body: categoryField, check: () => (!category ? "Choose a category." : null) },
-    ...(ownSubs.length > 0 ? [{ title: "Which sub-category fits best?", hint: "Optional.", body: subcategoryField, check: none }] : []),
+    {
+      title: "Which category fits best?",
+      // Its sub-categories open underneath once a category is picked, so both are answered in one place.
+      body: (
+        <View className="gap-item">
+          {categoryField}
+          {ownSubs.length > 0 ? (
+            <View testID="own-subcategories" className="gap-stack border-t border-border pt-item">
+              <Text className="text-[15px] leading-5 text-muted-foreground">Sub-category (optional)</Text>
+              {subcategoryField}
+            </View>
+          ) : null}
+        </View>
+      ),
+      check: () => (!category ? "Choose a category." : null),
+    },
     { title: "What condition is it in?", body: conditionField, check: () => (!condition ? "Choose its condition." : null) },
     { title: "What's it worth?", body: valueField, check: () => (!price ? "Choose what it's worth." : null) },
     {

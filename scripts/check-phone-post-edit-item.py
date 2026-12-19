@@ -50,8 +50,10 @@ async def main():
             await pg.get_by_label("Description",exact=True).fill("Rides well"); await nxt.click()
             await head("Which category fits best?"); await pg.screenshot(path="category.png")
             await nxt.click(); await expect(pg.get_by_text("Choose a category.")).to_be_visible()
-            await btn("Home & Garden").click(); await nxt.click()  # a choice waits for Next
-            await head("Which sub-category fits best?"); await btn("Furniture").click(); await head("Which sub-category fits best?"); await nxt.click()
+            subs=pg.get_by_test_id("own-subcategories").filter(visible=True); await expect(subs).to_have_count(0)
+            await btn("Home & Garden").click()  # its sub-categories open on the same page
+            await expect(subs.get_by_text("Sub-category (optional)")).to_be_visible(); await btn("Furniture").click()
+            await head("Which category fits best?"); await pg.screenshot(path="category2.png"); await nxt.click()
             await head("What condition is it in?"); await btn("Like New").click(); await head("What condition is it in?"); await nxt.click()
             await head("What's it worth?"); await btn("$100-250").click(); await head("What's it worth?"); await nxt.click()
             await head("What would you trade it for?")
@@ -64,10 +66,10 @@ async def main():
             await head("What value would you accept?"); await btn("$500+").click(); await nxt.click()
             await head("Anything specific you're hoping for?"); await pg.screenshot(path="last.png")
             await post.click(); await expect(pg.get_by_text("Your item wasn't saved.")).to_be_visible()
-            for _ in range(10): await btn("Back").click()
+            for _ in range(9): await btn("Back").click()
             await head("What is it?"); await expect(name).to_have_value("fail")   # answers are kept
             await name.fill("Road bike")
-            for _ in range(10): await nxt.click()
+            for _ in range(9): await nxt.click()
             await head("Anything specific you're hoping for?")
             await post.click()
             await expect(pg).to_have_url("http://localhost:8081/profile")
