@@ -48,6 +48,43 @@
       }
     },
     {
+      "name": "blockPerson",
+      "method": "POST",
+      "path": "/api/public/me/blocked",
+      "file": "src/routes/api/public/me.blocked.ts",
+      "summary": "Blocks someone for the signed-in person, as the website's Block does.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "userId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "userId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "createMyItem",
       "method": "POST",
       "path": "/api/public/me/items",
@@ -1320,6 +1357,9 @@
               ],
               "additionalProperties": false
             }
+          },
+          "webUrl": {
+            "type": "string"
           }
         },
         "required": [
@@ -1332,7 +1372,8 @@
           "reviewCount",
           "friendCount",
           "friendship",
-          "items"
+          "items",
+          "webUrl"
         ],
         "additionalProperties": false
       }
@@ -2719,6 +2760,59 @@
       }
     },
     {
+      "name": "reportUser",
+      "method": "POST",
+      "path": "/api/public/users/$id/report",
+      "file": "src/routes/api/public/users.$id.report.ts",
+      "summary": "Reports a person to SwapsCircle's admins with a reason and a description.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "inappropriate_content",
+              "spam",
+              "harassment",
+              "fraud",
+              "fake_profile",
+              "other"
+            ]
+          },
+          "details": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "id",
+          "reason",
+          "details"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "reported": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "reported"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "requestFriend",
       "method": "POST",
       "path": "/api/public/users/$id/friendship",
@@ -3383,7 +3477,7 @@
     "src/lib/api-schemas/item.ts": "sha256:e5bee998acfaa6f73e8cc6b7d525b510eb2607cf47f576ab1a925122e00cab93",
     "src/lib/api-schemas/match.ts": "sha256:580b75a7d5977dfe54fb1cbfc3e383cab07426df9141f2b9209b008a7ea4e89b",
     "src/lib/api-schemas/profile.ts": "sha256:bba94f5d300dcf68ff1d927b95d2253d40d366863aad0f8a9f4065c838ed9f48",
-    "src/lib/api-schemas/report.ts": "sha256:be7abafb4210019aec05d748cfd7a3187c54a5c13c2a33fb09222445afbee869",
+    "src/lib/api-schemas/report.ts": "sha256:39d892e1a32943f3c8c5695834d93e45ec6db6ec08c4cfe8adf7480bc605dee2",
     "src/lib/api-schemas/settings.ts": "sha256:3d9aa9806d9ba29059eae8c8ea69566afd06be2facded601d214b9d6636f5197",
     "src/lib/api-schemas/trade.ts": "sha256:1e9bdfcd0bee250ddc8b190fe6e326b258d3a6e20a0a4732b03c9c21b4cfa4da",
     "src/lib/friends.server.ts": "sha256:b680c788c274605edb6c24bdf9519ad7f5ceb5a55f4723fa6413dfb7b7f650df",
@@ -3404,7 +3498,7 @@
     "src/routes/api/public/items.ts": "sha256:eb9a7c334a8c374ebf0685f4cb0f1d2aa71e3158fd262a746f51d027f826baf3",
     "src/routes/api/public/me.account.ts": "sha256:a1f5fd84d6662ed77107ca1bcdfe8599e9205e2dda3824692dc079f3afdab53f",
     "src/routes/api/public/me.blocked.$userId.ts": "sha256:5f22bde0fc1ce76c4d8e745c5a1b9d08ec693b450d4df9b1127c80e8b6ab4ea3",
-    "src/routes/api/public/me.blocked.ts": "sha256:74b51acdefd3957abe76d6c882702a8d7b5a4267d03020d44142478dc0f502cc",
+    "src/routes/api/public/me.blocked.ts": "sha256:f077ff38ebe91a5484a0ce001f645c19f0b1f22a81f1f5f2a3b7257f67a1fb02",
     "src/routes/api/public/me.conversations.ts": "sha256:e8180c0aa651ff02b55d04d97a10ca9c49f6d3c09202e3fc23e59530303dc13f",
     "src/routes/api/public/me.friend-requests.ts": "sha256:63de9370e02157d5ff125994d08df774d8802e52d5ffdb685af4ef8c2044a971",
     "src/routes/api/public/me.friends.ts": "sha256:fe8346de0b5cdbd15ab8302acb0802b99a8f71d7250f5db75a531d5a7980f89b",
@@ -3419,7 +3513,8 @@
     "src/routes/api/public/me.trades.ts": "sha256:4572af42be923f005ddbc56aa44a1600e77e027c751cc781fbc2bd5aa6b99d3d",
     "src/routes/api/public/users.$id.friends.ts": "sha256:41c17403beeffbe2253bb395fc6d4dc5c60d70d1b1e437b647d8ad559d7e8fe1",
     "src/routes/api/public/users.$id.friendship.ts": "sha256:7b9347f0f71696655c328cd2e97f57a431f5cb36a11985dbe981c782dd7cb05c",
-    "src/routes/api/public/users.$id.ts": "sha256:6a57e1f2322e5d05fdfdf7e5abac1591d6dfd17d7d456818eecae54fcde1cd2e",
+    "src/routes/api/public/users.$id.report.ts": "sha256:1f4a86bcece473f477e2ce8fe3c8a7728864c98ba988879aa07b5d9a5843b939",
+    "src/routes/api/public/users.$id.ts": "sha256:6cc6852dbe9fa93b4702efa9a48b331b3217319923dab87be72b9292be350b7a",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }
 }

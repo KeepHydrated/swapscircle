@@ -59,6 +59,7 @@ import { Route as ApiPublicMeHiddenItemsIdRouteImport } from './routes/api/publi
 import { Route as ApiPublicMeItemsIdRouteImport } from './routes/api/public/me.items.$id'
 import { Route as ApiPublicUsersIdFriendsRouteImport } from './routes/api/public/users.$id.friends'
 import { Route as ApiPublicUsersIdFriendshipRouteImport } from './routes/api/public/users.$id.friendship'
+import { Route as ApiPublicUsersIdReportRouteImport } from './routes/api/public/users.$id.report'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -319,6 +320,11 @@ const ApiPublicUsersIdFriendshipRoute =
     path: '/friendship',
     getParentRoute: () => ApiPublicUsersIdRoute,
   } as any)
+const ApiPublicUsersIdReportRoute = ApiPublicUsersIdReportRouteImport.update({
+  id: '/report',
+  path: '/report',
+  getParentRoute: () => ApiPublicUsersIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -371,6 +377,7 @@ export interface FileRoutesByFullPath {
   '/api/public/me/items/$id': typeof ApiPublicMeItemsIdRoute
   '/api/public/users/$id/friends': typeof ApiPublicUsersIdFriendsRoute
   '/api/public/users/$id/friendship': typeof ApiPublicUsersIdFriendshipRoute
+  '/api/public/users/$id/report': typeof ApiPublicUsersIdReportRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -423,6 +430,7 @@ export interface FileRoutesByTo {
   '/api/public/me/items/$id': typeof ApiPublicMeItemsIdRoute
   '/api/public/users/$id/friends': typeof ApiPublicUsersIdFriendsRoute
   '/api/public/users/$id/friendship': typeof ApiPublicUsersIdFriendshipRoute
+  '/api/public/users/$id/report': typeof ApiPublicUsersIdReportRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -476,6 +484,7 @@ export interface FileRoutesById {
   '/api/public/me/items/$id': typeof ApiPublicMeItemsIdRoute
   '/api/public/users/$id/friends': typeof ApiPublicUsersIdFriendsRoute
   '/api/public/users/$id/friendship': typeof ApiPublicUsersIdFriendshipRoute
+  '/api/public/users/$id/report': typeof ApiPublicUsersIdReportRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -530,6 +539,7 @@ export interface FileRouteTypes {
     | '/api/public/me/items/$id'
     | '/api/public/users/$id/friends'
     | '/api/public/users/$id/friendship'
+    | '/api/public/users/$id/report'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -582,6 +592,7 @@ export interface FileRouteTypes {
     | '/api/public/me/items/$id'
     | '/api/public/users/$id/friends'
     | '/api/public/users/$id/friendship'
+    | '/api/public/users/$id/report'
   id:
     | '__root__'
     | '/'
@@ -634,6 +645,7 @@ export interface FileRouteTypes {
     | '/api/public/me/items/$id'
     | '/api/public/users/$id/friends'
     | '/api/public/users/$id/friendship'
+    | '/api/public/users/$id/report'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1030,6 +1042,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicUsersIdFriendshipRouteImport
       parentRoute: typeof ApiPublicUsersIdRoute
     }
+    '/api/public/users/$id/report': {
+      id: '/api/public/users/$id/report'
+      path: '/report'
+      fullPath: '/api/public/users/$id/report'
+      preLoaderRoute: typeof ApiPublicUsersIdReportRouteImport
+      parentRoute: typeof ApiPublicUsersIdRoute
+    }
   }
 }
 
@@ -1116,11 +1135,13 @@ const ApiPublicMeItemsRouteWithChildren =
 interface ApiPublicUsersIdRouteChildren {
   ApiPublicUsersIdFriendsRoute: typeof ApiPublicUsersIdFriendsRoute
   ApiPublicUsersIdFriendshipRoute: typeof ApiPublicUsersIdFriendshipRoute
+  ApiPublicUsersIdReportRoute: typeof ApiPublicUsersIdReportRoute
 }
 
 const ApiPublicUsersIdRouteChildren: ApiPublicUsersIdRouteChildren = {
   ApiPublicUsersIdFriendsRoute: ApiPublicUsersIdFriendsRoute,
   ApiPublicUsersIdFriendshipRoute: ApiPublicUsersIdFriendshipRoute,
+  ApiPublicUsersIdReportRoute: ApiPublicUsersIdReportRoute,
 }
 
 const ApiPublicUsersIdRouteWithChildren =

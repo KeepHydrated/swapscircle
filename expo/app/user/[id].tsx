@@ -1,7 +1,7 @@
-import { Stack, useLocalSearchParams } from "expo-router";
+import { router, Stack, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useCallback, useState } from "react";
-import { FlatList, Pressable, Text, View } from "react-native";
+import { FlatList, Pressable, Share, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Avatar } from "@/components/app/Avatar";
@@ -9,8 +9,11 @@ import { FriendActions } from "@/components/app/FriendActions";
 import { FriendsPanel } from "@/components/app/FriendsPanel";
 import { LogInNotice, Notice } from "@/components/app/Notice";
 import { ItemCard } from "@/components/listings/ItemCard";
+import { HeaderActions } from "@/components/native/HeaderActions";
+import type { HeaderMenuItem } from "@/components/native/types";
 import { Button } from "@/components/ui/Button";
-import { getUserProfile, type GetUserProfileOutput } from "@/lib/api.gen";
+import { useToast } from "@/components/ui/Toast";
+import { blockPerson, getUserProfile, unblockPerson, type GetUserProfileOutput } from "@/lib/api.gen";
 import { useColumns } from "@/lib/layout";
 import { screenHeader } from "@/lib/screen-header";
 import { useSession } from "@/lib/supabase-auth";
@@ -33,6 +36,48 @@ export default function UserProfileScreen() {
   const friendCount = (profile as { friendCount?: number } | null)?.friendCount;
   // Missing from an older saved backend, and null on your own profile or across a block: no friend action then.
   const friendship = (profile as { friendship?: GetUserProfileOutput["friendship"] } | null)?.friendship;
+
+  const toast = useToast();
+  // A backend saved before sharing sends no link; Share is then left out.
+  const webUrl = (profile as { webUrl?: string } | null)?.webUrl;
+  const block = () => {
+    // Done at once, with a way back; they are also listed under Blocked people in Settings.
+    blockPerson({ userId: id })
+      .then(() => {
+        if (router.canGoBack()) router.back();
+        else router.replace("/");
+        toast.show({
+          message: `${profile?.name ?? "This person"} is blocked`,
+          action: { label: "Undo", onPress: () => void unblockPerson({ userId: id }).catch(() => undefined) },
+        });
+      })
+      .catch(() => toast.show({ message: "That didn't go through. Check your connection and try again." }));
+  };
+  const menu: HeaderMenuItem[] = profile
+    ? [
+        ...(webUrl
+          ? [
+              {
+                label: "Share",
+                icon: "square.and.arrow.up",
+                onPress: () => void Share.share({ message: `${profile.name} on SwapsCircle: ${webUrl}`, url: webUrl }),
+              } as const,
+            ]
+          : []),
+        // Nobody reports or blocks themselves.
+        ...(session?.user.id === id
+          ? []
+          : ([
+              {
+                label: "Report",
+                icon: "flag",
+                onPress: () => router.push({ pathname: "/report/[id]", params: { id, name: profile.name, kind: "user" } }),
+              },
+              { label: "Block", icon: "nosign", destructive: true, onPress: block },
+            ] as const)),
+        { label: "Close", icon: "xmark", onPress: () => undefined },
+      ]
+    : [];
 
   const header = profile ? (
     <View className="pb-margin">
@@ -95,6 +140,7 @@ export default function UserProfileScreen() {
   return (
     <>
       <Stack.Screen options={screenHeader(c, "")} />
+      <HeaderActions actions={profile ? [{ icon: "ellipsis.circle", label: "More", menu }] : []} />
       <FlatList
         key={columns}
         data={profile ? profile.items : []}

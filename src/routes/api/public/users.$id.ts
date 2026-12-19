@@ -28,8 +28,11 @@ export const Route = createFileRoute("/api/public/users/$id")({
           // Where the caller stands with this person; null on their own profile and across a block, where no friend action is offered.
           friendship: Friendship.nullable(),
           items: z.array(ItemSummary),
+          // The profile's page on the website, for sharing.
+          webUrl: z.string(),
         }),
-        handler: async ({ input, supabase, userId }) => {
+        handler: async ({ input, supabase, userId, request }) => {
+          const site = process.env["LOVABLE_SITE_URL"] ?? new URL(request.url).origin;
           const [standing, items, friends, friendship] = await Promise.all([
             profileStanding(supabase, input.id, true),
             supabase
@@ -54,6 +57,7 @@ export const Route = createFileRoute("/api/public/users/$id")({
             ...standing,
             friendCount: friends.length,
             friendship,
+            webUrl: `${site.replace(/\/$/, "")}/other-person-profile?userId=${input.id}`,
             items: listed.map((item) => toItemSummary(item, liked.has(item.id), userId, counts.get(item.id))),
           };
         },

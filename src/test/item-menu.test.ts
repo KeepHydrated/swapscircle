@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ItemReport, itemReportMessage } from "@/lib/api-schemas/report";
+import { isSelf, ItemReport, itemReportMessage, UserReport, userReportMessage } from "@/lib/api-schemas/report";
 import { withoutHidden } from "@/lib/api-schemas/settings";
 
 const id = "33333333-3333-4333-8333-333333333333";
@@ -26,5 +26,24 @@ describe("reporting an item", () => {
     expect(itemReportMessage({ id, name: "Lamp" }, "fraud", " Asks for money ")).toBe(
       `[Item report: "Lamp" (${id})] Fraud/Scam: Asks for money`,
     );
+  });
+});
+
+describe("reporting and blocking a person", () => {
+  it("needs both a reason and a description", () => {
+    expect(UserReport.safeParse({ id, reason: "harassment", details: " " }).success).toBe(false);
+    expect(UserReport.safeParse({ id, reason: "harassment", details: "Rude messages" }).success).toBe(true);
+  });
+
+  it("reaches the admins as a profile report", () => {
+    expect(userReportMessage({ id, name: "Itamar" }, "harassment", " Rude messages ")).toBe(
+      `[Profile report: "Itamar" (${id})] Harassment: Rude messages`,
+    );
+  });
+
+  it("never applies to yourself", () => {
+    expect(isSelf(id, id)).toBe(true);
+    expect(isSelf("44444444-4444-4444-8444-444444444444", id)).toBe(false);
+    expect(isSelf(null, id)).toBe(false);
   });
 });

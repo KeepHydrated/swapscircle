@@ -7,7 +7,7 @@ import { Chip } from "@/components/app/Chip";
 import { Notice } from "@/components/app/Notice";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { ApiError, reportItem, type ReportItemInput } from "@/lib/api.gen";
+import { ApiError, reportItem, reportUser, type ReportItemInput } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
 import { screenHeader } from "@/lib/screen-header";
 import { space, useThemeColors } from "@/lib/theme";
@@ -24,9 +24,10 @@ const REASONS: { value: Reason; label: string }[] = [
 ];
 const MAX = 500;
 
-// Reporting a listing to SwapsCircle's admins: a reason and a description, as on the website.
+// Reporting a listing, or a person from their profile, to SwapsCircle's admins: a reason and a description, as on the website.
 export default function ReportScreen() {
-  const { id, name } = useLocalSearchParams<{ id: string; name?: string }>();
+  const { id, name, kind } = useLocalSearchParams<{ id: string; name?: string; kind?: string }>();
+  const person = kind === "user";
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
   const [reason, setReason] = useState<Reason | null>(null);
@@ -38,19 +39,23 @@ export default function ReportScreen() {
   const send = async () => {
     if (sending) return;
     if (!reason) return setProblem("Choose a reason for the report.");
-    if (!details.trim()) return setProblem("Describe what is wrong with this item.");
+    if (!details.trim()) return setProblem(person ? "Describe what is wrong with this profile." : "Describe what is wrong with this item.");
     setSending(true);
     setProblem(null);
     try {
-      await reportItem({ id, reason, details: details.trim() });
+      await (person ? reportUser : reportItem)({ id, reason, details: details.trim() });
       setSent(true);
     } catch (error) {
       const status = error instanceof ApiError ? error.status : 0;
       setProblem(
         status === 401
-          ? "Log in to report this item."
+          ? person
+            ? "Log in to report this person."
+            : "Log in to report this item."
           : status === 404
-            ? "This listing is no longer available."
+            ? person
+              ? "This profile is no longer available."
+              : "This listing is no longer available."
             : "Your report wasn't sent. Check your connection and try again.",
       );
     } finally {
@@ -60,7 +65,7 @@ export default function ReportScreen() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.background }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-      <Stack.Screen options={screenHeader(c, "Report item")} />
+      <Stack.Screen options={screenHeader(c, person ? "Report" : "Report item")} />
       {sent ? (
         <Notice title="Report sent" body="Thank you. We'll review it soon.">
           <Button onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}>Done</Button>

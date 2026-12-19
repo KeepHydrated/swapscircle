@@ -48,6 +48,17 @@ export function answerFriendRequest(input: AnswerFriendRequestInput): Promise<An
   return api.patch<AnswerFriendRequestOutput>(`/api/public/users/${encodeURIComponent(String(id))}/friendship`, rest).then((data) => _knownEnums(data, {"props":{"friendship":{"enum":["none","requested","incoming","friends"]}}}) as AnswerFriendRequestOutput);
 }
 
+export interface BlockPersonInput {
+  userId: string;
+}
+export interface BlockPersonOutput {
+  userId: string;
+}
+/** Blocks someone for the signed-in person, as the website's Block does. */
+export function blockPerson(input: BlockPersonInput): Promise<BlockPersonOutput> {
+  return api.post<BlockPersonOutput>(`/api/public/me/blocked`, input);
+}
+
 export interface CreateMyItemInput {
   name: string;
   description: string;
@@ -293,6 +304,7 @@ export interface GetUserProfileOutput {
     mine: boolean;
     likeCount: number;
   }[];
+  webUrl: string;
 }
 /** Another person's public profile, standing and the listings they have up for trade. */
 export function getUserProfile(input: GetUserProfileInput): Promise<GetUserProfileOutput> {
@@ -588,6 +600,20 @@ export interface ReportItemOutput {
 export function reportItem(input: ReportItemInput): Promise<ReportItemOutput> {
   const { id, ...rest } = input;
   return api.post<ReportItemOutput>(`/api/public/items/${encodeURIComponent(String(id))}/report`, rest);
+}
+
+export interface ReportUserInput {
+  id: string;
+  reason: "inappropriate_content" | "spam" | "harassment" | "fraud" | "fake_profile" | "other";
+  details: string;
+}
+export interface ReportUserOutput {
+  reported: boolean;
+}
+/** Reports a person to SwapsCircle's admins with a reason and a description. */
+export function reportUser(input: ReportUserInput): Promise<ReportUserOutput> {
+  const { id, ...rest } = input;
+  return api.post<ReportUserOutput>(`/api/public/users/${encodeURIComponent(String(id))}/report`, rest);
 }
 
 export interface RequestFriendInput {

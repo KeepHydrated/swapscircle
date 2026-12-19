@@ -105,6 +105,7 @@ const material: Partial<Record<string, AndroidSymbol>> = {
   star: "star",
   heart: "favorite",
   flag: "flag",
+  nosign: "block",
   pin: "push_pin",
   mappin: "location_on",
   "mappin.and.ellipse": "location_on",

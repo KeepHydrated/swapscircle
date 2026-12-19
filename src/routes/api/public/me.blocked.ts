@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
-import { apiGet, apiHandlers } from "@/lib/api-route";
+import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
+import { isSelf } from "@/lib/api-schemas/report";
 import { BlockedPerson } from "@/lib/api-schemas/settings";
 
 export const Route = createFileRoute("/api/public/me/blocked")({
@@ -34,6 +35,19 @@ export const Route = createFileRoute("/api/public/me/blocked")({
               };
             }),
           };
+        },
+      }),
+      apiPost({
+        name: "blockPerson",
+        summary: "Blocks someone for the signed-in person, as the website's Block does.",
+        input: z.object({ userId: z.uuid() }),
+        output: z.object({ userId: z.uuid() }),
+        handler: async ({ input, supabase, userId }) => {
+          if (isSelf(userId, input.userId)) throw apiError(403, "You can't block yourself");
+          const { error } = await supabase.from("blocked_users").insert({ blocker_id: userId, blocked_id: input.userId });
+          // Blocking someone already blocked changes nothing.
+          if (error && error.code !== "23505") throw error;
+          return { userId: input.userId };
         },
       }),
     ),

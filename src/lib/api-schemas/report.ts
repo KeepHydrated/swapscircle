@@ -21,3 +21,13 @@ export const ItemReport = z.object({
 // The text admins read: the website's item-report prefix, then the reason and the description.
 export const itemReportMessage = (item: { id: string; name: string }, reason: ReportReason, details: string) =>
   `[Item report: "${item.name}" (${item.id})] ${REPORT_REASONS[reason]}: ${details.trim()}`;
+
+// A report about a person, made from their profile: the same reason and description as an item report.
+export const UserReport = ItemReport;
+
+// The text admins read for a profile report: who it is about, then the reason and the description.
+export const userReportMessage = (person: { id: string; name: string }, reason: ReportReason, details: string) =>
+  `[Profile report: "${person.name}" (${person.id})] ${REPORT_REASONS[reason]}: ${details.trim()}`;
+
+// Nobody can block or report themselves.
+export const isSelf = (me: string | null, other: string) => me !== null && me === other;
