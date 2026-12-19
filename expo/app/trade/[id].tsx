@@ -27,7 +27,7 @@ export default function TradeScreen() {
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
   const { session, loading } = useSession();
-  const { columns, width } = useColumns(100);
+  const { columns, width } = useColumns(150);
   const load = useCallback(async () => (await getMyProfile()).items, []);
   const { state, reload } = useLoaded(load, Boolean(session));
   const [picked, setPicked] = useState<string[]>([]);
