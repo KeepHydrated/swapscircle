@@ -438,20 +438,24 @@ export function ItemForm({
     {
       title: "What would you trade it for?",
       hint: "Choose one or more.",
-      body: wantsCategoriesField,
-      check: () => (wantsCategories.length === 0 ? "Choose at least one category you'd trade it for." : null),
+      // The sub-categories of each picked category open underneath, so both are answered in one place.
+      body: (
+        <View className="gap-item">
+          {wantsCategoriesField}
+          {wantedWithSubs.length > 0 ? (
+            <View testID="wanted-subcategories" className="gap-stack border-t border-border pt-item">
+              <Text className="text-[15px] leading-5 text-muted-foreground">Which kinds are you looking for?</Text>
+              {wantsSubsField}
+            </View>
+          ) : null}
+        </View>
+      ),
+      check: () => {
+        if (wantsCategories.length === 0) return "Choose at least one category you'd trade it for.";
+        if (wantedWithSubs.length === 0 || wantedWithSubs.some((wanted) => (wantsSubs[wanted]?.length ?? 0) > 0)) return null;
+        return "Choose at least one sub-category you're looking for.";
+      },
     },
-    ...(wantedWithSubs.length > 0
-      ? [
-          {
-            title: "Which kinds are you looking for?",
-            hint: "Choose one or more.",
-            body: wantsSubsField,
-            check: () =>
-              wantedWithSubs.some((wanted) => (wantsSubs[wanted]?.length ?? 0) > 0) ? null : "Choose at least one sub-category you're looking for.",
-          },
-        ]
-      : []),
     {
       title: "What condition would you accept?",
       hint: "Choose one or more.",
