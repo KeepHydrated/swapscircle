@@ -625,6 +625,7 @@ export interface ListSupportMessagesOutput {
   messages: {
     id: string;
     text: string;
+    imageUrls: string[];
     fromSupport: boolean;
     sentAt: string | null;
   }[];
@@ -815,16 +816,21 @@ export function sendMessage(input: SendMessageInput): Promise<SendMessageOutput>
 }
 
 export interface SendSupportMessageInput {
-  text: string;
+  text?: string;
+  /**
+   * @maxItems 3
+   */
+  photos?: string[];
 }
 export interface SendSupportMessageOutput {
   id: string;
   text: string;
+  imageUrls: string[];
   fromSupport: boolean;
   sentAt: string | null;
 }
 /** Sends a message from the signed-in person to customer service, starting their support chat when there is none. */
-export function sendSupportMessage(input: SendSupportMessageInput): Promise<SendSupportMessageOutput> {
+export function sendSupportMessage(input: SendSupportMessageInput = {}): Promise<SendSupportMessageOutput> {
   return api.post<SendSupportMessageOutput>(`/api/public/me/support`, input);
 }
 

@@ -1,3 +1,4 @@
+import { isPhotoOnly, SupportMessagePhotos } from "@/components/chat/SupportMessagePhotos";
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { MessageCircle, X, Send, Headphones } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -374,7 +375,9 @@ const SupportChat = ({ embedded = false }: SupportChatProps) => {
         className={`flex ${message.sender_type === 'user' ? 'justify-end' : 'justify-start'}`}
       >
         <div className="flex flex-col space-y-1">
+          <SupportMessagePhotos message={message} alignEnd={message.sender_type === 'user'} />
           <div
+            hidden={isPhotoOnly(message)}
             className={`max-w-[70%] rounded-lg px-3 py-2 text-sm ${
               message.sender_type === 'user'
                 ? 'bg-primary text-primary-foreground'

@@ -1,3 +1,4 @@
+import { isPhotoOnly, SupportMessagePhotos } from "@/components/chat/SupportMessagePhotos";
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { MessageCircle, X, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -18,6 +19,7 @@ interface SupportMessage {
   created_at: string;
   is_read: boolean;
   conversation_id: string;
+  image_urls?: string[] | null;
 }
 
 const LiveChatPopup = () => {
@@ -314,7 +316,9 @@ const LiveChatPopup = () => {
                   className={`flex ${message.sender_type === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
                   <div className="flex flex-col space-y-1 max-w-[80%]">
+                    <SupportMessagePhotos message={message} alignEnd={message.sender_type === 'user'} />
                     <div
+                      hidden={isPhotoOnly(message)}
                       className={`rounded-lg px-3 py-2 text-sm ${
                         message.sender_type === 'user'
                           ? 'bg-primary text-primary-foreground'

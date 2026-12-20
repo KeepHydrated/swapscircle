@@ -1,3 +1,4 @@
+import { isPhotoOnly, SupportMessagePhotos } from "@/components/chat/SupportMessagePhotos";
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useNavigate } from '@/lib/router-compat';
 import { MessageCircle, Send, User, Clock, Star, X } from 'lucide-react';
@@ -18,6 +19,7 @@ interface SupportMessage {
   created_at: string;
   is_read: boolean;
   conversation_id?: string;
+  image_urls?: string[] | null;
 }
 
 interface SupportConversation {
@@ -598,6 +600,8 @@ const AdminSupportChat = () => {
                     className={`flex ${message.sender_type === 'support' ? 'justify-end' : 'justify-start'}`}
                   >
                     <div className="flex flex-col space-y-0.5 max-w-[70%]">
+                      <SupportMessagePhotos message={message} alignEnd={message.sender_type === 'support'} />
+                      {isPhotoOnly(message) ? null : (
                       <div
                         className={`rounded-lg px-3 py-1.5 text-sm ${
                           message.sender_type === 'support'
@@ -607,6 +611,7 @@ const AdminSupportChat = () => {
                       >
                         {message.message}
                       </div>
+                      )}
                       <span className="text-xs text-muted-foreground px-1">
                         {formatTime(message.created_at)}
                       </span>
