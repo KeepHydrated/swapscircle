@@ -83,9 +83,6 @@ export default function SupportScreen() {
         <>
           {/* Stays at the top of the page while the messages scroll under it. */}
           <View testID="support-intro" className="items-center gap-[4px] border-b-hairline border-border px-margin pb-item pt-stack">
-            <Text accessibilityRole="header" className="text-center text-[22px] font-bold leading-7 text-foreground">
-              Customer service
-            </Text>
             <Text className="text-center text-[15px] leading-5 text-muted-foreground">
               Ask a question or tell us about a problem. SwapsCircle Support replies here.
             </Text>

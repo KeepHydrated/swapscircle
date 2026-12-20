@@ -33,6 +33,8 @@ async def main():
         # a short chat starts right under the heading, not at the bottom of the page
         first=await pg.get_by_text("We're looking into it").filter(visible=True).bounding_box()
         assert first["y"]<top["y"]+top["height"]+60, (first, top)
+        # the page carries no "Customer service" title, only the line that says what it is for
+        await expect(pg.get_by_text("Customer service",exact=True)).to_have_count(0)
         box=pg.get_by_label("Message customer service",exact=True).filter(visible=True)
         send=pg.get_by_role("button",name="Send",exact=True).filter(visible=True)
         await expect(send).to_be_disabled()
