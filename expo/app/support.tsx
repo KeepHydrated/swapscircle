@@ -95,7 +95,8 @@ export default function SupportScreen() {
             data={rows}
             keyExtractor={(row) => ("key" in row ? row.key : row.id)}
             keyboardShouldPersistTaps="handled"
-            contentContainerStyle={{ padding: space.inset, gap: space.stack, flexGrow: 1 }}
+            // The list is upside down, so the end of its content is the top of the page: a short chat starts under the heading.
+            contentContainerStyle={{ padding: space.inset, gap: space.stack, flexGrow: 1, justifyContent: "flex-end" }}
             renderItem={({ item }) => {
               const mine = "key" in item || !item.fromSupport;
               const failed = "key" in item && item.failed;

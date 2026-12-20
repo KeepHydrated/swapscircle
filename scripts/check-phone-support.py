@@ -30,6 +30,9 @@ async def main():
         top=await pg.get_by_test_id("support-intro").filter(visible=True).bounding_box()
         assert top["y"]<120, top
         await expect(pg.get_by_text("We're looking into it").filter(visible=True)).to_be_visible()
+        # a short chat starts right under the heading, not at the bottom of the page
+        first=await pg.get_by_text("We're looking into it").filter(visible=True).bounding_box()
+        assert first["y"]<top["y"]+top["height"]+60, (first, top)
         box=pg.get_by_label("Message customer service",exact=True).filter(visible=True)
         send=pg.get_by_role("button",name="Send",exact=True).filter(visible=True)
         await expect(send).to_be_disabled()
