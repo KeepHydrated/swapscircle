@@ -6,6 +6,7 @@ import { FlatList, Pressable, ScrollView, Share, StyleSheet, Text, useWindowDime
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Avatar } from "@/components/app/Avatar";
+import { ItemIntro } from "@/components/app/ItemIntro";
 import { HeaderActions } from "@/components/native";
 import type { HeaderMenuItem } from "@/components/native/types";
 import { Button } from "@/components/ui/Button";
@@ -188,6 +189,8 @@ export default function ItemScreen() {
             : []
         }
       />
+      {/* First visit only: how to move between listings and how to keep one. */}
+      {item ? <ItemIntro canSwipe={ids.length > 1} canLike={!isMine(item)} /> : null}
       {/* Sideways moves between listings; a listing's own photos change with a tap on the photo's left or right side. */}
       <FlatList
         data={ids}

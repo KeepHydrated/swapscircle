@@ -21,7 +21,7 @@ async def users(r):
     await J(r,other())
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(headless=True); ctx=await b.new_context(viewport={"width":390,"height":844})
+        b=await p.chromium.launch(headless=True); ctx=await b.new_context(viewport={"width":390,"height":844}); await ctx.add_init_script("localStorage.setItem('item-intro-seen','1')")
         await ctx.add_init_script(f"localStorage.setItem('sb-halrrzkthzslqcgzsvcq-auth-token', {json.dumps(json.dumps(sess))})")
         pg=await ctx.new_page(); errs=[]
         pg.on("pageerror",lambda e: errs.append(str(e)))

@@ -6,7 +6,7 @@ J=lambda r,d,s=200: r.fulfill(status=s,content_type="application/json",body=json
 TOP="() => Math.max(0, ...[...document.querySelectorAll('*')].filter(e => e.scrollHeight > e.clientHeight + 50 && e.clientHeight > 300).map(e => e.scrollTop))"
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(headless=True); ctx=await b.new_context(viewport={"width":390,"height":844})
+        b=await p.chromium.launch(headless=True); ctx=await b.new_context(viewport={"width":390,"height":844}); await ctx.add_init_script("localStorage.setItem('item-intro-seen','1')")
         pg=await ctx.new_page(); errs=[]
         pg.on("pageerror",lambda e: errs.append(str(e)))
         await pg.route("**/api/public/item-categories*",lambda r: J(r,{"categories":[],"subcategories":{}}))

@@ -13,7 +13,7 @@ async def note(r,d):
     calls.append((r.request.method,r.request.url.split("/api/public/")[1].split("?")[0],json.loads(r.request.post_data or "{}"))); await J(r,d)
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(headless=True); ctx=await b.new_context(viewport={"width":390,"height":844})
+        b=await p.chromium.launch(headless=True); ctx=await b.new_context(viewport={"width":390,"height":844}); await ctx.add_init_script("localStorage.setItem('item-intro-seen','1')")
         await ctx.add_init_script(f"localStorage.setItem('sb-halrrzkthzslqcgzsvcq-auth-token', {json.dumps(json.dumps(sess))})")
         await ctx.add_init_script("window.__shared=[]; navigator.share=(d)=>{window.__shared.push(d);return Promise.resolve()}")
         pg=await ctx.new_page(); errs=[]

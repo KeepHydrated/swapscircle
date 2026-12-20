@@ -4,7 +4,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(headless=True)
         for scheme in ["dark","light"]:
-            ctx=await b.new_context(viewport={"width":390,"height":844},color_scheme=scheme); pg=await ctx.new_page(); errs=[]
+            ctx=await b.new_context(viewport={"width":390,"height":844},color_scheme=scheme); await ctx.add_init_script("localStorage.setItem('item-intro-seen','1')"); pg=await ctx.new_page(); errs=[]
             pg.on("pageerror",lambda e: errs.append(str(e)))
             async def local(route):
                 path=route.request.url.split("/api/public/",1)[1]

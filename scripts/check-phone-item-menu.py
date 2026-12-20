@@ -11,7 +11,7 @@ prof={"name":"nadia_h","username":"nadia_h","location":"78701","avatarUrl":None,
 J=lambda r,d,s=200: r.fulfill(status=s,content_type="application/json",body=json.dumps(d))
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(headless=True); ctx=await b.new_context(viewport={"width":390,"height":844})
+        b=await p.chromium.launch(headless=True); ctx=await b.new_context(viewport={"width":390,"height":844}); await ctx.add_init_script("localStorage.setItem('item-intro-seen','1')")
         real=(await (await ctx.request.get("http://localhost:8080/api/public/items")).json())["items"]
         it=real[0]; ID=it["id"]; NAME=it["name"]
         detail=await (await ctx.request.get(f"http://localhost:8080/api/public/items/{ID}")).json()

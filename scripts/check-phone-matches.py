@@ -9,7 +9,7 @@ m=lambda i,n: {"id":f"7777777{i}-7777-4777-8777-777777777777","name":n,"imageUrl
 J=lambda r,d,s=200: r.fulfill(status=s,content_type="application/json",body=json.dumps(d))
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(headless=True); ctx=await b.new_context(viewport={"width":390,"height":844})
+        b=await p.chromium.launch(headless=True); ctx=await b.new_context(viewport={"width":390,"height":844}); await ctx.add_init_script("localStorage.setItem('item-intro-seen','1')")
         await ctx.add_init_script(f"localStorage.setItem('sb-halrrzkthzslqcgzsvcq-auth-token', {json.dumps(json.dumps(sess))})")
         await ctx.add_init_script("localStorage.setItem('trade-intro-seen','1')")
         pg=await ctx.new_page(); errs=[]
