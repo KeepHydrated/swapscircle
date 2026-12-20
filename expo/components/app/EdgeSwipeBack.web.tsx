@@ -38,9 +38,10 @@ export function EdgeSwipeBack() {
       finish(mouse, e);
       mouse = null;
     };
-    // Dragging a photo or a link would otherwise start the browser's own drag and swallow the release.
+    // A mouse that moves a little during a click would otherwise start the browser's own drag of the photo or link,
+    // which swallows the click (a card that won't open) and the release of a swipe. Nothing in the app is dragged that way.
     const dragStart: Listener = (e) => {
-      if (mouse) e.preventDefault();
+      e.preventDefault();
     };
     const touchStart: Listener = (e) => {
       finger = begin(e.changedTouches?.[0]);
