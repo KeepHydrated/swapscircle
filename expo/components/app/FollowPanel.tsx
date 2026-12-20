@@ -183,10 +183,10 @@ export function PersonRow({
           {/* An older saved backend sends no standing: the name stands alone then. */}
           {typeof person.tradesCompleted === "number" ? (
             <View testID="person-standing" className="flex-row items-center gap-inline">
-              {/* Someone with no reviews yet says so, in place of the star and rating. */}
-              {typeof person.rating === "number" ? <SymbolView {...symbolProps("star.fill")} size={13} tintColor={c.primary} /> : null}
+              {/* Someone with no reviews yet shows the star with "None" beside it. */}
+              <SymbolView {...symbolProps("star.fill")} size={13} tintColor={c.primary} />
               <Text className="flex-1 text-[14px] leading-[19px] text-muted-foreground" numberOfLines={1}>
-                {`${typeof person.rating === "number" ? `${person.rating.toFixed(1)} (${person.reviewCount ?? 0})` : "No reviews yet"} · ${person.tradesCompleted} ${person.tradesCompleted === 1 ? "trade" : "trades"}`}
+                {`${typeof person.rating === "number" ? `${person.rating.toFixed(1)} (${person.reviewCount ?? 0})` : "None"} · ${person.tradesCompleted} ${person.tradesCompleted === 1 ? "trade" : "trades"}`}
               </Text>
             </View>
           ) : null}
