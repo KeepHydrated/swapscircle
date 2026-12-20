@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 
 import { likeCounts, likedItemIds } from "@/lib/liked-items.server";
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
-import { ItemDetail, ItemOwner, itemPhotos, readItemTags, toItemSummary } from "@/lib/api-schemas/item";
+import { ItemDetail, ItemOwner, itemPhotos, priceRangeLabel, readItemTags, toItemSummary } from "@/lib/api-schemas/item";
 import { matchingOwnItem } from "@/lib/api-schemas/match";
 import { profileStanding } from "@/lib/profile-standing.server";
 import { ownMatchableItems } from "@/lib/own-matchable-items.server";
@@ -58,7 +58,7 @@ export const Route = createFileRoute("/api/public/items/$id")({
             description: data.description,
             imageUrls: itemPhotos(data),
             wantsConditions: data.looking_for_conditions ?? [],
-            wantsPriceRanges: data.looking_for_price_ranges ?? [],
+            wantsPriceRanges: (data.looking_for_price_ranges ?? []).map(priceRangeLabel),
             wantsDescription: data.looking_for_description,
             subcategory: readItemTags(data).subcategory || null,
             webUrl: `${site.replace(/\/$/, "")}/item/${data.id}`,

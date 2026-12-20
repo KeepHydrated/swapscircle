@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { categoryAllowed, itemColumns, ItemForm, readItemTags, photosAllowed, priceRangeOf, shownPriceRanges } from "@/lib/api-schemas/item";
+import { categoryAllowed, itemColumns, ItemForm, readItemTags, photosAllowed, priceRangeLabel, priceRangeOf, shownPriceRanges } from "@/lib/api-schemas/item";
 
 const mine = "https://x.supabase.co/storage/v1/object/public/item-images/me/";
 const form = {
@@ -42,6 +42,11 @@ describe("posting a listing", () => {
     expect(priceRangeOf(50)).toBe("$50-100");
     expect(priceRangeOf(null)).toBeNull();
     expect(shownPriceRanges(["500+", "$0-50", "odd"])).toEqual(["$0-50", "$500+"]);
+  });
+
+  it("shows a wanted price range with the dollar sign however it was stored", () => {
+    expect(priceRangeLabel("0-50")).toBe("$0-50");
+    expect(priceRangeLabel("$50-100")).toBe("$50-100");
   });
 
   it("only accepts photos the person uploaded or the listing already had", () => {

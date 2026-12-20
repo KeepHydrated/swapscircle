@@ -266,7 +266,10 @@ const ItemPage = memo(function ItemPage({
 
   const item = state.status === "ready" ? state.item : null;
   const value = item ? valueRange(item.priceMin, item.priceMax) : null;
-  const wants = item ? [...item.wants, ...item.wantsConditions, ...item.wantsPriceRanges] : [];
+  // A backend saved before the dollar sign was added sends ranges bare ("0-50").
+  const wants = item
+    ? [...item.wants, ...item.wantsConditions, ...item.wantsPriceRanges.map((range) => (range.startsWith("$") ? range : `$${range}`))]
+    : [];
   const photos = item ? item.imageUrls : [];
   // Read loosely: an older saved backend sends no owner.
   const owner = item ? ((item as { owner?: ItemOwner | null }).owner ?? null) : null;

@@ -257,6 +257,11 @@ export function priceRangeOf(priceMin: number | null): PriceRange | null {
   return PRICE_RANGES.find((range) => inPriceRange(priceMin, range)) ?? null;
 }
 
+// A wanted range as people read it: always with the dollar sign, however it was stored.
+export function priceRangeLabel(stored: string): string {
+  return stored.startsWith("$") ? stored : `$${stored}`;
+}
+
 // The website stores wanted ranges without the dollar sign ("0-50"); the phone shows them with it.
 export function shownPriceRanges(stored: string[] | null): PriceRange[] {
   const wanted = new Set((stored ?? []).map((range) => (range.startsWith("$") ? range : `$${range}`)));
