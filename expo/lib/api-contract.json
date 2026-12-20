@@ -1851,13 +1851,32 @@
                       "type": "null"
                     }
                   ]
+                },
+                "rating": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reviewCount": {
+                  "type": "number"
+                },
+                "tradesCompleted": {
+                  "type": "number"
                 }
               },
               "required": [
                 "userId",
                 "name",
                 "avatarUrl",
-                "following"
+                "following",
+                "rating",
+                "reviewCount",
+                "tradesCompleted"
               ],
               "additionalProperties": false
             }
@@ -3171,13 +3190,32 @@
                       "type": "null"
                     }
                   ]
+                },
+                "rating": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reviewCount": {
+                  "type": "number"
+                },
+                "tradesCompleted": {
+                  "type": "number"
                 }
               },
               "required": [
                 "userId",
                 "name",
                 "avatarUrl",
-                "following"
+                "following",
+                "rating",
+                "reviewCount",
+                "tradesCompleted"
               ],
               "additionalProperties": false
             }
@@ -3246,13 +3284,32 @@
                       "type": "null"
                     }
                   ]
+                },
+                "rating": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reviewCount": {
+                  "type": "number"
+                },
+                "tradesCompleted": {
+                  "type": "number"
                 }
               },
               "required": [
                 "userId",
                 "name",
                 "avatarUrl",
-                "following"
+                "following",
+                "rating",
+                "reviewCount",
+                "tradesCompleted"
               ],
               "additionalProperties": false
             }
@@ -4812,7 +4869,7 @@
     "src/lib/api-schemas/item.ts": "sha256:a68bad6fda6b060484ba27d0fa45598ef8de6aff93d5645101175103a543ad40",
     "src/lib/api-schemas/match.ts": "sha256:580b75a7d5977dfe54fb1cbfc3e383cab07426df9141f2b9209b008a7ea4e89b",
     "src/lib/api-schemas/notification.ts": "sha256:428dcdf4ee32f08b98f43a379594eab08922cd86b30e07193b51d80775cfcc7b",
-    "src/lib/api-schemas/profile.ts": "sha256:57134b1da6a60eb7de95ead74b702c56634ae236ed3b90d254b54c7be65729ce",
+    "src/lib/api-schemas/profile.ts": "sha256:689fa890997930798608dd8505ea1507b4a905ad8d55f735e1c7834347f56716",
     "src/lib/api-schemas/report.ts": "sha256:39d892e1a32943f3c8c5695834d93e45ec6db6ec08c4cfe8adf7480bc605dee2",
     "src/lib/api-schemas/settings.ts": "sha256:3d9aa9806d9ba29059eae8c8ea69566afd06be2facded601d214b9d6636f5197",
     "src/lib/api-schemas/support.ts": "sha256:b263d3d5ca2a3777a2d58f0fc16241f1ab048b01ce44e6106454a00855418d9d",
@@ -4823,14 +4880,14 @@
     "src/lib/liked-items.server.ts": "sha256:ae78e5593812bf6694f365a91c1cc4894a2f73f0426b3d1cd792c0207da16379",
     "src/lib/likes.server.ts": "sha256:60ff8b1ed6ba6541e73d4f1059e4721466cd350a775e5bb8d74d879020efa7a6",
     "src/lib/own-matchable-items.server.ts": "sha256:8f0ffc796204e9b5c1a8f6b6c0d0f10a38f41d6f9f4c1d5ea97e422f32289e4b",
-    "src/lib/profile-standing.server.ts": "sha256:00968a254d2e0d994a9dbe0a5e5beb2278eed9d9e8573ecbb2f86884c50dc80c",
+    "src/lib/profile-standing.server.ts": "sha256:81e5b5aeefa09aea9f872bf2a7fc989f4fe37e6121cecd06a151b548b628e510",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/conversations.$id.messages.ts": "sha256:242539717b8db75480ebac67454ca44a4ba2fc8a3773fb0ea1714aef52e00dad",
     "src/routes/api/public/conversations.$id.ts": "sha256:8fdd604b78869cf850ec52a16166f7fdaa95570fd0f55eb89868a7567f803dd2",
     "src/routes/api/public/item-categories.ts": "sha256:0f218d6b09a77f2e2411805a2042a64370040522169274dbd3d457acb09f52bb",
     "src/routes/api/public/item-form-options.ts": "sha256:dc8162de55b9455ef1e593da09241c99b2251642fa1595cbdd539c954a386b6e",
     "src/routes/api/public/items.$id.like.ts": "sha256:819fa4d5c01d98fddd5e80577aa3b403498e7276efa9b4a10906555648da48d7",
-    "src/routes/api/public/items.$id.likers.ts": "sha256:2af2ee221c80b7243dad2d5d078bae400fb330d2f7972d6680b1d0477f9acb63",
+    "src/routes/api/public/items.$id.likers.ts": "sha256:bcec197801f470ff5544b459fe16132828a1e29e8777659288b5839b6644d435",
     "src/routes/api/public/items.$id.owner-items.ts": "sha256:57ecaecaf8b85d23b36359e8cf47b352942433661a6bdc922859263b36ba20e9",
     "src/routes/api/public/items.$id.report.ts": "sha256:4dbaf5723c56c1be89cca79bec6af4cbfbcc291c41744065d9312e2a6c9ef19d",
     "src/routes/api/public/items.$id.trade.ts": "sha256:865ee8d900cff8bba09e9bd5820bdc1b01ae1a8015612fd51f4fd9879924bdc8",
@@ -4856,8 +4913,8 @@
     "src/routes/api/public/me.support.ts": "sha256:d869bf34ad77a1c7c74a230acad9534c1dd42a6da6464c924d83a60f3fa38f11",
     "src/routes/api/public/me.trades.ts": "sha256:4572af42be923f005ddbc56aa44a1600e77e027c751cc781fbc2bd5aa6b99d3d",
     "src/routes/api/public/users.$id.follow.ts": "sha256:28d15831673bcefa9f2e66a5f905c07c5a51a0cf1fb782af138478971dd786ab",
-    "src/routes/api/public/users.$id.followers.ts": "sha256:6064d158a03e877ed28e0dfac0137414842eb9ef639330111ed58d4de6ff6a93",
-    "src/routes/api/public/users.$id.following.ts": "sha256:b22ea300232de4b0fb5c30cda3e64614b7c4763d3449f4777377e8053e92926d",
+    "src/routes/api/public/users.$id.followers.ts": "sha256:2d9b6111d5d56dbe124d8968ab9d29c9a45878483b739740b9677ffbe161f284",
+    "src/routes/api/public/users.$id.following.ts": "sha256:cc0598d589b2183621e18228339555a9bd86048f3d00fbc66b0ef5dbc2f143c0",
     "src/routes/api/public/users.$id.friends.ts": "sha256:41c17403beeffbe2253bb395fc6d4dc5c60d70d1b1e437b647d8ad559d7e8fe1",
     "src/routes/api/public/users.$id.friendship.ts": "sha256:a975a03e6cd9a7fe8094ab320147d00c698501de2677950f81ff2fe70b6f221f",
     "src/routes/api/public/users.$id.report.ts": "sha256:1f4a86bcece473f477e2ce8fe3c8a7728864c98ba988879aa07b5d9a5843b939",

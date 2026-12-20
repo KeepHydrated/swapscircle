@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/integrations/supabase/types";
 import { likerIdsOf } from "@/lib/likes.server";
+import { standingOf } from "@/lib/profile-standing.server";
 
 const owner = "11111111-1111-4111-8111-111111111111";
 const visitor = "22222222-2222-4222-8222-222222222222";
@@ -26,5 +27,19 @@ describe("who liked a listing", () => {
   });
   it("answers not found for a listing that is gone", async () => {
     await expect(likerIdsOf(client(null), item, owner)).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe("standing in a people list", () => {
+  const reviews = [
+    { reviewee_id: "a", rating: 5 },
+    { reviewee_id: "a", rating: 4 },
+    { reviewee_id: "b", rating: 2 },
+  ];
+  it("averages only the reviews written about that person", () => {
+    expect(standingOf("a", reviews)).toEqual({ rating: 4.5, reviewCount: 2 });
+  });
+  it("has no rating for someone with no reviews", () => {
+    expect(standingOf("c", reviews)).toEqual({ rating: null, reviewCount: 0 });
   });
 });

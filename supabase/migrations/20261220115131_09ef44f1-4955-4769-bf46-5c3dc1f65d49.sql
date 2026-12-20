@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.public_trade_counts(uuid[]) FROM anon;

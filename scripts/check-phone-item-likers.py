@@ -23,7 +23,7 @@ async def main():
             if url.endswith("/like"): return await J(route,{"liked":False})
             if url.endswith("/likers"):
                 asked.append(iid)
-                return await J(route,{"people":[{"userId":P1,"name":"maya_r","avatarUrl":None,"following":False},{"userId":P2,"name":"jordan_p","avatarUrl":None,"following":True}]})
+                return await J(route,{"people":[{"userId":P1,"name":"maya_r","avatarUrl":None,"following":False,"rating":4.5,"reviewCount":2,"tradesCompleted":1},{"userId":P2,"name":"jordan_p","avatarUrl":None,"following":True,"rating":None,"reviewCount":0,"tradesCompleted":3}]})
             if url.endswith("/owner-items"): return await J(route,{"items":[]})
             await J(route,{**real,"id":iid,"name":"Old Lamp","mine":iid==IID,"liked":False,"likeCount":2})
         await pg.route("**/api/public/items/*",item); await pg.route("**/api/public/items/*/*",item)
@@ -39,6 +39,9 @@ async def main():
             await expect(rows.nth(0)).to_contain_text("maya_r"); await expect(rows.nth(1)).to_contain_text("jordan_p")
             await expect(rows.nth(0).get_by_test_id("row-follow")).to_be_visible(); await expect(rows.nth(1).get_by_test_id("row-following")).to_be_visible()
             await expect(pg.get_by_test_id("sample-badge")).to_have_count(0)
+            # each person shows their rating and number of trades under their name
+            await expect(rows.nth(0).get_by_test_id("person-standing")).to_contain_text("4.5 (2) · 1 trade"); await expect(rows.nth(1).get_by_test_id("person-standing")).to_have_text("3 trades")
+            await pg.wait_for_function("document.querySelector('[data-testid=\"follow-row\"]').getBoundingClientRect().left < 120")
             await pg.screenshot(path="panel.png")
             # a person opens their profile
             await btn("maya_r's profile").click(); await expect(pg).to_have_url(re.compile(f"/user/{P1}"))

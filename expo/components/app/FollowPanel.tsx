@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { useCallback, useEffect, useState } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
 
@@ -14,6 +15,8 @@ import {
   unfollowUser,
 } from "@/lib/api.gen";
 import { isSamplePerson, SAMPLE_PEOPLE } from "@/lib/sample-friends";
+import { symbolProps } from "@/lib/symbols";
+import { useThemeColors } from "@/lib/theme";
 import { useLoaded } from "@/lib/use-loaded";
 
 export type FollowKind = "followers" | "following";
@@ -121,11 +124,20 @@ export function PersonRow({
   onClose,
   onChanged,
 }: {
-  person: { userId: string; name: string; avatarUrl: string | null; following?: boolean | null };
+  person: {
+    userId: string;
+    name: string;
+    avatarUrl: string | null;
+    following?: boolean | null;
+    rating?: number | null;
+    reviewCount?: number;
+    tradesCompleted?: number;
+  };
   onClose: () => void;
   onChanged?: () => void;
 }) {
   const toast = useToast();
+  const c = useThemeColors();
   return (
     <View
       testID="follow-row"
@@ -149,22 +161,36 @@ export function PersonRow({
         className="min-h-[72px] flex-1 flex-row items-center gap-item active:opacity-60"
       >
         <Avatar name={person.name} url={person.avatarUrl} size={48} />
-        <Text
-          className="shrink text-[17px] leading-[22px] text-foreground"
-          numberOfLines={1}
-        >
-          {person.name}
-        </Text>
-        {isSamplePerson(person.userId) ? (
-          <View
-            testID="sample-badge"
-            className="rounded-full bg-muted px-[8px] py-[2px]"
-          >
-            <Text className="text-[12px] font-semibold leading-[16px] text-muted-foreground">
-              Sample
+        <View className="flex-1 gap-[2px]">
+          <View className="flex-row items-center gap-inline">
+            <Text
+              className="shrink text-[17px] leading-[22px] text-foreground"
+              numberOfLines={1}
+            >
+              {person.name}
             </Text>
+            {isSamplePerson(person.userId) ? (
+              <View
+                testID="sample-badge"
+                className="rounded-full bg-muted px-[8px] py-[2px]"
+              >
+                <Text className="text-[12px] font-semibold leading-[16px] text-muted-foreground">
+                  Sample
+                </Text>
+              </View>
+            ) : null}
           </View>
-        ) : null}
+          {/* An older saved backend sends no standing: the name stands alone then. */}
+          {typeof person.tradesCompleted === "number" ? (
+            <View testID="person-standing" className="flex-row items-center gap-inline">
+              {/* Someone with no reviews yet shows their trades alone, so the line never crowds the button. */}
+              {typeof person.rating === "number" ? <SymbolView {...symbolProps("star.fill")} size={13} tintColor={c.primary} /> : null}
+              <Text className="flex-1 text-[14px] leading-[19px] text-muted-foreground" numberOfLines={1}>
+                {`${typeof person.rating === "number" ? `${person.rating.toFixed(1)} (${person.reviewCount ?? 0}) · ` : ""}${person.tradesCompleted} ${person.tradesCompleted === 1 ? "trade" : "trades"}`}
+              </Text>
+            </View>
+          ) : null}
+        </View>
       </Pressable>
       {/* An older saved backend sends no follow state, and your own row has none: no button then. */}
       {typeof person.following === "boolean" ? (

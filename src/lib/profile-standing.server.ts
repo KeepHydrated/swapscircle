@@ -39,3 +39,27 @@ export async function profileStanding(supabase: SupabaseClient<Database>, id: st
     reviewCount: ratings.length,
   };
 }
+
+// Each person in a list with their standing: average rating, number of reviews and finished trades.
+// Read in two batches for the whole list, never once per person.
+export async function withStanding<T extends { userId: string }>(supabase: SupabaseClient<Database>, people: T[]) {
+  if (people.length === 0) return [];
+  const ids = people.map((person) => person.userId);
+  const [reviews, trades] = await Promise.all([
+    supabase.from("reviews").select("reviewee_id, rating").in("reviewee_id", ids).limit(10000),
+    supabase.rpc("public_trade_counts", { p_user_ids: ids }),
+  ]);
+  if (reviews.error) throw reviews.error;
+  if (trades.error) throw trades.error;
+  const tradesOf = new Map(trades.data.map((row) => [row.user_id, Number(row.trades_completed)]));
+  return people.map((person) => ({ ...person, ...standingOf(person.userId, reviews.data), tradesCompleted: tradesOf.get(person.userId) ?? 0 }));
+}
+
+// One person's average rating and number of reviews, from the reviews written about a list of people.
+export function standingOf(userId: string, reviews: { reviewee_id: string | null; rating: number }[]) {
+  const ratings = reviews.filter((review) => review.reviewee_id === userId).map((review) => review.rating);
+  return {
+    rating: ratings.length > 0 ? ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length : null,
+    reviewCount: ratings.length,
+  };
+}

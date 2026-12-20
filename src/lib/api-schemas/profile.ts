@@ -35,7 +35,13 @@ export const zipOrNull = (location: string | null): string | null =>
 export const Friend = z.object({ userId: z.uuid(), name: z.string(), avatarUrl: z.string().nullable() });
 
 // A person in a followers or following list, with whether the caller follows them; null for the caller's own row.
-export const FollowPerson = Friend.extend({ following: z.boolean().nullable() });
+export const FollowPerson = Friend.extend({
+  following: z.boolean().nullable(),
+  // Their standing, as on their profile: average rating (null with no reviews), reviews and finished trades.
+  rating: z.number().nullable(),
+  reviewCount: z.number(),
+  tradesCompleted: z.number(),
+});
 
 // What a list row offers the caller: Follow, Following, or nothing on their own row.
 export function followStateIn(me: string, other: string, followed: ReadonlySet<string>): boolean | null {

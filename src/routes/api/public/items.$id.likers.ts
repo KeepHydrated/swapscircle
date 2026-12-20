@@ -6,6 +6,7 @@ import { FollowPerson } from "@/lib/api-schemas/profile";
 import { withFollowState } from "@/lib/follows.server";
 import { friendProfiles } from "@/lib/friends.server";
 import { likerIdsOf } from "@/lib/likes.server";
+import { withStanding } from "@/lib/profile-standing.server";
 
 export const Route = createFileRoute("/api/public/items/$id/likers")({
   server: {
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/api/public/items/$id/likers")({
         input: z.object({ id: z.uuid() }),
         output: z.object({ people: z.array(FollowPerson) }),
         handler: async ({ input, supabase, userId }) => ({
-          people: await withFollowState(supabase, userId, await friendProfiles(supabase, await likerIdsOf(supabase, input.id, userId), true)),
+          people: await withStanding(supabase, await withFollowState(supabase, userId, await friendProfiles(supabase, await likerIdsOf(supabase, input.id, userId), true))),
         }),
       }),
     ),

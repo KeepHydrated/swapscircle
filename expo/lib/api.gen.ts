@@ -418,6 +418,9 @@ export interface ListItemLikersOutput {
     name: string;
     avatarUrl: string | null;
     following: boolean | null;
+    rating: number | null;
+    reviewCount: number;
+    tradesCompleted: number;
   }[];
 }
 /** The people who liked one of the signed-in person's own listings, newest first. */
@@ -680,6 +683,9 @@ export interface ListUserFollowersOutput {
     name: string;
     avatarUrl: string | null;
     following: boolean | null;
+    rating: number | null;
+    reviewCount: number;
+    tradesCompleted: number;
   }[];
 }
 /** The people who follow someone, newest first. */
@@ -697,6 +703,9 @@ export interface ListUserFollowingOutput {
     name: string;
     avatarUrl: string | null;
     following: boolean | null;
+    rating: number | null;
+    reviewCount: number;
+    tradesCompleted: number;
   }[];
 }
 /** The people someone follows, newest first. */
