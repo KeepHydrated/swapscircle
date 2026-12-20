@@ -4,11 +4,11 @@ import { z } from "zod/v4";
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
 import { ItemSummary, toItemSummary } from "@/lib/api-schemas/item";
 import { Friendship } from "@/lib/api-schemas/profile";
-import { followCounts, isFollowing } from "@/lib/follows.server";
+import { isFollowing } from "@/lib/follows.server";
 import { friendIdsOf } from "@/lib/friends.server";
 import { friendshipWith } from "@/lib/friendship.server";
 import { likeCounts, likedItemIds } from "@/lib/liked-items.server";
-import { profileStanding } from "@/lib/profile-standing.server";
+import { profileStanding, profileTotals } from "@/lib/profile-standing.server";
 
 export const Route = createFileRoute("/api/public/users/$id")({
   server: {
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/api/public/users/$id")({
       apiGet({
         name: "getUserProfile",
         summary: "Another person's public profile, standing and the listings they have up for trade.",
-        // Open to signed-out visitors, who get the public part only: no follow or friend standing, and zero for the follow and friend counts.
+        // Open to signed-out visitors, who get the public part only: totals but no follow or friend standing, and zero for the friend count.
         public: true,
         input: z.object({ id: z.uuid() }),
         output: z.object({
@@ -52,7 +52,7 @@ export const Route = createFileRoute("/api/public/users/$id")({
               .limit(200),
             userId ? friendIdsOf(supabase, input.id) : [],
             userId ? friendshipWith(supabase, userId, input.id) : null,
-            userId ? followCounts(supabase, input.id) : { followerCount: 0, followingCount: 0 },
+            profileTotals(supabase, input.id),
             userId ? isFollowing(supabase, userId, input.id) : false,
           ]);
           if (items.error) throw items.error;
@@ -66,7 +66,8 @@ export const Route = createFileRoute("/api/public/users/$id")({
             ...standing,
             friendCount: friends.length,
             friendship,
-            ...follows,
+            followerCount: follows.followerCount,
+            followingCount: follows.followingCount,
             // friendshipWith is null for the caller's own profile and across a block.
             following: friendship === null ? null : following,
             webUrl: `${site.replace(/\/$/, "")}/other-person-profile?userId=${input.id}`,

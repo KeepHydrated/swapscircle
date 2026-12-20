@@ -1,4 +1,4 @@
-import asyncio
+import asyncio, re
 from playwright.async_api import async_playwright, expect
 U="2f02871c-38b1-418a-978f-43ab5f99ef2f"
 async def main():
@@ -15,7 +15,10 @@ async def main():
         try:
             await expect(pg.get_by_role("heading", name="John Smit").filter(visible=True)).to_be_visible(timeout=30000)
             await expect(pg.get_by_role("button", name="Log in to follow and trade").filter(visible=True)).to_be_visible()
-            await expect(pg.get_by_text("followers")).to_have_count(0)
+            await expect(pg.get_by_text(re.compile(r"\d+ trades?")).filter(visible=True)).to_be_visible()
+            await expect(pg.get_by_role("button", name=re.compile(r"^\d+ followers?$")).filter(visible=True)).to_be_visible()
+            await pg.get_by_role("button", name=re.compile(r"^\d+ following$")).filter(visible=True).click()
+            await expect(pg).to_have_url(re.compile("/login"))
             print("OK")
         except Exception as e:
             print(e); print(await pg.locator("body").aria_snapshot())

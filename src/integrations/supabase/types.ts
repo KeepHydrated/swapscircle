@@ -3380,6 +3380,14 @@ export type Database = {
         }
         Returns: string
       }
+      public_profile_totals: {
+        Args: { p_user_id: string }
+        Returns: {
+          follower_count: number
+          following_count: number
+          trades_completed: number
+        }[]
+      }
       remove_moderator: {
         Args: { admin_user_id: string; moderator_id: string }
         Returns: undefined

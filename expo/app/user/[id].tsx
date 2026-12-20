@@ -96,16 +96,20 @@ export default function UserProfileScreen() {
             </Text>
           </View>
           <Text className="text-[15px] leading-5 text-muted-foreground">
-            {/* Trade and follow totals are only counted for signed-in people, so a visitor is not shown zeros. */}
             {[
               profile.memberSince ? `Since ${profile.memberSince}` : null,
-              session ? `${profile.tradesCompleted} ${profile.tradesCompleted === 1 ? "trade" : "trades"}` : null,
+              `${profile.tradesCompleted} ${profile.tradesCompleted === 1 ? "trade" : "trades"}`,
             ]
               .filter(Boolean)
               .join(" · ")}
           </Text>
-          {!session || follow?.followerCount === undefined || follow.followingCount === undefined ? null : (
-            <FollowCounts followers={follow.followerCount} following={follow.followingCount} onOpen={setFollowOpen} />
+          {follow?.followerCount === undefined || follow.followingCount === undefined ? null : (
+            // Visitors see the totals; the lists of people behind them need an account.
+            <FollowCounts
+              followers={follow.followerCount}
+              following={follow.followingCount}
+              onOpen={session ? setFollowOpen : () => router.push("/login")}
+            />
           )}
         </View>
       </View>
