@@ -3391,6 +3391,13 @@ export type Database = {
           trades_completed: number
         }[]
       }
+      public_trade_counts: {
+        Args: { p_user_ids: string[] }
+        Returns: {
+          trades_completed: number
+          user_id: string
+        }[]
+      }
       remove_moderator: {
         Args: { admin_user_id: string; moderator_id: string }
         Returns: undefined
