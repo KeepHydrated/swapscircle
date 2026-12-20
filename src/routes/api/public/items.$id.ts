@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 
 import { likeCounts, likedItemIds } from "@/lib/liked-items.server";
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
-import { ItemDetail, itemPhotos, readItemTags, toItemSummary } from "@/lib/api-schemas/item";
+import { ItemDetail, ItemOwner, itemPhotos, readItemTags, toItemSummary } from "@/lib/api-schemas/item";
 import { matchingOwnItem } from "@/lib/api-schemas/match";
 import { profileStanding } from "@/lib/profile-standing.server";
 import { ownMatchableItems } from "@/lib/own-matchable-items.server";
@@ -35,12 +35,14 @@ export const Route = createFileRoute("/api/public/items/$id")({
           const own = userId && data.user_id !== userId && data.is_available !== false ? await ownMatchableItems(supabase, userId) : null;
           const canMatch = own !== null && !own.inTrade.has(data.id) && !(data.user_id && own.blockedIds.has(data.user_id));
           const myItem = canMatch ? matchingOwnItem(own.myItems, data) : null;
-          const standing = data.user_id ? await profileStanding(supabase, data.user_id, Boolean(userId)) : null;
+          // A few old listings carry an owner ID that is not a real account ID: they show no owner instead of failing.
+          const ownerId = ItemOwner.shape.userId.safeParse(data.user_id).success ? data.user_id : null;
+          const standing = ownerId ? await profileStanding(supabase, ownerId, true) : null;
           return {
             owner:
-              standing && data.user_id
+              standing && ownerId
                 ? {
-                    userId: data.user_id,
+                    userId: ownerId,
                     name: standing.name,
                     avatarUrl: standing.avatarUrl,
                     rating: standing.rating,
