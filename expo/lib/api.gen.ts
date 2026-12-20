@@ -409,6 +409,23 @@ export function listItemCategories(): Promise<ListItemCategoriesOutput> {
   return api.get<ListItemCategoriesOutput>(`/api/public/item-categories`);
 }
 
+export interface ListItemLikersInput {
+  id: string;
+}
+export interface ListItemLikersOutput {
+  people: {
+    userId: string;
+    name: string;
+    avatarUrl: string | null;
+    following: boolean | null;
+  }[];
+}
+/** The people who liked one of the signed-in person's own listings, newest first. */
+export function listItemLikers(input: ListItemLikersInput): Promise<ListItemLikersOutput> {
+  const { id, ...rest } = input;
+  return api.get<ListItemLikersOutput>(`/api/public/items/${encodeURIComponent(String(id))}/likers` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface ListItemsInput {
   search?: string;
   category?: string;

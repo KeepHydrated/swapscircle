@@ -47,7 +47,6 @@ export function FollowPanel({
   );
   // Nothing is fetched until the panel is first opened.
   const { state, reload } = useLoaded(load, kind !== null && Boolean(userId));
-  const toast = useToast();
   // The preview fills the list out with labelled samples after the real people; the installed app shows only real ones.
   // A list loaded for the other kind is never shown under this title: it waits as loading until its own arrives.
   const ready =
@@ -65,56 +64,7 @@ export function FollowPanel({
     <SidePanel open={kind !== null} title={title} onClose={onClose}>
       {people.length > 0 ? (
         people.map((person) => (
-          <View
-            key={person.userId}
-            testID="follow-row"
-            className="min-h-[72px] flex-row items-center gap-item border-b border-border"
-          >
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${person.name}'s profile`}
-              onPress={() => {
-                onClose();
-                if (isSamplePerson(person.userId))
-                  return toast.show({
-                    message:
-                      "This is a sample person, so there's no profile to open.",
-                  });
-                router.push({
-                  pathname: "/user/[id]",
-                  params: { id: person.userId, name: person.name },
-                });
-              }}
-              className="min-h-[72px] flex-1 flex-row items-center gap-item active:opacity-60"
-            >
-              <Avatar name={person.name} url={person.avatarUrl} size={48} />
-              <Text
-                className="shrink text-[17px] leading-[22px] text-foreground"
-                numberOfLines={1}
-              >
-                {person.name}
-              </Text>
-              {isSamplePerson(person.userId) ? (
-                <View
-                  testID="sample-badge"
-                  className="rounded-full bg-muted px-[8px] py-[2px]"
-                >
-                  <Text className="text-[12px] font-semibold leading-[16px] text-muted-foreground">
-                    Sample
-                  </Text>
-                </View>
-              ) : null}
-            </Pressable>
-            {/* An older saved backend sends no follow state, and your own row has none: no button then. */}
-            {typeof person.following === "boolean" ? (
-              <RowFollow
-                userId={person.userId}
-                name={person.name}
-                following={person.following}
-                onChanged={onChanged}
-              />
-            ) : null}
-          </View>
+          <PersonRow key={person.userId} person={person} onClose={onClose} onChanged={onChanged} />
         ))
       ) : ready ? (
         shown === "followers" ? (
@@ -162,6 +112,70 @@ export function FollowPanel({
         </View>
       )}
     </SidePanel>
+  );
+}
+
+// One person in a list: their photo and name open their profile, and Follow or Following sits on the right.
+export function PersonRow({
+  person,
+  onClose,
+  onChanged,
+}: {
+  person: { userId: string; name: string; avatarUrl: string | null; following?: boolean | null };
+  onClose: () => void;
+  onChanged?: () => void;
+}) {
+  const toast = useToast();
+  return (
+    <View
+      testID="follow-row"
+      className="min-h-[72px] flex-row items-center gap-item border-b border-border"
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${person.name}'s profile`}
+        onPress={() => {
+          onClose();
+          if (isSamplePerson(person.userId))
+            return toast.show({
+              message:
+                "This is a sample person, so there's no profile to open.",
+            });
+          router.push({
+            pathname: "/user/[id]",
+            params: { id: person.userId, name: person.name },
+          });
+        }}
+        className="min-h-[72px] flex-1 flex-row items-center gap-item active:opacity-60"
+      >
+        <Avatar name={person.name} url={person.avatarUrl} size={48} />
+        <Text
+          className="shrink text-[17px] leading-[22px] text-foreground"
+          numberOfLines={1}
+        >
+          {person.name}
+        </Text>
+        {isSamplePerson(person.userId) ? (
+          <View
+            testID="sample-badge"
+            className="rounded-full bg-muted px-[8px] py-[2px]"
+          >
+            <Text className="text-[12px] font-semibold leading-[16px] text-muted-foreground">
+              Sample
+            </Text>
+          </View>
+        ) : null}
+      </Pressable>
+      {/* An older saved backend sends no follow state, and your own row has none: no button then. */}
+      {typeof person.following === "boolean" ? (
+        <RowFollow
+          userId={person.userId}
+          name={person.name}
+          following={person.following}
+          onChanged={onChanged}
+        />
+      ) : null}
+    </View>
   );
 }
 

@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Avatar } from "@/components/app/Avatar";
 import { ItemIntro } from "@/components/app/ItemIntro";
+import { LikersPanel } from "@/components/app/LikersPanel";
 import { HeaderActions } from "@/components/native";
 import type { HeaderMenuItem } from "@/components/native/types";
 import { Button } from "@/components/ui/Button";
@@ -48,6 +49,10 @@ export default function ItemScreen() {
   const liked = useLiked(currentId, item?.liked ?? false);
   // Read loosely: an older saved backend sends no count.
   const likes = shownLikeCount((item as { likeCount?: number } | undefined)?.likeCount, item?.liked ?? false, liked);
+  // Your own listing's heart opens the people who liked it.
+  const [likersFor, setLikersFor] = useState<string | null>(null);
+  const [likersItem, setLikersItem] = useState(currentId);
+  if (likersFor && likersFor !== likersItem) setLikersItem(likersFor);
   const onLoaded = useCallback((next: GetItemOutput) => setLoaded((all) => ({ ...all, [next.id]: next })), []);
 
   useEffect(() => {
@@ -161,9 +166,16 @@ export default function ItemScreen() {
         actions={
           item
             ? [
-                // Nobody can like their own listing.
+                // Nobody can like their own listing: its heart shows the number and opens who liked it.
                 ...(isMine(item)
-                  ? []
+                  ? [
+                      {
+                        icon: "heart",
+                        label: `${likes} ${likes === 1 ? "like" : "likes"}, see who liked it`,
+                        count: likes,
+                        onPress: () => setLikersFor(item.id),
+                      } as const,
+                    ]
                   : [
                       // Left of the heart: the check on a match, the two arrows on anything else.
                       {
@@ -189,6 +201,7 @@ export default function ItemScreen() {
             : []
         }
       />
+      <LikersPanel itemId={likersItem} open={likersFor !== null} onClose={() => setLikersFor(null)} />
       {/* First visit only: how to move between listings and how to keep one. */}
       {item ? <ItemIntro canSwipe={ids.length > 1} /> : null}
       {/* Sideways moves between listings; a listing's own photos change with a tap on the photo's left or right side. */}
