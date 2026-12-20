@@ -190,7 +190,7 @@ export default function ItemScreen() {
         }
       />
       {/* First visit only: how to move between listings and how to keep one. */}
-      {item ? <ItemIntro canSwipe={ids.length > 1} canLike={!isMine(item)} /> : null}
+      {item ? <ItemIntro canSwipe={ids.length > 1} /> : null}
       {/* Sideways moves between listings; a listing's own photos change with a tap on the photo's left or right side. */}
       <FlatList
         data={ids}

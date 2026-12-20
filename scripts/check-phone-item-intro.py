@@ -1,6 +1,6 @@
 import asyncio
 from playwright.async_api import async_playwright, expect
-# The first item page opened in the app shows a two-card walkthrough (swipe, like), and never again after that.
+# The first item page opened in the app shows one card about swiping between items, nothing about likes, and never again after that.
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(headless=True)
@@ -19,9 +19,8 @@ async def main():
         try:
             await expect(intro.get_by_role("heading",name="Swipe for more",exact=True)).to_be_visible()
             await pg.screenshot(path="1.png")
-            await intro.get_by_role("button",name="Next",exact=True).click()
-            await expect(intro.get_by_role("heading",name="Like it to save it",exact=True)).to_be_visible()
-            await pg.screenshot(path="2.png")
+            await expect(intro.get_by_text("Like",exact=False)).to_have_count(0)
+            await expect(intro.get_by_role("button",name="Next",exact=True)).to_have_count(0)
             await intro.get_by_role("button",name="Got it",exact=True).click()
             await expect(intro).to_have_count(0)
             assert await pg.evaluate("localStorage.getItem('item-intro-seen')")=="1"
