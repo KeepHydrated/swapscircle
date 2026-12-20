@@ -2861,6 +2861,63 @@
       }
     },
     {
+      "name": "listSupportMessages",
+      "method": "GET",
+      "path": "/api/public/me/support",
+      "file": "src/routes/api/public/me.support.ts",
+      "summary": "The signed-in person's chat with customer service, the newest message first.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "fromSupport": {
+                  "type": "boolean"
+                },
+                "sentAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "text",
+                "fromSupport",
+                "sentAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "messages"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listUserFollowers",
       "method": "GET",
       "path": "/api/public/users/$id/followers",
@@ -3602,6 +3659,64 @@
           "text",
           "imageUrls",
           "mine",
+          "sentAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "sendSupportMessage",
+      "method": "POST",
+      "path": "/api/public/me/support",
+      "file": "src/routes/api/public/me.support.ts",
+      "summary": "Sends a message from the signed-in person to customer service, starting their support chat when there is none.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "text": {
+            "type": "string"
+          },
+          "fromSupport": {
+            "type": "boolean"
+          },
+          "sentAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "fromSupport",
           "sentAt"
         ],
         "additionalProperties": false
@@ -4467,6 +4582,7 @@
     "src/lib/api-schemas/profile.ts": "sha256:57134b1da6a60eb7de95ead74b702c56634ae236ed3b90d254b54c7be65729ce",
     "src/lib/api-schemas/report.ts": "sha256:39d892e1a32943f3c8c5695834d93e45ec6db6ec08c4cfe8adf7480bc605dee2",
     "src/lib/api-schemas/settings.ts": "sha256:3d9aa9806d9ba29059eae8c8ea69566afd06be2facded601d214b9d6636f5197",
+    "src/lib/api-schemas/support.ts": "sha256:b91460effe7b49ecc9f7a688314a6637a942c44fa8dfea69f4d061f2f9e922ad",
     "src/lib/api-schemas/trade.ts": "sha256:1e9bdfcd0bee250ddc8b190fe6e326b258d3a6e20a0a4732b03c9c21b4cfa4da",
     "src/lib/follows.server.ts": "sha256:757423d610c429a8d1cc0ebb3224e466bbfe4ca6294980e81a2c6077d5c2918b",
     "src/lib/friends.server.ts": "sha256:d5a426171ec5c7a0cc764ed9fe6c1cc8e46519ae81bad0c2b7a61ff3f8fb3602",
@@ -4501,6 +4617,7 @@
     "src/routes/api/public/me.likes.ts": "sha256:144b3466a92bbce3390af035e0787ef2da93ca5f0286ba65f1f2361201219737",
     "src/routes/api/public/me.matches.ts": "sha256:a8a41a4a2eb7a3b1452f753d1373d9d971466df8884f1e863f5007347b50570f",
     "src/routes/api/public/me.profile.ts": "sha256:fd48d1bfeb4290f3372b89c4d4e52f6a134564edbe40d0e36c3597ff97537ca6",
+    "src/routes/api/public/me.support.ts": "sha256:298b60aa35cd64ce99732e53149b47616383aeb4e70b83bbef0622ddfd8312bb",
     "src/routes/api/public/me.trades.ts": "sha256:4572af42be923f005ddbc56aa44a1600e77e027c751cc781fbc2bd5aa6b99d3d",
     "src/routes/api/public/users.$id.follow.ts": "sha256:28d15831673bcefa9f2e66a5f905c07c5a51a0cf1fb782af138478971dd786ab",
     "src/routes/api/public/users.$id.followers.ts": "sha256:6064d158a03e877ed28e0dfac0137414842eb9ef639330111ed58d4de6ff6a93",

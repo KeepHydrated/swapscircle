@@ -28,6 +28,7 @@ import {
   photoPickerAvailable,
   type PickedPhoto,
 } from "@/lib/photo-picker";
+import { sentLabel } from "@/lib/sent-label";
 import { useSession } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
@@ -43,28 +44,6 @@ type Pending = {
 };
 // The text the website stores for a photo-only message; the photos stand in for it here.
 const PHOTO_ONLY = /^Sent \d+ images?$/;
-
-const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
-// When a message was sent, such as "Dec 18, 2026 2:41 AM": always 12-hour, in the phone's own time zone.
-function sentLabel(sentAt: string | null): string {
-  const at = sentAt ? new Date(sentAt) : null;
-  if (!at || Number.isNaN(at.getTime())) return "";
-  const minutes = String(at.getMinutes()).padStart(2, "0");
-  return `${MONTHS[at.getMonth()]} ${at.getDate()}, ${at.getFullYear()} ${at.getHours() % 12 || 12}:${minutes} ${at.getHours() < 12 ? "AM" : "PM"}`;
-}
 
 export default function ChatScreen() {
   const { id, name } = useLocalSearchParams<{ id: string; name?: string }>();

@@ -76,6 +76,20 @@ export default function SettingsScreen() {
             ))}
             <Pressable
               accessibilityRole="button"
+              onPress={() => router.push("/support")}
+              className={row}
+            >
+              <Text className="flex-1 text-[17px] leading-[22px] text-foreground">
+                Contact customer service
+              </Text>
+              <SymbolView
+                {...symbolProps("chevron.right")}
+                size={20}
+                tintColor={c.mutedForeground}
+              />
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
               onPress={() => router.push("/privacy")}
               className={row}
             >

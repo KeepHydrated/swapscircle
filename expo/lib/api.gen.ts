@@ -621,6 +621,19 @@ export function listOwnerItems(input: ListOwnerItemsInput): Promise<ListOwnerIte
   return api.get<ListOwnerItemsOutput>(`/api/public/items/${encodeURIComponent(String(id))}/owner-items` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface ListSupportMessagesOutput {
+  messages: {
+    id: string;
+    text: string;
+    fromSupport: boolean;
+    sentAt: string | null;
+  }[];
+}
+/** The signed-in person's chat with customer service, the newest message first. */
+export function listSupportMessages(): Promise<ListSupportMessagesOutput> {
+  return api.get<ListSupportMessagesOutput>(`/api/public/me/support`);
+}
+
 export interface ListUserFollowersInput {
   id: string;
 }
@@ -799,6 +812,20 @@ export interface SendMessageOutput {
 export function sendMessage(input: SendMessageInput): Promise<SendMessageOutput> {
   const { id, ...rest } = input;
   return api.post<SendMessageOutput>(`/api/public/conversations/${encodeURIComponent(String(id))}/messages`, rest);
+}
+
+export interface SendSupportMessageInput {
+  text: string;
+}
+export interface SendSupportMessageOutput {
+  id: string;
+  text: string;
+  fromSupport: boolean;
+  sentAt: string | null;
+}
+/** Sends a message from the signed-in person to customer service, starting their support chat when there is none. */
+export function sendSupportMessage(input: SendSupportMessageInput): Promise<SendSupportMessageOutput> {
+  return api.post<SendSupportMessageOutput>(`/api/public/me/support`, input);
 }
 
 export interface SetItemLikedInput {
