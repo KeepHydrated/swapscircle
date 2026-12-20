@@ -605,6 +605,25 @@ export function listMyMatches(): Promise<ListMyMatchesOutput> {
   return api.get<ListMyMatchesOutput>(`/api/public/me/matches`);
 }
 
+export interface ListMyNotificationsOutput {
+  notifications: {
+    id: string;
+    title: string;
+    text: string;
+    read: boolean;
+    createdAt: string | null;
+    userId: string | null;
+    userName: string | null;
+    userAvatarUrl: string | null;
+    conversationId: string | null;
+  }[];
+  unread: number;
+}
+/** The signed-in person's notifications, the newest first, with how many are unread. */
+export function listMyNotifications(): Promise<ListMyNotificationsOutput> {
+  return api.get<ListMyNotificationsOutput>(`/api/public/me/notifications`);
+}
+
 export interface ListOwnerItemsInput {
   id: string;
 }
@@ -683,6 +702,14 @@ export interface ListUserFriendsOutput {
 export function listUserFriends(input: ListUserFriendsInput): Promise<ListUserFriendsOutput> {
   const { id, ...rest } = input;
   return api.get<ListUserFriendsOutput>(`/api/public/users/${encodeURIComponent(String(id))}/friends` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface MarkMyNotificationsReadOutput {
+  read: true | "__unknown__";
+}
+/** Marks every one of the signed-in person's notifications as read. */
+export function markMyNotificationsRead(): Promise<MarkMyNotificationsReadOutput> {
+  return api.post<MarkMyNotificationsReadOutput>(`/api/public/me/notifications`).then((data) => _knownEnums(data, {"props":{"read":{"enum":[true]}}}) as MarkMyNotificationsReadOutput);
 }
 
 export interface RemoveFriendshipInput {

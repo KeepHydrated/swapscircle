@@ -1,22 +1,23 @@
-import { router } from "expo-router";
+import { router, Stack } from "expo-router";
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ItemForm } from "@/components/listings/ItemForm";
 import { useToast } from "@/components/ui/Toast";
 import { createMyItem, saveMyDraft } from "@/lib/api.gen";
+import { screenHeader } from "@/lib/screen-header";
 import { useSession } from "@/lib/supabase-auth";
-import { useTabScreenPadding } from "@/lib/tab-screen";
 import { space, useThemeColors } from "@/lib/theme";
 
-// Where a person puts up an item they want to trade.
+// Where a person puts up an item they want to trade, opened from Add item on their profile.
 export default function PostScreen() {
   const c = useThemeColors();
-  const padding = useTabScreenPadding();
+  const insets = useSafeAreaInsets();
   const { session, loading } = useSession();
   // One question at a time. A posted item leaves an empty form behind for the next one.
   const [round, setRound] = useState(0);
@@ -27,14 +28,14 @@ export default function PostScreen() {
       style={{ flex: 1, backgroundColor: c.background }}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
+      <Stack.Screen options={screenHeader(c)} />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{
           paddingHorizontal: space.margin,
-          paddingTop: padding.top,
-          paddingBottom: padding.bottom,
+          paddingBottom: insets.bottom + space.group,
           gap: space.item,
           flexGrow: 1,
         }}

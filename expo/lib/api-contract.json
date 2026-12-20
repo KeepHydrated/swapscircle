@@ -2797,6 +2797,121 @@
       }
     },
     {
+      "name": "listMyNotifications",
+      "method": "GET",
+      "path": "/api/public/me/notifications",
+      "file": "src/routes/api/public/me.notifications.ts",
+      "summary": "The signed-in person's notifications, the newest first, with how many are unread.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "notifications": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "read": {
+                  "type": "boolean"
+                },
+                "createdAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "userId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "userName": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "userAvatarUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "conversationId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "text",
+                "read",
+                "createdAt",
+                "userId",
+                "userName",
+                "userAvatarUrl",
+                "conversationId"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "unread": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "notifications",
+          "unread"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listOwnerItems",
       "method": "GET",
       "path": "/api/public/items/$id/owner-items",
@@ -3134,6 +3249,29 @@
         },
         "required": [
           "friends"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "markMyNotificationsRead",
+      "method": "POST",
+      "path": "/api/public/me/notifications",
+      "file": "src/routes/api/public/me.notifications.ts",
+      "summary": "Marks every one of the signed-in person's notifications as read.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "read": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "read"
         ],
         "additionalProperties": false
       }
@@ -4598,6 +4736,7 @@
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/item.ts": "sha256:a68bad6fda6b060484ba27d0fa45598ef8de6aff93d5645101175103a543ad40",
     "src/lib/api-schemas/match.ts": "sha256:580b75a7d5977dfe54fb1cbfc3e383cab07426df9141f2b9209b008a7ea4e89b",
+    "src/lib/api-schemas/notification.ts": "sha256:428dcdf4ee32f08b98f43a379594eab08922cd86b30e07193b51d80775cfcc7b",
     "src/lib/api-schemas/profile.ts": "sha256:57134b1da6a60eb7de95ead74b702c56634ae236ed3b90d254b54c7be65729ce",
     "src/lib/api-schemas/report.ts": "sha256:39d892e1a32943f3c8c5695834d93e45ec6db6ec08c4cfe8adf7480bc605dee2",
     "src/lib/api-schemas/settings.ts": "sha256:3d9aa9806d9ba29059eae8c8ea69566afd06be2facded601d214b9d6636f5197",
@@ -4635,6 +4774,7 @@
     "src/routes/api/public/me.items.ts": "sha256:3dd5ccfc1fe52d17bf7e117c90305d66d11aee373b66cc2905499561ceddb54e",
     "src/routes/api/public/me.likes.ts": "sha256:144b3466a92bbce3390af035e0787ef2da93ca5f0286ba65f1f2361201219737",
     "src/routes/api/public/me.matches.ts": "sha256:a8a41a4a2eb7a3b1452f753d1373d9d971466df8884f1e863f5007347b50570f",
+    "src/routes/api/public/me.notifications.ts": "sha256:7fafadea356a2d566cbef9489da452e119bc999b8aa813fd546ef231e6538f57",
     "src/routes/api/public/me.profile.ts": "sha256:fd48d1bfeb4290f3372b89c4d4e52f6a134564edbe40d0e36c3597ff97537ca6",
     "src/routes/api/public/me.support.ts": "sha256:d869bf34ad77a1c7c74a230acad9534c1dd42a6da6464c924d83a60f3fa38f11",
     "src/routes/api/public/me.trades.ts": "sha256:4572af42be923f005ddbc56aa44a1600e77e027c751cc781fbc2bd5aa6b99d3d",

@@ -72,15 +72,19 @@ export default function ProfileScreen() {
           </View>
           {profile.bio ? <Text className="pt-item text-[15px] leading-5 text-foreground">{profile.bio}</Text> : null}
           <View className="mt-item flex-row gap-stack">
-            <Button variant="tinted" className="flex-1" onPress={() => router.push("/edit-profile")}>
+            <Button variant="tinted" className="flex-1 px-1" onPress={() => router.push("/edit-profile")}>
               Edit profile
             </Button>
             {hasItems ? (
               // Its own page, one listing per row, so scrolling the grid never opens an edit by accident.
-              <Button variant="tinted" className="flex-1" onPress={() => router.push("/edit-items")}>
+              <Button variant="tinted" className="flex-1 px-1" onPress={() => router.push("/edit-items")}>
                 Edit items
               </Button>
             ) : null}
+            {/* Posting lives here, after the edit buttons, now that the bottom bar's middle spot is notifications. */}
+            <Button variant="tinted" className="flex-1 px-1" onPress={() => router.push("/post")}>
+              Add item
+            </Button>
           </View>
         </View>
       ) : null}

@@ -41,16 +41,16 @@ async def main():
         try:
             await pg.goto("http://localhost:8081/post")
             await head("Add photos of your item"); nxt=btn("Next"); name=pg.get_by_label("Name",exact=True)
-            prompt=pg.get_by_test_id("leave-prompt").filter(visible=True); likes=pg.get_by_role("tab",name="Likes").filter(visible=True); posttab=pg.get_by_role("tab",name="Post").filter(visible=True)
+            prompt=pg.get_by_test_id("leave-prompt").filter(visible=True); likes=pg.get_by_role("tab",name="Likes").filter(visible=True); posttab=btn("Add item")
             await expect(btn("Save draft")).to_have_count(0)
             # leaving an empty form asks nothing
-            await likes.click(); await expect(pg).to_have_url("http://localhost:8081/likes"); await expect(prompt).to_have_count(0)
+            await pg.goto("http://localhost:8081/profile"); await posttab.click(); await head("Add photos of your item"); await pg.go_back(); await expect(pg).to_have_url("http://localhost:8081/profile"); await expect(prompt).to_have_count(0)
             await posttab.click(); await head("Add photos of your item")
             async with pg.expect_file_chooser() as fc: await btn("Add a photo").click()
             await (await fc.value).set_files(["/tmp/browser/drafts/p0.jpg"]); await expect(btn("Remove photo 1")).to_be_visible()
             await nxt.click(); await head("What is it?"); await name.fill("full")
             # leaving a started item asks; five drafts already is said in the question
-            await likes.click(); await expect(prompt).to_be_visible(); await pg.screenshot(path="prompt.png")
+            await pg.go_back(); await expect(prompt).to_be_visible(); await pg.screenshot(path="prompt.png")
             await prompt.get_by_role("button",name="Save draft",exact=True).click()
             await expect(prompt.get_by_text("You already have 5 drafts. Post or delete one to save another.")).to_be_visible()
             # leave without saving: the form is empty again
@@ -61,7 +61,7 @@ async def main():
             async with pg.expect_file_chooser() as fc: await btn("Add a photo").click()
             await (await fc.value).set_files(["/tmp/browser/drafts/p0.jpg"]); await expect(btn("Remove photo 1")).to_be_visible()
             await nxt.click(); await name.fill("Road bike")
-            await likes.click(); await expect(prompt).to_be_visible(); await prompt.get_by_role("button",name="Save draft",exact=True).click()
+            await pg.go_back(); await expect(prompt).to_be_visible(); await prompt.get_by_role("button",name="Save draft",exact=True).click()
             await expect(prompt).to_have_count(0); await expect(pg.get_by_text("Draft saved")).to_be_visible()
             post=[s for s in seen if s[0]=="POST"][-1][2]
             assert post["name"]=="Road bike" and post["condition"] is None and len(post["photoUrls"])==1, post
