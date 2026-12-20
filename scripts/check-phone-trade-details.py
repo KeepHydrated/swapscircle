@@ -32,6 +32,11 @@ async def main():
         await pg.go_back()
         await expect(pg.get_by_text("Hello there").filter(visible=True)).to_be_visible()
         who=pg.get_by_test_id("chat-person").filter(visible=True)
+        # the details button shows their item with yours on its corner, and is a full-size pill
+        tb=pg.get_by_test_id("trade-details-button").filter(visible=True)
+        await expect(tb.get_by_test_id("trade-button-their-photo")).to_be_visible(); await expect(tb.get_by_test_id("trade-button-my-photo")).to_be_visible()
+        bb=await tb.bounding_box(); assert bb["height"]>=44 and bb["width"]>=60 and bb["x"]+bb["width"]<=390, bb
+        await pg.screenshot(path="/tmp/trade-button.png",clip={"x":0,"y":0,"width":390,"height":120})
         await btn("Trade details").click()
         await expect(pg.get_by_text("Itamar's items").filter(visible=True)).to_be_visible()
         for n in ["Guitar","Old Lamp","Desk Chair"]: await expect(btn(n)).to_be_visible()

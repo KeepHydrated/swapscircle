@@ -93,6 +93,11 @@ export default function ChatScreen() {
     avatarUrl: null,
     userId: null,
   });
+  // The first item on each side, shown in the button that opens the trade details.
+  const [photos, setPhotos] = useState<{
+    theirs: string | null;
+    mine: string | null;
+  }>({ theirs: null, mine: null });
   useEffect(() => {
     if (!session) return;
     let current = true;
@@ -108,6 +113,11 @@ export default function ChatScreen() {
             name: trade.otherName,
             avatarUrl: loose.otherAvatarUrl ?? null,
             userId: loose.otherUserId ?? null,
+          });
+        if (current)
+          setPhotos({
+            theirs: trade.theirItems[0]?.imageUrl ?? null,
+            mine: trade.myItems[0]?.imageUrl ?? null,
           });
       })
       .catch(() => {});
@@ -232,12 +242,41 @@ export default function ChatScreen() {
               accessibilityLabel={details ? "Back to chat" : "Trade details"}
               accessibilityState={{ selected: details }}
               onPress={() => setDetails((on) => !on)}
-              className={`h-[44px] w-[44px] items-center justify-center rounded-[10px] active:opacity-60 ${details ? "bg-primary" : ""}`}
+              testID="trade-details-button"
+              className={`min-h-[44px] flex-row items-center gap-inline rounded-full border border-border py-[5px] pl-[5px] pr-[10px] active:opacity-60 ${details ? "bg-primary" : "bg-secondary"}`}
             >
-              {/* The website's circled "i": plain while the chat shows, filled blue while the details do. */}
+              {/* The items being traded, as in the Messages list: theirs, with yours on its corner. */}
+              {photos.theirs ? (
+                <View style={{ width: 32, height: 32, marginRight: photos.mine ? 4 : 0 }}>
+                  <Image
+                    source={{ uri: photos.theirs }}
+                    contentFit="cover"
+                    testID="trade-button-their-photo"
+                    style={{ width: 32, height: 32, borderRadius: 16 }}
+                  />
+                  {photos.mine ? (
+                    <Image
+                      source={{ uri: photos.mine }}
+                      contentFit="cover"
+                      testID="trade-button-my-photo"
+                      style={{
+                        position: "absolute",
+                        right: -5,
+                        bottom: -3,
+                        width: 18,
+                        height: 18,
+                        borderRadius: 9,
+                        borderWidth: 2,
+                        borderColor: details ? c.primary : c.secondary,
+                      }}
+                    />
+                  ) : null}
+                </View>
+              ) : null}
+              {/* The small "i" keeps it reading as a button: filled blue while the details show. */}
               <SymbolView
                 {...symbolProps("info.circle")}
-                size={22}
+                size={18}
                 tintColor={details ? c.primaryForeground : c.foreground}
               />
             </Pressable>
