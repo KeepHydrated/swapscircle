@@ -26,6 +26,9 @@ async def main():
         await pg.get_by_role("button",name="Contact customer service",exact=True).filter(visible=True).click()
         await expect(pg).to_have_url("http://localhost:8081/support")
         await expect(pg.get_by_test_id("support-intro").filter(visible=True)).to_be_visible()
+        # the heading is pinned right under the back arrow, above the messages
+        top=await pg.get_by_test_id("support-intro").filter(visible=True).bounding_box()
+        assert top["y"]<120, top
         await expect(pg.get_by_text("We're looking into it").filter(visible=True)).to_be_visible()
         box=pg.get_by_label("Message customer service",exact=True).filter(visible=True)
         send=pg.get_by_role("button",name="Send",exact=True).filter(visible=True)

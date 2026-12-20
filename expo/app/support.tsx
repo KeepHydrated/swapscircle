@@ -81,23 +81,21 @@ export default function SupportScreen() {
         <Notice title="Customer service isn't available here" body="It appears once the app is connected to SwapsCircle." />
       ) : (
         <>
+          {/* Stays at the top of the page while the messages scroll under it. */}
+          <View testID="support-intro" className="items-center gap-[4px] border-b-hairline border-border px-margin pb-item pt-stack">
+            <Text accessibilityRole="header" className="text-center text-[22px] font-bold leading-7 text-foreground">
+              Customer service
+            </Text>
+            <Text className="text-center text-[15px] leading-5 text-muted-foreground">
+              Ask a question or tell us about a problem. SwapsCircle Support replies here.
+            </Text>
+          </View>
           <FlatList
             inverted
             data={rows}
             keyExtractor={(row) => ("key" in row ? row.key : row.id)}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={{ padding: space.inset, gap: space.stack, flexGrow: 1 }}
-            // The list is upside down, so its footer sits at the top of the page.
-            ListFooterComponent={
-              <View testID="support-intro" className="items-center gap-[4px] px-margin pb-item pt-stack">
-                <Text accessibilityRole="header" className="text-center text-[22px] font-bold leading-7 text-foreground">
-                  Customer service
-                </Text>
-                <Text className="text-center text-[15px] leading-5 text-muted-foreground">
-                  Ask a question or tell us about a problem. SwapsCircle Support replies here.
-                </Text>
-              </View>
-            }
             renderItem={({ item }) => {
               const mine = "key" in item || !item.fromSupport;
               const failed = "key" in item && item.failed;
