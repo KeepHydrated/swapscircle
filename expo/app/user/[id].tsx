@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Avatar } from "@/components/app/Avatar";
 import { FollowButton } from "@/components/app/FollowButton";
 import { FollowCounts, FollowPanel, type FollowKind } from "@/components/app/FollowPanel";
-import { LogInNotice, Notice } from "@/components/app/Notice";
+import { Notice } from "@/components/app/Notice";
 import { ItemCard } from "@/components/listings/ItemCard";
 import { HeaderActions } from "@/components/native/HeaderActions";
 import type { HeaderMenuItem } from "@/components/native/types";
@@ -29,9 +29,13 @@ export default function UserProfileScreen() {
   const { columns, width } = useColumns(150, space.item, space.inset);
   const { session, loading } = useSession();
   const [followOpen, setFollowOpen] = useState<FollowKind | null>(null);
-  const load = useCallback(() => getUserProfile({ id }), [id]);
-  const { state, reload } = useLoaded(load, Boolean(session));
-  const profile = session && state.status === "ready" ? state.data : null;
+  // Loaded again on signing in, which adds the follow button and totals.
+  const me = session?.user.id;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const load = useCallback(() => getUserProfile({ id }), [id, me]);
+  // Signed-out visitors see the public part of a profile; it loads once we know whether they are signed in.
+  const { state, reload } = useLoaded(load, !loading);
+  const profile = state.status === "ready" ? state.data : null;
   // A backend saved before following existed sends none of these; the counts and the button then just aren't drawn.
   const follow = profile as { followerCount?: number; followingCount?: number; following?: boolean | null } | null;
 
@@ -62,8 +66,8 @@ export default function UserProfileScreen() {
               } as const,
             ]
           : []),
-        // Nobody reports or blocks themselves.
-        ...(session?.user.id === id
+        // Nobody reports or blocks themselves, and both need an account.
+        ...(!session || session.user.id === id
           ? []
           : ([
               {
@@ -92,11 +96,15 @@ export default function UserProfileScreen() {
             </Text>
           </View>
           <Text className="text-[15px] leading-5 text-muted-foreground">
-            {[profile.memberSince ? `Since ${profile.memberSince}` : null, `${profile.tradesCompleted} ${profile.tradesCompleted === 1 ? "trade" : "trades"}`]
+            {/* Trade and follow totals are only counted for signed-in people, so a visitor is not shown zeros. */}
+            {[
+              profile.memberSince ? `Since ${profile.memberSince}` : null,
+              session ? `${profile.tradesCompleted} ${profile.tradesCompleted === 1 ? "trade" : "trades"}` : null,
+            ]
               .filter(Boolean)
               .join(" · ")}
           </Text>
-          {follow?.followerCount === undefined || follow.followingCount === undefined ? null : (
+          {!session || follow?.followerCount === undefined || follow.followingCount === undefined ? null : (
             <FollowCounts followers={follow.followerCount} following={follow.followingCount} onOpen={setFollowOpen} />
           )}
         </View>
@@ -104,12 +112,15 @@ export default function UserProfileScreen() {
       {profile.bio ? <Text className="pt-item text-[15px] leading-5 text-foreground">{profile.bio}</Text> : null}
       {/* Null on your own profile and across a block: no Follow then. */}
       {typeof follow?.following === "boolean" ? <FollowButton userId={id} following={follow.following} onChanged={() => void reload()} /> : null}
+      {session || loading ? null : (
+        <View className="pt-item">
+          <Button onPress={() => router.push("/login")}>Log in to follow and trade</Button>
+        </View>
+      )}
     </View>
   ) : undefined;
 
-  const empty = loading ? undefined : !session ? (
-    <LogInNotice title="Profiles live here" body="Log in to see this person's listings and trades." />
-  ) : state.status === "loading" ? (
+  const empty = loading || state.status === "loading" ? (
     <View className="flex-row items-center gap-item">
       <View className="h-[64px] w-[64px] rounded-full bg-muted" />
       <View className="flex-1 gap-stack">

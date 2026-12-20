@@ -16,6 +16,8 @@ export const Route = createFileRoute("/api/public/users/$id")({
       apiGet({
         name: "getUserProfile",
         summary: "Another person's public profile, standing and the listings they have up for trade.",
+        // Open to signed-out visitors, who get the public part only: no follow or friend standing, and zero for the follow and friend counts.
+        public: true,
         input: z.object({ id: z.uuid() }),
         output: z.object({
           name: z.string(),
@@ -48,10 +50,10 @@ export const Route = createFileRoute("/api/public/users/$id")({
               .eq("is_hidden", false)
               .order("created_at", { ascending: false })
               .limit(200),
-            friendIdsOf(supabase, input.id),
-            friendshipWith(supabase, userId, input.id),
-            followCounts(supabase, input.id),
-            isFollowing(supabase, userId, input.id),
+            userId ? friendIdsOf(supabase, input.id) : [],
+            userId ? friendshipWith(supabase, userId, input.id) : null,
+            userId ? followCounts(supabase, input.id) : { followerCount: 0, followingCount: 0 },
+            userId ? isFollowing(supabase, userId, input.id) : false,
           ]);
           if (items.error) throw items.error;
           // Someone with no profile row still has a page while they have listings or a history; an unknown ID does not.
