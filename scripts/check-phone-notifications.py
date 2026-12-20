@@ -26,7 +26,12 @@ async def main():
         try:
             await pg.goto("http://localhost:8081")
             await expect(pg.get_by_role("tab",name="Post")).to_have_count(0)
-            await pg.get_by_role("tab",name="Notifications").filter(visible=True).click()
+            # the bell carries the number not seen yet, and loses it once the list is opened
+            bell=pg.get_by_role("tab",name="Notifications").filter(visible=True)
+            await expect(bell).to_have_accessible_name("Notifications, 1 new"); await expect(bell).to_contain_text("1")
+            await pg.screenshot(path="badge.png")
+            await bell.click()
+            await expect(bell).to_have_accessible_name("Notifications"); await expect(bell).not_to_contain_text("1")
             await expect(pg).to_have_url("http://localhost:8081/notifications")
             row=pg.get_by_test_id("notification").filter(visible=True)
             await expect(row).to_have_count(3)

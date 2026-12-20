@@ -13,6 +13,7 @@ import { symbolProps } from "@/lib/symbols";
 import { useTabScreenPadding } from "@/lib/tab-screen";
 import { space, useThemeColors } from "@/lib/theme";
 import { useJumpToTop } from "@/lib/use-jump-to-top";
+import { setUnreadNotifications } from "@/lib/unread-notifications";
 import { useLoaded } from "@/lib/use-loaded";
 
 type Entry = ListMyNotificationsOutput["notifications"][number];
@@ -32,6 +33,11 @@ export default function NotificationsScreen() {
     // A failed save just leaves the dots for the next visit.
     if (hasUnread) void markMyNotificationsRead().catch(() => {});
   }, [hasUnread]);
+  // Opening the list is seeing them, so the number on the bell goes away.
+  const seen = session && state.status === "ready";
+  useEffect(() => {
+    if (seen) setUnreadNotifications(0);
+  }, [seen, entries]);
 
   const empty = loading ? undefined : !session ? (
     <LogInNotice title="Your notifications live here" body="Log in to see new followers and news about your trades." />
