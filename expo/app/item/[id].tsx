@@ -1,8 +1,8 @@
 import { Image } from "expo-image";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { memo, useCallback, useEffect, useState } from "react";
-import { FlatList, Pressable, ScrollView, Share, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { FlatList, Pressable, ScrollView, Share, StyleSheet, Text, useWindowDimensions, View, type ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Avatar } from "@/components/app/Avatar";
@@ -233,6 +233,16 @@ const ItemPage = memo(function ItemPage({
 }) {
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
+  // Leaving the item for another page sends it back to the top, so returning starts at the photo.
+  // It is reset on the way out and again on the way back: a hidden page can ignore the first.
+  const scroller = useRef<ScrollViewInstance>(null);
+  useFocusEffect(
+    useCallback(() => {
+      const top = () => scroller.current?.scrollTo({ y: 0, animated: false });
+      top();
+      return top;
+    }, []),
+  );
   const photoWidth = Math.min(width, READABLE_WIDTH);
   const [state, setState] = useState<State>({ status: "loading" });
   const [photo, setPhoto] = useState(0);
@@ -338,6 +348,7 @@ const ItemPage = memo(function ItemPage({
 
   return (
     <ScrollView
+      ref={scroller}
       contentInsetAdjustmentBehavior="never"
       testID="item-scroll"
       style={{ width, height, backgroundColor: c.background }}
