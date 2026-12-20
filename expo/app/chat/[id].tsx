@@ -428,8 +428,6 @@ export default function ChatScreen() {
               onChangeText={setDraft}
               placeholder="Message"
               accessibilityLabel="Message"
-              // The cursor starts in the message box, so typing can begin as soon as the chat opens.
-              autoFocus
               multiline
               className="max-h-[120px] flex-1 rounded-[22px]"
             />
