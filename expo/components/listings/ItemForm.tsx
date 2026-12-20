@@ -39,6 +39,7 @@ export function ItemForm({
   onSave,
   onSaveDraft,
   onDiscard,
+  beforeSave,
   stepped = false,
 }: {
   initial?: GetMyItemOutput;
@@ -48,6 +49,8 @@ export function ItemForm({
   onSave: (values: ItemFormValues) => Promise<void>;
   /** Leaving a changed form asks whether to keep it as a draft; this saves whatever is filled in so far. */
   onSaveDraft?: (values: ItemDraftValues) => Promise<void>;
+  /** Runs once everything is filled in; returning false stops the save, such as to ask a visitor to log in first. */
+  beforeSave?: () => boolean;
   /** The person chose to leave without saving. */
   onDiscard?: () => void;
 }) {
@@ -152,8 +155,9 @@ export function ItemForm({
       if (stepped && failing >= 0) setStep(failing);
       return;
     }
-    setBusy(true);
     setProblem(null);
+    if (beforeSave && !beforeSave()) return;
+    setBusy(true);
     try {
       const photoUrls = await uploadPhotos();
       // Posting leaves this form behind, which is not walking away from it.

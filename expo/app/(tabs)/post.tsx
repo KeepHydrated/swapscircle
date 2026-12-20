@@ -6,7 +6,6 @@ import {
   ScrollView,
 } from "react-native";
 
-import { LogInNotice } from "@/components/app/Notice";
 import { ItemForm } from "@/components/listings/ItemForm";
 import { useToast } from "@/components/ui/Toast";
 import { createMyItem, saveMyDraft } from "@/lib/api.gen";
@@ -40,30 +39,33 @@ export default function PostScreen() {
           flexGrow: 1,
         }}
       >
-        {loading ? null : !session ? (
-          <LogInNotice
-            title="Put an item up for trade"
-            body="Log in to post something you'd like to swap."
+        {loading ? null : (
+          // Anyone can fill this in; posting asks a visitor to log in, and their answers wait here for them.
+          <ItemForm
+            key={round}
+            stepped
+            saveLabel={session ? "Post item" : "Log in to post"}
+            beforeSave={() => {
+              if (session) return true;
+              router.push("/login");
+              return false;
+            }}
+            onSave={async (values) => {
+              await createMyItem(values);
+              setRound((current) => current + 1);
+              router.navigate("/profile");
+            }}
+            onDiscard={() => setRound((current) => current + 1)}
+            {...(session
+              ? {
+                  onSaveDraft: async (values) => {
+                    await saveMyDraft(values);
+                    setRound((current) => current + 1);
+                    toast.show({ message: "Draft saved", symbol: "checkmark" });
+                  },
+                }
+              : {})}
           />
-        ) : (
-          <>
-            <ItemForm
-              key={round}
-              stepped
-              saveLabel="Post item"
-              onSave={async (values) => {
-                await createMyItem(values);
-                setRound((current) => current + 1);
-                router.navigate("/profile");
-              }}
-              onDiscard={() => setRound((current) => current + 1)}
-            onSaveDraft={async (values) => {
-                await saveMyDraft(values);
-                setRound((current) => current + 1);
-                toast.show({ message: "Draft saved", symbol: "checkmark" });
-              }}
-            />
-          </>
         )}
       </ScrollView>
     </KeyboardAvoidingView>
