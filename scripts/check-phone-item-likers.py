@@ -40,7 +40,7 @@ async def main():
             await expect(rows.nth(0).get_by_test_id("row-follow")).to_be_visible(); await expect(rows.nth(1).get_by_test_id("row-following")).to_be_visible()
             await expect(pg.get_by_test_id("sample-badge")).to_have_count(0)
             # each person shows their rating and number of trades under their name
-            await expect(rows.nth(0).get_by_test_id("person-standing")).to_contain_text("4.5 (2) · 1 trade"); await expect(rows.nth(1).get_by_test_id("person-standing")).to_have_text("3 trades")
+            await expect(rows.nth(0).get_by_test_id("person-standing")).to_contain_text("4.5 (2) · 1 trade"); await expect(rows.nth(1).get_by_test_id("person-standing")).to_have_text("No reviews yet · 3 trades")
             await pg.wait_for_function("document.querySelector('[data-testid=\"follow-row\"]').getBoundingClientRect().left < 120")
             await pg.screenshot(path="panel.png")
             # a person opens their profile
