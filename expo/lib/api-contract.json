@@ -4483,7 +4483,7 @@
     "src/routes/api/public/items.$id.owner-items.ts": "sha256:57ecaecaf8b85d23b36359e8cf47b352942433661a6bdc922859263b36ba20e9",
     "src/routes/api/public/items.$id.report.ts": "sha256:4dbaf5723c56c1be89cca79bec6af4cbfbcc291c41744065d9312e2a6c9ef19d",
     "src/routes/api/public/items.$id.trade.ts": "sha256:865ee8d900cff8bba09e9bd5820bdc1b01ae1a8015612fd51f4fd9879924bdc8",
-    "src/routes/api/public/items.$id.ts": "sha256:5e69b837a5716f66c2224d8387b92378579bd0ef4cb3a69e70453530505ddd2c",
+    "src/routes/api/public/items.$id.ts": "sha256:6da9dcbb444c028a29593405a3e1c5338f0d3f90d25d6a5ca1800246f6c1a8f7",
     "src/routes/api/public/items.ts": "sha256:5d403451a0f5113de4c607fd72ff8cc66bbe2183ce18ead4d23f2d12545bd75e",
     "src/routes/api/public/me.account.ts": "sha256:a1f5fd84d6662ed77107ca1bcdfe8599e9205e2dda3824692dc079f3afdab53f",
     "src/routes/api/public/me.blocked.$userId.ts": "sha256:5f22bde0fc1ce76c4d8e745c5a1b9d08ec693b450d4df9b1127c80e8b6ab4ea3",
