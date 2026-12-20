@@ -6,6 +6,7 @@ import { FlatList, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Notice } from "@/components/app/Notice";
+import { TradeIntro } from "@/components/app/TradeIntro";
 import { SegmentedControl } from "@/components/native/SegmentedControl";
 import { Button } from "@/components/ui/Button";
 import { ApiError, getMyProfile, listOwnerItems, suggestTrade } from "@/lib/api.gen";
@@ -109,6 +110,7 @@ export default function TradeScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <Stack.Screen options={screenHeader(c)} />
+      <TradeIntro enabled={Boolean(session)} />
       <FlatList
         key={columns}
         data={side === "theirs" && theirs ? theirs : items}

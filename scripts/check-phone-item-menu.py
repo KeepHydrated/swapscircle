@@ -71,6 +71,15 @@ async def main():
         # your items come first; their items have the listing you came from already picked, and more can be added
         tab=lambda n: pg.get_by_role("tab",name=n,exact=True).filter(visible=True)
         box=lambda n: pg.get_by_role("checkbox",name=n,exact=True).filter(visible=True)
+        # the first visit walks through three illustrated steps, then never again on this phone
+        intro=pg.get_by_test_id("trade-intro").filter(visible=True)
+        for n,title in enumerate(["Pick what you'll give","Choose what you want","Send your offer"]):
+            await expect(intro.get_by_text(f"Step {n+1} of 3",exact=True)).to_be_visible(); await expect(intro.get_by_role("heading",name=title,exact=True)).to_be_visible()
+            await pg.screenshot(path=f"/tmp/trade-intro-{n+1}.png")
+            await intro.get_by_role("button",name="Next" if n<2 else "Start trading",exact=True).click()
+        await expect(intro).to_have_count(0)
+        assert await pg.evaluate("localStorage.getItem('trade-intro-seen')")=="1"
+        await pg.reload(); await expect(box("Old Lamp")).to_be_visible(); await expect(intro).to_have_count(0)
         await expect(box("Old Lamp")).to_be_visible(); await expect(btn("Pick an item to offer")).to_be_disabled()
         await pg.screenshot(path="trade-first.png")
         await tab("Their items (1)").click(); await expect(box("Old Lamp")).to_have_count(0)
