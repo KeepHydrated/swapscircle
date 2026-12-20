@@ -40,7 +40,12 @@ async def main():
             await expect(head(n1)).to_be_in_viewport(); await expect(head(n0)).not_to_be_in_viewport()
             await expect(btn("More")).to_be_visible()
             await pg.screenshot(path="b.png")
+            # Scroll the second listing down, swipe on and back: it starts at the top again.
+            down="() => { const e=[...document.querySelectorAll('[data-testid=item-scroll]')].find(e => Math.abs(e.getBoundingClientRect().left) < 2); e.scrollTop = 150; return e.scrollTop; }"
+            await pg.wait_for_function("() => [...document.querySelectorAll('[data-testid=item-scroll]')].some(e => Math.abs(e.getBoundingClientRect().left) < 2)")
+            assert await pg.evaluate(down) > 0
             await swipe(340,40); await expect(head(n2)).to_be_in_viewport()
+            await pg.wait_for_function("() => [...document.querySelectorAll('[data-testid=item-scroll]')].every(e => e.scrollTop === 0)")
             await swipe(40,340); await expect(head(n1)).to_be_in_viewport()
             await btn("Back").tap(); await expect(pg.get_by_test_id("like-heart")).to_have_count(30)
         except Exception:

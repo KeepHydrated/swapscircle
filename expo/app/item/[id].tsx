@@ -41,6 +41,8 @@ export default function ItemScreen() {
   // Each listing's page is exactly as tall as the screen, so it scrolls up and down on its own.
   const [height, setHeight] = useState(window.height);
   const currentId = ids[index] ?? id;
+  // The listing the swipe came to rest on: the ones swiped away from go back to their top only then, out of sight.
+  const [restingId, setRestingId] = useState(currentId);
   const item = loaded[currentId] ?? null;
   const liked = useLiked(currentId, item?.liked ?? false);
   // Read loosely: an older saved backend sends no count.
@@ -201,9 +203,12 @@ export default function ItemScreen() {
         scrollEventThrottle={16}
         onScroll={(event) => {
           const next = Math.round(event.nativeEvent.contentOffset.x / window.width);
-          if (next >= 0 && next < ids.length) setIndex(next);
+          if (next >= 0 && next < ids.length) {
+            setIndex(next);
+            if (Math.abs(event.nativeEvent.contentOffset.x - next * window.width) < 1) setRestingId(ids[next]);
+          }
         }}
-        renderItem={({ item: itemId }) => <ItemPage id={itemId} width={window.width} height={height} hero={itemId === id} onLoaded={onLoaded} />}
+        renderItem={({ item: itemId }) => <ItemPage id={itemId} width={window.width} height={height} hero={itemId === id} resting={itemId === restingId} onLoaded={onLoaded} />}
       />
     </View>
   );
@@ -222,6 +227,7 @@ const ItemPage = memo(function ItemPage({
   width,
   height,
   hero,
+  resting,
   onLoaded,
 }: {
   id: string;
@@ -229,6 +235,8 @@ const ItemPage = memo(function ItemPage({
   height: number;
   /** The listing the card grew into: its photo is the zoom's target. */
   hero: boolean;
+  /** Whether the sideways swipe has settled on this listing. */
+  resting: boolean;
   onLoaded: (item: GetItemOutput) => void;
 }) {
   const c = useThemeColors();
@@ -243,6 +251,10 @@ const ItemPage = memo(function ItemPage({
       return top;
     }, []),
   );
+  // Swiping to another listing does the same, so swiping back also starts at the photo.
+  useEffect(() => {
+    if (!resting) scroller.current?.scrollTo({ y: 0, animated: false });
+  }, [resting]);
   const photoWidth = Math.min(width, READABLE_WIDTH);
   const [state, setState] = useState<State>({ status: "loading" });
   const [photo, setPhoto] = useState(0);
