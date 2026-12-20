@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
-import { useFocusEffect } from "expo-router";
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { usePreventRemove } from "expo-router";
+import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 
 import { Chip } from "@/components/app/Chip";
@@ -17,6 +17,19 @@ import { symbolProps } from "@/lib/symbols";
 import { radius, space, useThemeColors } from "@/lib/theme";
 import { useLoaded } from "@/lib/use-loaded";
 import { cn } from "@/lib/utils";
+
+type Leaving = { ask: boolean; save: () => Promise<string | null>; discard: () => void };
+
+/** Holds the person on a changed form and asks whether to keep it as a draft before they go. */
+function LeaveGuard({ ask, leaving, finished }: { ask: boolean; leaving: RefObject<Leaving>; finished: RefObject<boolean> }) {
+  usePreventRemove(ask, ({ repeat }) => {
+    // Posting or saving a draft moves on by itself, which is not walking away.
+    if (finished.current || !leaving.current.ask) return repeat();
+    const { save, discard } = leaving.current;
+    askToSaveDraft({ save, discard, leave: repeat });
+  });
+  return null;
+}
 
 export type ItemFormValues = CreateMyItemInput;
 export type ItemDraftValues = SaveMyDraftInput;
@@ -71,23 +84,14 @@ export function ItemForm({
   const [wantsSubs, setWantsSubs] = useState<Record<string, string[] | undefined>>(initial?.wantsSubcategories ?? {});
   const [wantsDescription, setWantsDescription] = useState(initial?.wantsDescription ?? "");
   const [busy, setBusy] = useState(false);
-  // What the person sees when they come back is what they left, so the question is asked from the latest answers.
-  const leaving = useRef<{ ask: boolean; save: () => Promise<string | null>; discard: () => void }>({
+  // The question is asked from the latest answers, while the person is still on the form.
+  const leaving = useRef<Leaving>({
     ask: false,
     save: async () => null,
     discard: () => {},
   });
   const untouched = useRef<string | null>(null);
   const finished = useRef(false);
-  useFocusEffect(
-    useCallback(
-      () => () => {
-        const { ask, save, discard } = leaving.current;
-        if (ask && !finished.current) askToSaveDraft({ save, discard });
-      },
-      [],
-    ),
-  );
   const [problem, setProblem] = useState<string | null>(null);
   // One set of choices is open at a time, so the form stays short.
   const [open, setOpen] = useState<string | null>(null);
@@ -482,6 +486,7 @@ export function ItemForm({
     if (!current) return null;
     return (
       <View className="gap-item">
+      <LeaveGuard ask={leaving.current.ask} leaving={leaving} finished={finished} />
         <View
           accessibilityRole="progressbar"
           accessibilityLabel={`Question ${at + 1} of ${steps.length}`}
@@ -524,6 +529,7 @@ export function ItemForm({
 
   return (
     <View className="gap-item">
+      <LeaveGuard ask={leaving.current.ask} leaving={leaving} finished={finished} />
       {photosField}
       {nameField}
       {descriptionField}

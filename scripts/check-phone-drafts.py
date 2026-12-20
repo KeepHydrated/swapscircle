@@ -50,11 +50,17 @@ async def main():
             await (await fc.value).set_files(["/tmp/browser/drafts/p0.jpg"]); await expect(btn("Remove photo 1")).to_be_visible()
             await nxt.click(); await head("What is it?"); await name.fill("full")
             # leaving a started item asks; five drafts already is said in the question
+            # the question comes up while still on the form; Keep editing stays there with the answers intact
             await pg.go_back(); await expect(prompt).to_be_visible(); await pg.screenshot(path="prompt.png")
+            await head("What is it?"); await expect(pg).to_have_url("http://localhost:8081/post")
+            await prompt.get_by_role("button",name="Keep editing",exact=True).click(); await expect(prompt).to_have_count(0)
+            await head("What is it?"); await expect(name).to_have_value("full"); await expect(pg).to_have_url("http://localhost:8081/post")
+            await pg.go_back(); await expect(prompt).to_be_visible(); await head("What is it?")
             await prompt.get_by_role("button",name="Save draft",exact=True).click()
             await expect(prompt.get_by_text("You already have 5 drafts. Post or delete one to save another.")).to_be_visible()
             # leave without saving: the form is empty again
             await prompt.get_by_role("button",name="Leave without saving",exact=True).click(); await expect(prompt).to_have_count(0)
+            await expect(pg).to_have_url("http://localhost:8081/profile")
             await posttab.click(); await head("Add photos of your item"); await expect(btn("Remove photo 1")).to_have_count(0)
             assert not any(s[0]=="POST" and s[2]["name"]!="full" for s in seen), seen
             # save: the draft is kept and the form is empty again
@@ -63,6 +69,7 @@ async def main():
             await nxt.click(); await name.fill("Road bike")
             await pg.go_back(); await expect(prompt).to_be_visible(); await prompt.get_by_role("button",name="Save draft",exact=True).click()
             await expect(prompt).to_have_count(0); await expect(pg.get_by_text("Draft saved")).to_be_visible()
+            await expect(pg).to_have_url("http://localhost:8081/profile")
             post=[s for s in seen if s[0]=="POST"][-1][2]
             assert post["name"]=="Road bike" and post["condition"] is None and len(post["photoUrls"])==1, post
             await posttab.click(); await head("Add photos of your item"); await expect(btn("Remove photo 1")).to_have_count(0)

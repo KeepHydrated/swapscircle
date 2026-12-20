@@ -4,7 +4,7 @@ import { ActivityIndicator, Modal, Pressable, Text, View } from "react-native";
 import { closeLeaveQuestion, useLeaveQuestion } from "@/lib/leave-prompt";
 import { useThemeColors } from "@/lib/theme";
 
-/** Mounted once in the root layout: asks whether to keep a half-filled item as a draft after the person leaves it. */
+/** Mounted once in the root layout: asks whether to keep a half-filled item as a draft before the person leaves it. */
 export function LeavePrompt() {
   const c = useThemeColors();
   const question = useLeaveQuestion();
@@ -23,12 +23,16 @@ export function LeavePrompt() {
     const failed = await question.save();
     setBusy(false);
     if (failed) setProblem(failed);
-    else closeLeaveQuestion();
+    else {
+      closeLeaveQuestion();
+      question.leave();
+    }
   };
   const leave = () => {
     if (!question || busy) return;
-    question.discard();
     closeLeaveQuestion();
+    question.leave();
+    question.discard();
   };
 
   return (
@@ -64,6 +68,16 @@ export function LeavePrompt() {
             className="min-h-[44px] items-center justify-center rounded-control px-4 active:opacity-60"
           >
             <Text className="text-[16px] font-semibold leading-[21px] text-destructive">Leave without saving</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Keep editing"
+            accessibilityState={{ disabled: busy }}
+            disabled={busy}
+            onPress={closeLeaveQuestion}
+            className="min-h-[44px] items-center justify-center rounded-control px-4 active:opacity-60"
+          >
+            <Text className="text-[16px] font-semibold leading-[21px] text-foreground">Keep editing</Text>
           </Pressable>
         </View>
       </View>

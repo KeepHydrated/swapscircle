@@ -1,10 +1,12 @@
 import { useSyncExternalStore } from "react";
 
-// Asked once a person walks away from an item they were filling in: keep it as a draft, or drop it.
+// Asked when a person starts to walk away from an item they were filling in: keep it as a draft, drop it, or stay.
 export type LeaveQuestion = {
   /** Saves the draft; resolves to what went wrong in plain words, or null when it was saved. */
   save: () => Promise<string | null>;
   discard: () => void;
+  /** Carries on to where the person was heading. */
+  leave: () => void;
 };
 
 let current: LeaveQuestion | null = null;
