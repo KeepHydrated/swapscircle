@@ -1265,7 +1265,7 @@
       "path": "/api/public/users/$id",
       "file": "src/routes/api/public/users.$id.ts",
       "summary": "Another person's public profile, standing and the listings they have up for trade.",
-      "public": false,
+      "public": true,
       "input": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -4508,7 +4508,7 @@
     "src/routes/api/public/users.$id.friends.ts": "sha256:41c17403beeffbe2253bb395fc6d4dc5c60d70d1b1e437b647d8ad559d7e8fe1",
     "src/routes/api/public/users.$id.friendship.ts": "sha256:a975a03e6cd9a7fe8094ab320147d00c698501de2677950f81ff2fe70b6f221f",
     "src/routes/api/public/users.$id.report.ts": "sha256:1f4a86bcece473f477e2ce8fe3c8a7728864c98ba988879aa07b5d9a5843b939",
-    "src/routes/api/public/users.$id.ts": "sha256:03a785086ec0bdb4f15958bba31e145410f0fb24992101c2ecb8b616a02773cd",
+    "src/routes/api/public/users.$id.ts": "sha256:87a9bd4b9af06b308d5c0a71da8d00c0029325d171d2a0d3233aded92eff1f8c",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }
 }
