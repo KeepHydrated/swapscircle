@@ -16,11 +16,15 @@ import {
 import {
   useMemo,
   useCallback,
+  useEffect,
+  useState,
   forwardRef,
   type ComponentProps,
   type CSSProperties,
   type ReactNode,
 } from "react";
+
+import { knownProfileHandle, profileIdInLink, resolveProfileHandle } from "@/lib/profile-url";
 
 // ---------- shared URL parsing ----------
 
@@ -51,6 +55,19 @@ export function useNavigate(): NavigateFunction {
   return useCallback((to: string | number, options?: NavigateOptions) => {
     if (typeof to === "number") {
       router.history.go(to);
+      return;
+    }
+    // A link to a person by ID goes straight to their short address, so the long one never shows.
+    const profileId = profileIdInLink(to);
+    if (profileId) {
+      void resolveProfileHandle(profileId).then((handle) =>
+        tsNav({
+          to: "/u/$handle",
+          params: { handle },
+          ...(options?.state !== undefined ? { state: options.state as never } : {}),
+          ...(options?.replace !== undefined ? { replace: options.replace } : {}),
+        }),
+      );
       return;
     }
     const { pathname, search, hash } = parseTo(to);
@@ -136,7 +153,16 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
   { to, replace, state, children, "aria-current": ariaCurrent, ...rest },
   ref,
 ) {
-  const { pathname, search, hash } = parseTo(to);
+  // A link to a person by ID points at their short address as soon as the username is known.
+  const profileId = profileIdInLink(to);
+  const [handle, setHandle] = useState(() => (profileId ? knownProfileHandle(profileId) : undefined));
+  useEffect(() => {
+    if (!profileId) return;
+    let live = true;
+    void resolveProfileHandle(profileId).then((value) => { if (live) setHandle(value); });
+    return () => { live = false; };
+  }, [profileId]);
+  const { pathname, search, hash } = parseTo(profileId ? `/u/${handle ?? profileId}` : to);
   // TanStack marks the active link with a class, aria-current and data-status; react-router's Link adds none.
   const {
     "aria-current": _ariaCurrent,

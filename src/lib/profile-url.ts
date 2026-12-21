@@ -24,6 +24,38 @@ export async function profileHandleFor(id: string): Promise<string> {
   return pickProfileHandle(id, username, await idsWithUsername(username));
 }
 
+/** The person's ID when an in-app link still carries it (the old long address, or /u/<id>), else null. */
+export function profileIdInLink(to: string): string | null {
+  const [path = "", query = ""] = (to.split("#")[0] ?? "").split("?");
+  if (path === "/other-person-profile") {
+    const id = new URLSearchParams(query).get("userId");
+    return id && isProfileId(id) ? id : null;
+  }
+  const short = /^\/u\/([^/]+)$/.exec(path)?.[1];
+  return short && isProfileId(short) ? short : null;
+}
+
+const handles = new Map<string, string>();
+const pending = new Map<string, Promise<string>>();
+
+/** A handle already looked up in this visit, so a link can show the short address at once. */
+export const knownProfileHandle = (id: string) => handles.get(id);
+
+/** The handle for a person's ID, looked up once per visit; falls back to the ID when the lookup fails. */
+export function resolveProfileHandle(id: string): Promise<string> {
+  const known = handles.get(id);
+  if (known) return Promise.resolve(known);
+  let lookup = pending.get(id);
+  if (!lookup) {
+    lookup = profileHandleFor(id)
+      .then((handle) => { handles.set(id, handle); return handle; })
+      .catch(() => id)
+      .finally(() => { pending.delete(id); });
+    pending.set(id, lookup);
+  }
+  return lookup;
+}
+
 /** The person a handle in the address points at, or null when nobody has it. */
 export async function profileIdForHandle(handle: string): Promise<string | null> {
   if (isProfileId(handle)) return handle;
