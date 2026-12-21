@@ -895,7 +895,7 @@ const Messages = () => {
                             aria-label={`Rating ${partnerRating.toFixed(1)} from ${partnerReviews.length} ${partnerReviews.length === 1 ? 'review' : 'reviews'}`}
                             className="flex items-center gap-1 text-sm text-muted-foreground no-underline hover:no-underline focus:outline-hidden focus-visible:outline-hidden"
                           >
-                            <Star className="h-4 w-4 shrink-0 fill-rating text-rating" />
+                            <Star size={16} fill="#FFD700" color="#FFD700" className="shrink-0" />
                             {partnerRating.toFixed(1)} ({partnerReviews.length})
                           </Link>
                         </>
@@ -1061,7 +1061,7 @@ const Messages = () => {
                             aria-label={`Rating ${partnerRating.toFixed(1)} from ${partnerReviews.length} ${partnerReviews.length === 1 ? 'review' : 'reviews'}`}
                             className="flex items-center gap-1 text-sm text-muted-foreground no-underline hover:no-underline focus:outline-hidden focus-visible:outline-hidden"
                           >
-                            <Star className="h-4 w-4 shrink-0 fill-rating text-rating" />
+                            <Star size={16} fill="#FFD700" color="#FFD700" className="shrink-0" />
                             {partnerRating.toFixed(1)} ({partnerReviews.length})
                           </Link>
                         </>
