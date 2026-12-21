@@ -1123,6 +1123,46 @@ export type Database = {
           },
         ]
       }
+      member_approx_locations: {
+        Row: {
+          city: string | null
+          country: string | null
+          region: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          city?: string | null
+          country?: string | null
+          region?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          city?: string | null
+          country?: string | null
+          region?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_approx_locations_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_approx_locations_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       messages: {
         Row: {
           content: string
@@ -3397,6 +3437,10 @@ export type Database = {
           trades_completed: number
           user_id: string
         }[]
+      }
+      record_approx_location: {
+        Args: { p_city: string; p_country: string; p_region: string }
+        Returns: undefined
       }
       remove_moderator: {
         Args: { admin_user_id: string; moderator_id: string }
