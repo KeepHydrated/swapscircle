@@ -533,7 +533,7 @@ const Likes = () => {
                 >
                   {/* Matched item thumbnail */}
                   {likedItem.matchedItem && (
-                    <div className="absolute top-3 left-3 z-10">
+                    <div className="pointer-events-none absolute bottom-[5.75rem] right-3 z-10" data-testid="match-circle">
                       <div className="w-14 h-14 rounded-full border-2 border-background shadow-lg overflow-hidden bg-background">
                         <img
                           src={likedItem.matchedItem.image_url}

@@ -172,7 +172,7 @@ const OtherProfileTabContent: React.FC<OtherProfileTabContentProps> = ({
                 >
                   {/* Matched item thumbnail - only for matches */}
                   {isMatch && matchedUserItem && (
-                    <div className="absolute top-3 left-3 z-10">
+                    <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex aspect-square items-end justify-end p-3" data-testid="match-circle">
                       <div className="w-12 h-12 rounded-full border-2 border-background shadow-lg overflow-hidden bg-background">
                         <img
                           src={matchedUserItem.image_url || matchedUserItem.image_urls?.[0]}

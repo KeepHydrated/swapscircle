@@ -356,7 +356,7 @@ const Test: React.FC = () => {
             >
               {/* Matched item thumbnail */}
               {match.myItemImage && (
-                <div className="absolute top-3 left-3 z-10">
+                <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex aspect-square items-end justify-end p-3" data-testid="match-circle">
                   <div className="w-14 h-14 rounded-full border-2 border-background shadow-lg overflow-hidden bg-background">
                     <img 
                       src={match.myItemImage} 
