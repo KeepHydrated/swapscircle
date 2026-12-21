@@ -1,7 +1,7 @@
 import { refreshItemLikeCounts } from '@/lib/itemLikeCounts';
 import ItemLikeIcon from '@/components/items/ItemLikeIcon';
 import React, { useState, useEffect } from 'react';
-import { Heart, Check } from 'lucide-react';
+import { Heart, Check, MessageCircle } from 'lucide-react';
 import { Link, useNavigate } from '@/lib/router-compat';
 import ExploreItemModal from '@/components/items/ExploreItemModal';
 import { Item } from '@/types/item';
@@ -28,6 +28,7 @@ interface MatchItem {
   myItemId?: string | undefined;
   myItemName?: string | undefined;
   myItemImage?: string | undefined;
+  tradeChatId?: string | undefined;
 }
 
 interface UserMatchItem {
@@ -249,7 +250,7 @@ const MatchesSection = () => {
   const [userItems, setUserItems] = useState<UserMatchItem[]>([]);
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
-  const { itemsInActiveTrades } = useItemsInActiveTrades();
+  const { tradeChatByItem } = useItemsInActiveTrades();
 
   // Fetch real items from the database
   useEffect(() => {
@@ -297,9 +298,8 @@ const MatchesSection = () => {
         }
 
         // Transform items to match format and pair with user's items
-        // Filter out items that are in active trades
+        // Items already in a trade with the viewer stay, and link to that chat
         const transformedMatches: MatchItem[] = (itemsData || [])
-          .filter(item => !itemsInActiveTrades.has(item.id))
           .map((item, index) => {
           const myItem = myItems[index % Math.max(myItems.length, 1)] || null;
           const imageUrl = item.image_url || (item.image_urls && item.image_urls[0]) || '';
@@ -322,6 +322,7 @@ const MatchesSection = () => {
             myItemId: myItem?.id,
             myItemName: myItem?.name,
             myItemImage: myItemImageUrl,
+            tradeChatId: tradeChatByItem.get(item.id),
           };
         });
 
@@ -341,7 +342,7 @@ const MatchesSection = () => {
     };
 
     fetchMatches();
-  }, [user, authLoading, itemsInActiveTrades]);
+  }, [user, authLoading, tradeChatByItem]);
 
   // Fetch liked items on mount
   useEffect(() => {
@@ -634,7 +635,7 @@ const MatchesSection = () => {
               onClick={() => handleCardClick(item, index)}
               onTouchEnd={(e) => {
                 const target = e.target as HTMLElement;
-                if (target.closest('button') || target.closest('[role="button"]')) return;
+                if (target.closest('button') || target.closest('a') || target.closest('[role="button"]')) return;
                 e.preventDefault();
                 handleCardClick(item, index);
               }}
@@ -672,8 +673,21 @@ const MatchesSection = () => {
 
               {/* Action buttons */}
               <div className="absolute top-3 right-3 flex gap-2">
+                {/* Already in a trade with you: an always-visible chat button replaces the trade action */}
+                {item.tradeChatId && (
+                  <Link
+                    to={`/messages?conversation=${item.tradeChatId}`}
+                    data-testid="in-trade-chat"
+                    onClick={(e) => e.stopPropagation()}
+                    className="w-8 h-8 bg-primary text-primary-foreground rounded-full shadow-md flex items-center justify-center hover:opacity-90"
+                    aria-label="In a trade with you. Go to chat"
+                    title="In a trade with you — go to chat"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                  </Link>
+                )}
                 {/* Trade button - hover only */}
-                <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className={`opacity-0 group-hover:opacity-100 transition-opacity ${item.tradeChatId ? 'hidden' : ''}`}>
                   <button
                     onClick={(e) => handleRequestTrade(item, e)}
                     disabled={isCreatingTrade === item.id}
