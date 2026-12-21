@@ -28,6 +28,10 @@ const Header = () => {
   const isMobile = useIsMobile();
   const isNativeApp = useIsNativeApp();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  // Only one header menu at a time: opening the profile menu closes notifications and the reverse.
+  const [openMenu, setOpenMenu] = useState<'notifications' | 'profile' | null>(null);
+  const menuToggle = (menu: 'notifications' | 'profile') => (open: boolean) =>
+    setOpenMenu((current) => (open ? menu : current === menu ? null : current));
   const [searchQuery, setSearchQuery] = useState('');
 
   // Clear search query when navigating away from search page
@@ -156,7 +160,7 @@ const Header = () => {
               </Link>
             </Button>
             
-            <NotificationDropdown notifications={notifications} unreadCount={unreadCount} onNotificationRead={markAsRead} onDropdownViewed={markDropdownAsViewed} onMarkAllAsRead={markAllAsRead} />
+            <NotificationDropdown notifications={notifications} unreadCount={unreadCount} onNotificationRead={markAsRead} onDropdownViewed={markDropdownAsViewed} onMarkAllAsRead={markAllAsRead} open={openMenu === 'notifications'} onOpenChange={menuToggle('notifications')} />
             
             {/* Profile avatar - show different UI for logged in vs logged out */}
             {user ? (
@@ -177,7 +181,7 @@ const Header = () => {
                   </Avatar>
                 </Button>
               ) : (
-                <DropdownMenu>
+                <DropdownMenu open={openMenu === 'profile'} onOpenChange={menuToggle('profile')}>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" size="icon" className="relative h-8 w-8 rounded-full">
                       <Avatar className="h-8 w-8 profile-icon-border">

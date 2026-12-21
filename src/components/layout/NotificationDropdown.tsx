@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Bell, MessageCircle, User, ArrowRight, Handshake } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -20,11 +20,13 @@ interface NotificationDropdownProps {
   onNotificationRead: (notificationId: string) => Promise<void>;
   onDropdownViewed: () => void;
   onMarkAllAsRead: () => Promise<void>;
+  // The header owns which of its menus is open, so this one and the profile menu never show together.
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
-const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ notifications, unreadCount, onNotificationRead, onDropdownViewed, onMarkAllAsRead }) => {
+const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ notifications, unreadCount, onNotificationRead, onDropdownViewed, onMarkAllAsRead, open: isOpen, onOpenChange: setIsOpen }) => {
   const navigate = useNavigate();
-  const [isOpen, setIsOpen] = useState(false);
 
   const handleNotificationClick = async (notification: Notification) => {
     console.log('🔔 Header dropdown notification clicked:', notification);
