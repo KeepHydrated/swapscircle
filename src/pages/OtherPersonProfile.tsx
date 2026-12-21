@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from '@/lib/router-compat';
 import { createPortal } from 'react-dom';
 import MainLayout from '@/components/layout/MainLayout';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs } from '@/components/ui/tabs';
 import ProfileHeader from '@/components/profile/ProfileHeader';
 import FollowButton from '@/components/profile/FollowButton';
 import FollowSheet, { type FollowKind } from '@/components/profile/FollowSheet';
@@ -715,30 +715,18 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
           {/* Fixed tabs row replaces the in-page row once it reaches the site header. */}
           <div ref={sentinelRef} className="h-px w-full" aria-hidden />
           <div
-            className={`relative sticky ${embedded ? 'top-0' : 'top-16'} z-[9998] isolate bg-background [overflow-anchor:none] ${tabsStuck ? 'shadow-[0_4px_12px_-8px_color-mix(in_srgb,var(--foreground)_35%,transparent)]' : ''}`}
+            className={`relative sticky ${embedded ? 'top-0' : 'top-16'} z-[9998] isolate bg-background [overflow-anchor:none]`}
           >
             <div className="relative">
-              <Tabs 
-                value={activeTab} 
-                onValueChange={setActiveTab}
-                className="w-full"
-              >
-                <TabsList className="relative w-full flex rounded-none h-12 p-0 bg-card border-t border-b justify-start">
-                  <TabsTrigger
-                    value="available"
-                    className="flex-1 md:flex-none md:min-w-[180px] h-full -mb-px border-b-[3px] border-transparent text-muted-foreground font-medium data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:font-bold rounded-none shadow-none data-[state=active]:shadow-none"
-                  >
-                    Items
-                  </TabsTrigger>
-                </TabsList>
-              </Tabs>
+              {/* No tab row: items are the only section, so a thin line marks where the list starts. */}
+              <div className="border-t" />
               {tabsStuck && !summaryOpen && (
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
                   onClick={() => setSummaryOpen(true)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 z-40 h-7 w-7 rounded-full p-0"
+                  className="absolute right-4 top-2 z-40 h-8 w-8 rounded-full bg-background p-0 shadow-md"
                   aria-label="Show profile summary"
                   aria-expanded={summaryOpen}
                 >

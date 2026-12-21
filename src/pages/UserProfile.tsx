@@ -3,12 +3,12 @@ import { useSearchParams } from '@/lib/router-compat';
 import MainLayout from '@/components/layout/MainLayout';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import ProfileHeader from '@/components/profile/ProfileHeader';
-import { Star, Users, User, Package } from 'lucide-react';
+import { Users, User, Package } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { supabase } from '@/integrations/supabase/client'; 
 import { fetchUserReviews } from '@/services/authService';
 import ItemsForTradeTab from '@/components/profile/ItemsForTradeTab';
-import ReviewsTab from '@/components/profile/ReviewsTab';
+import ReviewsSheet from '@/components/profile/ReviewsSheet';
 import FollowTab from '@/components/profile/FollowTab';
 import { fetchFollowCounts } from '@/lib/follows';
 import ProfileItemsManager from '@/components/profile/ProfileItemsManager';
@@ -18,7 +18,10 @@ import { toast } from 'sonner';
 const UserProfile: React.FC = () => {
   const [searchParams] = useSearchParams();
   const isMobile = useIsMobile();
-  const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'available');
+  // Reviews open in a side panel from the rating beside the name; an old ?tab=reviews link opens that panel.
+  const linkedTab = searchParams.get('tab');
+  const [activeTab, setActiveTab] = useState(linkedTab && linkedTab !== 'reviews' ? linkedTab : 'available');
+  const [reviewsOpen, setReviewsOpen] = useState(linkedTab === 'reviews');
   const [userProfile, setUserProfile] = useState<any>(null);
   const [userItems, setUserItems] = useState<MatchItem[]>([]);
   const [userReviews, setUserReviews] = useState<any[]>([]);
@@ -57,7 +60,8 @@ const UserProfile: React.FC = () => {
 
   // Set default tab based on mobile state when it's available
   useEffect(() => {
-    if (!searchParams.get('tab')) {
+    const tab = searchParams.get('tab');
+    if (!tab || tab === 'reviews') {
       setActiveTab(isMobile ? 'profile' : 'available');
     }
   }, [isMobile, searchParams]);
@@ -276,12 +280,6 @@ const UserProfile: React.FC = () => {
               <Package className="w-5 h-5" />
             </div>
             <button 
-              onClick={() => setActiveTab('reviews')}
-              className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10"
-            >
-              <Star className="w-5 h-5 text-primary" />
-            </button>
-            <button 
               onClick={() => setActiveTab('friends')}
               className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10"
             >
@@ -291,44 +289,6 @@ const UserProfile: React.FC = () => {
           {/* Just the items content */}
           <div className="p-6">
             <ProfileItemsManager initialItems={userItems} userProfile={userProfile} />
-          </div>
-        </div>
-      </MainLayout>
-    );
-  }
-
-  // Mobile reviews-only view
-  if (isMobile && activeTab === 'reviews') {
-    return (
-      <MainLayout>
-        <div className="bg-card">
-          {/* Mobile Icon Bar */}
-          <div className="flex items-center justify-around py-4 px-6 border-b bg-background">
-            <button 
-              onClick={() => setActiveTab('profile')}
-              className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10"
-            >
-              <User className="w-5 h-5 text-primary" />
-            </button>
-            <button 
-              onClick={() => setActiveTab('available')}
-              className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10"
-            >
-              <Package className="w-5 h-5 text-primary" />
-            </button>
-            <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary text-white">
-              <Star className="w-5 h-5" />
-            </div>
-            <button 
-              onClick={() => setActiveTab('friends')}
-              className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10"
-            >
-              <Users className="w-5 h-5 text-primary" />
-            </button>
-          </div>
-          {/* Just the reviews content */}
-          <div className="p-6">
-            <ReviewsTab reviews={userReviews} />
           </div>
         </div>
       </MainLayout>
@@ -353,12 +313,6 @@ const UserProfile: React.FC = () => {
               className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10"
             >
               <Package className="w-5 h-5 text-primary" />
-            </button>
-            <button 
-              onClick={() => setActiveTab('reviews')}
-              className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10"
-            >
-              <Star className="w-5 h-5 text-primary" />
             </button>
             <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary text-white">
               <Users className="w-5 h-5" />
@@ -390,12 +344,6 @@ const UserProfile: React.FC = () => {
               <Package className="w-5 h-5 text-primary" />
             </button>
             <button 
-              onClick={() => setActiveTab('reviews')}
-              className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10"
-            >
-              <Star className="w-5 h-5 text-primary" />
-            </button>
-            <button 
               onClick={() => setActiveTab('friends')}
               className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10"
             >
@@ -408,14 +356,15 @@ const UserProfile: React.FC = () => {
             followerCount={followCounts?.followers}
             followingCount={followCounts?.following}
             itemCount={userItems.length}
-            onReviewsClick={() => setActiveTab('reviews')}
+            onReviewsClick={() => setReviewsOpen(true)}
             onFollowersClick={() => setActiveTab('friends')}
             onFollowingClick={() => setActiveTab('friends')}
             userId={userProfile?.id}
             isOwnProfile={true}
           />
         </div>
-      </MainLayout>
+        <ReviewsSheet open={reviewsOpen} onClose={() => setReviewsOpen(false)} reviews={userReviews} />
+    </MainLayout>
     );
   }
 
@@ -435,12 +384,6 @@ const UserProfile: React.FC = () => {
               <Package className="w-5 h-5 text-primary" />
             </button>
             <button 
-              onClick={() => setActiveTab('reviews')}
-              className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10"
-            >
-              <Star className="w-5 h-5 text-primary" />
-            </button>
-            <button 
               onClick={() => setActiveTab('friends')}
               className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10"
             >
@@ -453,7 +396,7 @@ const UserProfile: React.FC = () => {
           followerCount={followCounts?.followers}
             followingCount={followCounts?.following}
           itemCount={userItems.length}
-          onReviewsClick={() => setActiveTab('reviews')}
+          onReviewsClick={() => setReviewsOpen(true)}
           onFollowersClick={() => setActiveTab('friends')}
             onFollowingClick={() => setActiveTab('friends')}
           userId={userProfile?.id}
@@ -480,14 +423,6 @@ const UserProfile: React.FC = () => {
               Items
             </TabsTrigger>
             <TabsTrigger 
-              value="reviews" 
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => setTabPreserveScroll('reviews')}
-              className="flex-1 md:flex-none md:min-w-[180px] h-full -mb-px border-b-2 border-transparent data-[state=active]:border-primary rounded-none shadow-none data-[state=active]:shadow-none"
-            >
-              Reviews
-            </TabsTrigger>
-            <TabsTrigger 
               value="friends" 
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => setTabPreserveScroll('friends')}
@@ -499,14 +434,12 @@ const UserProfile: React.FC = () => {
           <TabsContent forceMount value="available" className={`p-6 ${activeTab !== 'available' ? 'hidden' : ''}`}>
             <ProfileItemsManager initialItems={userItems} userProfile={userProfile} />
           </TabsContent>
-          <TabsContent forceMount value="reviews" className={`p-6 ${activeTab !== 'reviews' ? 'hidden' : ''}`}>
-            <ReviewsTab reviews={userReviews} />
-          </TabsContent>
           <TabsContent forceMount value="friends" className={`p-6 ${activeTab !== 'friends' ? 'hidden' : ''}`}>
             <FollowTab onChanged={() => { if (userProfile?.id) void refreshFollowCounts(userProfile.id); }} />
           </TabsContent>
         </Tabs>
       </div>
+      <ReviewsSheet open={reviewsOpen} onClose={() => setReviewsOpen(false)} reviews={userReviews} />
     </MainLayout>
   );
 };
