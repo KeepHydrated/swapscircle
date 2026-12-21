@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { fetchFollowingIds, followPerson } from '@/lib/follows';
+import { fetchFollowingIds, followPerson, unfollowPerson } from '@/lib/follows';
 import { supabase } from '@/integrations/supabase/client';
-import { UserPlus, MapPin, Check } from 'lucide-react';
 import { useNavigate } from '@/lib/router-compat';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/hooks/use-toast';
@@ -90,6 +89,7 @@ export const RecommendedFriendsSection = () => {
   const [profiles, setProfiles] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [existingFriends, setExistingFriends] = useState<Set<string>>(new Set());
+  const busyIds = useRef(new Set<string>());
   const navigate = useNavigate();
   const { user } = useAuth();
   const { toast } = useToast();
@@ -135,22 +135,38 @@ export const RecommendedFriendsSection = () => {
     }
   };
 
-  // Following takes effect at once and completes silently.
-  const handleAddFriend = async (profileId: string) => {
+  // Follow or unfollow with one click: it takes effect at once and completes silently.
+  // Sample people have made-up IDs, so following one only changes the button.
+  const handleToggleFollow = async (profileId: string) => {
     if (!user) {
       navigate('/auth');
       return;
     }
+    if (busyIds.current.has(profileId)) return;
+    const wasFollowing = existingFriends.has(profileId);
+    const setFollowing = (following: boolean) =>
+      setExistingFriends(prev => {
+        const next = new Set(prev);
+        if (following) next.add(profileId); else next.delete(profileId);
+        return next;
+      });
+    setFollowing(!wasFollowing);
+    if (profileId.startsWith('sample-')) return;
+    busyIds.current.add(profileId);
     try {
-      await followPerson(user.id, profileId);
-      setExistingFriends(prev => new Set(prev).add(profileId));
+      if (wasFollowing) await unfollowPerson(user.id, profileId);
+      else await followPerson(user.id, profileId);
+      window.dispatchEvent(new CustomEvent('follow-changed', { detail: { userId: profileId, following: !wasFollowing } }));
     } catch (error) {
-      console.error('Error following:', error);
+      console.error('Error changing follow:', error);
+      setFollowing(wasFollowing);
       toast({
         title: "Error",
-        description: "Failed to follow. Please try again.",
+        description: wasFollowing ? "Failed to unfollow. Please try again." : "Failed to follow. Please try again.",
         variant: "destructive",
       });
+    } finally {
+      busyIds.current.delete(profileId);
     }
   };
 
@@ -199,23 +215,6 @@ export const RecommendedFriendsSection = () => {
                       {profile.name?.charAt(0) || profile.username?.charAt(0) || '?'}
                     </AvatarFallback>
                   </Avatar>
-                  <Button
-                    size="icon"
-                    variant={existingFriends.has(profile.id) ? "default" : "ghost"}
-                    className={`absolute -top-0.5 -right-0.5 h-7 w-7 shadow-md border-2 ${
-                      existingFriends.has(profile.id)
-                        ? 'bg-green-600 border-green-600 hover:bg-green-700'
-                        : 'bg-background border-border hover:bg-accent'
-                    }`}
-                    aria-label={existingFriends.has(profile.id) ? 'Following' : 'Follow'}
-                    onClick={() => !existingFriends.has(profile.id) && handleAddFriend(profile.id)}
-                  >
-                    {existingFriends.has(profile.id) ? (
-                      <Check className="w-4 h-4 text-white" />
-                    ) : (
-                      <UserPlus className="w-4 h-4" />
-                    )}
-                  </Button>
                 </div>
                 <h3 
                   className="font-semibold text-lg text-foreground text-center cursor-pointer"
@@ -226,10 +225,20 @@ export const RecommendedFriendsSection = () => {
                 {profile.username && profile.name !== profile.username && (
                   <p className="text-xs text-muted-foreground">@{profile.username}</p>
                 )}
+                <Button
+                  size="sm"
+                  variant={existingFriends.has(profile.id) ? 'secondary' : 'default'}
+                  className="mt-2 h-8 rounded-full px-4"
+                  data-testid="recommended-follow"
+                  aria-pressed={existingFriends.has(profile.id)}
+                  onClick={() => handleToggleFollow(profile.id)}
+                >
+                  {existingFriends.has(profile.id) ? 'Following' : 'Follow'}
+                </Button>
               </div>
 
               {profile.bio && (
-                <p className="text-sm text-muted-foreground text-center line-clamp-2">
+                <p className="mt-2 text-sm text-muted-foreground text-center line-clamp-2">
                   {profile.bio}
                 </p>
               )}
