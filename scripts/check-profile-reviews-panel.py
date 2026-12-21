@@ -15,10 +15,14 @@ async def main():
         await ctx.route(re.compile(r"supabase\.co/(functions|storage|realtime)/"), lambda r: r.fulfill(status=200, content_type="application/json", body="{}"))
         pg = await ctx.new_page(); pg.on("pageerror", lambda e: print("PAGEERROR", str(e)[:300]))
         try:
-            # your own page keeps Items and Following, without a Reviews tab
+            # your own page has no tab row; the following count opens the lists in a side panel
             await pg.goto("http://localhost:8080/profile")
-            await expect(pg.get_by_role("tab", name="Items", exact=True)).to_be_visible()
-            await expect(pg.get_by_role("tab", name="Following", exact=True)).to_be_visible()
+            await expect(pg.get_by_role("button", name=re.compile("following"))).to_be_visible(timeout=15000)
+            await expect(pg.get_by_role("tab")).to_have_count(0)
+            await pg.get_by_role("button", name=re.compile("following")).click()
+            await expect(pg.get_by_test_id("follow-list")).to_be_visible()
+            await pg.keyboard.press("Escape")
+            await expect(pg.get_by_test_id("follow-list")).to_have_count(0)
             await expect(pg.get_by_role("tab", name="Reviews")).to_have_count(0)
             await pg.get_by_test_id("profile-rating").click()
             await expect(pg.get_by_test_id("reviews-list")).to_be_visible()

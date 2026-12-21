@@ -1,7 +1,6 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useSearchParams } from '@/lib/router-compat';
 import MainLayout from '@/components/layout/MainLayout';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import ProfileHeader from '@/components/profile/ProfileHeader';
 import { Users, User, Package } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -9,6 +8,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { fetchUserReviews } from '@/services/authService';
 import ItemsForTradeTab from '@/components/profile/ItemsForTradeTab';
 import ReviewsSheet from '@/components/profile/ReviewsSheet';
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import FollowTab from '@/components/profile/FollowTab';
 import { fetchFollowCounts } from '@/lib/follows';
 import ProfileItemsManager from '@/components/profile/ProfileItemsManager';
@@ -22,6 +22,7 @@ const UserProfile: React.FC = () => {
   const linkedTab = searchParams.get('tab');
   const [activeTab, setActiveTab] = useState(linkedTab && linkedTab !== 'reviews' ? linkedTab : 'available');
   const [reviewsOpen, setReviewsOpen] = useState(linkedTab === 'reviews');
+  const [followOpen, setFollowOpen] = useState(linkedTab === 'friends');
   const [userProfile, setUserProfile] = useState<any>(null);
   const [userItems, setUserItems] = useState<MatchItem[]>([]);
   const [userReviews, setUserReviews] = useState<any[]>([]);
@@ -30,33 +31,6 @@ const UserProfile: React.FC = () => {
   const [tradesCompleted, setTradesCompleted] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  const lastScrollTopRef = useRef<number>(0);
-
-  const getScrollTarget = useCallback(() => {
-    const main = document.querySelector('main') as HTMLElement | null;
-    const scrollingEl = document.scrollingElement as HTMLElement | null;
-    return main ?? scrollingEl;
-  }, []);
-
-  const setTabPreserveScroll = useCallback((value: string) => {
-    const target = getScrollTarget();
-    const prevTop = target?.scrollTop ?? window.scrollY;
-    lastScrollTopRef.current = prevTop;
-
-    setActiveTab(value);
-
-    const restore = () => {
-      if (target) target.scrollTop = prevTop;
-      else window.scrollTo(0, prevTop);
-    };
-
-    requestAnimationFrame(() => {
-      restore();
-      requestAnimationFrame(restore);
-    });
-    setTimeout(restore, 50);
-  }, [getScrollTarget]);
 
   // Set default tab based on mobile state when it's available
   useEffect(() => {
@@ -397,48 +371,29 @@ const UserProfile: React.FC = () => {
             followingCount={followCounts?.following}
           itemCount={userItems.length}
           onReviewsClick={() => setReviewsOpen(true)}
-          onFollowersClick={() => setActiveTab('friends')}
-            onFollowingClick={() => setActiveTab('friends')}
+          onFollowersClick={() => setFollowOpen(true)}
+            onFollowingClick={() => setFollowOpen(true)}
           userId={userProfile?.id}
           isOwnProfile={true}
         />
-        <Tabs 
-          value={activeTab} 
-          onValueChange={setTabPreserveScroll}
-          className="w-full"
-        >
-          <TabsList
-            className="w-full flex rounded-none h-12 p-0 bg-card border-b justify-start"
-            onPointerDownCapture={() => {
-              const target = getScrollTarget();
-              lastScrollTopRef.current = target?.scrollTop ?? window.scrollY;
-            }}
-          >
-            <TabsTrigger 
-              value="available" 
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => setTabPreserveScroll('available')}
-              className="flex-1 md:flex-none md:min-w-[180px] h-full -mb-px border-b-2 border-transparent data-[state=active]:border-primary rounded-none shadow-none data-[state=active]:shadow-none"
-            >
-              Items
-            </TabsTrigger>
-            <TabsTrigger 
-              value="friends" 
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => setTabPreserveScroll('friends')}
-              className="flex-1 md:flex-none md:min-w-[180px] h-full -mb-px border-b-2 border-transparent data-[state=active]:border-primary rounded-none shadow-none data-[state=active]:shadow-none"
-            >
-              Following
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent forceMount value="available" className={`p-6 ${activeTab !== 'available' ? 'hidden' : ''}`}>
-            <ProfileItemsManager initialItems={userItems} userProfile={userProfile} />
-          </TabsContent>
-          <TabsContent forceMount value="friends" className={`p-6 ${activeTab !== 'friends' ? 'hidden' : ''}`}>
-            <FollowTab onChanged={() => { if (userProfile?.id) void refreshFollowCounts(userProfile.id); }} />
-          </TabsContent>
-        </Tabs>
+        {/* No tab row: items fill the page, and the follower/following counts above open the lists in a side panel. */}
+        <div className="border-t p-6">
+          <ProfileItemsManager initialItems={userItems} userProfile={userProfile} />
+        </div>
       </div>
+      <Sheet open={followOpen} onOpenChange={setFollowOpen}>
+        <SheetContent
+          side="right"
+          overlayClassName="z-[10000]"
+          className="z-[10000] flex w-full flex-col overflow-hidden bg-background px-0 pb-0 sm:max-w-[400px]"
+        >
+          <SheetTitle className="px-6">Followers and following</SheetTitle>
+          <SheetDescription className="sr-only">People who follow you and people you follow</SheetDescription>
+          <div className="mt-4 flex-1 overflow-y-auto px-6 pb-6" data-testid="follow-list">
+            <FollowTab onChanged={() => { if (userProfile?.id) void refreshFollowCounts(userProfile.id); }} />
+          </div>
+        </SheetContent>
+      </Sheet>
       <ReviewsSheet open={reviewsOpen} onClose={() => setReviewsOpen(false)} reviews={userReviews} />
     </MainLayout>
   );
