@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Calendar, MapPin } from 'lucide-react';
+import { ArrowUpRight, Calendar, MapPin } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 import { Link } from '@/lib/router-compat';
@@ -13,6 +13,8 @@ interface ProfileHoverCardProps {
   align?: 'start' | 'center' | 'end';
   children: React.ReactNode;
 }
+
+const TEST_PERSON_YEAR = 2025;
 
 const plural = (n: number, word: string) => `${word}${n === 1 ? '' : 's'}`;
 
@@ -36,7 +38,8 @@ async function loadPreview(userId: string) {
   return {
     bio: profile.data?.bio ?? null,
     location: profile.data?.show_location ? profile.data?.location ?? null : null,
-    year: profile.data?.created_at ? new Date(profile.data.created_at).getFullYear() : null,
+    // The few leftover test people have no account and so no join date; they get a made-up year at the owner's request.
+    year: profile.data?.created_at ? new Date(profile.data.created_at).getFullYear() : TEST_PERSON_YEAR,
     trades: Number(t?.trades_completed ?? 0),
     followers: Number(t?.follower_count ?? 0),
     following: Number(t?.following_count ?? 0),
@@ -76,11 +79,20 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({ userId, className =
       <HoverCardTrigger asChild>
         <div className={className}>{children}</div>
       </HoverCardTrigger>
-      <HoverCardContent align={align} className="flex w-80 flex-col gap-3 rounded-xl p-4" data-testid="profile-preview">
+      <HoverCardContent align={align} className="relative flex w-80 flex-col gap-3 rounded-xl p-4" data-testid="profile-preview">
+        {/* The way to the full profile is a diagonal arrow in the corner, not a text link. */}
+        <Link
+          to={profileLink}
+          aria-label="View profile"
+          title="View profile"
+          className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+        >
+          <ArrowUpRight className="h-4 w-4" />
+        </Link>
         {/* The photo, name and rating already sit right above in the header, so the card starts with what's new.
             Every section is spaced by the gap alone, so a card with no location or year has no empty band on top. */}
         {data && (data.location || data.year) && (
-          <div className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-3 pr-8 text-sm text-muted-foreground">
             {data.location && (
               <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{data.location}</span>
             )}
@@ -119,9 +131,6 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({ userId, className =
           </>
         )}
 
-        <Link to={profileLink} className="text-sm font-medium text-primary hover:underline">
-          View profile
-        </Link>
       </HoverCardContent>
     </HoverCard>
   );

@@ -21,14 +21,17 @@ async def main():
             await expect(card.get_by_role("link", name="View profile")).to_be_visible()
             await expect(card.get_by_text("following")).to_be_visible()
             await expect(card).not_to_contain_text("0.0 (0)")
-            await expect(card.locator("img, [class*=rounded-full]")).to_have_count(0)
+            await expect(card.locator("img, span[class*=rounded-full]")).to_have_count(0)
             print("NO REPEAT OK")
+            # the stand-in person has no join date, so a made-up year shows; the way out is the corner arrow, not a text link
+            await expect(card).to_contain_text("2025")
+            await expect(card).not_to_contain_text("View profile")
             cells = card.get_by_test_id("profile-preview-counts").locator("> div")
             await expect(cells).to_have_count(4)
             tops = await cells.evaluate_all("els => els.map(e => Math.round(e.getBoundingClientRect().top))")
             assert len(set(tops)) == 1, tops
             gap = await card.evaluate("c => Math.round(c.firstElementChild.getBoundingClientRect().top - c.getBoundingClientRect().top)")
-            assert gap <= 18, gap
+            assert gap <= 18, gap  # the corner arrow is the first child
             print("ONE ROW OK", tops, gap)
             await pg.screenshot(path="/tmp/browser/hover/h.png")
             print("HOVER OK")
