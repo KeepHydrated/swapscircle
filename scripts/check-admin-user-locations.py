@@ -68,8 +68,11 @@ async def main():
             await pg.get_by_role("link", name="Open profile page").click()
             await expect(pg).to_have_url(re.compile(r"/u/"))
             assert len(ctx.pages) == 1, "profile opened in a new tab"
-            # on the profile page the item in a trade with the viewer is hidden, and a line says so
-            await expect(pg.get_by_test_id("in-trade-note")).to_contain_text("1 item is in a trade with you")
+            # on the profile page the item in a trade with the viewer still shows, marked, with a chat button to that trade
+            await expect(pg.get_by_role("heading", name="Blue lamp")).to_be_visible()
+            await expect(pg.get_by_text("In a trade with you", exact=True)).to_be_visible()
+            await expect(pg.get_by_test_id("in-trade-chat")).to_have_attribute("href", "/messages?conversation=eeeeeeee-5555-4555-8555-eeeeeeeeeeee")
+            await expect(pg.get_by_role("button", name=re.compile("Suggest trade|Accept trade"))).to_have_count(0)
             await pg.screenshot(path="/tmp/browser/profile-in-trade.png", clip={"x":0,"y":0,"width":1280,"height":700})
             # counts sit on their own line, number first, and followers still open their list
             await expect(pg.get_by_test_id("profile-counts")).to_contain_text("0 trades")

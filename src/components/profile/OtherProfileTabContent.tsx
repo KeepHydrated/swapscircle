@@ -1,7 +1,8 @@
 import ItemLikeIcon from '@/components/items/ItemLikeIcon';
 
 import React, { useState, useEffect } from 'react';
-import { Check, Repeat, Heart } from 'lucide-react';
+import { Check, Repeat, MessageCircle } from 'lucide-react';
+import { Link } from '@/lib/router-compat';
 import ReviewsTab from '@/components/profile/ReviewsTab';
 import { MatchItem, Item } from '@/types/item';
 import TradeItemSelectionModal from '@/components/trade/TradeItemSelectionModal';
@@ -17,6 +18,8 @@ interface OtherProfileTabContentProps {
   onRejectItem: (id: string) => void;
   isFriend: boolean;
   profileUserId?: string | undefined;
+  // Items already in a trade with the viewer, mapped to that trade's chat.
+  tradeChatByItem?: Map<string, string> | undefined;
 }
 
 const OtherProfileTabContent: React.FC<OtherProfileTabContentProps> = ({ 
@@ -27,7 +30,8 @@ const OtherProfileTabContent: React.FC<OtherProfileTabContentProps> = ({
   onLikeItem,
   onRejectItem,
   isFriend,
-  profileUserId
+  profileUserId,
+  tradeChatByItem
 }) => {
   const { user } = useAuth();
   const [tradeModalOpen, setTradeModalOpen] = useState(false);
@@ -158,6 +162,7 @@ const OtherProfileTabContent: React.FC<OtherProfileTabContentProps> = ({
               const matchedUserItem = matchedItems.get(item.id);
               const isMatch = !!matchedUserItem;
               const isLiked = likedItemIds.has(item.id) || item.liked;
+              const tradeChatId = tradeChatByItem?.get(item.id);
 
               return (
                 <div
@@ -185,6 +190,11 @@ const OtherProfileTabContent: React.FC<OtherProfileTabContentProps> = ({
                       alt={item.name}
                       className="w-full h-full object-cover"
                     />
+                    {tradeChatId && (
+                      <span className="absolute bottom-2 left-2 rounded-full bg-background/90 px-2 py-0.5 text-xs font-medium text-foreground shadow-sm">
+                        In a trade with you
+                      </span>
+                    )}
                   </div>
 
                   {/* Content */}
@@ -208,8 +218,21 @@ const OtherProfileTabContent: React.FC<OtherProfileTabContentProps> = ({
 
                   {/* Action buttons - different for matched vs non-matched items */}
                   <div className="absolute top-3 right-3 flex gap-2">
+                    {/* Already in a trade with the viewer: a chat button, always visible, replaces the trade actions */}
+                    {tradeChatId && (
+                      <Link
+                        to={`/messages?conversation=${tradeChatId}`}
+                        data-testid="in-trade-chat"
+                        onClick={(e) => e.stopPropagation()}
+                        className="w-8 h-8 bg-primary text-primary-foreground rounded-full shadow-md flex items-center justify-center hover:opacity-90"
+                        aria-label="In a trade with you. Go to chat"
+                        title="In a trade with you — go to chat"
+                      >
+                        <MessageCircle className="w-4 h-4" />
+                      </Link>
+                    )}
                     {/* Trade buttons - hover only */}
-                    <div className="opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
+                    <div className={`opacity-0 group-hover:opacity-100 transition-opacity gap-2 ${tradeChatId ? 'hidden' : 'flex'}`}>
                       {isMatch ? (
                         <button
                           onClick={(e) => handleTradeClick(e, item)}

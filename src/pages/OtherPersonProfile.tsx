@@ -1,7 +1,7 @@
 import { profileShareUrl } from "@/lib/profile-url";
 import { getOtherPersonItems } from '@/data/otherPersonProfileData';
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from '@/lib/router-compat';
+import { useNavigate } from '@/lib/router-compat';
 import { createPortal } from 'react-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import { Tabs } from '@/components/ui/tabs';
@@ -59,7 +59,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
   const [isLoading, setIsLoading] = useState(!!userId); // Only show loading if we have a userId to fetch
   const [userItems, setUserItems] = useState<any[]>([]);
   const [userReviews, setUserReviews] = useState<any[]>([]);
-  const { itemsInActiveTrades } = useItemsInActiveTrades();
+  const { tradeChatByItem } = useItemsInActiveTrades();
 
   // Sticky tabs bar: show mini profile pic when the bar sticks under the header
   const [tabsStuck, setTabsStuck] = useState(false);
@@ -101,11 +101,8 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
     : undefined;
 
   
-  // Convert items to MatchItems and add liked property, filtering out items in active trades.
-  // The admin panel lists every item, including ones in a trade with the admin's own account.
-  const inTradeWithViewer = embedded ? 0 : userItems.filter(item => itemsInActiveTrades.has(item.id)).length;
+  // Items in a trade with the viewer stay on the profile; their card carries a chat button instead of trade actions.
   const itemsAsMatchItems: MatchItem[] = userItems
-    .filter(item => embedded || !itemsInActiveTrades.has(item.id))
     .map(item => ({
       ...item, 
       image: (Array.isArray(item.image_urls) && item.image_urls.length > 0 ? item.image_urls[0] : (item.image_url || item.image)), // Prefer first image_url from array, then single url, then legacy image
@@ -822,13 +819,6 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
               </div>
             </div>
           </div>
-          {/* Items in a trade with the viewer are hidden from the list; say so instead of showing an unexplained gap. */}
-          {activeTab === 'available' && inTradeWithViewer > 0 && (
-            <p data-testid="in-trade-note" className="px-6 pt-6 text-sm text-muted-foreground">
-              {inTradeWithViewer === 1 ? '1 item is' : `${inTradeWithViewer} items are`} in a trade with you and not shown here.{' '}
-              <Link to="/messages" className="font-medium text-primary hover:underline">Go to chat</Link>
-            </p>
-          )}
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <OtherProfileTabContent 
               activeTab={activeTab}
@@ -839,6 +829,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
               onRejectItem={handleRejectItemForSelected}
               isFriend={isFriend}
               profileUserId={userId || undefined}
+              tradeChatByItem={embedded ? undefined : tradeChatByItem}
             />
           </Tabs>
         </div>

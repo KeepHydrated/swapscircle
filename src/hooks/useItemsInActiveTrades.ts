@@ -8,6 +8,8 @@ import { useAuth } from '@/context/AuthContext';
  */
 export function useItemsInActiveTrades() {
   const [itemIds, setItemIds] = useState<Set<string>>(new Set());
+  // Which chat each item's trade lives in, so a card can link straight to it.
+  const [chatByItem, setChatByItem] = useState<Map<string, string>>(new Map());
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
 
@@ -23,7 +25,7 @@ export function useItemsInActiveTrades() {
         // Fetch active trade conversations (pending or in progress - not completed/rejected)
         const { data: conversations, error } = await supabase
           .from('trade_conversations')
-          .select('requester_item_id, requester_item_ids, owner_item_id, owner_item_ids')
+          .select('id, requester_item_id, requester_item_ids, owner_item_id, owner_item_ids')
           .or(`requester_id.eq.${user.id},owner_id.eq.${user.id}`)
           .in('status', ['pending', 'accepted', 'in_progress']);
 
@@ -35,25 +37,23 @@ export function useItemsInActiveTrades() {
 
         // Collect all item IDs from active trades
         const activeItemIds = new Set<string>();
+        const chats = new Map<string, string>();
         
         conversations?.forEach(conv => {
-          // Add single item IDs
-          if (conv.requester_item_id) {
-            activeItemIds.add(conv.requester_item_id);
-          }
-          if (conv.owner_item_id) {
-            activeItemIds.add(conv.owner_item_id);
-          }
-          
-          // Add array item IDs
-          if (conv.requester_item_ids && Array.isArray(conv.requester_item_ids)) {
-            conv.requester_item_ids.forEach((id: string) => activeItemIds.add(id));
-          }
-          if (conv.owner_item_ids && Array.isArray(conv.owner_item_ids)) {
-            conv.owner_item_ids.forEach((id: string) => activeItemIds.add(id));
-          }
+          const ids = [
+            conv.requester_item_id,
+            conv.owner_item_id,
+            ...(Array.isArray(conv.requester_item_ids) ? conv.requester_item_ids : []),
+            ...(Array.isArray(conv.owner_item_ids) ? conv.owner_item_ids : []),
+          ];
+          ids.forEach((id) => {
+            if (typeof id !== 'string' || !id) return;
+            activeItemIds.add(id);
+            if (!chats.has(id)) chats.set(id, conv.id);
+          });
         });
 
+        setChatByItem(chats);
         setItemIds(activeItemIds);
       } catch (err) {
         console.error('Error in fetchActiveTradeItems:', err);
@@ -65,5 +65,5 @@ export function useItemsInActiveTrades() {
     fetchActiveTradeItems();
   }, [user]);
 
-  return { itemsInActiveTrades: itemIds, loading };
+  return { itemsInActiveTrades: itemIds, tradeChatByItem: chatByItem, loading };
 }
