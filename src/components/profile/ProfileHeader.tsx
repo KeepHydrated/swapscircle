@@ -1,6 +1,6 @@
 import { profileShareUrl } from "@/lib/profile-url";
 import React, { useMemo } from 'react';
-import { Star, MapPin, Calendar, Users, Repeat, Link, X, Smartphone, User, MoreVertical, Package } from 'lucide-react';
+import { Star, MapPin, Calendar, Link, X, Smartphone, User, MoreVertical } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
@@ -217,36 +217,24 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                 <Calendar className="h-4 w-4 mr-1" />
                 <span>{profile.memberSince}</span>
               </div>
+            </div>
+            {/* Counts on their own line: number first, no icons, so the row reads at a glance */}
+            <div data-testid="profile-counts" className="mb-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted-foreground">
               {(profile.tradesCompleted || profile.tradesCompleted === 0) && (
-                <div className="flex items-center">
-                  <Repeat className="h-4 w-4 mr-1" />
-                  <span>{profile.tradesCompleted} trade{profile.tradesCompleted !== 1 ? 's' : ''}</span>
-                </div>
+                <span><span className="font-semibold text-foreground">{profile.tradesCompleted}</span> trade{profile.tradesCompleted !== 1 ? 's' : ''}</span>
               )}
               {(itemCount || itemCount === 0) && (
-                <div className="flex items-center">
-                  <Package className="h-4 w-4 mr-1" />
-                  <span>{itemCount} item{itemCount !== 1 ? 's' : ''}</span>
-                </div>
+                <span><span className="font-semibold text-foreground">{itemCount}</span> item{itemCount !== 1 ? 's' : ''}</span>
               )}
               {followerCount !== undefined && (
-                <Button
-                  variant="link"
-                  className="p-0 h-auto text-gray-500 hover:text-primary"
-                  onClick={onFollowersClick}
-                >
-                  <Users className="h-4 w-4 mr-1" />
-                  <span>{followerCount} follower{followerCount !== 1 ? 's' : ''}</span>
-                </Button>
+                <button type="button" className="hover:text-primary" onClick={onFollowersClick}>
+                  <span className="font-semibold text-foreground">{followerCount}</span> follower{followerCount !== 1 ? 's' : ''}
+                </button>
               )}
               {followingCount !== undefined && (
-                <Button
-                  variant="link"
-                  className="p-0 h-auto text-gray-500 hover:text-primary"
-                  onClick={onFollowingClick}
-                >
-                  <span>{followingCount} following</span>
-                </Button>
+                <button type="button" className="hover:text-primary" onClick={onFollowingClick}>
+                  <span className="font-semibold text-foreground">{followingCount}</span> following
+                </button>
               )}
             </div>
             <p className="mt-4 text-gray-700 leading-relaxed">{profile.description}</p>

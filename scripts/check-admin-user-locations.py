@@ -71,6 +71,9 @@ async def main():
             # on the profile page the item in a trade with the viewer is hidden, and a line says so
             await expect(pg.get_by_test_id("in-trade-note")).to_contain_text("1 item is in a trade with you")
             await pg.screenshot(path="/tmp/browser/profile-in-trade.png", clip={"x":0,"y":0,"width":1280,"height":700})
+            # counts sit on their own line, number first, and followers still open their list
+            await expect(pg.get_by_test_id("profile-counts")).to_contain_text("0 trades")
+            await pg.screenshot(path="/tmp/browser/profile-counts.png", clip={"x":0,"y":60,"width":1280,"height":240})
             # reviews open in a side panel from the rating beside the name; there is no Reviews tab
             await expect(pg.get_by_role("tab", name="Reviews")).to_have_count(0)
             await pg.get_by_test_id("profile-rating").click()
