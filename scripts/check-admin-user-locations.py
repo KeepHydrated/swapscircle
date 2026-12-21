@@ -41,7 +41,12 @@ async def main():
         await ctx.route(re.compile(r"supabase\.co/(functions|storage|realtime)/"), lambda r: r.fulfill(status=200, content_type="application/json", body="{}"))
         pg = await ctx.new_page(); pg.on("pageerror", lambda e: print("PAGEERROR", str(e)[:300]))
         try:
-            await pg.goto("http://localhost:8080/admin?tab=users")
+            # an old tab link opens its tab and the address is tidied to plain /admin; switching tabs keeps it that way
+            await pg.goto("http://localhost:8080/admin?tab=items")
+            await expect(pg).to_have_url("http://localhost:8080/admin")
+            await expect(pg.get_by_role("tab", name="Items", exact=True).filter(visible=True).first).to_have_attribute("aria-selected", "true")
+            await pg.get_by_role("tab", name="Users", exact=True).filter(visible=True).first.click()
+            await expect(pg).to_have_url("http://localhost:8080/admin")
             locs = pg.get_by_test_id("user-location")
             # written location, or city and state; nothing for people who gave none
             await expect(locs).to_have_text(["Austin, TX", "Miami, FL", "Near Denver, CO, US"])
