@@ -260,6 +260,11 @@ const Messages = () => {
     enabled: !!activeChat?.otherUserProfile?.id,
   });
 
+  // Average of the partner's reviews, shown beside their name the way the profile page shows it.
+  const partnerRating = partnerReviews.length
+    ? partnerReviews.reduce((sum: number, review: { rating?: number | null }) => sum + (review.rating ?? 0), 0) / partnerReviews.length
+    : 0;
+
   // Send message mutation
   const sendMessageMutation = useMutation({
     mutationFn: ({ conversationId, message }: { conversationId: string; message: string }) =>
@@ -884,6 +889,15 @@ const Messages = () => {
                           <Link to={`/other-person-profile?userId=${activeChat.otherUserProfile?.id}`} className="font-semibold text-foreground no-underline hover:no-underline focus:outline-hidden focus-visible:outline-hidden">
                             {activeChat.otherUserProfile?.username || activeChat.name}
                           </Link>
+                          <Link
+                            to={`/other-person-profile?userId=${activeChat.otherUserProfile?.id}`}
+                            data-testid="chat-partner-rating"
+                            aria-label={`Rating ${partnerRating.toFixed(1)} from ${partnerReviews.length} ${partnerReviews.length === 1 ? 'review' : 'reviews'}`}
+                            className="flex items-center gap-1 text-sm text-muted-foreground no-underline hover:no-underline focus:outline-hidden focus-visible:outline-hidden"
+                          >
+                            <Star className="h-4 w-4 shrink-0 fill-rating text-rating" />
+                            {partnerRating.toFixed(1)} ({partnerReviews.length})
+                          </Link>
                         </>
                       )}
                     </div>
@@ -1040,6 +1054,15 @@ const Messages = () => {
                           </Link>
                           <Link to={`/other-person-profile?userId=${activeChat.otherUserProfile?.id}`} className="font-semibold text-foreground no-underline hover:no-underline focus:outline-hidden focus-visible:outline-hidden">
                             {activeChat.otherUserProfile?.username || activeChat.name}
+                          </Link>
+                          <Link
+                            to={`/other-person-profile?userId=${activeChat.otherUserProfile?.id}`}
+                            data-testid="chat-partner-rating"
+                            aria-label={`Rating ${partnerRating.toFixed(1)} from ${partnerReviews.length} ${partnerReviews.length === 1 ? 'review' : 'reviews'}`}
+                            className="flex items-center gap-1 text-sm text-muted-foreground no-underline hover:no-underline focus:outline-hidden focus-visible:outline-hidden"
+                          >
+                            <Star className="h-4 w-4 shrink-0 fill-rating text-rating" />
+                            {partnerRating.toFixed(1)} ({partnerReviews.length})
                           </Link>
                         </>
                       )}
