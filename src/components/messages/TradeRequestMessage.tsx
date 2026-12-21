@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Star, Check, X, RefreshCw } from 'lucide-react';
+import { Star, Check, X } from 'lucide-react';
 import { Link } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
-import ChangeTradeItemsModal from '@/components/trade/ChangeTradeItemsModal';
 
 interface TradeRequestMessageProps {
   partnerProfile?: {
@@ -72,7 +71,6 @@ const TradeRequestMessage: React.FC<TradeRequestMessageProps> = ({
   isRequester = false
 }) => {
   const [reviewData, setReviewData] = useState({ rating: 0, reviewCount: 0 });
-  const [showChangeItemsModal, setShowChangeItemsModal] = useState(false);
 
   // Fetch reviews for the partner
   useEffect(() => {
@@ -203,7 +201,7 @@ const TradeRequestMessage: React.FC<TradeRequestMessageProps> = ({
               Cancel Request
             </Button>
           ) : (
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-2 gap-1.5">
               <Button
                 variant="outline"
                 size="sm"
@@ -212,14 +210,6 @@ const TradeRequestMessage: React.FC<TradeRequestMessageProps> = ({
               >
                 <X className="w-3 h-3 mr-1" />
                 Reject
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowChangeItemsModal(true)}
-              >
-                <RefreshCw className="w-3 h-3 mr-1" />
-                Change
               </Button>
               <Button
                 size="sm"
@@ -250,18 +240,6 @@ const TradeRequestMessage: React.FC<TradeRequestMessageProps> = ({
             <span className="text-red-700 dark:text-red-400 text-sm font-medium">Trade Rejected</span>
           </div>
         </div>
-      )}
-
-      {/* Change Items Modal */}
-      {conversationId && partnerProfile?.id && (
-        <ChangeTradeItemsModal
-          isOpen={showChangeItemsModal}
-          onClose={() => setShowChangeItemsModal(false)}
-          conversationId={conversationId}
-          partnerId={partnerProfile.id}
-          currentMyItemIds={yourItemIds || (yourItem?.id ? [yourItem.id] : [])}
-          currentTheirItemIds={theirItemIds || (theirItem?.id ? [theirItem.id] : [])}
-        />
       )}
     </div>
   );

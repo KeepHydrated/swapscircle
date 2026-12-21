@@ -1,13 +1,12 @@
 
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Check, X, Tag, Layers, Shield, DollarSign, ChevronLeft, ChevronRight, Star, RefreshCw } from 'lucide-react';
+import { Check, X, Tag, Layers, Shield, DollarSign, ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import { updateTradeAcceptance, rejectTrade, fetchUserTradeConversations, updateTradeStatus } from '@/services/tradeService';
 import { checkReviewEligibility } from '@/services/reviewService';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import ReviewModal from '@/components/trade/ReviewModal';
-import ChangeTradeItemsModal from '@/components/trade/ChangeTradeItemsModal';
 import {
   Dialog,
   DialogContent,
@@ -64,7 +63,6 @@ const TradeDetailsTabs: React.FC<TradeDetailsTabsProps> = ({
   const [currentTheirItemIndex, setCurrentTheirItemIndex] = useState(0); // For navigating between multiple their items
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [showReviewModal, setShowReviewModal] = useState(false);
-  const [showChangeItemsModal, setShowChangeItemsModal] = useState(false);
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
 
   // Get current user
@@ -562,7 +560,7 @@ const handleNextTheirItem = () => {
               <div className="flex items-center justify-center py-3 bg-orange-50 rounded-lg border border-orange-200">
                 <span className="text-orange-700 font-medium">The other party accepted - Your response needed</span>
               </div>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 <Button 
                   variant="outline" 
                   className="w-full text-red-600 border-red-200 hover:bg-red-50"
@@ -571,14 +569,6 @@ const handleNextTheirItem = () => {
                 >
                   <X className="w-4 h-4 mr-1" />
                   Reject
-                </Button>
-                <Button 
-                  variant="outline" 
-                  className="w-full"
-                  onClick={() => setShowChangeItemsModal(true)}
-                >
-                  <RefreshCw className="w-4 h-4 mr-1" />
-                  Change
                 </Button>
                 <Button 
                   className="w-full bg-trademate-blue hover:bg-trademate-blue/90"
@@ -591,8 +581,8 @@ const handleNextTheirItem = () => {
               </div>
             </div>
           ) : isCurrentUserRequester ? (
-            // Requester sees Change and Cancel Request buttons
-            <div className="grid grid-cols-2 gap-3">
+            // Requester can only cancel; to offer different items they send a new request
+            <div className="grid grid-cols-1 gap-3">
               <Button 
                 variant="outline" 
                 className="w-full text-red-600 border-red-200 hover:bg-red-50"
@@ -602,18 +592,10 @@ const handleNextTheirItem = () => {
                 <X className="w-4 h-4 mr-2" />
                 {rejectTradeMutation.isPending ? 'Cancelling...' : 'Cancel'}
               </Button>
-              <Button 
-                variant="outline" 
-                className="w-full"
-                onClick={() => setShowChangeItemsModal(true)}
-              >
-                <RefreshCw className="w-4 h-4 mr-2" />
-                Change
-              </Button>
             </div>
           ) : (
-            // Receiver sees Reject/Change/Accept buttons
-            <div className="grid grid-cols-3 gap-2">
+            // Receiver sees Reject and Accept buttons
+            <div className="grid grid-cols-2 gap-2">
               <Button 
                 variant="outline" 
                 className="w-full text-red-600 border-red-200 hover:bg-red-50"
@@ -622,14 +604,6 @@ const handleNextTheirItem = () => {
               >
                 <X className="w-4 h-4 mr-1" />
                 <span className="hidden sm:inline">{rejectTradeMutation.isPending ? 'Rejecting...' : 'Reject'}</span>
-              </Button>
-              <Button 
-                variant="outline" 
-                className="w-full"
-                onClick={() => setShowChangeItemsModal(true)}
-              >
-                <RefreshCw className="w-4 h-4 mr-1" />
-                <span className="hidden sm:inline">Change</span>
               </Button>
               <Button 
                 className="w-full bg-trademate-blue hover:bg-trademate-blue/90"
@@ -653,24 +627,6 @@ const handleNextTheirItem = () => {
             revieweeName={selectedPair.partnerProfile.username}
           />
         )}
-
-        {/* Change Items Modal */}
-        <ChangeTradeItemsModal
-          isOpen={showChangeItemsModal}
-          onClose={() => setShowChangeItemsModal(false)}
-          conversationId={selectedPair.partnerId}
-          partnerId={isCurrentUserRequester ? (currentTrade?.owner_id || selectedPair.partnerProfile?.id || '') : (currentTrade?.requester_id || selectedPair.partnerProfile?.id || '')}
-          currentMyItemIds={
-            isCurrentUserRequester 
-              ? (currentTrade?.requester_item_ids?.length ? currentTrade.requester_item_ids : (currentTrade?.requester_item_id ? [currentTrade.requester_item_id] : []))
-              : (currentTrade?.owner_item_ids?.length ? currentTrade.owner_item_ids : (currentTrade?.owner_item_id ? [currentTrade.owner_item_id] : []))
-          }
-          currentTheirItemIds={
-            isCurrentUserRequester 
-              ? (currentTrade?.owner_item_ids?.length ? currentTrade.owner_item_ids : (currentTrade?.owner_item_id ? [currentTrade.owner_item_id] : []))
-              : (currentTrade?.requester_item_ids?.length ? currentTrade.requester_item_ids : (currentTrade?.requester_item_id ? [currentTrade.requester_item_id] : []))
-          }
-        />
 
         {/* Cancel Trade Confirmation */}
         <Dialog open={showCancelConfirm} onOpenChange={setShowCancelConfirm}>
