@@ -1,3 +1,4 @@
+import ProfileHoverCard from '@/components/profile/ProfileHoverCard';
 import React from 'react';
 import { Link, useLocation } from '@/lib/router-compat';
 import { useTradeConversations } from '@/hooks/useTradeConversations';
@@ -879,7 +880,13 @@ const Messages = () => {
                           <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">Support</span>
                         </>
                       ) : (
-                        <>
+                        <ProfileHoverCard
+                          userId={activeChat.otherUserProfile?.id}
+                          name={activeChat.otherUserProfile?.username || activeChat.name}
+                          avatarUrl={activeChat.otherUserProfile?.avatar_url}
+                          rating={partnerRating}
+                          reviewCount={partnerReviews.length}
+                        >
                           <Link to={`/other-person-profile?userId=${activeChat.otherUserProfile?.id}`} className="focus:outline-hidden focus-visible:outline-hidden">
                             <Avatar className="h-10 w-10 cursor-pointer !ring-0 !shadow-none bg-transparent profile-icon-border">
                               <AvatarImage src={activeChat.otherUserProfile?.avatar_url || undefined} className="object-cover" />
@@ -898,7 +905,7 @@ const Messages = () => {
                             <Star size={16} fill="#FFD700" color="#FFD700" className="shrink-0" />
                             {partnerRating.toFixed(1)} ({partnerReviews.length})
                           </Link>
-                        </>
+                        </ProfileHoverCard>
                       )}
                     </div>
                   </div>
@@ -1045,7 +1052,13 @@ const Messages = () => {
                           <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">Support</span>
                         </>
                       ) : (
-                        <>
+                        <ProfileHoverCard
+                          userId={activeChat.otherUserProfile?.id}
+                          name={activeChat.otherUserProfile?.username || activeChat.name}
+                          avatarUrl={activeChat.otherUserProfile?.avatar_url}
+                          rating={partnerRating}
+                          reviewCount={partnerReviews.length}
+                        >
                           <Link to={`/other-person-profile?userId=${activeChat.otherUserProfile?.id}`} className="focus:outline-hidden focus-visible:outline-hidden">
                             <Avatar className="h-10 w-10 cursor-pointer !ring-0 !shadow-none bg-transparent profile-icon-border">
                               <AvatarImage src={activeChat.otherUserProfile?.avatar_url || undefined} className="object-cover" />
@@ -1064,7 +1077,7 @@ const Messages = () => {
                             <Star size={16} fill="#FFD700" color="#FFD700" className="shrink-0" />
                             {partnerRating.toFixed(1)} ({partnerReviews.length})
                           </Link>
-                        </>
+                        </ProfileHoverCard>
                       )}
                     </div>
                     {!activeChat.isSupport && (
