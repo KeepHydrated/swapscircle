@@ -27,6 +27,7 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TradesRouteImport } from './routes/trades'
+import { Route as ApiApproxLocationRouteImport } from './routes/api/approx-location'
 import { Route as EditItemItemIdRouteImport } from './routes/edit-item.$itemId'
 import { Route as ItemItemIdRouteImport } from './routes/item.$itemId'
 import { Route as NotificationsIndexRouteImport } from './routes/notifications.index'
@@ -159,6 +160,11 @@ const SettingsRoute = SettingsRouteImport.update({
 const TradesRoute = TradesRouteImport.update({
   id: '/trades',
   path: '/trades',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiApproxLocationRoute = ApiApproxLocationRouteImport.update({
+  id: '/api/approx-location',
+  path: '/api/approx-location',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EditItemItemIdRoute = EditItemItemIdRouteImport.update({
@@ -408,6 +414,7 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/trades': typeof TradesRoute
+  '/api/approx-location': typeof ApiApproxLocationRoute
   '/edit-item/$itemId': typeof EditItemItemIdRoute
   '/item/$itemId': typeof ItemItemIdRoute
   '/notifications/$id': typeof NotificationsIdRoute
@@ -471,6 +478,7 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/trades': typeof TradesRoute
+  '/api/approx-location': typeof ApiApproxLocationRoute
   '/edit-item/$itemId': typeof EditItemItemIdRoute
   '/item/$itemId': typeof ItemItemIdRoute
   '/notifications/$id': typeof NotificationsIdRoute
@@ -535,6 +543,7 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
   '/trades': typeof TradesRoute
+  '/api/approx-location': typeof ApiApproxLocationRoute
   '/edit-item/$itemId': typeof EditItemItemIdRoute
   '/item/$itemId': typeof ItemItemIdRoute
   '/notifications/$id': typeof NotificationsIdRoute
@@ -600,6 +609,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/settings'
     | '/trades'
+    | '/api/approx-location'
     | '/edit-item/$itemId'
     | '/item/$itemId'
     | '/notifications/$id'
@@ -663,6 +673,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/settings'
     | '/trades'
+    | '/api/approx-location'
     | '/edit-item/$itemId'
     | '/item/$itemId'
     | '/notifications/$id'
@@ -726,6 +737,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/settings'
     | '/trades'
+    | '/api/approx-location'
     | '/edit-item/$itemId'
     | '/item/$itemId'
     | '/notifications/$id'
@@ -790,6 +802,7 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   SettingsRoute: typeof SettingsRoute
   TradesRoute: typeof TradesRoute
+  ApiApproxLocationRoute: typeof ApiApproxLocationRoute
   EditItemItemIdRoute: typeof EditItemItemIdRoute
   ItemItemIdRoute: typeof ItemItemIdRoute
   NotificationsIdRoute: typeof NotificationsIdRoute
@@ -944,6 +957,13 @@ declare module '@tanstack/react-router' {
       path: '/trades'
       fullPath: '/trades'
       preLoaderRoute: typeof TradesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/approx-location': {
+      id: '/api/approx-location'
+      path: '/api/approx-location'
+      fullPath: '/api/approx-location'
+      preLoaderRoute: typeof ApiApproxLocationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/edit-item/$itemId': {
@@ -1383,6 +1403,7 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   SettingsRoute: SettingsRoute,
   TradesRoute: TradesRoute,
+  ApiApproxLocationRoute: ApiApproxLocationRoute,
   EditItemItemIdRoute: EditItemItemIdRoute,
   ItemItemIdRoute: ItemItemIdRoute,
   NotificationsIdRoute: NotificationsIdRoute,

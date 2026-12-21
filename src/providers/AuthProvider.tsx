@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { useRecordApproxLocation } from '@/hooks/useRecordApproxLocation';
 import { AuthContext } from '@/context/AuthContext';
 import { supabase, isSupabaseConfigured } from '@/integrations/supabase/client';
 import { 
@@ -34,6 +35,7 @@ const cleanupAuthState = () => {
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
+  useRecordApproxLocation(user?.id);
   const [loading, setLoading] = useState(true);
   const supabaseConfigured = isSupabaseConfigured();
 

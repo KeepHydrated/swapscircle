@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { Search, ChevronLeft, ChevronRight, ArrowUpRight } from 'lucide-react';
 import { format } from 'date-fns';
+import { approxLocationLabel, type ApproxLocation } from '@/lib/approx-location';
 import { Link } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet';
@@ -23,10 +24,16 @@ interface UserProfile {
   city: string | null;
   state: string | null;
   country: string | null;
+  approx?: ApproxLocation | null;
 }
 
-const locationOf = (p: UserProfile) =>
-  p.location?.trim() || [p.city, p.state, p.country].map((part) => part?.trim()).filter(Boolean).join(', ');
+// What the person wrote themselves; else the approximate place of their connection, marked "Near".
+const locationOf = (p: UserProfile) => {
+  const written = p.location?.trim() || [p.city, p.state, p.country].map((part) => part?.trim()).filter(Boolean).join(', ');
+  if (written) return written;
+  const near = approxLocationLabel(p.approx);
+  return near ? `Near ${near}` : '';
+};
 
 
 const AdminUsers: React.FC = () => {
@@ -70,8 +77,13 @@ const AdminUsers: React.FC = () => {
 
         if (error) throw error;
 
-        setUsers(data || []);
-        setFilteredUsers(data || []);
+        // Approximate places are extra: the list still loads without them.
+        const { data: places } = await supabase.from('member_approx_locations').select('user_id, city, region, country');
+        const placeOf = new Map((places ?? []).map((place) => [place.user_id, place]));
+        const rows: UserProfile[] = (data || []).map((row) => ({ ...row, approx: placeOf.get(row.id) ?? null }));
+
+        setUsers(rows);
+        setFilteredUsers(rows);
       } catch (error) {
         console.error('Error fetching users:', error);
       } finally {

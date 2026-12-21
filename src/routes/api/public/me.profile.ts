@@ -5,6 +5,7 @@ import { apiError, apiGet, apiHandlers, apiPatch } from "@/lib/api-route";
 import { ItemSummary, toItemSummary } from "@/lib/api-schemas/item";
 import { EditableProfile, friendIds, ProfileEdit, zipOrNull } from "@/lib/api-schemas/profile";
 import { jpegBytes } from "@/lib/api-schemas/trade";
+import { saveApproxLocation } from "@/lib/approx-location.server";
 import { followCounts } from "@/lib/follows.server";
 import { incomingRequesterIds } from "@/lib/friendship.server";
 import { likeCounts, likedItemIds } from "@/lib/liked-items.server";
@@ -33,7 +34,8 @@ export const Route = createFileRoute("/api/public/me/profile")({
           followingCount: z.number(),
           items: z.array(ItemSummary),
         }),
-        handler: async ({ supabase, userId }) => {
+        handler: async ({ supabase, userId, request }) => {
+          // Installed apps load this when they open, so it is where the phone's approximate city is noted for staff.
           const [profile, reviews, trades, items, friends, asking, follows] = await Promise.all([
             supabase.from("profiles").select("name, username, avatar_url, bio, location, created_at").eq("id", userId).maybeSingle(),
             supabase.from("reviews").select("rating").eq("reviewee_id", userId),
@@ -57,6 +59,7 @@ export const Route = createFileRoute("/api/public/me/profile")({
               .limit(1000),
             incomingRequesterIds(supabase, userId),
             followCounts(supabase, userId),
+            saveApproxLocation(supabase, request),
           ]);
           if (profile.error) throw profile.error;
           if (reviews.error) throw reviews.error;

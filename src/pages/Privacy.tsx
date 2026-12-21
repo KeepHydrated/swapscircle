@@ -15,6 +15,7 @@ const sections: { title: string; body: (string | string[])[] }[] = [
         "Your listings: photos, names, descriptions and what you want in return.",
         "Your trades and the messages and photos you send in trade chats and to SwapsCircle Support.",
         "Your likes, the people you follow, reviews, the items you hide, the people you block and the reports you send.",
+        "Your approximate city, region and country, estimated from your internet connection when you use the website or app. Only SwapsCircle staff can see it; we do not keep your IP address for this.",
       ],
       "The phone app opens your photo library only when you choose a photo to add. It does not use your camera, microphone, contacts or precise location.",
     ],

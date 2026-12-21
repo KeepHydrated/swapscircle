@@ -25,6 +25,8 @@ async def rest(route):
     elif table == "items": rows = [{"id": "dddddddd-4444-4444-8444-dddddddddddd", "user_id": PID, "name": "Blue lamp", "description": "A lamp", "image_url": None, "image_urls": [], "category": "Home", "condition": "Good", "tags": [], "status": "published", "is_available": True, "is_hidden": False, "created_at": "2026-07-28T10:00:00Z", "updated_at": "2026-07-28T10:00:00Z", "price_range_min": 0, "price_range_max": 50, "looking_for_categories": [], "looking_for_conditions": [], "looking_for_price_ranges": [], "looking_for_description": None, "has_been_edited": False}]
     # the person's item is in a pending trade with the admin's own account; the admin panel still lists it
     elif table == "trade_conversations": rows = [{"id": "eeeeeeee-5555-4555-8555-eeeeeeeeeeee", "status": "pending", "requester_id": PID, "owner_id": ME, "requester_item_id": "dddddddd-4444-4444-8444-dddddddddddd", "requester_item_ids": ["dddddddd-4444-4444-8444-dddddddddddd"], "owner_item_id": None, "owner_item_ids": [], "created_at": "2026-07-29T10:00:00Z", "updated_at": "2026-07-29T10:00:00Z"}]
+    # the third person wrote no location, so the list shows the approximate place of their connection
+    elif table == "member_approx_locations": rows = [{"user_id": "cccccccc-3333-4333-8333-cccccccccccc", "city": "Denver", "region": "CO", "country": "US"}]
     else: rows = USERS if table == "profiles" else [{"role": "admin"}] if table == "user_roles" else []
     if req.method == "HEAD": return await route.fulfill(status=200, headers={"content-range": "*/0"})
     await route.fulfill(status=200, content_type="application/json", headers={"content-range": "*/0"}, body=json.dumps(rows[0] if one and rows else rows))
@@ -42,7 +44,7 @@ async def main():
             await pg.goto("http://localhost:8080/admin?tab=users")
             locs = pg.get_by_test_id("user-location")
             # written location, or city and state; nothing for people who gave none
-            await expect(locs).to_have_text(["Austin, TX", "Miami, FL"])
+            await expect(locs).to_have_text(["Austin, TX", "Miami, FL", "Near Denver, CO, US"])
             box = await locs.first.bounding_box(); assert box["x"] + box["width"] > 900, box
             await pg.screenshot(path="/tmp/browser/users-loc.png", clip={"x":0,"y":0,"width":1280,"height":600})
             print("LOCATIONS OK")
