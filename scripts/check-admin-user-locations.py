@@ -19,7 +19,10 @@ async def rest(route):
     req = route.request; u = urlparse(req.url); table = u.path.rsplit("/", 1)[-1]
     one = "vnd.pgrst.object" in (req.headers.get("accept") or "")
     if "/rpc/" in u.path: return await route.fulfill(status=200, content_type="application/json", body="true")
-    rows = USERS if table == "profiles" else [{"role": "admin"}] if table == "user_roles" else []
+    q = parse_qs(u.query)
+    if table == "profiles" and "id" in q: rows = [x for x in USERS if q["id"] == [f"eq.{x['id']}"]] or [{**USERS[2], "id": ME, "username": "standin"}]
+    elif table == "items": rows = [{"id": "dddddddd-4444-4444-8444-dddddddddddd", "user_id": PID, "name": "Blue lamp", "description": "A lamp", "image_url": None, "image_urls": [], "category": "Home", "condition": "Good", "tags": [], "status": "published", "is_available": True, "is_hidden": False, "created_at": "2026-07-28T10:00:00Z", "updated_at": "2026-07-28T10:00:00Z", "price_range_min": 0, "price_range_max": 50, "looking_for_categories": [], "looking_for_conditions": [], "looking_for_price_ranges": [], "looking_for_description": None, "has_been_edited": False}]
+    else: rows = USERS if table == "profiles" else [{"role": "admin"}] if table == "user_roles" else []
     if req.method == "HEAD": return await route.fulfill(status=200, headers={"content-range": "*/0"})
     await route.fulfill(status=200, content_type="application/json", headers={"content-range": "*/0"}, body=json.dumps(rows[0] if one and rows else rows))
 
@@ -31,7 +34,7 @@ async def main():
         await ctx.route(re.compile(r"supabase\.co/rest/v1/"), rest)
         await ctx.route(re.compile(r"supabase\.co/auth/v1/"), lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(user)))
         await ctx.route(re.compile(r"supabase\.co/(functions|storage|realtime)/"), lambda r: r.fulfill(status=200, content_type="application/json", body="{}"))
-        pg = await ctx.new_page()
+        pg = await ctx.new_page(); pg.on("pageerror", lambda e: print("PAGEERROR", str(e)[:300]))
         try:
             await pg.goto("http://localhost:8080/admin?tab=users")
             locs = pg.get_by_test_id("user-location")
@@ -39,6 +42,16 @@ async def main():
             await expect(locs).to_have_text(["Austin, TX", "Miami, FL"])
             box = await locs.first.bounding_box(); assert box["x"] + box["width"] > 900, box
             await pg.screenshot(path="/tmp/browser/users-loc.png", clip={"x":0,"y":0,"width":1280,"height":600})
+            print("LOCATIONS OK")
+            # an item opened from the side panel's profile sits in front of the panel
+            await pg.get_by_role("button", name="Open profile preview: gewesp").click()
+            card = pg.get_by_role("dialog").get_by_text("Blue lamp").first
+            await card.click()
+            title = pg.get_by_role("dialog").filter(has=pg.get_by_role("heading", name="Blue lamp")).last
+            await expect(title).to_be_visible()
+            top = await pg.get_by_role("button", name="More options").evaluate("""b => { const r=b.getBoundingClientRect(); const el=document.elementFromPoint(r.left+r.width/2, r.top+r.height/2); return !!el && (b.contains(el)||el.contains(b)); }""")
+            assert top, "item popup is behind the side panel"
+            await pg.screenshot(path="/tmp/browser/users-item.png", clip={"x":0,"y":0,"width":1280,"height":900})
             print("OK")
         except Exception as e:
             print(e); print(pg.url); print((await pg.locator("body").aria_snapshot())[:1500])

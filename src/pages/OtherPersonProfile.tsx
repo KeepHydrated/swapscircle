@@ -851,6 +851,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
       {popupItem && (
         <ExploreItemModal 
           open={!!popupItem}
+          aboveReportPanel={embedded}
           item={{
             id: popupItem.id,
             name: popupItem.name,

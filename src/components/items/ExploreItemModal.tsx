@@ -641,7 +641,7 @@ const ExploreItemModal: React.FC<ExploreItemModalProps> = ({
                       <MoreVertical className="w-5 h-5 text-gray-500" />
                     </button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="bg-background z-50">
+                  <DropdownMenuContent align="end" className={`bg-background ${aboveReportPanel ? 'z-[10003]' : 'z-50'}`}>
                     <DropdownMenuItem
                       onClick={() => {
                         // Check if this is a valid UUID (real item) or a demo item
