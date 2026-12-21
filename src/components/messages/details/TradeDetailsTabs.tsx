@@ -423,7 +423,7 @@ const handleNextTheirItem = () => {
                 )}
                 {(currentMyItem?.price_range_min || currentMyItem?.price_range_max) && (
                   <div className="flex items-center gap-2">
-                    <span>{currentMyItem?.price_range_min || 0} - {currentMyItem?.price_range_max || '∞'}</span>
+                    <span>${currentMyItem?.price_range_min || 0} - {currentMyItem?.price_range_max ? `$${currentMyItem.price_range_max}` : '∞'}</span>
                   </div>
                 )}
               </div>
@@ -516,7 +516,7 @@ const handleNextTheirItem = () => {
                 )}
                 {(currentTheirItem?.price_range_min || currentTheirItem?.price_range_max) && (
                   <div className="flex items-center gap-2">
-                    <span>{currentTheirItem?.price_range_min || 0} - {currentTheirItem?.price_range_max || '∞'}</span>
+                    <span>${currentTheirItem?.price_range_min || 0} - {currentTheirItem?.price_range_max ? `$${currentTheirItem.price_range_max}` : '∞'}</span>
                   </div>
                 )}
               </div>
