@@ -285,7 +285,7 @@ const TradeItemSelectionModal: React.FC<TradeItemSelectionModalProps> = ({
                 return (
                   <div
                     key={item.id}
-                    className={`relative cursor-pointer rounded-lg border-2 transition-all hover:shadow-md ${
+                    className={`relative cursor-pointer overflow-hidden rounded-xl border-2 transition-all hover:shadow-md ${
                       isSelected
                         ? 'border-trademate-blue'
                         : 'border-border hover:border-border/80'
@@ -298,7 +298,7 @@ const TradeItemSelectionModal: React.FC<TradeItemSelectionModalProps> = ({
                       </div>
                     )}
                     
-                    <div className="aspect-square overflow-hidden rounded-t-lg bg-muted">
+                    <div className="aspect-square overflow-hidden bg-muted">
                       <img
                         src={item.image || '/placeholder.svg'}
                         alt={item.name}
