@@ -1,4 +1,5 @@
-"""Checks the admin Users list shows each person's location at the far right."""
+"""Checks the admin Users list shows each person's location at the far right, and that the side panel lists
+every item of the person, including one in a trade with the admin's own account, in front of the panel."""
 import asyncio, json, re, time, base64
 from urllib.parse import urlparse, parse_qs
 from playwright.async_api import async_playwright, expect
@@ -22,6 +23,8 @@ async def rest(route):
     q = parse_qs(u.query)
     if table == "profiles" and "id" in q: rows = [x for x in USERS if q["id"] == [f"eq.{x['id']}"]] or [{**USERS[2], "id": ME, "username": "standin"}]
     elif table == "items": rows = [{"id": "dddddddd-4444-4444-8444-dddddddddddd", "user_id": PID, "name": "Blue lamp", "description": "A lamp", "image_url": None, "image_urls": [], "category": "Home", "condition": "Good", "tags": [], "status": "published", "is_available": True, "is_hidden": False, "created_at": "2026-07-28T10:00:00Z", "updated_at": "2026-07-28T10:00:00Z", "price_range_min": 0, "price_range_max": 50, "looking_for_categories": [], "looking_for_conditions": [], "looking_for_price_ranges": [], "looking_for_description": None, "has_been_edited": False}]
+    # the person's item is in a pending trade with the admin's own account; the admin panel still lists it
+    elif table == "trade_conversations": rows = [{"id": "eeeeeeee-5555-4555-8555-eeeeeeeeeeee", "status": "pending", "requester_id": PID, "owner_id": ME, "requester_item_id": "dddddddd-4444-4444-8444-dddddddddddd", "requester_item_ids": ["dddddddd-4444-4444-8444-dddddddddddd"], "owner_item_id": None, "owner_item_ids": [], "created_at": "2026-07-29T10:00:00Z", "updated_at": "2026-07-29T10:00:00Z"}]
     else: rows = USERS if table == "profiles" else [{"role": "admin"}] if table == "user_roles" else []
     if req.method == "HEAD": return await route.fulfill(status=200, headers={"content-range": "*/0"})
     await route.fulfill(status=200, content_type="application/json", headers={"content-range": "*/0"}, body=json.dumps(rows[0] if one and rows else rows))
