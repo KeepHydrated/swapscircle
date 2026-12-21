@@ -1,3 +1,4 @@
+import { profileShareUrl } from "@/lib/profile-url";
 import { getOtherPersonItems } from '@/data/otherPersonProfileData';
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from '@/lib/router-compat';
@@ -495,7 +496,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
         const { itemId, returnUrl } = JSON.parse(savedModalState);
         
         // Only restore if we're on the other-person-profile page
-        if (returnUrl.startsWith('/other-person-profile')) {
+        if (returnUrl.startsWith('/other-person-profile') || returnUrl.startsWith('/u/')) {
           const item = itemsWithLikedStatus.find(i => i.id === itemId);
           if (item) {
             setPopupItem(item);
@@ -583,7 +584,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
                 label: 'Copy Profile Link', 
                 onClick: async () => {
                   try {
-                    const profileUrl = `${window.location.origin}/other-person-profile?userId=${userId}`;
+                    const profileUrl = profileShareUrl(userId);
                     await navigator.clipboard.writeText(profileUrl);
                     toast.success('Profile link copied to clipboard!');
                   } catch (error) {
@@ -627,7 +628,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
                   <DropdownMenuContent align="center" className="bg-background border shadow-md z-50">
                     <DropdownMenuItem onClick={async () => {
                       try {
-                        const profileUrl = `${window.location.origin}/other-person-profile?userId=${userId}`;
+                        const profileUrl = profileShareUrl(userId);
                         await navigator.clipboard.writeText(profileUrl);
                         toast.success('Profile link copied to clipboard!');
                       } catch (error) {
@@ -670,7 +671,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
                   <DropdownMenuContent align="end" className="bg-background border shadow-md z-50">
                     <DropdownMenuItem onClick={async () => {
                       try {
-                        const profileUrl = `${window.location.origin}/other-person-profile?userId=${userId}`;
+                        const profileUrl = profileShareUrl(userId);
                         await navigator.clipboard.writeText(profileUrl);
                         toast.success('Profile link copied to clipboard!');
                       } catch (error) {
@@ -785,7 +786,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
                       <DropdownMenuContent align="end" className="bg-background border shadow-md z-[10000]">
                         <DropdownMenuItem onClick={async () => {
                           try {
-                            await navigator.clipboard.writeText(`${window.location.origin}/other-person-profile?userId=${userId}`);
+                            await navigator.clipboard.writeText(profileShareUrl(userId));
                             toast.success('Profile link copied to clipboard!');
                           } catch (error) {
                             toast.error('Failed to copy profile link');

@@ -9,7 +9,7 @@ interface MainLayoutProps {
 
 const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
   const { pathname } = useLocation();
-  const usesWindowScroll = pathname === '/other-person-profile';
+  const usesWindowScroll = pathname === '/other-person-profile' || pathname.startsWith('/u/');
   const isSettingsPage = pathname === '/settings';
   const isAdminPage = pathname === '/admin';
   const isFixedLayout = isSettingsPage || isAdminPage;

@@ -1,3 +1,4 @@
+import { profileShareUrl } from "@/lib/profile-url";
 import React, { useEffect, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -182,7 +183,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ userId, open, onOpe
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="z-[10001]">
               <DropdownMenuItem onClick={handleViewFullProfile}>View Full Profile</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigator.clipboard.writeText(`${window.location.origin}/other-person-profile?userId=${userId}`)}>Copy Profile Link</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => navigator.clipboard.writeText(profileShareUrl(userId))}>Copy Profile Link</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
           <FollowButton userId={userId!} />

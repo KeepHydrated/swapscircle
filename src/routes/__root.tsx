@@ -135,7 +135,7 @@ function AppContent() {
   usePageViewTracking();
 
   const { pathname } = useLocation();
-  const hideFooter = HIDE_FOOTER_PATHS.includes(pathname);
+  const hideFooter = HIDE_FOOTER_PATHS.includes(pathname) || pathname.startsWith("/u/");
 
   return (
     <div className="min-h-screen flex flex-col">

@@ -70,7 +70,7 @@ export const Route = createFileRoute("/api/public/users/$id")({
             followingCount: follows.followingCount,
             // friendshipWith is null for the caller's own profile and across a block.
             following: friendship === null ? null : following,
-            webUrl: `${site.replace(/\/$/, "")}/other-person-profile?userId=${input.id}`,
+            webUrl: `${site.replace(/\/$/, "")}/u/${input.id}`,
             items: listed.map((item) => toItemSummary(item, liked.has(item.id), userId, counts.get(item.id))),
           };
         },

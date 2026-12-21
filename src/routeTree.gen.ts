@@ -31,6 +31,7 @@ import { Route as EditItemItemIdRouteImport } from './routes/edit-item.$itemId'
 import { Route as ItemItemIdRouteImport } from './routes/item.$itemId'
 import { Route as NotificationsIndexRouteImport } from './routes/notifications.index'
 import { Route as NotificationsIdRouteImport } from './routes/notifications.$id'
+import { Route as UHandleRouteImport } from './routes/u.$handle'
 import { Route as ApiPublicItemCategoriesRouteImport } from './routes/api/public/item-categories'
 import { Route as ApiPublicItemFormOptionsRouteImport } from './routes/api/public/item-form-options'
 import { Route as ApiPublicItemsRouteImport } from './routes/api/public/items'
@@ -178,6 +179,11 @@ const NotificationsIndexRoute = NotificationsIndexRouteImport.update({
 const NotificationsIdRoute = NotificationsIdRouteImport.update({
   id: '/notifications/$id',
   path: '/notifications/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UHandleRoute = UHandleRouteImport.update({
+  id: '/u/$handle',
+  path: '/u/$handle',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicItemCategoriesRoute = ApiPublicItemCategoriesRouteImport.update({
@@ -405,6 +411,7 @@ export interface FileRoutesByFullPath {
   '/edit-item/$itemId': typeof EditItemItemIdRoute
   '/item/$itemId': typeof ItemItemIdRoute
   '/notifications/$id': typeof NotificationsIdRoute
+  '/u/$handle': typeof UHandleRoute
   '/notifications/': typeof NotificationsIndexRoute
   '/api/public/item-categories': typeof ApiPublicItemCategoriesRoute
   '/api/public/item-form-options': typeof ApiPublicItemFormOptionsRoute
@@ -467,6 +474,7 @@ export interface FileRoutesByTo {
   '/edit-item/$itemId': typeof EditItemItemIdRoute
   '/item/$itemId': typeof ItemItemIdRoute
   '/notifications/$id': typeof NotificationsIdRoute
+  '/u/$handle': typeof UHandleRoute
   '/notifications': typeof NotificationsIndexRoute
   '/api/public/item-categories': typeof ApiPublicItemCategoriesRoute
   '/api/public/item-form-options': typeof ApiPublicItemFormOptionsRoute
@@ -530,6 +538,7 @@ export interface FileRoutesById {
   '/edit-item/$itemId': typeof EditItemItemIdRoute
   '/item/$itemId': typeof ItemItemIdRoute
   '/notifications/$id': typeof NotificationsIdRoute
+  '/u/$handle': typeof UHandleRoute
   '/notifications/': typeof NotificationsIndexRoute
   '/api/public/item-categories': typeof ApiPublicItemCategoriesRoute
   '/api/public/item-form-options': typeof ApiPublicItemFormOptionsRoute
@@ -594,6 +603,7 @@ export interface FileRouteTypes {
     | '/edit-item/$itemId'
     | '/item/$itemId'
     | '/notifications/$id'
+    | '/u/$handle'
     | '/notifications/'
     | '/api/public/item-categories'
     | '/api/public/item-form-options'
@@ -656,6 +666,7 @@ export interface FileRouteTypes {
     | '/edit-item/$itemId'
     | '/item/$itemId'
     | '/notifications/$id'
+    | '/u/$handle'
     | '/notifications'
     | '/api/public/item-categories'
     | '/api/public/item-form-options'
@@ -718,6 +729,7 @@ export interface FileRouteTypes {
     | '/edit-item/$itemId'
     | '/item/$itemId'
     | '/notifications/$id'
+    | '/u/$handle'
     | '/notifications/'
     | '/api/public/item-categories'
     | '/api/public/item-form-options'
@@ -781,6 +793,7 @@ export interface RootRouteChildren {
   EditItemItemIdRoute: typeof EditItemItemIdRoute
   ItemItemIdRoute: typeof ItemItemIdRoute
   NotificationsIdRoute: typeof NotificationsIdRoute
+  UHandleRoute: typeof UHandleRoute
   NotificationsIndexRoute: typeof NotificationsIndexRoute
   ApiPublicItemCategoriesRoute: typeof ApiPublicItemCategoriesRoute
   ApiPublicItemFormOptionsRoute: typeof ApiPublicItemFormOptionsRoute
@@ -959,6 +972,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications/$id'
       fullPath: '/notifications/$id'
       preLoaderRoute: typeof NotificationsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/u/$handle': {
+      id: '/u/$handle'
+      path: '/u/$handle'
+      fullPath: '/u/$handle'
+      preLoaderRoute: typeof UHandleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/item-categories': {
@@ -1366,6 +1386,7 @@ const rootRouteChildren: RootRouteChildren = {
   EditItemItemIdRoute: EditItemItemIdRoute,
   ItemItemIdRoute: ItemItemIdRoute,
   NotificationsIdRoute: NotificationsIdRoute,
+  UHandleRoute: UHandleRoute,
   NotificationsIndexRoute: NotificationsIndexRoute,
   ApiPublicItemCategoriesRoute: ApiPublicItemCategoriesRoute,
   ApiPublicItemFormOptionsRoute: ApiPublicItemFormOptionsRoute,

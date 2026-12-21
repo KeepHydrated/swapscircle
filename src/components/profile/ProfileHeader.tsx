@@ -1,3 +1,4 @@
+import { profileShareUrl } from "@/lib/profile-url";
 import React, { useMemo } from 'react';
 import { Star, MapPin, Calendar, Users, Repeat, Link, X, Smartphone, User, MoreVertical, Package } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
@@ -78,10 +79,10 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
 
   const handleCopyProfileLink = async () => {
     try {
-      // Always use /other-person-profile?userId=${userId} for shareable links when userId is available
+      // Share the short /u/ address when userId is available
       // This ensures others can view the specific profile when they click the link
       const profileUrl = userId 
-        ? `${window.location.origin}/other-person-profile?userId=${userId}`
+        ? profileShareUrl(userId)
         : `${window.location.origin}/profile`;
       
       await navigator.clipboard.writeText(profileUrl);
