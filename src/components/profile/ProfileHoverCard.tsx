@@ -71,8 +71,9 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({ userId, children })
       <HoverCardTrigger asChild>
         <div className="flex items-center gap-3">{children}</div>
       </HoverCardTrigger>
-      <HoverCardContent align="start" className="w-80 rounded-xl p-4" data-testid="profile-preview">
-        {/* The photo, name and rating already sit right above in the header, so the card starts with what's new. */}
+      <HoverCardContent align="start" className="flex w-80 flex-col gap-3 rounded-xl p-4" data-testid="profile-preview">
+        {/* The photo, name and rating already sit right above in the header, so the card starts with what's new.
+            Every section is spaced by the gap alone, so a card with no location or year has no empty band on top. */}
         {data && (data.location || data.year) && (
           <div className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
             {data.location && (
@@ -91,14 +92,18 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({ userId, children })
           </div>
         ) : (
           <>
-            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+            {/* Four fixed columns, so the counts sit on one row whatever the numbers are. */}
+            <div className="grid grid-cols-4 gap-2 text-sm" data-testid="profile-preview-counts">
               {counts.map(([n, label]) => (
-                <span key={label}><span className="font-semibold text-foreground">{n}</span> {label}</span>
+                <div key={label} className="min-w-0">
+                  <div className="truncate font-semibold text-foreground">{n}</div>
+                  <div className="truncate text-xs text-muted-foreground">{label}</div>
+                </div>
               ))}
             </div>
-            {data.bio && <p className="mt-3 line-clamp-3 text-sm text-foreground">{data.bio}</p>}
+            {data.bio && <p className="line-clamp-3 text-sm text-foreground">{data.bio}</p>}
             {data.items.length > 0 && (
-              <div className="mt-3 grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-3 gap-2">
                 {data.items.map((item) => (
                   <div key={item.id} className="aspect-square overflow-hidden rounded-lg bg-muted" title={item.name}>
                     {item.image && <img src={item.image} alt={item.name} className="h-full w-full object-cover" />}
@@ -109,7 +114,7 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({ userId, children })
           </>
         )}
 
-        <Link to={profileLink} className="mt-4 block text-sm font-medium text-primary hover:underline">
+        <Link to={profileLink} className="text-sm font-medium text-primary hover:underline">
           View profile
         </Link>
       </HoverCardContent>
