@@ -68,6 +68,9 @@ async def main():
             await pg.get_by_role("link", name="Open profile page").click()
             await expect(pg).to_have_url(re.compile(r"/u/"))
             assert len(ctx.pages) == 1, "profile opened in a new tab"
+            # on the profile page the item in a trade with the viewer is hidden, and a line says so
+            await expect(pg.get_by_test_id("in-trade-note")).to_contain_text("1 item is in a trade with you")
+            await pg.screenshot(path="/tmp/browser/profile-in-trade.png", clip={"x":0,"y":0,"width":1280,"height":700})
             print("OK")
         except Exception as e:
             print(e); print(pg.url); print((await pg.locator("body").aria_snapshot())[:1500])

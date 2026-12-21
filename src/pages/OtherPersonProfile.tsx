@@ -1,7 +1,7 @@
 import { profileShareUrl } from "@/lib/profile-url";
 import { getOtherPersonItems } from '@/data/otherPersonProfileData';
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from '@/lib/router-compat';
+import { Link, useNavigate } from '@/lib/router-compat';
 import { createPortal } from 'react-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -102,6 +102,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
   
   // Convert items to MatchItems and add liked property, filtering out items in active trades.
   // The admin panel lists every item, including ones in a trade with the admin's own account.
+  const inTradeWithViewer = embedded ? 0 : userItems.filter(item => itemsInActiveTrades.has(item.id)).length;
   const itemsAsMatchItems: MatchItem[] = userItems
     .filter(item => embedded || !itemsInActiveTrades.has(item.id))
     .map(item => ({
@@ -833,6 +834,13 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
               </div>
             </div>
           </div>
+          {/* Items in a trade with the viewer are hidden from the list; say so instead of showing an unexplained gap. */}
+          {activeTab === 'available' && inTradeWithViewer > 0 && (
+            <p data-testid="in-trade-note" className="px-6 pt-6 text-sm text-muted-foreground">
+              {inTradeWithViewer === 1 ? '1 item is' : `${inTradeWithViewer} items are`} in a trade with you and not shown here.{' '}
+              <Link to="/messages" className="font-medium text-primary hover:underline">Go to chat</Link>
+            </p>
+          )}
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <OtherProfileTabContent 
               activeTab={activeTab}
