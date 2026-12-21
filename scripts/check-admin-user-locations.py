@@ -56,6 +56,11 @@ async def main():
             top = await pg.get_by_role("button", name="More options").evaluate("""b => { const r=b.getBoundingClientRect(); const el=document.elementFromPoint(r.left+r.width/2, r.top+r.height/2); return !!el && (b.contains(el)||el.contains(b)); }""")
             assert top, "item popup is behind the side panel"
             await pg.screenshot(path="/tmp/browser/users-item.png", clip={"x":0,"y":0,"width":1280,"height":900})
+            # the diagonal arrow replaces the admin page with the person's profile, in the same tab
+            await pg.keyboard.press("Escape")
+            await pg.get_by_role("link", name="Open profile page").click()
+            await expect(pg).to_have_url(re.compile(r"/u/"))
+            assert len(ctx.pages) == 1, "profile opened in a new tab"
             print("OK")
         except Exception as e:
             print(e); print(pg.url); print((await pg.locator("body").aria_snapshot())[:1500])

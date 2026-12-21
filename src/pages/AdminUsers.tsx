@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { Search, ChevronLeft, ChevronRight, ArrowUpRight } from 'lucide-react';
 import { format } from 'date-fns';
+import { Link } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import OtherPersonProfile from '@/pages/OtherPersonProfile';
@@ -223,9 +224,9 @@ const AdminUsers: React.FC = () => {
             <div className="absolute right-3 top-3 z-10 flex items-center gap-1">
               {previewUserId && (
                 <Button asChild variant="ghost" size="icon" className="mr-2 h-8 w-8">
-                  <a href={`/u/${previewUserId}`} target="_blank" rel="noopener noreferrer" aria-label="Open profile page">
+                  <Link to={`/u/${previewUserId}`} aria-label="Open profile page">
                     <ArrowUpRight className="h-5 w-5" />
-                  </a>
+                  </Link>
                 </Button>
               )}
               <Button
