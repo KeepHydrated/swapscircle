@@ -6,6 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from '@/lib/router-compat';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/hooks/use-toast';
+import ProfileHoverCard from '@/components/profile/ProfileHoverCard';
 
 interface UserProfile {
   id: string;
@@ -205,6 +206,7 @@ export const RecommendedFriendsSection = () => {
             <div key={profile.id} className="flex-shrink-0">
               <div className="py-2">
               <div className="flex flex-col items-center">
+                <ProfileHoverCard userId={profile.id} align="center" className="flex flex-col items-center">
                 <div className="relative">
                   <Avatar 
                     className="w-20 h-20 mb-1 cursor-pointer"
@@ -222,6 +224,7 @@ export const RecommendedFriendsSection = () => {
                 >
                   {profile.name || profile.username}
                 </h3>
+                </ProfileHoverCard>
                 {profile.username && profile.name !== profile.username && (
                   <p className="text-xs text-muted-foreground">@{profile.username}</p>
                 )}

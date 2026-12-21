@@ -4,9 +4,13 @@ import { Calendar, MapPin } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 import { Link } from '@/lib/router-compat';
+import { isProfileId } from '@/lib/profile-url';
 
 interface ProfileHoverCardProps {
   userId?: string | null | undefined;
+  /** How the wrapped photo and name are laid out; a row by default. */
+  className?: string;
+  align?: 'start' | 'center' | 'end';
   children: React.ReactNode;
 }
 
@@ -46,7 +50,7 @@ async function loadPreview(userId: string) {
 }
 
 /** Wraps a profile's photo, name and rating; hovering shows a small preview of that profile. */
-const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({ userId, children }) => {
+const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({ userId, className = 'flex items-center gap-3', align = 'start', children }) => {
   const [opened, setOpened] = useState(false);
   const { data, isLoading } = useQuery({
     queryKey: ['profile-preview', userId],
@@ -55,7 +59,8 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({ userId, children })
     staleTime: 60_000,
   });
 
-  if (!userId) return <>{children}</>;
+  // Sample people have made-up IDs and no profile to preview.
+  if (!userId || !isProfileId(userId)) return <div className={className}>{children}</div>;
   const profileLink = `/other-person-profile?userId=${userId}`;
   const counts: [number, string][] = data
     ? [
@@ -69,9 +74,9 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({ userId, children })
   return (
     <HoverCard openDelay={250} closeDelay={150} onOpenChange={(open) => open && setOpened(true)}>
       <HoverCardTrigger asChild>
-        <div className="flex items-center gap-3">{children}</div>
+        <div className={className}>{children}</div>
       </HoverCardTrigger>
-      <HoverCardContent align="start" className="flex w-80 flex-col gap-3 rounded-xl p-4" data-testid="profile-preview">
+      <HoverCardContent align={align} className="flex w-80 flex-col gap-3 rounded-xl p-4" data-testid="profile-preview">
         {/* The photo, name and rating already sit right above in the header, so the card starts with what's new.
             Every section is spaced by the gap alone, so a card with no location or year has no empty band on top. */}
         {data && (data.location || data.year) && (

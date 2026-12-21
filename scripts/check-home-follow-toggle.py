@@ -36,6 +36,14 @@ async def main():
             assert calls == ["POST", "DELETE"], calls
             await btn.scroll_into_view_if_needed()
             await pg.screenshot(path="/tmp/browser/rf/home.png")
+            # hovering a person shows the same small profile preview as the chat header
+            await btn.locator("xpath=preceding::h3[1]").hover()
+            card = pg.get_by_test_id("profile-preview")
+            await expect(card).to_be_visible()
+            await expect(card.get_by_test_id("profile-preview-counts")).to_be_visible()
+            await expect(card.get_by_role("link", name="View profile")).to_be_visible()
+            await pg.screenshot(path="/tmp/browser/homehover/h.png")
+            print("HOME HOVER OK")
             # opening a person from here goes straight to the short address; the long one never reaches the address bar
             await pg.evaluate("""() => { window.__seen = []; for (const k of ['pushState', 'replaceState']) { const f = history[k].bind(history); history[k] = (...a) => { window.__seen.push(String(a[2])); return f(...a); }; } }""")
             await btn.locator("xpath=preceding::h3[1]").click()
