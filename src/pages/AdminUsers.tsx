@@ -18,7 +18,15 @@ interface UserProfile {
   email: string | null;
   avatar_url: string | null;
   created_at: string;
+  location: string | null;
+  city: string | null;
+  state: string | null;
+  country: string | null;
 }
+
+const locationOf = (p: UserProfile) =>
+  p.location?.trim() || [p.city, p.state, p.country].map((part) => part?.trim()).filter(Boolean).join(', ');
+
 
 const AdminUsers: React.FC = () => {
   const { user } = useAuth();
@@ -56,7 +64,7 @@ const AdminUsers: React.FC = () => {
       try {
         const { data, error } = await supabase
           .from('profiles')
-          .select('id, username, name, email, avatar_url, created_at')
+          .select('id, username, name, email, avatar_url, created_at, location, city, state, country')
           .order('created_at', { ascending: false });
 
         if (error) throw error;
@@ -196,6 +204,11 @@ const AdminUsers: React.FC = () => {
                       </div>
                     </div>
                     </div>
+                    {locationOf(userProfile) && (
+                      <span data-testid="user-location" className="max-w-[40%] shrink-0 truncate text-right text-sm text-muted-foreground">
+                        {locationOf(userProfile)}
+                      </span>
+                    )}
                   </div>
                 ))}
               </div>

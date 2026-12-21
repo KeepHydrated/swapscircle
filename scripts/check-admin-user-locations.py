@@ -1,0 +1,46 @@
+"""Checks the admin Users list shows each person's location at the far right."""
+import asyncio, json, re, time, base64
+from urllib.parse import urlparse, parse_qs
+from playwright.async_api import async_playwright, expect
+
+ME = "aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa"; PID = "ef492868-1334-439a-b613-8ad81fcb12d3"
+def b64(o): return base64.urlsafe_b64encode(json.dumps(o).encode()).decode().rstrip("=")
+exp = int(time.time()) + 36000
+user = {"id": ME, "aud": "authenticated", "role": "authenticated", "email": "standin@example.invalid", "app_metadata": {}, "user_metadata": {}, "created_at": "2026-01-01T00:00:00Z"}
+token = f'{b64({"alg":"HS256","typ":"JWT"})}.{b64({"sub":ME,"exp":exp,"role":"authenticated","aud":"authenticated"})}.x'
+session = {"access_token": token, "refresh_token": "r", "token_type": "bearer", "expires_in": 36000, "expires_at": exp, "user": user}
+USERS = [
+  {"id": PID, "username": "gewesp", "name": "Gew", "email": "gewesp@gmail.com", "avatar_url": None, "created_at": "2026-07-27T10:00:00Z", "location": "Austin, TX", "city": None, "state": None, "country": None},
+  {"id": "bbbbbbbb-2222-4222-8222-bbbbbbbbbbbb", "username": "itamar", "name": "Itamar", "email": "i@x.co", "avatar_url": None, "created_at": "2026-03-17T10:00:00Z", "location": None, "city": "Miami", "state": "FL", "country": None},
+  {"id": "cccccccc-3333-4333-8333-cccccccccccc", "username": "rafe", "name": "Rafe", "email": "r@x.co", "avatar_url": None, "created_at": "2026-01-17T10:00:00Z", "location": None, "city": None, "state": None, "country": None},
+]
+
+async def rest(route):
+    req = route.request; u = urlparse(req.url); table = u.path.rsplit("/", 1)[-1]
+    one = "vnd.pgrst.object" in (req.headers.get("accept") or "")
+    if "/rpc/" in u.path: return await route.fulfill(status=200, content_type="application/json", body="true")
+    rows = USERS if table == "profiles" else [{"role": "admin"}] if table == "user_roles" else []
+    if req.method == "HEAD": return await route.fulfill(status=200, headers={"content-range": "*/0"})
+    await route.fulfill(status=200, content_type="application/json", headers={"content-range": "*/0"}, body=json.dumps(rows[0] if one and rows else rows))
+
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(headless=True)
+        ctx = await b.new_context(viewport={"width": 1280, "height": 1800})
+        await ctx.add_init_script(f"localStorage.setItem('sb-halrrzkthzslqcgzsvcq-auth-token', {json.dumps(json.dumps(session))})")
+        await ctx.route(re.compile(r"supabase\.co/rest/v1/"), rest)
+        await ctx.route(re.compile(r"supabase\.co/auth/v1/"), lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(user)))
+        await ctx.route(re.compile(r"supabase\.co/(functions|storage|realtime)/"), lambda r: r.fulfill(status=200, content_type="application/json", body="{}"))
+        pg = await ctx.new_page()
+        try:
+            await pg.goto("http://localhost:8080/admin?tab=users")
+            locs = pg.get_by_test_id("user-location")
+            # written location, or city and state; nothing for people who gave none
+            await expect(locs).to_have_text(["Austin, TX", "Miami, FL"])
+            box = await locs.first.bounding_box(); assert box["x"] + box["width"] > 900, box
+            await pg.screenshot(path="/tmp/browser/users-loc.png", clip={"x":0,"y":0,"width":1280,"height":600})
+            print("OK")
+        except Exception as e:
+            print(e); print(pg.url); print((await pg.locator("body").aria_snapshot())[:1500])
+        await b.close()
+asyncio.run(main())
