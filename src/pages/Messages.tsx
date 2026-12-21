@@ -430,8 +430,9 @@ const Messages = () => {
                           <AvatarImage 
                             src={demoTradeData.partnerProfile?.avatar_url || undefined} 
                             alt={`${demoTradeData.partnerProfile?.username}'s avatar`} 
+                            className="object-cover"
                           />
-                          <AvatarFallback className="!ring-0 !shadow-none bg-transparent !border-0">
+                          <AvatarFallback className="bg-primary text-primary-foreground font-bold">
                             {(demoTradeData.partnerProfile?.username || 'U').substring(0, 1).toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
@@ -495,8 +496,9 @@ const Messages = () => {
                                 <AvatarImage 
                                   src={conversation.otherUserProfile?.avatar_url || undefined} 
                                   alt={`${conversation.name}'s avatar`} 
+                                  className="object-cover"
                                 />
-                                <AvatarFallback className="!ring-0 !shadow-none bg-transparent !border-0">
+                                <AvatarFallback className="bg-primary text-primary-foreground font-bold">
                                   {conversation.name.substring(0, 1).toUpperCase()}
                                 </AvatarFallback>
                               </>
@@ -567,8 +569,9 @@ const Messages = () => {
                         <AvatarImage 
                           src={isDemoTrade ? demoTradeData?.partnerProfile?.avatar_url : activeChat?.otherUserProfile?.avatar_url || undefined} 
                           alt={`${isDemoTrade ? demoTradeData?.partnerProfile?.username : activeChat?.name}'s avatar`} 
+                          className="object-cover"
                         />
-                        <AvatarFallback>
+                        <AvatarFallback className="bg-primary text-primary-foreground font-bold">
                           {(isDemoTrade ? demoTradeData?.partnerProfile?.username : activeChat?.name)?.substring(0, 1).toUpperCase()}
                         </AvatarFallback>
                       </>
@@ -726,8 +729,9 @@ const Messages = () => {
                         <AvatarImage 
                           src={demoTradeData.partnerProfile?.avatar_url || undefined} 
                           alt={`${demoTradeData.partnerProfile?.username}'s avatar`} 
+                          className="object-cover"
                         />
-                        <AvatarFallback className="!ring-0 !shadow-none bg-transparent !border-0">
+                        <AvatarFallback className="bg-primary text-primary-foreground font-bold">
                           {(demoTradeData.partnerProfile?.username || 'U').substring(0, 1).toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
@@ -783,8 +787,9 @@ const Messages = () => {
                               <AvatarImage 
                                 src={conversation.otherUserProfile?.avatar_url || undefined} 
                                 alt={`${conversation.name}'s avatar`} 
+                                className="object-cover"
                               />
-                              <AvatarFallback className="!ring-0 !shadow-none bg-transparent !border-0">
+                              <AvatarFallback className="bg-primary text-primary-foreground font-bold">
                                 {conversation.name.substring(0, 1).toUpperCase()}
                               </AvatarFallback>
                             </>
@@ -839,8 +844,8 @@ const Messages = () => {
                   <div className="p-4 border-b border-gray-200 bg-white flex-shrink-0">
                     <div className="flex items-center gap-3">
                       <Avatar className="h-10 w-10 !ring-0 !shadow-none bg-transparent profile-icon-border">
-                        <AvatarImage src={demoTradeData.partnerProfile?.avatar_url} />
-                        <AvatarFallback>{demoTradeData.partnerProfile?.username?.charAt(0).toUpperCase() || 'U'}</AvatarFallback>
+                        <AvatarImage src={demoTradeData.partnerProfile?.avatar_url} className="object-cover" />
+                        <AvatarFallback className="bg-primary text-primary-foreground font-bold">{demoTradeData.partnerProfile?.username?.charAt(0).toUpperCase() || 'U'}</AvatarFallback>
                       </Avatar>
                       <span className="font-semibold">{demoTradeData.partnerProfile?.username || 'Demo User'}</span>
                     </div>
@@ -862,8 +867,8 @@ const Messages = () => {
                       {activeChat.isSupport ? (
                         <>
                           <Avatar className="h-10 w-10 !ring-0 !shadow-none bg-transparent profile-icon-border">
-                            <AvatarImage src={activeChat.otherUserProfile?.avatar_url || undefined} />
-                            <AvatarFallback>{(activeChat.otherUserProfile?.username || activeChat.name).substring(0, 1).toUpperCase()}</AvatarFallback>
+                            <AvatarImage src={activeChat.otherUserProfile?.avatar_url || undefined} className="object-cover" />
+                            <AvatarFallback className="bg-primary text-primary-foreground font-bold">{(activeChat.otherUserProfile?.username || activeChat.name).substring(0, 1).toUpperCase()}</AvatarFallback>
                           </Avatar>
                           <span className="font-semibold">{activeChat.name}</span>
                           <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">Support</span>
@@ -872,8 +877,8 @@ const Messages = () => {
                         <>
                           <Link to={`/other-person-profile?userId=${activeChat.otherUserProfile?.id}`} className="focus:outline-hidden focus-visible:outline-hidden">
                             <Avatar className="h-10 w-10 cursor-pointer !ring-0 !shadow-none bg-transparent profile-icon-border">
-                              <AvatarImage src={activeChat.otherUserProfile?.avatar_url || undefined} />
-                              <AvatarFallback>{(activeChat.otherUserProfile?.username || activeChat.name).substring(0, 1).toUpperCase()}</AvatarFallback>
+                              <AvatarImage src={activeChat.otherUserProfile?.avatar_url || undefined} className="object-cover" />
+                              <AvatarFallback className="bg-primary text-primary-foreground font-bold">{(activeChat.otherUserProfile?.username || activeChat.name).substring(0, 1).toUpperCase()}</AvatarFallback>
                             </Avatar>
                           </Link>
                           <Link to={`/other-person-profile?userId=${activeChat.otherUserProfile?.id}`} className="font-semibold text-foreground no-underline hover:no-underline focus:outline-hidden focus-visible:outline-hidden">
@@ -956,8 +961,8 @@ const Messages = () => {
                   <div className="flex justify-between items-center">
                     <div className="flex items-center gap-3">
                       <Avatar className="h-10 w-10 !ring-0 !shadow-none bg-transparent profile-icon-border">
-                        <AvatarImage src={demoTradeData.partnerProfile?.avatar_url} />
-                        <AvatarFallback>{demoTradeData.partnerProfile?.username?.charAt(0).toUpperCase() || 'U'}</AvatarFallback>
+                        <AvatarImage src={demoTradeData.partnerProfile?.avatar_url} className="object-cover" />
+                        <AvatarFallback className="bg-primary text-primary-foreground font-bold">{demoTradeData.partnerProfile?.username?.charAt(0).toUpperCase() || 'U'}</AvatarFallback>
                       </Avatar>
                       <span className="font-semibold">{demoTradeData.partnerProfile?.username || 'Demo User'}</span>
                     </div>
@@ -1019,8 +1024,8 @@ const Messages = () => {
                       {activeChat.isSupport ? (
                         <>
                           <Avatar className="h-10 w-10 !ring-0 !shadow-none bg-transparent profile-icon-border">
-                            <AvatarImage src={activeChat.otherUserProfile?.avatar_url || undefined} />
-                            <AvatarFallback>{(activeChat.otherUserProfile?.username || activeChat.name).substring(0, 1).toUpperCase()}</AvatarFallback>
+                            <AvatarImage src={activeChat.otherUserProfile?.avatar_url || undefined} className="object-cover" />
+                            <AvatarFallback className="bg-primary text-primary-foreground font-bold">{(activeChat.otherUserProfile?.username || activeChat.name).substring(0, 1).toUpperCase()}</AvatarFallback>
                           </Avatar>
                           <span className="font-semibold">{activeChat.name}</span>
                           <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">Support</span>
@@ -1029,8 +1034,8 @@ const Messages = () => {
                         <>
                           <Link to={`/other-person-profile?userId=${activeChat.otherUserProfile?.id}`} className="focus:outline-hidden focus-visible:outline-hidden">
                             <Avatar className="h-10 w-10 cursor-pointer !ring-0 !shadow-none bg-transparent profile-icon-border">
-                              <AvatarImage src={activeChat.otherUserProfile?.avatar_url || undefined} />
-                              <AvatarFallback>{(activeChat.otherUserProfile?.username || activeChat.name).substring(0, 1).toUpperCase()}</AvatarFallback>
+                              <AvatarImage src={activeChat.otherUserProfile?.avatar_url || undefined} className="object-cover" />
+                              <AvatarFallback className="bg-primary text-primary-foreground font-bold">{(activeChat.otherUserProfile?.username || activeChat.name).substring(0, 1).toUpperCase()}</AvatarFallback>
                             </Avatar>
                           </Link>
                           <Link to={`/other-person-profile?userId=${activeChat.otherUserProfile?.id}`} className="font-semibold text-foreground no-underline hover:no-underline focus:outline-hidden focus-visible:outline-hidden">

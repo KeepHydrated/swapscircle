@@ -144,7 +144,7 @@ const ItemDetails = ({ name, showProfileInfo = true, profileData, itemData }: It
               <div className="flex items-center mb-2">
                 <Avatar className="h-8 w-8 mr-2">
                   <AvatarImage src={profileData?.avatar_url || undefined} />
-                  <AvatarFallback>{profileData?.username?.charAt(0).toUpperCase() || 'U'}</AvatarFallback>
+                  <AvatarFallback className="bg-primary text-primary-foreground font-bold text-xs">{profileData?.username?.charAt(0).toUpperCase() || 'U'}</AvatarFallback>
                 </Avatar>
                 
                 {/* Name and rating to the right of avatar */}

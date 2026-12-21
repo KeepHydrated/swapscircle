@@ -117,7 +117,7 @@ const TradeRequestMessage: React.FC<TradeRequestMessageProps> = ({
           <Link to={`/other-person-profile?userId=${partnerProfile?.id}`}>
             <Avatar className="h-10 w-10 cursor-pointer">
               <AvatarImage src={partnerProfile?.avatar_url} alt={partnerProfile?.username} />
-              <AvatarFallback>
+              <AvatarFallback className="bg-primary text-primary-foreground font-bold">
                 {partnerProfile?.username?.charAt(0).toUpperCase() || 'U'}
               </AvatarFallback>
             </Avatar>
