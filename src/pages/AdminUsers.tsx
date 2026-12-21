@@ -223,7 +223,7 @@ const AdminUsers: React.FC = () => {
           closeButton={
             <div className="absolute right-3 top-3 z-10 flex items-center gap-1">
               {previewUserId && (
-                <Button asChild variant="ghost" size="icon" className="mr-2 h-8 w-8">
+                <Button asChild variant="ghost" size="icon" className="mr-5 h-8 w-8">
                   <Link to={`/u/${previewUserId}`} aria-label="Open profile page">
                     <ArrowUpRight className="h-5 w-5" />
                   </Link>
@@ -255,7 +255,7 @@ const AdminUsers: React.FC = () => {
           }>
           <SheetTitle className="sr-only">User profile</SheetTitle>
           <SheetDescription className="sr-only">Profile details for the selected user.</SheetDescription>
-          <div className="flex shrink-0 items-center gap-2 px-5 py-4 pr-36 sm:px-8 sm:pr-36">
+          <div className="flex shrink-0 items-center gap-2 px-5 py-4 pr-40 sm:px-8 sm:pr-40">
             <p className="text-sm text-muted-foreground">
               {previewUser ? `Joined ${format(new Date(previewUser.created_at), 'MMM d, yyyy')}` : ''}
             </p>
