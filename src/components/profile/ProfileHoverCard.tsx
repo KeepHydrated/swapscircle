@@ -1,17 +1,12 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Calendar, MapPin, Star } from 'lucide-react';
+import { Calendar, MapPin } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 import { Link } from '@/lib/router-compat';
 
 interface ProfileHoverCardProps {
   userId?: string | null | undefined;
-  name: string;
-  avatarUrl?: string | null | undefined;
-  rating: number;
-  reviewCount: number;
   children: React.ReactNode;
 }
 
@@ -51,7 +46,7 @@ async function loadPreview(userId: string) {
 }
 
 /** Wraps a profile's photo, name and rating; hovering shows a small preview of that profile. */
-const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({ userId, name, avatarUrl, rating, reviewCount, children }) => {
+const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({ userId, children }) => {
   const [opened, setOpened] = useState(false);
   const { data, isLoading } = useQuery({
     queryKey: ['profile-preview', userId],
@@ -77,34 +72,20 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({ userId, name, avata
         <div className="flex items-center gap-3">{children}</div>
       </HoverCardTrigger>
       <HoverCardContent align="start" className="w-80 rounded-xl p-4" data-testid="profile-preview">
-        <div className="flex items-start gap-3">
-          <Avatar className="h-12 w-12 shrink-0 !ring-0 !shadow-none bg-transparent profile-icon-border">
-            <AvatarImage src={avatarUrl || undefined} className="object-cover" />
-            <AvatarFallback className="bg-primary text-primary-foreground font-bold">{name.substring(0, 1).toUpperCase()}</AvatarFallback>
-          </Avatar>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <span className="truncate font-semibold text-foreground">{name}</span>
-              <span className="flex shrink-0 items-center gap-1 text-sm text-muted-foreground">
-                <Star size={14} fill="#FFD700" color="#FFD700" />
-                {rating.toFixed(1)} ({reviewCount})
-              </span>
-            </div>
-            {data && (data.location || data.year) && (
-              <div className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
-                {data.location && (
-                  <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{data.location}</span>
-                )}
-                {data.year && (
-                  <span className="flex items-center gap-1"><Calendar className="h-3.5 w-3.5" />{data.year}</span>
-                )}
-              </div>
+        {/* The photo, name and rating already sit right above in the header, so the card starts with what's new. */}
+        {data && (data.location || data.year) && (
+          <div className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
+            {data.location && (
+              <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{data.location}</span>
+            )}
+            {data.year && (
+              <span className="flex items-center gap-1"><Calendar className="h-3.5 w-3.5" />{data.year}</span>
             )}
           </div>
-        </div>
+        )}
 
         {isLoading || !data ? (
-          <div className="mt-4 space-y-2" aria-hidden="true">
+          <div className="space-y-2" aria-hidden="true">
             <div className="h-3 w-3/4 rounded bg-muted" />
             <div className="h-3 w-1/2 rounded bg-muted" />
           </div>

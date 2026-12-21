@@ -882,10 +882,6 @@ const Messages = () => {
                       ) : (
                         <ProfileHoverCard
                           userId={activeChat.otherUserProfile?.id}
-                          name={activeChat.otherUserProfile?.username || activeChat.name}
-                          avatarUrl={activeChat.otherUserProfile?.avatar_url}
-                          rating={partnerRating}
-                          reviewCount={partnerReviews.length}
                         >
                           <Link to={`/other-person-profile?userId=${activeChat.otherUserProfile?.id}`} className="focus:outline-hidden focus-visible:outline-hidden">
                             <Avatar className="h-10 w-10 cursor-pointer !ring-0 !shadow-none bg-transparent profile-icon-border">
@@ -1054,10 +1050,6 @@ const Messages = () => {
                       ) : (
                         <ProfileHoverCard
                           userId={activeChat.otherUserProfile?.id}
-                          name={activeChat.otherUserProfile?.username || activeChat.name}
-                          avatarUrl={activeChat.otherUserProfile?.avatar_url}
-                          rating={partnerRating}
-                          reviewCount={partnerReviews.length}
                         >
                           <Link to={`/other-person-profile?userId=${activeChat.otherUserProfile?.id}`} className="focus:outline-hidden focus-visible:outline-hidden">
                             <Avatar className="h-10 w-10 cursor-pointer !ring-0 !shadow-none bg-transparent profile-icon-border">
