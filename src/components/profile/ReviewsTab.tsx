@@ -16,9 +16,11 @@ interface Review {
 
 interface ReviewsTabProps {
   reviews: Review[];
+  // Rows separated by thin lines instead of outlined boxes.
+  plain?: boolean;
 }
 
-const ReviewsTab: React.FC<ReviewsTabProps> = ({ reviews }) => {
+const ReviewsTab: React.FC<ReviewsTabProps> = ({ reviews, plain = false }) => {
   const navigate = useNavigate();
 
   const handleProfileClick = (reviewerId: string) => {
@@ -36,9 +38,9 @@ const ReviewsTab: React.FC<ReviewsTabProps> = ({ reviews }) => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className={plain ? "divide-y divide-border" : "space-y-6"}>
       {reviews.map(review => (
-        <div key={review.id} className="bg-white rounded-lg border p-4 shadow-xs">
+        <div key={review.id} data-testid="review-row" className={plain ? "py-4 first:pt-0" : "bg-white rounded-lg border p-4 shadow-xs"}>
           <div className="flex items-start space-x-3 mb-3">
             <Avatar 
               className={`h-10 w-10 ${review.reviewer_id ? 'cursor-pointer' : ''}`}

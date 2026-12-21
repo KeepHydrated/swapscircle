@@ -119,26 +119,23 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <h1 className="text-2xl font-bold text-gray-800">{profile.name}</h1>
-                <div className="flex items-center">
+                <button
+                  type="button"
+                  data-testid="profile-rating"
+                  aria-label="See reviews"
+                  onClick={onReviewsClick}
+                  className="flex items-center hover:opacity-70"
+                >
                   <Star
                     size={16}
                     fill="#FFD700"
                     color="#FFD700"
                     className="inline-block"
                   />
-                  {isMobile ? (
-                    <span className="ml-1 text-sm text-gray-600">
-                      {profile.rating === 0 ? '0.0' : profile.rating} ({profile.reviewCount})
-                    </span>
-                  ) : (
-                    <span 
-                      className="ml-1 text-sm text-gray-600 cursor-pointer"
-                      onClick={onReviewsClick}
-                    >
-                      {profile.rating === 0 ? '0.0' : profile.rating} ({profile.reviewCount})
-                    </span>
-                  )}
-                </div>
+                  <span className="ml-1 text-sm text-gray-600">
+                    {profile.rating === 0 ? '0.0' : profile.rating} ({profile.reviewCount})
+                  </span>
+                </button>
                 {menuItems.length > 0 && isOwnProfile && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>

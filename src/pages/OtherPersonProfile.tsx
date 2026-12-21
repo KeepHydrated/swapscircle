@@ -23,6 +23,7 @@ import { MatchItem } from '@/types/item';
 import { useIsMobile } from '@/hooks/use-mobile';
 import ExploreItemModal from '@/components/items/ExploreItemModal';
 import { otherPersonProfileData } from '@/data/otherPersonProfileData';
+import ReviewsSheet from '@/components/profile/ReviewsSheet';
 import OtherProfileTabContent from '@/components/profile/OtherProfileTabContent';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { useSearchParams } from '@/lib/router-compat';
@@ -258,6 +259,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
   // Reset tab to 'available' when userId changes
   useEffect(() => {
     setActiveTab('available');
+    setReviewsOpen(false);
   }, [userId]);
   // State for popup
   const [popupItem, setPopupItem] = useState<MatchItem | null>(null);
@@ -266,6 +268,8 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
   const [showReportModal, setShowReportModal] = useState(false);
   const [showBlockDialog, setShowBlockDialog] = useState(false);
   const [followKind, setFollowKind] = useState<FollowKind | null>(null);
+  // Reviews open in a side panel from the rating beside the name; there is no Reviews tab.
+  const [reviewsOpen, setReviewsOpen] = useState(false);
   // After following or unfollowing, the counts on the profile follow suit.
   const handleFollowChange = (following: boolean) => {
     setIsFriend(following);
@@ -578,7 +582,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
             onFollowersClick={() => setFollowKind('followers')}
             onFollowingClick={() => setFollowKind('following')}
             itemCount={userItems.length}
-            onReviewsClick={() => navigateToTab('reviews')}
+            onReviewsClick={() => setReviewsOpen(true)}
             userId={userId || undefined}
             isOwnProfile={false}
             menuItems={[
@@ -726,12 +730,6 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
                   >
                     Items
                   </TabsTrigger>
-                  <TabsTrigger
-                    value="reviews"
-                    className="flex-1 md:flex-none md:min-w-[180px] h-full -mb-px border-b-[3px] border-transparent text-muted-foreground font-medium data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:font-bold rounded-none shadow-none data-[state=active]:shadow-none"
-                  >
-                    Reviews
-                  </TabsTrigger>
                 </TabsList>
               </Tabs>
               {tabsStuck && !summaryOpen && (
@@ -813,8 +811,10 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
 
                 <div className="mt-5 flex items-center gap-2 min-w-0">
                   <p className="font-bold text-2xl truncate">{profileData.name}</p>
-                  <Star className="h-5 w-5 shrink-0 fill-rating text-rating" />
-                  <span className="shrink-0 text-base text-muted-foreground">{profileData.rating === 0 ? '0.0' : profileData.rating} ({profileData.reviewCount})</span>
+                  <button type="button" onClick={() => setReviewsOpen(true)} aria-label="See reviews" className="flex shrink-0 items-center gap-2 hover:opacity-70">
+                    <Star className="h-5 w-5 shrink-0 fill-rating text-rating" />
+                    <span className="shrink-0 text-base text-muted-foreground">{profileData.rating === 0 ? '0.0' : profileData.rating} ({profileData.reviewCount})</span>
+                  </button>
                 </div>
 
                 <div className="mt-4 flex items-center gap-6 text-base text-muted-foreground">
@@ -903,6 +903,7 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
 
       {/* Block Dialog triggered from 3-dots menu */}
       {userId && <FollowSheet userId={userId} kind={followKind} onClose={() => setFollowKind(null)} />}
+      <ReviewsSheet open={reviewsOpen} onClose={() => setReviewsOpen(false)} reviews={userReviews} />
       <AlertDialog open={showBlockDialog} onOpenChange={setShowBlockDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
