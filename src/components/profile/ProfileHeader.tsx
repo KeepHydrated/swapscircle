@@ -237,7 +237,7 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                 </button>
               )}
             </div>
-            <p className="mt-4 text-gray-700 leading-relaxed">{profile.description}</p>
+            <p className="mt-4 max-w-prose text-gray-700 leading-relaxed">{profile.description}</p>
             {isOwnProfile && isMobile && (
               <div className="mt-4 flex justify-center">
                 <Button
