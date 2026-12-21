@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import { singleFlight } from "@/lib/single-flight";
+import React, { useState, useEffect, useRef } from 'react';
 import { checkImageOriginality as checkImageOriginalityFn } from "@/lib/checkImageOriginality.functions";
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/context/AuthContext';
@@ -299,7 +300,7 @@ const PostItemNew: React.FC = () => {
       }; // Fail open
     }
   };
-  const handleSubmit = async () => {
+  const runSubmit = async () => {
     // If we're waiting for user confirmation about image, don't proceed
     if (showImageWarning && !proceedWithSubmit) {
       return;
@@ -452,6 +453,11 @@ const PostItemNew: React.FC = () => {
       setProceedWithSubmit(false); // Reset for next submission
     }
   };
+  // Clicks made while a post is still being checked or saved are ignored, so one item is never posted several times.
+  const latestSubmit = useRef(runSubmit);
+  latestSubmit.current = runSubmit;
+  const submitOnce = useRef(singleFlight(() => latestSubmit.current()));
+  const handleSubmit = () => submitOnce.current();
   if (loading) {
     return <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
