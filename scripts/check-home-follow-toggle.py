@@ -41,6 +41,7 @@ async def main():
             card = pg.get_by_test_id("profile-preview")
             await expect(card).to_be_visible()
             await expect(card.get_by_test_id("profile-preview-counts")).to_be_visible()
+            await expect(card.get_by_test_id("profile-preview-rating")).to_have_text("0.0 (0)")
             await expect(card.get_by_role("link", name="View profile")).to_be_visible()
             await pg.screenshot(path="/tmp/browser/homehover/h.png")
             print("HOME HOVER OK")

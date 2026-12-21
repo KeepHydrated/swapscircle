@@ -206,7 +206,7 @@ export const RecommendedFriendsSection = () => {
             <div key={profile.id} className="flex-shrink-0">
               <div className="py-2">
               <div className="flex flex-col items-center">
-                <ProfileHoverCard userId={profile.id} align="center" className="flex flex-col items-center">
+                <ProfileHoverCard userId={profile.id} showRating align="center" className="flex flex-col items-center">
                 <div className="relative">
                   <Avatar 
                     className="w-20 h-20 mb-1 cursor-pointer"

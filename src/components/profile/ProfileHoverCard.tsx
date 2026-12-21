@@ -1,16 +1,19 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowUpRight, Calendar, MapPin } from 'lucide-react';
+import { ArrowUpRight, Calendar, MapPin, Star } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 import { Link } from '@/lib/router-compat';
 import { isProfileId } from '@/lib/profile-url';
+import { fetchUserReviews } from '@/services/authService';
 
 interface ProfileHoverCardProps {
   userId?: string | null | undefined;
   /** How the wrapped photo and name are laid out; a row by default. */
   className?: string;
   align?: 'start' | 'center' | 'end';
+  /** Show the person's rating in the preview; for places that don't already show it beside the name. */
+  showRating?: boolean;
   children: React.ReactNode;
 }
 
@@ -53,7 +56,7 @@ async function loadPreview(userId: string) {
 }
 
 /** Wraps a profile's photo, name and rating; hovering shows a small preview of that profile. */
-const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({ userId, className = 'flex items-center gap-3', align = 'start', children }) => {
+const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({ userId, className = 'flex items-center gap-3', align = 'start', showRating = false, children }) => {
   const [opened, setOpened] = useState(false);
   const { data, isLoading } = useQuery({
     queryKey: ['profile-preview', userId],
@@ -61,6 +64,17 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({ userId, className =
     enabled: opened && !!userId,
     staleTime: 60_000,
   });
+
+  const { data: reviews } = useQuery({
+    queryKey: ['partner-reviews', userId],
+    queryFn: () => fetchUserReviews(userId as string),
+    enabled: showRating && opened && !!userId && isProfileId(userId),
+    staleTime: 60_000,
+  });
+  const reviewCount = reviews?.length ?? 0;
+  const rating = reviewCount
+    ? (reviews as { rating?: number | null }[]).reduce((sum, review) => sum + (review.rating ?? 0), 0) / reviewCount
+    : 0;
 
   // Sample people have made-up IDs and no profile to preview.
   if (!userId || !isProfileId(userId)) return <div className={className}>{children}</div>;
@@ -91,8 +105,14 @@ const ProfileHoverCard: React.FC<ProfileHoverCardProps> = ({ userId, className =
         </Link>
         {/* The photo, name and rating already sit right above in the header, so the card starts with what's new.
             Every section is spaced by the gap alone, so a card with no location or year has no empty band on top. */}
-        {data && (data.location || data.year) && (
+        {data && (data.location || data.year || showRating) && (
           <div className="flex flex-wrap items-center gap-x-3 pr-8 text-sm text-muted-foreground">
+            {showRating && reviews && (
+              <span className="flex items-center gap-1" data-testid="profile-preview-rating">
+                <Star size={14} fill="#FFD700" color="#FFD700" />
+                {rating.toFixed(1)} ({reviewCount})
+              </span>
+            )}
             {data.location && (
               <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{data.location}</span>
             )}
