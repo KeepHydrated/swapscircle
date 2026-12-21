@@ -5,7 +5,7 @@ import MainLayout from '@/components/layout/MainLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
-import { Search, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight, ArrowUpRight } from 'lucide-react';
 import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet';
@@ -221,6 +221,13 @@ const AdminUsers: React.FC = () => {
           className="z-[10000] flex w-full flex-col overflow-hidden bg-background px-0 pb-0 pt-0 sm:max-w-[560px]"
           closeButton={
             <div className="absolute right-3 top-3 z-10 flex items-center gap-1">
+              {previewUserId && (
+                <Button asChild variant="ghost" size="icon" className="h-8 w-8">
+                  <a href={`/u/${previewUserId}`} target="_blank" rel="noopener noreferrer" aria-label="Open profile page">
+                    <ArrowUpRight className="h-5 w-5" />
+                  </a>
+                </Button>
+              )}
               <Button
                 type="button"
                 variant="ghost"
@@ -247,7 +254,7 @@ const AdminUsers: React.FC = () => {
           }>
           <SheetTitle className="sr-only">User profile</SheetTitle>
           <SheetDescription className="sr-only">Profile details for the selected user.</SheetDescription>
-          <div className="flex shrink-0 items-center gap-2 px-5 py-4 pr-24 sm:px-8 sm:pr-24">
+          <div className="flex shrink-0 items-center gap-2 px-5 py-4 pr-32 sm:px-8 sm:pr-32">
             <p className="text-sm text-muted-foreground">
               {previewUser ? `Joined ${format(new Date(previewUser.created_at), 'MMM d, yyyy')}` : ''}
             </p>

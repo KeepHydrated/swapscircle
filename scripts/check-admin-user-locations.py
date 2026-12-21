@@ -48,6 +48,7 @@ async def main():
             print("LOCATIONS OK")
             # an item opened from the side panel's profile sits in front of the panel
             await pg.get_by_role("button", name="Open profile preview: gewesp").click()
+            await expect(pg.get_by_role("link", name="Open profile page")).to_have_attribute("href", f"/u/{PID}")
             card = pg.get_by_role("dialog").get_by_text("Blue lamp").first
             await card.click()
             title = pg.get_by_role("dialog").filter(has=pg.get_by_role("heading", name="Blue lamp")).last
