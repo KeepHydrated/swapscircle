@@ -1389,6 +1389,646 @@ export type Database = {
           },
         ]
       }
+      pbt_catalog_listings: {
+        Row: {
+          breed: string
+          category: string
+          created_at: string
+          description: string
+          id: number
+          name: string
+          owner_id: string
+          photos: string[]
+          price: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          breed?: string
+          category?: string
+          created_at?: string
+          description?: string
+          id?: never
+          name?: string
+          owner_id?: string
+          photos?: string[]
+          price?: string
+          status?: string
+        }
+        Update: {
+          breed?: string
+          category?: string
+          created_at?: string
+          description?: string
+          id?: never
+          name?: string
+          owner_id?: string
+          photos?: string[]
+          price?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      pbt_form_responses: {
+        Row: {
+          answers: NonNullable<Json>
+          created_at: string
+          customer_email: string
+          customer_name: string
+          definition: NonNullable<Json>
+          form_id: string
+          id: string
+          owner_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answers: NonNullable<Json>
+          created_at?: string
+          customer_email?: string
+          customer_name?: string
+          definition: NonNullable<Json>
+          form_id: string
+          id?: string
+          owner_id: string
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          created_at?: string
+          customer_email?: string
+          customer_name?: string
+          definition?: NonNullable<Json>
+          form_id?: string
+          id?: string
+          owner_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pbt_form_responses_form_id_fkey"
+            columns: ["form_id"]
+            isOneToOne: false
+            referencedRelation: "pbt_forms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pbt_forms: {
+        Row: {
+          created_at: string
+          definition: NonNullable<Json>
+          id: string
+          is_open: boolean
+          owner_id: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          definition: NonNullable<Json>
+          id?: string
+          is_open?: boolean
+          owner_id?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          definition?: NonNullable<Json>
+          id?: string
+          is_open?: boolean
+          owner_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      pbt_guest_conversations: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: string
+          last_message_at: string
+          name: string | null
+          owner_id: string
+          phone: string | null
+          product_name: string | null
+          product_slug: string | null
+          status: string
+          subject: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          last_message_at?: string
+          name?: string | null
+          owner_id: string
+          phone?: string | null
+          product_name?: string | null
+          product_slug?: string | null
+          status?: string
+          subject?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          last_message_at?: string
+          name?: string | null
+          owner_id?: string
+          phone?: string | null
+          product_name?: string | null
+          product_slug?: string | null
+          status?: string
+          subject?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      pbt_guest_messages: {
+        Row: {
+          conversation_id: string
+          created_at: string
+          id: string
+          invoice_id: string | null
+          message: string
+          sender_type: string
+        }
+        ComputedFields: never
+        Insert: {
+          conversation_id: string
+          created_at?: string
+          id?: string
+          invoice_id?: string | null
+          message?: string
+          sender_type?: string
+        }
+        Update: {
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          invoice_id?: string | null
+          message?: string
+          sender_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pbt_guest_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "pbt_guest_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pbt_invoices: {
+        Row: {
+          amount_cents: number
+          conversation_id: string
+          created_at: string
+          currency: string
+          deleted_at: string | null
+          description: string
+          guest_email: string | null
+          id: string
+          kind: string
+          owner_id: string
+          paid_at: string | null
+          product_name: string | null
+          status: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          conversation_id: string
+          created_at?: string
+          currency?: string
+          deleted_at?: string | null
+          description?: string
+          guest_email?: string | null
+          id?: string
+          kind?: string
+          owner_id?: string
+          paid_at?: string | null
+          product_name?: string | null
+          status?: string
+          user_id?: string | null
+        }
+        Update: {
+          amount_cents?: number
+          conversation_id?: string
+          created_at?: string
+          currency?: string
+          deleted_at?: string | null
+          description?: string
+          guest_email?: string | null
+          id?: string
+          kind?: string
+          owner_id?: string
+          paid_at?: string | null
+          product_name?: string | null
+          status?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pbt_invoices_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "pbt_guest_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pbt_order_issues: {
+        Row: {
+          created_at: string
+          details: string
+          id: string
+          order_id: string
+          reason: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          details?: string
+          id?: string
+          order_id: string
+          reason?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          details?: string
+          id?: string
+          order_id?: string
+          reason?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      pbt_orders: {
+        Row: {
+          created_at: string
+          customer_email: string
+          customer_name: string
+          id: string
+          items: NonNullable<Json>
+          refunded: number
+          status: string
+          store: string
+          total: number
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          customer_email?: string
+          customer_name?: string
+          id?: string
+          items?: NonNullable<Json>
+          refunded?: number
+          status?: string
+          store?: string
+          total?: number
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          customer_email?: string
+          customer_name?: string
+          id?: string
+          items?: NonNullable<Json>
+          refunded?: number
+          status?: string
+          store?: string
+          total?: number
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      pbt_payment_methods: {
+        Row: {
+          brand: string
+          created_at: string
+          expiry: string
+          id: string
+          is_default: boolean
+          last4: string
+          name: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          brand?: string
+          created_at?: string
+          expiry?: string
+          id?: string
+          is_default?: boolean
+          last4?: string
+          name?: string
+          user_id?: string
+        }
+        Update: {
+          brand?: string
+          created_at?: string
+          expiry?: string
+          id?: string
+          is_default?: boolean
+          last4?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      pbt_profiles: {
+        Row: {
+          address: string | null
+          avatar_path: string | null
+          avatar_url: string | null
+          city: string | null
+          country: string | null
+          created_at: string
+          email: string | null
+          first_name: string | null
+          id: string
+          last_name: string | null
+          postal_code: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string | null
+          avatar_path?: string | null
+          avatar_url?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          email?: string | null
+          first_name?: string | null
+          id: string
+          last_name?: string | null
+          postal_code?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          avatar_path?: string | null
+          avatar_url?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          email?: string | null
+          first_name?: string | null
+          id?: string
+          last_name?: string | null
+          postal_code?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      pbt_seller_payout_accounts: {
+        Row: {
+          created_at: string
+          stripe_account_id: string | null
+          stripe_onboarding_complete: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          stripe_account_id?: string | null
+          stripe_onboarding_complete?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          stripe_account_id?: string | null
+          stripe_onboarding_complete?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      pbt_shipping_addresses: {
+        Row: {
+          address: string
+          city: string
+          country: string
+          created_at: string
+          first_name: string
+          id: string
+          is_default: boolean
+          last_name: string
+          postal_code: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string
+          city?: string
+          country?: string
+          created_at?: string
+          first_name?: string
+          id?: string
+          is_default?: boolean
+          last_name?: string
+          postal_code?: string
+          user_id?: string
+        }
+        Update: {
+          address?: string
+          city?: string
+          country?: string
+          created_at?: string
+          first_name?: string
+          id?: string
+          is_default?: boolean
+          last_name?: string
+          postal_code?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      pbt_support_requests: {
+        Row: {
+          business_name: string
+          created_at: string
+          email: string
+          id: string
+          message: string
+          name: string
+          owner_id: string
+          subject: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          business_name: string
+          created_at?: string
+          email: string
+          id?: string
+          message: string
+          name: string
+          owner_id: string
+          subject: string
+          updated_at?: string
+        }
+        Update: {
+          business_name?: string
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string
+          name?: string
+          owner_id?: string
+          subject?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      pbt_waitlist_deposits: {
+        Row: {
+          address: string
+          amount_cents: number
+          created_at: string
+          email: string
+          first_name: string
+          id: string
+          kitten: string
+          last_name: string
+          owner_id: string
+          paid_at: string | null
+          phone: string
+          removed_from_waitlist: boolean
+          signature: string
+          status: string
+          stripe_session_id: string | null
+          transportation: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string
+          amount_cents?: number
+          created_at?: string
+          email?: string
+          first_name?: string
+          id?: string
+          kitten?: string
+          last_name?: string
+          owner_id: string
+          paid_at?: string | null
+          phone?: string
+          removed_from_waitlist?: boolean
+          signature?: string
+          status?: string
+          stripe_session_id?: string | null
+          transportation?: string
+        }
+        Update: {
+          address?: string
+          amount_cents?: number
+          created_at?: string
+          email?: string
+          first_name?: string
+          id?: string
+          kitten?: string
+          last_name?: string
+          owner_id?: string
+          paid_at?: string | null
+          phone?: string
+          removed_from_waitlist?: boolean
+          signature?: string
+          status?: string
+          stripe_session_id?: string | null
+          transportation?: string
+        }
+        Relationships: []
+      }
+      pbt_waitlist_signups: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          name: string | null
+          owner_id: string
+          phone: string | null
+          removed_from_waitlist: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          name?: string | null
+          owner_id: string
+          phone?: string | null
+          removed_from_waitlist?: boolean
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          name?: string | null
+          owner_id?: string
+          phone?: string | null
+          removed_from_waitlist?: boolean
+        }
+        Relationships: []
+      }
+      pbt_workspaces: {
+        Row: {
+          about: string
+          access_kind: string
+          breeder_name: string
+          business_name: string
+          contact_email: string
+          created_at: string
+          location: string
+          owner_id: string
+          phone: string
+          site: NonNullable<Json>
+          slug: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          about?: string
+          access_kind?: string
+          breeder_name: string
+          business_name: string
+          contact_email?: string
+          created_at?: string
+          location?: string
+          owner_id?: string
+          phone?: string
+          site?: NonNullable<Json>
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          about?: string
+          access_kind?: string
+          breeder_name?: string
+          business_name?: string
+          contact_email?: string
+          created_at?: string
+          location?: string
+          owner_id?: string
+          phone?: string
+          site?: NonNullable<Json>
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       product_reviews: {
         Row: {
           comment: string | null
@@ -3423,6 +4063,10 @@ export type Database = {
         }
         Returns: string
       }
+      pbt_delete_conversation: { Args: { conv_id: string }; Returns: undefined }
+      pbt_delete_invoice: { Args: { inv_id: string }; Returns: undefined }
+      pbt_delete_message: { Args: { msg_id: string }; Returns: undefined }
+      pbt_has_workspace: { Args: Record<PropertyKey, never>; Returns: boolean }
       public_profile_totals: {
         Args: { p_user_id: string }
         Returns: {
