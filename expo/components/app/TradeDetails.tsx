@@ -1,13 +1,13 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useCallback } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { useCallback, useState } from "react";
+import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Notice } from "@/components/app/Notice";
 import { Button } from "@/components/ui/Button";
-import { getTradeDetails, type GetTradeDetailsOutput } from "@/lib/api.gen";
+import { cancelTradeRequest, getTradeDetails, type GetTradeDetailsOutput } from "@/lib/api.gen";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 import { useLoaded } from "@/lib/use-loaded";
@@ -19,7 +19,7 @@ const STATUS: Partial<Record<string, string>> = {
   pending: "Waiting for both of you to accept",
   accepted: "Accepted",
   completed: "Trade completed",
-  rejected: "Trade declined",
+  rejected: "Trade request ended",
 };
 
 // What a trade chat is about: the items on each side, opened from the chat's trade button.
@@ -28,6 +28,22 @@ export function TradeDetails({ id }: { id: string }) {
   const insets = useSafeAreaInsets();
   const load = useCallback(() => getTradeDetails({ id }), [id]);
   const { state, reload } = useLoaded(load, true);
+  // Cancelling asks first: it can't be undone.
+  const [asking, setAsking] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelFailed, setCancelFailed] = useState(false);
+  const cancel = async () => {
+    setAsking(false);
+    setCancelling(true);
+    setCancelFailed(false);
+    try {
+      await cancelTradeRequest({ id });
+    } catch {
+      setCancelFailed(true);
+    }
+    await reload();
+    setCancelling(false);
+  };
 
   if (state.status === "loading") {
     return (
@@ -52,6 +68,8 @@ export function TradeDetails({ id }: { id: string }) {
     return <Notice title="Trade details aren't available here" body="They appear once the app is connected to SwapsCircle." />;
   }
   const { theirItems, myItems, status, otherName } = state.data;
+  // Read loosely: an older saved backend doesn't say whether the request can be cancelled.
+  const canCancel = (state.data as { canCancel?: boolean }).canCancel === true;
   if (theirItems.length === 0 && myItems.length === 0) {
     return <Notice title="No items in this chat" body="Items appear here when a trade is suggested." />;
   }
@@ -83,6 +101,59 @@ export function TradeDetails({ id }: { id: string }) {
       <Side title={`${otherName}'s items`} items={theirItems} />
       <View className="h-hairline bg-border" />
       <Side title="Your items" items={myItems} />
+      {canCancel ? (
+        <View className="gap-stack pt-stack">
+          <Pressable
+            testID="cancel-trade"
+            accessibilityRole="button"
+            accessibilityLabel="Cancel request"
+            disabled={cancelling}
+            onPress={() => setAsking(true)}
+            className="min-h-[50px] items-center justify-center rounded-control bg-destructive/15 px-4 active:opacity-70"
+          >
+            <Text className="text-[17px] font-semibold text-destructive">
+              {cancelling ? "Cancelling…" : "Cancel request"}
+            </Text>
+          </Pressable>
+          {cancelFailed ? (
+            <Text className="text-center text-[14px] leading-5 text-muted-foreground">
+              The request wasn't cancelled. Check your connection and try again.
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
+      <Modal visible={asking} transparent animationType="fade" onRequestClose={() => setAsking(false)} statusBarTranslucent>
+        <View className="flex-1 items-center justify-center bg-black/50 px-margin">
+          <View
+            testID="cancel-trade-prompt"
+            accessibilityViewIsModal
+            className="w-full max-w-[340px] gap-stack rounded-[20px] bg-card p-margin"
+          >
+            <Text accessibilityRole="header" className="text-[20px] font-bold leading-[25px] text-foreground">
+              Cancel trade request?
+            </Text>
+            <Text className="pb-stack text-[15px] leading-5 text-muted-foreground">
+              {`${otherName} will see that you cancelled it. This can't be undone.`}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Yes, cancel"
+              onPress={() => void cancel()}
+              className="min-h-[50px] items-center justify-center rounded-control bg-destructive px-4 active:opacity-90"
+            >
+              <Text className="text-[17px] font-semibold text-destructive-foreground">Yes, cancel</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Keep trade"
+              onPress={() => setAsking(false)}
+              className="min-h-[44px] items-center justify-center rounded-control px-4 active:opacity-60"
+            >
+              <Text className="text-[16px] font-semibold leading-[21px] text-foreground">Keep trade</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
     </ScrollView>
   );
 }

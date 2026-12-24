@@ -55,6 +55,7 @@ import { Route as ApiPublicMeProfileRouteImport } from './routes/api/public/me.p
 import { Route as ApiPublicMeSupportRouteImport } from './routes/api/public/me.support'
 import { Route as ApiPublicMeTradesRouteImport } from './routes/api/public/me.trades'
 import { Route as ApiPublicUsersIdRouteImport } from './routes/api/public/users.$id'
+import { Route as ApiPublicConversationsIdCancelRouteImport } from './routes/api/public/conversations.$id.cancel'
 import { Route as ApiPublicConversationsIdMessagesRouteImport } from './routes/api/public/conversations.$id.messages'
 import { Route as ApiPublicItemsIdLikeRouteImport } from './routes/api/public/items.$id.like'
 import { Route as ApiPublicItemsIdLikersRouteImport } from './routes/api/public/items.$id.likers'
@@ -307,6 +308,12 @@ const ApiPublicUsersIdRoute = ApiPublicUsersIdRouteImport.update({
   path: '/api/public/users/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicConversationsIdCancelRoute =
+  ApiPublicConversationsIdCancelRouteImport.update({
+    id: '/cancel',
+    path: '/cancel',
+    getParentRoute: () => ApiPublicConversationsIdRoute,
+  } as any)
 const ApiPublicConversationsIdMessagesRoute =
   ApiPublicConversationsIdMessagesRouteImport.update({
     id: '/messages',
@@ -442,6 +449,7 @@ export interface FileRoutesByFullPath {
   '/api/public/me/support': typeof ApiPublicMeSupportRoute
   '/api/public/me/trades': typeof ApiPublicMeTradesRoute
   '/api/public/users/$id': typeof ApiPublicUsersIdRouteWithChildren
+  '/api/public/conversations/$id/cancel': typeof ApiPublicConversationsIdCancelRoute
   '/api/public/conversations/$id/messages': typeof ApiPublicConversationsIdMessagesRoute
   '/api/public/items/$id/like': typeof ApiPublicItemsIdLikeRoute
   '/api/public/items/$id/likers': typeof ApiPublicItemsIdLikersRoute
@@ -506,6 +514,7 @@ export interface FileRoutesByTo {
   '/api/public/me/support': typeof ApiPublicMeSupportRoute
   '/api/public/me/trades': typeof ApiPublicMeTradesRoute
   '/api/public/users/$id': typeof ApiPublicUsersIdRouteWithChildren
+  '/api/public/conversations/$id/cancel': typeof ApiPublicConversationsIdCancelRoute
   '/api/public/conversations/$id/messages': typeof ApiPublicConversationsIdMessagesRoute
   '/api/public/items/$id/like': typeof ApiPublicItemsIdLikeRoute
   '/api/public/items/$id/likers': typeof ApiPublicItemsIdLikersRoute
@@ -571,6 +580,7 @@ export interface FileRoutesById {
   '/api/public/me/support': typeof ApiPublicMeSupportRoute
   '/api/public/me/trades': typeof ApiPublicMeTradesRoute
   '/api/public/users/$id': typeof ApiPublicUsersIdRouteWithChildren
+  '/api/public/conversations/$id/cancel': typeof ApiPublicConversationsIdCancelRoute
   '/api/public/conversations/$id/messages': typeof ApiPublicConversationsIdMessagesRoute
   '/api/public/items/$id/like': typeof ApiPublicItemsIdLikeRoute
   '/api/public/items/$id/likers': typeof ApiPublicItemsIdLikersRoute
@@ -637,6 +647,7 @@ export interface FileRouteTypes {
     | '/api/public/me/support'
     | '/api/public/me/trades'
     | '/api/public/users/$id'
+    | '/api/public/conversations/$id/cancel'
     | '/api/public/conversations/$id/messages'
     | '/api/public/items/$id/like'
     | '/api/public/items/$id/likers'
@@ -701,6 +712,7 @@ export interface FileRouteTypes {
     | '/api/public/me/support'
     | '/api/public/me/trades'
     | '/api/public/users/$id'
+    | '/api/public/conversations/$id/cancel'
     | '/api/public/conversations/$id/messages'
     | '/api/public/items/$id/like'
     | '/api/public/items/$id/likers'
@@ -765,6 +777,7 @@ export interface FileRouteTypes {
     | '/api/public/me/support'
     | '/api/public/me/trades'
     | '/api/public/users/$id'
+    | '/api/public/conversations/$id/cancel'
     | '/api/public/conversations/$id/messages'
     | '/api/public/items/$id/like'
     | '/api/public/items/$id/likers'
@@ -1155,6 +1168,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicUsersIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/conversations/$id/cancel': {
+      id: '/api/public/conversations/$id/cancel'
+      path: '/cancel'
+      fullPath: '/api/public/conversations/$id/cancel'
+      preLoaderRoute: typeof ApiPublicConversationsIdCancelRouteImport
+      parentRoute: typeof ApiPublicConversationsIdRoute
+    }
     '/api/public/conversations/$id/messages': {
       id: '/api/public/conversations/$id/messages'
       path: '/messages'
@@ -1302,11 +1322,13 @@ const ApiPublicItemsRouteWithChildren = ApiPublicItemsRoute._addFileChildren(
 )
 
 interface ApiPublicConversationsIdRouteChildren {
+  ApiPublicConversationsIdCancelRoute: typeof ApiPublicConversationsIdCancelRoute
   ApiPublicConversationsIdMessagesRoute: typeof ApiPublicConversationsIdMessagesRoute
 }
 
 const ApiPublicConversationsIdRouteChildren: ApiPublicConversationsIdRouteChildren =
   {
+    ApiPublicConversationsIdCancelRoute: ApiPublicConversationsIdCancelRoute,
     ApiPublicConversationsIdMessagesRoute:
       ApiPublicConversationsIdMessagesRoute,
   }

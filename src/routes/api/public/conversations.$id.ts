@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
 import { itemPhotos } from "@/lib/api-schemas/item";
-import { TradeDetails, tradeItemIds } from "@/lib/api-schemas/trade";
+import { canCancelTrade, TradeDetails, tradeItemIds } from "@/lib/api-schemas/trade";
 
 export const Route = createFileRoute("/api/public/conversations/$id")({
   server: {
@@ -60,6 +60,12 @@ export const Route = createFileRoute("/api/public/conversations/$id")({
             status: row.status,
             theirItems: side(theirIds),
             myItems: side(myIds),
+            canCancel: canCancelTrade({
+              viewerId: userId,
+              requesterId: row.requester_id,
+              status: row.status,
+              isSupport: row.is_support,
+            }),
           };
         },
       }),

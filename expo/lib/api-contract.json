@@ -85,6 +85,47 @@
       }
     },
     {
+      "name": "cancelTradeRequest",
+      "method": "POST",
+      "path": "/api/public/conversations/$id/cancel",
+      "file": "src/routes/api/public/conversations.$id.cancel.ts",
+      "summary": "Cancels a trade request the signed-in person sent, while it is still waiting for an answer.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "createMyItem",
       "method": "POST",
       "path": "/api/public/me/items",
@@ -1245,6 +1286,9 @@
               ],
               "additionalProperties": false
             }
+          },
+          "canCancel": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -1254,7 +1298,8 @@
           "otherUserId",
           "status",
           "theirItems",
-          "myItems"
+          "myItems",
+          "canCancel"
         ],
         "additionalProperties": false
       }
@@ -4873,7 +4918,7 @@
     "src/lib/api-schemas/report.ts": "sha256:39d892e1a32943f3c8c5695834d93e45ec6db6ec08c4cfe8adf7480bc605dee2",
     "src/lib/api-schemas/settings.ts": "sha256:3d9aa9806d9ba29059eae8c8ea69566afd06be2facded601d214b9d6636f5197",
     "src/lib/api-schemas/support.ts": "sha256:b263d3d5ca2a3777a2d58f0fc16241f1ab048b01ce44e6106454a00855418d9d",
-    "src/lib/api-schemas/trade.ts": "sha256:1e9bdfcd0bee250ddc8b190fe6e326b258d3a6e20a0a4732b03c9c21b4cfa4da",
+    "src/lib/api-schemas/trade.ts": "sha256:afa94a71eb76d7492756a0865307be0f2d886465c1760d3083443f5d1ccc44ee",
     "src/lib/approx-location.server.ts": "sha256:8d6831eba99d500a38c2dd2ac2a454235a2f8e5fde94115ac69bee49cf0847bc",
     "src/lib/approx-location.ts": "sha256:5f1c3330a4800d54be3eb7bb675b6b7388cb7fee1d4ade56c7a2acb91fa4ae50",
     "src/lib/follows.server.ts": "sha256:757423d610c429a8d1cc0ebb3224e466bbfe4ca6294980e81a2c6077d5c2918b",
@@ -4884,8 +4929,9 @@
     "src/lib/own-matchable-items.server.ts": "sha256:8f0ffc796204e9b5c1a8f6b6c0d0f10a38f41d6f9f4c1d5ea97e422f32289e4b",
     "src/lib/profile-standing.server.ts": "sha256:81e5b5aeefa09aea9f872bf2a7fc989f4fe37e6121cecd06a151b548b628e510",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/routes/api/public/conversations.$id.cancel.ts": "sha256:a7298bd19682d00c455ec63b0b5fc164f4235b89ec00f5e17c00d66254e915cf",
     "src/routes/api/public/conversations.$id.messages.ts": "sha256:242539717b8db75480ebac67454ca44a4ba2fc8a3773fb0ea1714aef52e00dad",
-    "src/routes/api/public/conversations.$id.ts": "sha256:8fdd604b78869cf850ec52a16166f7fdaa95570fd0f55eb89868a7567f803dd2",
+    "src/routes/api/public/conversations.$id.ts": "sha256:b7ba984b06d35d0ee2e0cc667da84f5956ffa39d6293eeabd022fc956f617089",
     "src/routes/api/public/item-categories.ts": "sha256:0f218d6b09a77f2e2411805a2042a64370040522169274dbd3d457acb09f52bb",
     "src/routes/api/public/item-form-options.ts": "sha256:dc8162de55b9455ef1e593da09241c99b2251642fa1595cbdd539c954a386b6e",
     "src/routes/api/public/items.$id.like.ts": "sha256:819fa4d5c01d98fddd5e80577aa3b403498e7276efa9b4a10906555648da48d7",

@@ -115,7 +115,22 @@ export const TradeDetails = z.object({
   status: z.string().nullable(),
   theirItems: z.array(TradeItem),
   myItems: z.array(TradeItem),
+  // Whether the signed-in person may cancel this trade request: they sent it and it is still waiting.
+  canCancel: z.boolean(),
 });
+
+// Only the person who sent a trade request can cancel it, and only while it is still waiting for an answer.
+export function canCancelTrade(trade: {
+  viewerId: string | null;
+  requesterId: string | null;
+  status: string | null;
+  isSupport?: boolean | null;
+}): boolean {
+  return Boolean(trade.viewerId) && trade.viewerId === trade.requesterId && trade.status === "pending" && !trade.isSupport;
+}
+
+// The chat message that tells the other person a request was cancelled, worded as the website words it.
+export const TRADE_CANCELLED_MESSAGE = "❌ I've cancelled the trade request.";
 
 // Every item one side put into a trade, the list first and the older single item after it, each once.
 export function tradeItemIds(list: readonly (string | null)[] | null, single: string | null): string[] {

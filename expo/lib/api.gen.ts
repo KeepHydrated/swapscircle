@@ -59,6 +59,19 @@ export function blockPerson(input: BlockPersonInput): Promise<BlockPersonOutput>
   return api.post<BlockPersonOutput>(`/api/public/me/blocked`, input);
 }
 
+export interface CancelTradeRequestInput {
+  id: string;
+}
+export interface CancelTradeRequestOutput {
+  id: string;
+  status: string;
+}
+/** Cancels a trade request the signed-in person sent, while it is still waiting for an answer. */
+export function cancelTradeRequest(input: CancelTradeRequestInput): Promise<CancelTradeRequestOutput> {
+  const { id, ...rest } = input;
+  return api.post<CancelTradeRequestOutput>(`/api/public/conversations/${encodeURIComponent(String(id))}/cancel`, rest);
+}
+
 export interface CreateMyItemInput {
   name: string;
   description: string;
@@ -299,6 +312,7 @@ export interface GetTradeDetailsOutput {
     name: string;
     imageUrl: string | null;
   }[];
+  canCancel: boolean;
 }
 /** The items on each side of one of the signed-in person's trade chats, and the trade's status. */
 export function getTradeDetails(input: GetTradeDetailsInput): Promise<GetTradeDetailsOutput> {
