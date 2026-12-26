@@ -607,14 +607,6 @@ const SearchPage = () => {
                 </button>
               </Badge>
             )}
-            {(searchQuery || selectedCategories.length > 0 || selectedConditions.length > 0 || selectedPriceRanges.length > 0 || friendsOnly) && (
-              <button
-                onClick={clearAllFilters}
-                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-              >
-                Clear all
-              </button>
-            )}
           </div>
 
           {/* Results Grid */}
