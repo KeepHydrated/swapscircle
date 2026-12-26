@@ -93,8 +93,8 @@ const TradeDetailsTabs: React.FC<TradeDetailsTabsProps> = ({
   const [currentTheirItemIndex, setCurrentTheirItemIndex] = useState(0); // For navigating between multiple their items
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [showReviewModal, setShowReviewModal] = useState(false);
-  // The steps that can't be undone ask first; a plain Accept doesn't, because it can be taken back.
-  const [confirming, setConfirming] = useState<'cancel' | 'reject' | 'finalize' | null>(null);
+  // Every trade step asks first, Accept included (the owner's choice), even though an Accept can be taken back.
+  const [confirming, setConfirming] = useState<'cancel' | 'reject' | 'accept' | 'finalize' | null>(null);
 
   // Get current user
   React.useEffect(() => {
@@ -669,7 +669,7 @@ const handleNextTheirItem = () => {
               </Button>
               <Button 
                 className="w-full bg-trademate-blue hover:bg-trademate-blue/90"
-                onClick={handleAcceptTrade}
+                onClick={() => setConfirming('accept')}
                 disabled={acceptTradeMutation.isPending}
               >
                 <Check className="w-4 h-4 mr-1" />
@@ -695,11 +695,13 @@ const handleNextTheirItem = () => {
           <DialogContent data-testid="trade-confirm">
             <DialogHeader>
               <DialogTitle>
-                {confirming === 'finalize' ? 'Finalize this trade?' : confirming === 'reject' ? 'Reject this trade?' : 'Cancel trade request?'}
+                {confirming === 'finalize' ? 'Finalize this trade?' : confirming === 'accept' ? 'Accept this trade?' : confirming === 'reject' ? 'Reject this trade?' : 'Cancel trade request?'}
               </DialogTitle>
               <DialogDescription>
                 {confirming === 'finalize'
                   ? "The other person has already accepted, so this completes the trade. This can't be undone."
+                  : confirming === 'accept'
+                    ? 'The trade completes once the other person accepts too. Until then you can take it back.'
                   : confirming === 'reject'
                     ? "The other person will see that you rejected it. This can't be undone."
                     : 'Are you sure you want to cancel this trade request? This action cannot be undone.'}
@@ -707,18 +709,18 @@ const handleNextTheirItem = () => {
             </DialogHeader>
             <DialogFooter>
               <Button variant="outline" onClick={() => setConfirming(null)}>
-                {confirming === 'finalize' ? 'Not yet' : 'Keep trade'}
+                {confirming === 'finalize' || confirming === 'accept' ? 'Not yet' : 'Keep trade'}
               </Button>
               <Button
-                className={confirming === 'finalize' ? 'bg-trademate-blue hover:bg-trademate-blue/90 text-white' : 'bg-red-600 hover:bg-red-700 text-white'}
+                className={confirming === 'finalize' || confirming === 'accept' ? 'bg-trademate-blue hover:bg-trademate-blue/90 text-white' : 'bg-red-600 hover:bg-red-700 text-white'}
                 onClick={() => {
                   const step = confirming;
                   setConfirming(null);
-                  if (step === 'finalize') handleAcceptTrade();
+                  if (step === 'finalize' || step === 'accept') handleAcceptTrade();
                   else handleRejectTrade();
                 }}
               >
-                {confirming === 'finalize' ? 'Yes, finalize' : confirming === 'reject' ? 'Yes, reject' : 'Yes, cancel'}
+                {confirming === 'finalize' ? 'Yes, finalize' : confirming === 'accept' ? 'Yes, accept' : confirming === 'reject' ? 'Yes, reject' : 'Yes, cancel'}
               </Button>
             </DialogFooter>
           </DialogContent>

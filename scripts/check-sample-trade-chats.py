@@ -29,7 +29,10 @@ async def main():
                 await rows.nth(i).click()
                 for t in texts: await see(t)
             # The buttons work on screen only: accept, take it back, then reject.
-            await rows.nth(0).click(); await press("Accept"); await see("You accepted - Waiting for other party")
+            ask = pg.get_by_test_id("trade-confirm")
+            await rows.nth(0).click(); await press("Accept"); await expect(ask).to_contain_text("Accept this trade?")
+            await ask.get_by_role("button", name="Not yet", exact=True).click(); await expect(ask).to_have_count(0); await see("Accept")
+            await press("Accept"); await ask.get_by_role("button", name="Yes, accept", exact=True).click(); await see("You accepted - Waiting for other party")
             await expect(rows.nth(0)).to_contain_text("You accepted, waiting on them")
             await press("Take it back"); await see("Accept")
             # Rejecting asks first; "Keep trade" changes nothing.
