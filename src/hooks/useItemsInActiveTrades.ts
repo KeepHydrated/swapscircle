@@ -8,7 +8,8 @@ import { useAuth } from '@/context/AuthContext';
  */
 export function useItemsInActiveTrades() {
   const [itemIds, setItemIds] = useState<Set<string>>(new Set());
-  // Which chat each item's trade lives in, so a card can link straight to it.
+  // Which chat each item's trade lives in, only for trades the viewer started themselves (owner's rule):
+  // a card links to that chat; for a trade the other person started, the card keeps its usual trade buttons.
   const [chatByItem, setChatByItem] = useState<Map<string, string>>(new Map());
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
@@ -25,7 +26,7 @@ export function useItemsInActiveTrades() {
         // Fetch active trade conversations (pending or in progress - not completed/rejected)
         const { data: conversations, error } = await supabase
           .from('trade_conversations')
-          .select('id, requester_item_id, requester_item_ids, owner_item_id, owner_item_ids')
+          .select('id, requester_id, requester_item_id, requester_item_ids, owner_item_id, owner_item_ids')
           .or(`requester_id.eq.${user.id},owner_id.eq.${user.id}`)
           .in('status', ['pending', 'accepted', 'in_progress']);
 
@@ -49,7 +50,7 @@ export function useItemsInActiveTrades() {
           ids.forEach((id) => {
             if (typeof id !== 'string' || !id) return;
             activeItemIds.add(id);
-            if (!chats.has(id)) chats.set(id, conv.id);
+            if (conv.requester_id === user.id && !chats.has(id)) chats.set(id, conv.id);
           });
         });
 
