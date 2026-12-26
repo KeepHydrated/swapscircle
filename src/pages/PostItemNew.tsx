@@ -616,7 +616,7 @@ const PostItemNew: React.FC = () => {
                   {Object.keys(categories).map(cat => <div key={cat} className="space-y-2">
                       <label className="flex items-center space-x-2 cursor-pointer">
                         <input type="checkbox" checked={formData.lookingForCategories.includes(cat)} onChange={() => handleArrayToggle('lookingForCategories', cat)} className="rounded accent-trademate-blue" />
-                        <span className="text-sm font-medium">{cat}</span>
+                        <span className="text-sm">{cat}</span>
                       </label>
                       
                       {/* Subcategories - Show when category is selected */}
