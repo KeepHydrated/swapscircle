@@ -763,16 +763,16 @@ const PostItemNew: React.FC = () => {
       </div>
       
       {/* Asked when leaving with changes that were not saved */}
-      <AlertDialog open={blocker.status === 'blocked'} onOpenChange={(open) => { if (!open) blocker.reset?.(); }}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Leave without saving?</AlertDialogTitle>
-            <AlertDialogDescription>
+      <Dialog open={blocker.status === 'blocked'} onOpenChange={(open) => { if (!open) blocker.reset?.(); }}>
+        <DialogContent hideClose className="w-[calc(100%-2rem)] max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Leave without saving?</DialogTitle>
+            <DialogDescription>
               {canDraft ? 'Your changes have not been saved. You can save this item as a draft and finish it later.' : 'Your changes have not been saved.'}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isSavingDraft}>Keep editing</AlertDialogCancel>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <Button type="button" variant="outline" disabled={isSavingDraft} onClick={() => blocker.reset?.()}>Keep editing</Button>
             {canDraft && (
               <Button type="button" variant="outline" disabled={isSavingDraft} onClick={async () => { if (await saveDraft()) blocker.proceed?.(); else blocker.reset?.(); }}>
                 {isSavingDraft ? 'Saving...' : 'Save as draft'}
@@ -781,9 +781,9 @@ const PostItemNew: React.FC = () => {
             <Button type="button" variant="destructive" disabled={isSavingDraft} onClick={() => { leaving.current = true; blocker.proceed?.(); }}>
               Leave without saving
             </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Image Warning Dialog */}
       <AlertDialog open={showImageWarning} onOpenChange={setShowImageWarning}>
