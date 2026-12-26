@@ -10,7 +10,9 @@ import { TradeIntro } from "@/components/app/TradeIntro";
 import { SegmentedControl } from "@/components/native/SegmentedControl";
 import { Button } from "@/components/ui/Button";
 import { ApiError, getMyProfile, listOwnerItems, suggestTrade } from "@/lib/api.gen";
+import { DockedHeader, DockUnderBar } from "@/lib/docked";
 import { readable, useColumns } from "@/lib/layout";
+import { valueRange } from "@/lib/listing";
 import { screenHeader } from "@/lib/screen-header";
 import { useSession } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
@@ -18,7 +20,8 @@ import { hairline, radius, space, useThemeColors } from "@/lib/theme";
 import { useLoaded } from "@/lib/use-loaded";
 
 // A listing on either side of the trade, as its tile shows it.
-type Choice = { id: string; name: string; imageUrl: string | null };
+// Value and condition are read loosely: a backend saved before them sends neither for the other person's items.
+type Choice = { id: string; name: string; imageUrl: string | null; condition?: string | null; priceMin?: number | null; priceMax?: number | null };
 type Side = "theirs" | "mine";
 
 // Suggesting a trade: pick which of your own items to offer first. The listing you came from is already picked
@@ -80,6 +83,11 @@ export default function TradeScreen() {
     }
   };
 
+  // What is picked on the side in view, in the order it was picked, shown beside the button like the website's pop-up.
+  const chosenIds = side === "theirs" ? wanted : picked;
+  const pool = side === "theirs" && theirs ? theirs : items;
+  const chosen = chosenIds.flatMap((chosenId) => pool.filter((item) => item.id === chosenId));
+
   const blocked = picked.length === 0 || wanted.length === 0 || sending;
 
   const empty = loading ? undefined : !session ? (
@@ -111,13 +119,15 @@ export default function TradeScreen() {
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <Stack.Screen options={screenHeader(c)} />
       <TradeIntro enabled={Boolean(session)} />
+      <DockUnderBar>
       <FlatList
         key={columns}
         data={side === "theirs" && theirs ? theirs : items}
         numColumns={columns}
         ListHeaderComponent={
           theirs ? (
-            <View style={readable} className="w-full pb-stack">
+            // Stays put while the items scroll beneath it.
+            <View testID="trade-sides" style={{ ...readable, backgroundColor: c.background, paddingTop: space.item }} className="w-full pb-stack">
               <SegmentedControl<Side>
                 options={[
                   { label: `Your items (${picked.length})`, value: "mine" },
@@ -129,11 +139,13 @@ export default function TradeScreen() {
             </View>
           ) : undefined
         }
+        stickyHeaderIndices={theirs ? [0] : undefined}
+        StickyHeaderComponent={DockedHeader}
         keyExtractor={(item) => item.id}
         contentInsetAdjustmentBehavior="automatic"
         style={{ flex: 1 }}
         columnWrapperStyle={columns > 1 ? { gap: space.item } : undefined}
-        contentContainerStyle={{ paddingHorizontal: space.margin, paddingTop: space.item, paddingBottom: space.group, gap: space.item, flexGrow: 1 }}
+        contentContainerStyle={{ paddingHorizontal: space.margin, paddingTop: theirs ? 0 : space.item, paddingBottom: space.group, gap: space.item, flexGrow: 1 }}
         ListEmptyComponent={empty}
         renderItem={({ item }) => {
           const on = (side === "theirs" ? wanted : picked).includes(item.id);
@@ -173,10 +185,16 @@ export default function TradeScreen() {
               <Text className="pt-stack text-[15px] font-semibold leading-5 text-foreground" numberOfLines={2}>
                 {item.name}
               </Text>
+              {valueRange(item.priceMin ?? null, item.priceMax ?? null) || item.condition ? (
+                <Text testID="trade-item-facts" className="pt-[2px] text-[13px] leading-[18px] text-muted-foreground" numberOfLines={1}>
+                  {[valueRange(item.priceMin ?? null, item.priceMax ?? null), item.condition].filter(Boolean).join(" · ")}
+                </Text>
+              ) : null}
             </Pressable>
           );
         }}
       />
+      </DockUnderBar>
       {items.length > 0 || theirs ? (
         <View
           style={{
@@ -193,6 +211,32 @@ export default function TradeScreen() {
               <Text accessibilityLiveRegion="polite" className="text-[15px] leading-5 text-destructive">
                 {problem}
               </Text>
+            ) : null}
+            {chosen.length > 0 ? (
+              <FlatList
+                horizontal
+                data={chosen}
+                keyExtractor={(item) => item.id}
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: space.stack, paddingTop: 6, paddingRight: 6 }}
+                renderItem={({ item }) => (
+                  <Pressable
+                    testID="chosen"
+                    accessibilityRole="button"
+                    accessibilityLabel={`Remove ${item.name}`}
+                    onPress={() => (side === "theirs" ? toggleWanted(item.id) : toggle(item.id))}
+                    style={{ width: 44, height: 44 }}
+                    className="active:opacity-70"
+                  >
+                    <View style={{ flex: 1, borderRadius: radius.control / 2, overflow: "hidden", backgroundColor: c.muted }}>
+                      {item.imageUrl ? <Image source={{ uri: item.imageUrl }} contentFit="cover" style={{ flex: 1 }} /> : null}
+                    </View>
+                    <View className="absolute right-[-6px] top-[-6px] h-[18px] w-[18px] items-center justify-center rounded-full bg-foreground">
+                      <SymbolView {...symbolProps("xmark")} size={10} tintColor={c.background} />
+                    </View>
+                  </Pressable>
+                )}
+              />
             ) : null}
             {side === "theirs" && wanted.length > 0 && picked.length === 0 ? (
               // Nothing of yours is picked yet: the button leads on to your own items.

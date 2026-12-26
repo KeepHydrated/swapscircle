@@ -666,6 +666,9 @@ export interface ListOwnerItemsOutput {
     id: string;
     name: string;
     imageUrl: string | null;
+    condition: string | null;
+    priceMin: number | null;
+    priceMax: number | null;
   }[];
 }
 /** A listing and its owner's other visible listings, the listing itself first, for choosing what to trade for. */
