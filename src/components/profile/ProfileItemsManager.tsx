@@ -32,6 +32,8 @@ interface ProfileItemsManagerProps {
   };
 }
 
+const PROFILE_SCROLL_KEY = 'profileScrollBeforeEdit';
+
 const ProfileItemsManager: React.FC<ProfileItemsManagerProps> = ({ initialItems, onItemClick, userProfile }) => {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
@@ -41,6 +43,16 @@ const ProfileItemsManager: React.FC<ProfileItemsManagerProps> = ({ initialItems,
   const [selectedItem, setSelectedItem] = useState<Item | null>(null);
   const [isItemModalOpen, setIsItemModalOpen] = useState(false);
   const [currentItemIndex, setCurrentItemIndex] = useState(0);
+
+  // Coming back from editing an item returns to the same spot in the list.
+  useEffect(() => {
+    const saved = sessionStorage.getItem(PROFILE_SCROLL_KEY);
+    if (saved === null) return;
+    sessionStorage.removeItem(PROFILE_SCROLL_KEY);
+    const top = Number(saved);
+    if (!Number.isFinite(top)) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top, left: 0, behavior: 'instant' as ScrollBehavior })));
+  }, []);
 
   // Update items when initialItems changes
   useEffect(() => {
@@ -117,6 +129,7 @@ const ProfileItemsManager: React.FC<ProfileItemsManagerProps> = ({ initialItems,
 
   // Edit button: go to edit-item/:id
   const handleEditClick = (item: Item) => {
+    sessionStorage.setItem(PROFILE_SCROLL_KEY, String(window.scrollY));
     navigate(`/edit-item/${item.id}`);
   };
 
@@ -195,6 +208,7 @@ const ProfileItemsManager: React.FC<ProfileItemsManagerProps> = ({ initialItems,
         console.log('🔄 ADDING DUPLICATED ITEM TO LOCAL STATE:', newItem);
         setItems(prevItems => [newItem, ...prevItems]);
         // Open the copy straight away so it can be changed and published.
+        sessionStorage.setItem(PROFILE_SCROLL_KEY, String(window.scrollY));
         navigate(`/edit-item/${newItemId}`);
       } else {
         // Rely on backend toast for draft limit errors
