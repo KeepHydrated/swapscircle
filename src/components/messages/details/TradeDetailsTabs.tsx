@@ -669,7 +669,7 @@ const handleNextTheirItem = () => {
                 disabled={rejectTradeMutation.isPending}
               >
                 <X className="w-4 h-4 mr-2" />
-                {rejectTradeMutation.isPending ? 'Cancelling...' : 'Cancel'}
+                {rejectTradeMutation.isPending ? 'Cancelling...' : 'Cancel request'}
               </Button>
             </div>
           ) : (
