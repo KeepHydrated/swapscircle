@@ -103,7 +103,7 @@ const forceScrollToBottom = () => {
   }
 };
 import TradeMessageBubble from '@/components/messages/TradeMessageBubble';
-import { SAMPLE_TRADES, SAMPLE_ME, showSampleTrades } from '@/components/messages/sampleTrades';
+import { SAMPLE_TRADES, SAMPLE_ME, showSampleTrades, nextSampleTrade, type SampleTradeAction } from '@/components/messages/sampleTrades';
 
 // The made-up messages of a sample chat
 const SampleMessages = ({ data }: { data: any }) => (
@@ -153,7 +153,12 @@ const Messages = () => {
   const [isDemoTrade, setIsDemoTrade] = useState(false);
   const [demoTradeData, setDemoTradeData] = useState<any>(null);
   const [navDemoData, setNavDemoData] = useState<any>(null);
-  const [sampleTrades] = useState(() => (showSampleTrades() ? SAMPLE_TRADES : []));
+  const [sampleTrades, setSampleTrades] = useState(() => (showSampleTrades() ? SAMPLE_TRADES : []));
+  // Sample chat buttons change the sample on this screen only; nothing is saved and no real trade is touched.
+  const applySampleAction = (sampleId: string, action: SampleTradeAction) => {
+    setSampleTrades((rows) => rows.map((row) => (row.sampleId === sampleId ? nextSampleTrade(row, action) : row)));
+    setDemoTradeData((open: any) => (open?.sampleId === sampleId ? nextSampleTrade(open, action) : open));
+  };
   // Every made-up chat in the list: the one opened from a sample item, then the sample trade states
   const demoRows: any[] = [...(navDemoData ? [navDemoData] : []), ...sampleTrades];
   
@@ -720,6 +725,7 @@ const Messages = () => {
                       <TradeDetailsTabs 
                         selectedPair={constructDemoPair(demoTradeData)!}
                         sampleState={demoTradeData.sampleState}
+                        onSampleAction={demoTradeData.sampleId ? (action) => applySampleAction(demoTradeData.sampleId, action) : undefined}
                         selectedItem={selectedItem}
                         onSelectItem={handleSelectItem}
                       />
@@ -993,7 +999,8 @@ const Messages = () => {
               ) : isDemoTrade && demoTradeData ? (
                 <TradeDetailsTabs 
                   selectedPair={constructDemoPair(demoTradeData)!}
-                        sampleState={demoTradeData.sampleState} 
+                        sampleState={demoTradeData.sampleState}
+                        onSampleAction={demoTradeData.sampleId ? (action) => applySampleAction(demoTradeData.sampleId, action) : undefined}
                   selectedItem={selectedItem} 
                   onSelectItem={handleSelectItem} 
                 />
@@ -1066,7 +1073,8 @@ const Messages = () => {
                   <div className="flex-1 overflow-y-auto bg-white">
                     <TradeDetailsTabs 
                       selectedPair={constructDemoPair(demoTradeData)!}
-                        sampleState={demoTradeData.sampleState} 
+                        sampleState={demoTradeData.sampleState}
+                        onSampleAction={demoTradeData.sampleId ? (action) => applySampleAction(demoTradeData.sampleId, action) : undefined}
                       selectedItem={selectedItem} 
                       onSelectItem={handleSelectItem} 
                     />

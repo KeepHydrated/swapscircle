@@ -19,7 +19,7 @@ import {
 
 import { supabase } from '@/integrations/supabase/client';
 import { ACCEPTANCE_TAKEN_BACK_MESSAGE, canTakeBackAcceptance } from '@/lib/api-schemas/trade';
-import type { SampleTradeState } from '@/components/messages/sampleTrades';
+import type { SampleTradeAction, SampleTradeState } from '@/components/messages/sampleTrades';
 
 interface ItemDisplay {
   id?: string;
@@ -55,13 +55,16 @@ interface TradeDetailsTabsProps {
   onSelectItem: (item: 'item1' | 'item2') => void;
   // Made-up chat: the bottom state comes from here and its buttons do nothing.
   sampleState?: SampleTradeState | undefined;
+  // Sample chats only: applies a button press locally, never to a real trade
+  onSampleAction?: ((action: SampleTradeAction) => void) | undefined;
 }
 
 const TradeDetailsTabs: React.FC<TradeDetailsTabsProps> = ({
   selectedPair,
   selectedItem,
   onSelectItem,
-  sampleState
+  sampleState,
+  onSampleAction
 }) => {
   const queryClient = useQueryClient();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -313,14 +316,27 @@ const handleNextTheirItem = () => {
   });
 
   const handleAcceptTrade = () => {
+    if (sampleState) {
+      onSampleAction?.('accept');
+      // Like a real trade, the second acceptance shows "finalizing" for a moment, then completes.
+      if (sampleState === 'they-accepted') window.setTimeout(() => onSampleAction?.('finalize'), 1500);
+      return;
+    }
     acceptTradeMutation.mutate();
   };
 
   const handleRejectTrade = () => {
+    if (sampleState) return onSampleAction?.('reject');
     rejectTradeMutation.mutate();
   };
 
+  const handleTakeBack = () => {
+    if (sampleState) return onSampleAction?.('take-back');
+    takeBackMutation.mutate();
+  };
+
   const handleOpenReviewModal = () => {
+    if (sampleState) return; // a sample has no real person to review
     setShowReviewModal(true);
   };
 
@@ -581,7 +597,6 @@ const handleNextTheirItem = () => {
         <div
           data-testid="trade-bottom"
           className="mt-4 md:mt-auto pt-4 pb-6 border-t border-gray-200"
-          onClickCapture={sampleState ? (e) => { e.stopPropagation(); e.preventDefault(); } : undefined}
         >
           {isRejected ? (
             <div className="flex items-center justify-center py-3 bg-red-50 rounded-lg border border-red-200">
@@ -626,7 +641,7 @@ const handleNextTheirItem = () => {
                 <Button
                   variant="outline"
                   className="w-full"
-                  onClick={() => takeBackMutation.mutate()}
+                  onClick={handleTakeBack}
                   disabled={takeBackMutation.isPending}
                 >
                   <Undo2 className="w-4 h-4 mr-1" />

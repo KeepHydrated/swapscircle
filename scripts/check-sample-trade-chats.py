@@ -2,7 +2,7 @@ import asyncio, json, re
 # The chat page lists eight made-up chats in previews, one per state of the bottom of the trade details panel.
 src=open('/dev-server/scripts/check-admin-user-locations.py').read().split("async def main():")[0]
 exec(src)
-EXPECT=[["Reject","Accept"],["Cancel"],["The other party accepted - Your response needed","Finalize"],["You accepted - Waiting for other party"],
+EXPECT=[["Reject","Accept"],["Cancel request"],["The other party accepted - Your response needed","Finalize"],["You accepted - Waiting for other party","Take it back"],
         ["Both parties accepted - Trade finalizing..."],["Trade Completed","Leave Review (5 days left)"],["Trade Completed"],["Trade Rejected"]]
 async def main():
     async with async_playwright() as p:
@@ -22,12 +22,24 @@ async def main():
             rows = pg.get_by_test_id("sample-chat-row")
             await expect(rows).to_have_count(8, timeout=15000)
             bottom = pg.get_by_test_id("trade-bottom")
+            async def see(t): await expect(bottom.get_by_text(t, exact=True)).to_be_visible()
+            async def press(name): await bottom.get_by_role("button", name=name, exact=True).click()
+            # Every sample opens in its own state.
             for i, texts in enumerate(EXPECT):
                 await rows.nth(i).click()
-                for t in texts: await expect(bottom.get_by_text(t, exact=True)).to_be_visible()
-                if i in (2,4,5,6,7): await expect(bottom.get_by_text("Cancel", exact=True)).to_have_count(0)
-                for btn in await bottom.get_by_role("button").all(): await btn.click()
-                await expect(pg.get_by_role("dialog")).to_have_count(0)
+                for t in texts: await see(t)
+            # The buttons work on screen only: accept, take it back, then reject.
+            await rows.nth(0).click(); await press("Accept"); await see("You accepted - Waiting for other party")
+            await expect(rows.nth(0)).to_contain_text("You accepted, waiting on them")
+            await press("Take it back"); await see("Accept"); await press("Reject"); await see("Trade Rejected")
+            await expect(rows.nth(0)).to_contain_text("Rejected")
+            # Cancelling a sent request asks first.
+            await rows.nth(1).click(); await press("Cancel request")
+            await pg.get_by_role("dialog").get_by_role("button", name="Yes, cancel").click(); await see("Trade Rejected")
+            # The second acceptance finalizes, then completes.
+            await rows.nth(2).click(); await press("Finalize"); await see("Both parties accepted - Trade finalizing..."); await see("Trade Completed")
+            # A change made in one sample stays when you come back to it.
+            await rows.nth(0).click(); await see("Trade Rejected")
             await pg.screenshot(path="shot.png")
             w=[u for u in writes if "sample" in u]; assert not w, w  # nothing about a sample chat is ever saved
             print("SAMPLE CHATS OK")

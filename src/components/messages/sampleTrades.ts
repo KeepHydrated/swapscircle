@@ -89,6 +89,54 @@ export const SAMPLE_TRADES: SampleTrade[] = [
     [[true, 'Would you trade the clubs for my camera?'], [false, "❌ I've rejected the trade."]]),
 ];
 
+export type SampleTradeAction = 'accept' | 'reject' | 'take-back' | 'finalize';
+
+const STATE_LABELS: Record<SampleTradeState, string> = {
+  received: 'They sent you a request',
+  sent: 'You sent a request',
+  'they-accepted': 'They accepted, your turn',
+  'you-accepted': 'You accepted, waiting on them',
+  'both-accepted': 'Both accepted, finalizing',
+  'completed-review': 'Completed, review still open',
+  completed: 'Completed',
+  rejected: 'Rejected',
+};
+
+// What a button press does to a sample chat, mirroring a real trade: the new state and the chat note
+// it posts. Returns the same chat when the button does not apply. Nothing here is ever saved.
+export function nextSampleTrade(trade: SampleTrade, action: SampleTradeAction): SampleTrade {
+  const from = trade.sampleState;
+  let to: SampleTradeState | null = null;
+  let note: string | null = null;
+  if (action === 'accept' && from === 'received') {
+    to = 'you-accepted';
+    note = "✅ I've accepted the trade.";
+  } else if (action === 'accept' && from === 'they-accepted') {
+    to = 'both-accepted';
+    note = '🎉 Trade completed! Both parties have accepted.';
+  } else if (action === 'finalize' && from === 'both-accepted') {
+    to = 'completed-review';
+  } else if (action === 'take-back' && from === 'you-accepted') {
+    to = 'received';
+    note = "↩️ I've taken back my acceptance.";
+  } else if (action === 'reject' && from === 'sent') {
+    to = 'rejected';
+    note = "❌ I've cancelled the trade request.";
+  } else if (action === 'reject' && (from === 'received' || from === 'they-accepted')) {
+    to = 'rejected';
+    note = "❌ I've declined the trade request.";
+  }
+  if (!to) return trade;
+  return {
+    ...trade,
+    sampleState: to,
+    stateLabel: STATE_LABELS[to],
+    messages: note
+      ? [...trade.messages, { id: `${trade.sampleId}-m${trade.messages.length}`, message: note, sender_id: SAMPLE_ME, created_at: new Date().toISOString() }]
+      : trade.messages,
+  };
+}
+
 // Sample chats show in previews only, never on the published site.
 export const showSampleTrades = (): boolean => {
   if (typeof window === 'undefined') return false;
