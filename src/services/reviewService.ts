@@ -66,11 +66,15 @@ export const getReviewsForTrade = async (tradeConversationId: string) => {
   }
 };
 
+// A finished trade can be reviewed once by each person in it, with no deadline.
+export const canLeaveReview = (t: { status: string | null; alreadyReviewed: boolean; isParticipant: boolean }) =>
+  t.status === 'completed' && !t.alreadyReviewed && t.isParticipant;
+
 export const checkReviewEligibility = async (tradeConversationId: string) => {
   try {
     const { data: session } = await supabase.auth.getSession();
     if (!session?.session?.user) {
-      return { canReview: false, daysLeft: 0 };
+      return { canReview: false };
     }
 
     const { data: trade, error } = await supabase
@@ -80,17 +84,12 @@ export const checkReviewEligibility = async (tradeConversationId: string) => {
       .single();
 
     if (error || !trade) {
-      return { canReview: false, daysLeft: 0 };
+      return { canReview: false };
     }
 
-    if (trade.status !== 'completed' || !trade.completed_at) {
-      return { canReview: false, daysLeft: 0 };
+    if (trade.status !== 'completed') {
+      return { canReview: false };
     }
-
-    const completedAt = new Date(trade.completed_at);
-    const now = new Date();
-    const daysDiff = Math.floor((now.getTime() - completedAt.getTime()) / (1000 * 60 * 60 * 24));
-    const daysLeft = Math.max(0, 30 - daysDiff);
 
     // Check if user already reviewed
     const { data: existingReview } = await supabase
@@ -100,12 +99,15 @@ export const checkReviewEligibility = async (tradeConversationId: string) => {
       .eq('reviewer_id', session.session.user.id)
       .maybeSingle();
 
-    const canReview = daysLeft > 0 && !existingReview && 
-      (trade.requester_id === session.session.user.id || trade.owner_id === session.session.user.id);
+    const canReview = canLeaveReview({
+      status: trade.status,
+      alreadyReviewed: !!existingReview,
+      isParticipant: trade.requester_id === session.session.user.id || trade.owner_id === session.session.user.id,
+    });
 
-    return { canReview, daysLeft };
+    return { canReview };
   } catch (error) {
     console.error('Error checking review eligibility:', error);
-    return { canReview: false, daysLeft: 0 };
+    return { canReview: false };
   }
 };

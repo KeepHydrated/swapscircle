@@ -268,7 +268,7 @@ const handleNextTheirItem = () => {
     enabled: isCompleted && !sampleState
   });
   const reviewEligibility = sampleState
-    ? { canReview: sampleState === 'completed-review', daysLeft: 5 }
+    ? { canReview: sampleState === 'completed-review' }
     : realReviewEligibility;
 
   const acceptTradeMutation = useMutation({
@@ -627,7 +627,7 @@ const handleNextTheirItem = () => {
                   className="w-full bg-trademate-blue hover:bg-trademate-blue/90"
                 >
                   <Star className="w-4 h-4 mr-2" />
-                  Leave Review ({reviewEligibility.daysLeft} days left)
+                  Leave Review
                 </Button>
               )}
             </div>
