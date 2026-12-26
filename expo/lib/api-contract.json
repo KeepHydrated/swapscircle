@@ -4918,7 +4918,7 @@
     "src/lib/api-schemas/report.ts": "sha256:39d892e1a32943f3c8c5695834d93e45ec6db6ec08c4cfe8adf7480bc605dee2",
     "src/lib/api-schemas/settings.ts": "sha256:3d9aa9806d9ba29059eae8c8ea69566afd06be2facded601d214b9d6636f5197",
     "src/lib/api-schemas/support.ts": "sha256:b263d3d5ca2a3777a2d58f0fc16241f1ab048b01ce44e6106454a00855418d9d",
-    "src/lib/api-schemas/trade.ts": "sha256:afa94a71eb76d7492756a0865307be0f2d886465c1760d3083443f5d1ccc44ee",
+    "src/lib/api-schemas/trade.ts": "sha256:8754d440a7d562002e5affdf85d869c3a5319f26bec62c606351f6d3557fb040",
     "src/lib/approx-location.server.ts": "sha256:8d6831eba99d500a38c2dd2ac2a454235a2f8e5fde94115ac69bee49cf0847bc",
     "src/lib/approx-location.ts": "sha256:5f1c3330a4800d54be3eb7bb675b6b7388cb7fee1d4ade56c7a2acb91fa4ae50",
     "src/lib/follows.server.ts": "sha256:757423d610c429a8d1cc0ebb3224e466bbfe4ca6294980e81a2c6077d5c2918b",
