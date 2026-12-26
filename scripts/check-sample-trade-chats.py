@@ -1,0 +1,38 @@
+import asyncio, json, re
+# The chat page lists eight made-up chats in previews, one per state of the bottom of the trade details panel.
+src=open('/dev-server/scripts/check-admin-user-locations.py').read().split("async def main():")[0]
+exec(src)
+EXPECT=[["Reject","Accept"],["Cancel"],["The other party accepted - Your response needed","Finalize"],["You accepted - Waiting for other party"],
+        ["Both parties accepted - Trade finalizing..."],["Trade Completed","Leave Review (5 days left)"],["Trade Completed"],["Trade Rejected"]]
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(headless=True)
+        ctx = await b.new_context(viewport={"width": 1280, "height": 900})
+        await ctx.add_init_script(f"localStorage.setItem('sb-halrrzkthzslqcgzsvcq-auth-token', {json.dumps(json.dumps(session))})")
+        writes=[]
+        async def guarded(r):
+            if r.request.method!="GET": writes.append(r.request.url+" "+(r.request.post_data or ""))
+            await rest(r)
+        await ctx.route(re.compile(r"supabase\.co/rest/v1/"), guarded)
+        await ctx.route(re.compile(r"supabase\.co/auth/v1/"), lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(user)))
+        await ctx.route(re.compile(r"supabase\.co/(functions|storage|realtime)/"), lambda r: r.fulfill(status=200, content_type="application/json", body="{}"))
+        pg = await ctx.new_page(); pg.on("pageerror", lambda e: print("PAGEERROR", str(e)[:300]))
+        await pg.goto("http://localhost:8080/messages")
+        try:
+            rows = pg.get_by_test_id("sample-chat-row")
+            await expect(rows).to_have_count(8, timeout=15000)
+            bottom = pg.get_by_test_id("trade-bottom")
+            for i, texts in enumerate(EXPECT):
+                await rows.nth(i).click()
+                for t in texts: await expect(bottom.get_by_text(t, exact=True)).to_be_visible()
+                if i in (2,4,5,6,7): await expect(bottom.get_by_text("Cancel", exact=True)).to_have_count(0)
+                for btn in await bottom.get_by_role("button").all(): await btn.click()
+                await expect(pg.get_by_role("dialog")).to_have_count(0)
+            await pg.screenshot(path="shot.png")
+            w=[u for u in writes if "sample" in u]; assert not w, w  # nothing about a sample chat is ever saved
+            print("SAMPLE CHATS OK")
+        except Exception as e:
+            print("FAIL", str(e)[:700])
+            print((await pg.locator("body").aria_snapshot())[:2500])
+        await b.close()
+asyncio.run(main())

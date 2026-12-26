@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/dialog';
 
 import { supabase } from '@/integrations/supabase/client';
+import type { SampleTradeState } from '@/components/messages/sampleTrades';
 
 interface ItemDisplay {
   id?: string;
@@ -50,12 +51,15 @@ interface TradeDetailsTabsProps {
   };
   selectedItem: 'item1' | 'item2';
   onSelectItem: (item: 'item1' | 'item2') => void;
+  // Made-up chat: the bottom state comes from here and its buttons do nothing.
+  sampleState?: SampleTradeState | undefined;
 }
 
 const TradeDetailsTabs: React.FC<TradeDetailsTabsProps> = ({
   selectedPair,
   selectedItem,
-  onSelectItem
+  onSelectItem,
+  sampleState
 }) => {
   const queryClient = useQueryClient();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -111,7 +115,7 @@ const { data: tradeConversations = [] } = useQuery({
 });
 
 const currentTrade = tradeConversations.find((tc: any) => tc.id === selectedPair.partnerId);
-const isCurrentUserRequester = currentTrade?.requester_id === currentUserId;
+const isCurrentUserRequester = sampleState ? sampleState === 'sent' : currentTrade?.requester_id === currentUserId;
 const isCurrentUserOwner = currentTrade?.owner_id === currentUserId;
 const userRole: 'requester' | 'owner' = isCurrentUserRequester ? 'requester' : 'owner';
 
@@ -188,18 +192,27 @@ const handleNextTheirItem = () => {
   setCurrentImageIndex(0);
 };
 
-  const userAccepted = isCurrentUserRequester ? currentTrade?.requester_accepted : currentTrade?.owner_accepted;
-  const otherUserAccepted = isCurrentUserRequester ? currentTrade?.owner_accepted : currentTrade?.requester_accepted;
+  const userAccepted = sampleState
+    ? sampleState === 'you-accepted' || sampleState === 'both-accepted'
+    : isCurrentUserRequester ? currentTrade?.requester_accepted : currentTrade?.owner_accepted;
+  const otherUserAccepted = sampleState
+    ? sampleState === 'they-accepted' || sampleState === 'both-accepted'
+    : isCurrentUserRequester ? currentTrade?.owner_accepted : currentTrade?.requester_accepted;
   const bothAccepted = userAccepted && otherUserAccepted;
-  const isCompleted = currentTrade?.status === 'completed';
-  const isRejected = currentTrade?.status === 'rejected';
+  const isCompleted = sampleState
+    ? sampleState === 'completed' || sampleState === 'completed-review'
+    : currentTrade?.status === 'completed';
+  const isRejected = sampleState ? sampleState === 'rejected' : currentTrade?.status === 'rejected';
 
   // Check review eligibility
-  const { data: reviewEligibility } = useQuery({
+  const { data: realReviewEligibility } = useQuery({
     queryKey: ['reviewEligibility', selectedPair.partnerId],
     queryFn: () => checkReviewEligibility(selectedPair.partnerId),
-    enabled: isCompleted
+    enabled: isCompleted && !sampleState
   });
+  const reviewEligibility = sampleState
+    ? { canReview: sampleState === 'completed-review', daysLeft: 5 }
+    : realReviewEligibility;
 
   const acceptTradeMutation = useMutation({
     mutationFn: () => updateTradeAcceptance(selectedPair.partnerId, userRole, true),
@@ -523,7 +536,11 @@ const handleNextTheirItem = () => {
         )}
         
         {/* Action buttons at the bottom or status display */}
-        <div className="mt-4 md:mt-auto pt-4 pb-6 border-t border-gray-200">
+        <div
+          data-testid="trade-bottom"
+          className="mt-4 md:mt-auto pt-4 pb-6 border-t border-gray-200"
+          onClickCapture={sampleState ? (e) => { e.stopPropagation(); e.preventDefault(); } : undefined}
+        >
           {isRejected ? (
             <div className="flex items-center justify-center py-3 bg-red-50 rounded-lg border border-red-200">
               <X className="w-5 h-5 mr-2 text-red-600" />
