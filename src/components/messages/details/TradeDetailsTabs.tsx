@@ -374,8 +374,17 @@ const handleNextTheirItem = () => {
                   >
                     <ChevronRight className="w-5 h-5 text-gray-700" />
                   </button>
-                  <div className="absolute top-2 left-1/2 -translate-x-1/2 bg-black/70 text-white text-xs rounded-full px-3 py-1">
-                    Item {currentItemIndex + 1} of {myItems.length}
+                  <div
+                    className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 rounded-full bg-black/40 px-2 py-1.5 backdrop-blur-xs"
+                    role="status"
+                    aria-label={`${currentItemIndex + 1} of ${myItems.length}`}
+                  >
+                    {myItems.map((_, i) => (
+                      <span
+                        key={i}
+                        className={`h-1.5 rounded-full transition-all ${i === currentItemIndex ? 'w-4 bg-white' : 'w-1.5 bg-white/60'}`}
+                      />
+                    ))}
                   </div>
                 </>
               )}
@@ -467,8 +476,17 @@ const handleNextTheirItem = () => {
                   >
                     <ChevronRight className="w-5 h-5 text-gray-700" />
                   </button>
-                  <div className="absolute top-2 left-1/2 -translate-x-1/2 bg-black/70 text-white text-xs rounded-full px-3 py-1">
-                    Item {currentTheirItemIndex + 1} of {theirItems.length}
+                  <div
+                    className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 rounded-full bg-black/40 px-2 py-1.5 backdrop-blur-xs"
+                    role="status"
+                    aria-label={`${currentTheirItemIndex + 1} of ${theirItems.length}`}
+                  >
+                    {theirItems.map((_, i) => (
+                      <span
+                        key={i}
+                        className={`h-1.5 rounded-full transition-all ${i === currentTheirItemIndex ? 'w-4 bg-white' : 'w-1.5 bg-white/60'}`}
+                      />
+                    ))}
                   </div>
                 </>
               )}
