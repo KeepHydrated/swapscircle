@@ -2,8 +2,6 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useSearchParams } from '@/lib/router-compat';
 import MainLayout from '@/components/layout/MainLayout';
 import ProfileHeader from '@/components/profile/ProfileHeader';
-import { Users, User, Package } from 'lucide-react';
-import { useIsMobile } from '@/hooks/use-mobile';
 import { supabase } from '@/integrations/supabase/client'; 
 import { fetchUserReviews } from '@/services/authService';
 import ItemsForTradeTab from '@/components/profile/ItemsForTradeTab';
@@ -17,10 +15,8 @@ import { toast } from 'sonner';
 
 const UserProfile: React.FC = () => {
   const [searchParams] = useSearchParams();
-  const isMobile = useIsMobile();
   // Reviews open in a side panel from the rating beside the name; an old ?tab=reviews link opens that panel.
   const linkedTab = searchParams.get('tab');
-  const [activeTab, setActiveTab] = useState(linkedTab && linkedTab !== 'reviews' ? linkedTab : 'available');
   const [reviewsOpen, setReviewsOpen] = useState(linkedTab === 'reviews');
   const [followOpen, setFollowOpen] = useState(linkedTab === 'friends');
   const [userProfile, setUserProfile] = useState<any>(null);
@@ -31,14 +27,6 @@ const UserProfile: React.FC = () => {
   const [tradesCompleted, setTradesCompleted] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  // Set default tab based on mobile state when it's available
-  useEffect(() => {
-    const tab = searchParams.get('tab');
-    if (!tab || tab === 'reviews') {
-      setActiveTab(isMobile ? 'profile' : 'available');
-    }
-  }, [isMobile, searchParams]);
 
   const fetchProfile = useCallback(async () => {
     console.log('[UserProfile] fetchProfile called - start');
@@ -237,134 +225,9 @@ const UserProfile: React.FC = () => {
     );
   }
 
-  // Mobile items-only view
-  if (isMobile && activeTab === 'available') {
-    return (
-      <MainLayout>
-        <div className="bg-card">
-          {/* Mobile Icon Bar */}
-          <div className="flex items-center justify-around py-4 px-6 border-b bg-background">
-            <button 
-              onClick={() => setActiveTab('profile')}
-              className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10"
-            >
-              <User className="w-5 h-5 text-primary" />
-            </button>
-            <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary text-white">
-              <Package className="w-5 h-5" />
-            </div>
-            <button 
-              onClick={() => setActiveTab('friends')}
-              className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10"
-            >
-              <Users className="w-5 h-5 text-primary" />
-            </button>
-          </div>
-          {/* Just the items content */}
-          <div className="p-6">
-            <ProfileItemsManager initialItems={userItems} userProfile={userProfile} />
-          </div>
-        </div>
-      </MainLayout>
-    );
-  }
-
-  // Mobile friends-only view
-  if (isMobile && activeTab === 'friends') {
-    return (
-      <MainLayout>
-        <div className="bg-card">
-          {/* Mobile Icon Bar */}
-          <div className="flex items-center justify-around py-4 px-6 border-b bg-background">
-            <button 
-              onClick={() => setActiveTab('profile')}
-              className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10"
-            >
-              <User className="w-5 h-5 text-primary" />
-            </button>
-            <button 
-              onClick={() => setActiveTab('available')}
-              className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10"
-            >
-              <Package className="w-5 h-5 text-primary" />
-            </button>
-            <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary text-white">
-              <Users className="w-5 h-5" />
-            </div>
-          </div>
-          {/* Just the friends content */}
-          <div className="p-6">
-            <FollowTab onChanged={() => { if (userProfile?.id) void refreshFollowCounts(userProfile.id); }} />
-          </div>
-        </div>
-      </MainLayout>
-    );
-  }
-
-  // Mobile profile-only view
-  if (isMobile && activeTab === 'profile') {
-    return (
-      <MainLayout>
-        <div className="bg-card">
-          {/* Mobile Icon Bar */}
-          <div className="flex items-center justify-around py-4 px-6 border-b bg-background">
-            <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary text-white">
-              <User className="w-5 h-5" />
-            </div>
-            <button 
-              onClick={() => setActiveTab('available')}
-              className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10"
-            >
-              <Package className="w-5 h-5 text-primary" />
-            </button>
-            <button 
-              onClick={() => setActiveTab('friends')}
-              className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10"
-            >
-              <Users className="w-5 h-5 text-primary" />
-            </button>
-          </div>
-          {/* Just the profile header */}
-          <ProfileHeader 
-            profile={profileData}
-            followerCount={followCounts?.followers}
-            followingCount={followCounts?.following}
-            itemCount={userItems.length}
-            onReviewsClick={() => setReviewsOpen(true)}
-            onFollowersClick={() => setActiveTab('friends')}
-            onFollowingClick={() => setActiveTab('friends')}
-            userId={userProfile?.id}
-            isOwnProfile={true}
-          />
-        </div>
-        <ReviewsSheet open={reviewsOpen} onClose={() => setReviewsOpen(false)} reviews={userReviews} />
-    </MainLayout>
-    );
-  }
-
   return (
     <MainLayout>
       <div>
-        {/* Mobile Icon Bar */}
-        {isMobile && (
-          <div className="flex items-center justify-around py-4 px-6 border-b bg-background">
-            <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary text-white">
-              <User className="w-5 h-5" />
-            </div>
-            <button 
-              onClick={() => setActiveTab('available')}
-              className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10"
-            >
-              <Package className="w-5 h-5 text-primary" />
-            </button>
-            <button 
-              onClick={() => setActiveTab('friends')}
-              className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10"
-            >
-              <Users className="w-5 h-5 text-primary" />
-            </button>
-          </div>
-        )}
         <ProfileHeader 
           profile={profileData}
           followerCount={followCounts?.followers}
@@ -377,7 +240,7 @@ const UserProfile: React.FC = () => {
           isOwnProfile={true}
         />
         {/* No tab row: items fill the page, and the follower/following counts above open the lists in a side panel. */}
-        <div className="border-t p-6">
+        <div className="border-t py-6 md:p-6">
           <ProfileItemsManager initialItems={userItems} userProfile={userProfile} />
         </div>
       </div>
