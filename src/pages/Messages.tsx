@@ -120,6 +120,38 @@ const SamplePill = () => (
 import TradeRequestMessage from '@/components/messages/TradeRequestMessage';
 import { updateTradeAcceptance, rejectTrade, updateTradeStatus, fetchUserTradeConversations } from '@/services/tradeService';
 
+// The button that swaps the chat for the trade details, as on the phone app: their item's photo with
+// yours on its corner, plus a small "i". Filled blue while the details are showing.
+const itemPhoto = (item: any): string | null => item?.image_urls?.[0] || item?.image_url || item?.image || null;
+const TradeInfoButton = ({ pair, active, onClick }: { pair: any; active: boolean; onClick: () => void }) => {
+  const theirs = itemPhoto(pair?.item2);
+  const mine = itemPhoto(pair?.item1);
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={active ? 'Back to chat' : 'Trade details'}
+      aria-pressed={active}
+      data-testid="trade-details-button"
+      className={`flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border py-[5px] pl-[5px] pr-[10px] transition-colors ${active ? 'border-trademate-blue bg-trademate-blue text-white' : 'border-gray-200 bg-gray-100 text-foreground hover:bg-gray-200'}`}
+    >
+      {theirs && (
+        <span className={`relative block h-8 w-8 ${mine ? 'mr-1' : ''}`}>
+          <img src={theirs} alt="" className="h-8 w-8 rounded-full object-cover" />
+          {mine && (
+            <img
+              src={mine}
+              alt=""
+              className={`absolute -bottom-[3px] -right-[5px] h-[18px] w-[18px] rounded-full border-2 object-cover ${active ? 'border-trademate-blue' : 'border-gray-100'}`}
+            />
+          )}
+        </span>
+      )}
+      <Info className="h-[18px] w-[18px]" />
+    </button>
+  );
+};
+
 const Messages = () => {
   const {
     conversations,
@@ -649,9 +681,9 @@ const Messages = () => {
                 
                 {/* Toggle Details - Mobile Only */}
                 {isMobile && (
-                  <Button
-                    variant={currentMobileView === 'details' ? 'default' : 'outline'}
-                    size="sm"
+                  <TradeInfoButton
+                    pair={isDemoTrade ? demoTradeData : selectedPair}
+                    active={currentMobileView === 'details'}
                     onClick={() => {
                       if (currentMobileView === 'details') {
                         setCurrentMobileView('messages');
@@ -665,10 +697,7 @@ const Messages = () => {
                         setCurrentMobileView('details');
                       }
                     }}
-                    className="px-3 py-1"
-                  >
-                    <Info className="h-4 w-4" />
-                  </Button>
+                  />
                 )}
               </div>
               
@@ -1043,9 +1072,7 @@ const Messages = () => {
                       </Avatar>
                       <span className="font-semibold">{demoTradeData.partnerProfile?.username || 'Demo User'}</span>
                     </div>
-                    <Button variant={currentMobileView === 'details' ? 'default' : 'ghost'} size="icon" onClick={() => setCurrentMobileView(currentMobileView === 'details' ? 'messages' : 'details')} className={currentMobileView === 'details' ? 'bg-trademate-blue text-white hover:bg-trademate-blue/90' : ''}>
-                      <Info className="h-5 w-5" />
-                    </Button>
+                    <TradeInfoButton pair={demoTradeData} active={currentMobileView === 'details'} onClick={() => setCurrentMobileView(currentMobileView === 'details' ? 'messages' : 'details')} />
                   </div>
                 </div>
                 {currentMobileView === 'messages' ? (
@@ -1137,9 +1164,7 @@ const Messages = () => {
                       )}
                     </div>
                     {!activeChat.isSupport && (
-                      <Button variant={currentMobileView === 'details' ? 'default' : 'ghost'} size="icon" onClick={() => setCurrentMobileView(currentMobileView === 'details' ? 'messages' : 'details')} className={currentMobileView === 'details' ? 'bg-trademate-blue text-white hover:bg-trademate-blue/90' : ''}>
-                        <Info className="h-5 w-5" />
-                      </Button>
+                      <TradeInfoButton pair={selectedPair} active={currentMobileView === 'details'} onClick={() => setCurrentMobileView(currentMobileView === 'details' ? 'messages' : 'details')} />
                     )}
                   </div>
                 </div>
