@@ -468,14 +468,16 @@ const PostItemNew: React.FC = () => {
   }
   return <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 pt-24 pb-8 max-w-7xl">
+        {isEditing && (
         <button
           type="button"
           aria-label="Go back"
-          onClick={() => navigate(isEditing ? '/profile' : '/home')}
+          onClick={() => navigate('/profile')}
           className="mb-2 ml-4 flex h-10 w-10 items-center justify-center rounded-full text-foreground hover:bg-muted"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
+        )}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
           {/* Left Column - What You're Offering */}
           <Card className="rounded-none border-0 shadow-none pb-6 lg:pb-0 lg:pr-6">
