@@ -444,7 +444,7 @@ const PostItemNew: React.FC = () => {
         console.log('✅ Item created successfully:', data);
         toast.success('Item posted successfully!');
       }
-      navigate('/home');
+      navigate('/profile');
     } catch (error) {
       console.error('❌ Submission error:', error);
       toast.error(error instanceof Error ? error.message : `Failed to ${isEditing ? 'update' : 'post'} item. Please try again.`);
@@ -681,7 +681,7 @@ const PostItemNew: React.FC = () => {
               before posting.
             </div>
         <div className="mt-3 flex gap-3">
-          <Button type="button" variant="outline" size="lg" disabled={isSubmitting} onClick={() => navigate(isEditing ? '/profile' : '/home')}>
+          <Button type="button" variant="outline" size="lg" disabled={isSubmitting} onClick={() => navigate(isEditing || user ? '/profile' : '/home')}>
             Cancel
           </Button>
           <Button onClick={handleSubmit} disabled={isSubmitting} className="flex-1 bg-trademate-blue hover:bg-trademate-blue/90 text-white" size="lg">
