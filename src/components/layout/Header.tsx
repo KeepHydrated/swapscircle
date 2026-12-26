@@ -33,6 +33,9 @@ const Header = () => {
   const menuToggle = (menu: 'notifications' | 'profile') => (open: boolean) =>
     setOpenMenu((current) => (open ? menu : current === menu ? null : current));
   const [searchQuery, setSearchQuery] = useState('');
+  // On phones the search field takes over the whole bar while it is being typed in.
+  const [searchFocused, setSearchFocused] = useState(false);
+  const searchExpanded = isMobile && searchFocused;
 
   // Clear search query when navigating away from search page
   useEffect(() => {
@@ -79,7 +82,7 @@ const Header = () => {
     <>
       <header className="fixed top-0 z-[9999] w-full bg-white border-b border-gray-200 shadow-xs pointer-events-auto overflow-visible transform-gpu will-change-transform">
         <div className="relative flex items-center justify-between h-16 px-4 md:px-6">
-          <div className="flex items-center space-x-3">
+          <div className={`items-center space-x-3 ${searchExpanded ? 'hidden' : 'flex'}`}>
             
             <Link to="/" className="flex items-center focus:outline-hidden focus-visible:outline-hidden">
               <h1 className="text-lg md:text-xl font-bold text-trademate-blue">SwapsCircle</h1>
@@ -100,7 +103,25 @@ const Header = () => {
             )}
           </div>
 
-          <div className="flex items-center space-x-1 md:space-x-2">
+          {/* Search bar - phones */}
+          {isMobile && (
+            <form onSubmit={(e) => { handleSearch(e); (document.activeElement as HTMLElement | null)?.blur(); }} className={`relative min-w-0 flex-1 ${searchExpanded ? '' : 'mx-2'}`}>
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+              <input
+                type="search"
+                enterKeyHint="search"
+                aria-label="Search items"
+                placeholder={searchExpanded ? 'Search items...' : 'Search'}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onFocus={() => setSearchFocused(true)}
+                onBlur={() => setSearchFocused(false)}
+                className="h-9 w-full min-w-0 rounded-lg border border-border bg-background pl-8 pr-2 text-base text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-border [&::-webkit-search-cancel-button]:hidden"
+              />
+            </form>
+          )}
+
+          <div className={`items-center space-x-1 md:space-x-2 ${searchExpanded ? 'hidden' : 'flex'}`}>
             {!supabaseConfigured && (
               <TooltipProvider>
                 <Tooltip>
