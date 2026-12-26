@@ -1,11 +1,12 @@
 
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Check, X, Tag, Layers, Shield, DollarSign, ChevronLeft, ChevronRight, Star, Undo2 } from 'lucide-react';
+import { Check, X, Tag, Layers, Shield, DollarSign, ChevronLeft, ChevronRight, Star, Undo2, ArrowUpRight } from 'lucide-react';
 import { updateTradeAcceptance, takeBackTradeAcceptance, rejectTrade, fetchUserTradeConversations, updateTradeStatus } from '@/services/tradeService';
 import { checkReviewEligibility } from '@/services/reviewService';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { Link } from '@/lib/router-compat';
 import ReviewModal from '@/components/trade/ReviewModal';
 import {
   Dialog,
@@ -593,6 +594,13 @@ const handleNextTheirItem = () => {
                 <Check className="w-5 h-5 mr-2 text-trademate-blue" />
                 <span className="text-green-700 font-medium">Trade Completed</span>
               </div>
+              <Link
+                to={sampleState ? '/trades' : `/trades#trade-${selectedPair.partnerId}`}
+                className="flex items-center justify-center gap-1 text-sm font-medium text-trademate-blue hover:underline"
+              >
+                View in Trades
+                <ArrowUpRight className="w-4 h-4" />
+              </Link>
               {reviewEligibility?.canReview && (
                 <Button 
                   onClick={handleOpenReviewModal}

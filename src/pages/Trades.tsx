@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -7,7 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchUserTradeConversations } from '@/services/tradeService';
 import { getReviewsForTrade, checkReviewEligibility } from '@/services/reviewService';
-import { useNavigate } from '@/lib/router-compat';
+import { useLocation, useNavigate } from '@/lib/router-compat';
 import { MessageCircle, Star, ArrowLeftRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { format } from 'date-fns';
 import ExploreItemModal from '@/components/items/ExploreItemModal';
@@ -110,6 +110,18 @@ const Trades = () => {
   ];
 
   const completedTrades = [...realCompleted, ...demoCompletedTrades];
+
+  // Arriving from a chat's "View in Trades" link: show that trade (phones show one at a time) and scroll to it.
+  const { hash } = useLocation();
+  const linkedIndex = hash ? completedTrades.findIndex((t: any) => `trade-${t.id}` === hash.replace(/^#/, '')) : -1;
+  useEffect(() => {
+    if (linkedIndex < 0) return;
+    setCurrentTradeIndex(linkedIndex);
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(hash.replace(/^#/, ''))?.scrollIntoView({ block: 'start' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [linkedIndex, hash]);
 
   // Fetch reviews for completed trades
   const { data: allReviews = [] } = useQuery({
@@ -264,8 +276,9 @@ const Trades = () => {
             return (
               <section
                 key={trade.id}
+                id={`trade-${trade.id}`}
                 aria-label={`Trade from ${format(new Date(trade.created_at), 'MMM d, yyyy')}`}
-                className={`py-7 first:pt-2 sm:py-9 ${index === currentTradeIndex ? 'block' : 'hidden md:block'}`}
+                className={`scroll-mt-24 py-7 first:pt-2 sm:py-9 ${index === currentTradeIndex ? 'block' : 'hidden md:block'}`}
               >
                 <div className="mb-5 flex items-center justify-between gap-4 text-sm text-muted-foreground">
                   <time dateTime={trade.created_at}>{format(new Date(trade.created_at), 'MMM d, yyyy')}</time>
