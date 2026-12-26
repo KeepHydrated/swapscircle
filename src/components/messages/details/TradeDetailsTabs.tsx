@@ -616,10 +616,10 @@ const handleNextTheirItem = () => {
                 <TradeStatusLine tone="green" icon={<Check className="h-4 w-4" />} title="Trade Completed" />
                 <Link
                   to={sampleState ? '/trades' : `/trades#trade-${selectedPair.partnerId}`}
-                  className="flex shrink-0 items-center gap-1 text-sm font-medium text-trademate-blue hover:underline"
+                  className="flex shrink-0 items-center gap-0.5 text-xs font-medium text-trademate-blue hover:underline"
                 >
                   View in Trades
-                  <ArrowUpRight className="w-4 h-4" />
+                  <ArrowUpRight className="w-3 h-3" />
                 </Link>
               </div>
               {reviewEligibility?.canReview && (
