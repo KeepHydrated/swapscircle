@@ -225,9 +225,6 @@ export const RecommendedFriendsSection = () => {
                   {profile.name || profile.username}
                 </h3>
                 </ProfileHoverCard>
-                {profile.username && profile.name !== profile.username && (
-                  <p className="text-xs text-muted-foreground">@{profile.username}</p>
-                )}
                 <Button
                   size="sm"
                   variant={existingFriends.has(profile.id) ? 'secondary' : 'default'}
