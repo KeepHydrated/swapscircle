@@ -406,9 +406,7 @@ const Test: React.FC = () => {
                     e.stopPropagation();
                     handleLike(match.id, match.myItemId);
                   }}
-                  className={`min-w-12 px-2 gap-1.5 w-auto h-8 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-gray-50 transition-opacity ${
-                    likedItems.has(match.id) ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-                  }`}
+                  className={`min-w-12 px-2 gap-1.5 w-auto h-8 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-gray-50 transition-opacity opacity-100`}
                   aria-label={likedItems.has(match.id) ? "Unlike" : "Like"}
                 >
                   <ItemLikeIcon itemId={match.id} liked={likedItems.has(match.id)}

@@ -368,11 +368,11 @@ const RecommendedItemsSection = () => {
                     )}
 
                     {/* Action buttons - visible on hover */}
-                    <div className="absolute top-3 right-3 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="absolute top-3 right-3 flex gap-2">
                       {/* Trade button */}
                       <button
                         onClick={(e) => handleTradeClick(item, e)}
-                        className="w-8 h-8 bg-white hover:bg-gray-50 rounded-full shadow-md flex items-center justify-center transition-colors"
+                        className="w-8 h-8 bg-white hover:bg-gray-50 rounded-full shadow-md flex items-center justify-center transition-colors opacity-0 group-hover:opacity-100 transition-opacity"
                       >
                         <Repeat className="w-4 h-4 text-trademate-blue" />
                       </button>

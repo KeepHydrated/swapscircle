@@ -700,9 +700,7 @@ const MatchesSection = () => {
                 {/* Heart button - always visible when liked, hover otherwise */}
                 <button
                   onClick={(e) => handleLikeItem(item.id, e)}
-                  className={`min-w-12 px-2 gap-1.5 w-auto h-8 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-gray-50 transition-opacity ${
-                    likedItemIds.has(item.id) ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-                  }`}
+                  className={`min-w-12 px-2 gap-1.5 w-auto h-8 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-gray-50 transition-opacity opacity-100`}
                   aria-label={likedItemIds.has(item.id) ? "Unlike" : "Like"}
                 >
                   <ItemLikeIcon itemId={item.id} liked={likedItemIds.has(item.id)}

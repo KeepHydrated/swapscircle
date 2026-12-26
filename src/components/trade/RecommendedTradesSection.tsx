@@ -97,7 +97,7 @@ export const RecommendedTradesSection = () => {
                   className="w-full h-full object-cover"
                 />
                 <button
-                  className="min-w-12 px-2 gap-1.5 inline-flex items-center absolute top-3 right-3 w-auto h-8 bg-white hover:bg-gray-50 rounded-full shadow-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="min-w-12 px-2 gap-1.5 inline-flex items-center absolute top-3 right-3 w-auto h-8 bg-white hover:bg-gray-50 rounded-full shadow-md flex items-center justify-center"
                   onClick={(e) => {
                     e.stopPropagation();
                   }}

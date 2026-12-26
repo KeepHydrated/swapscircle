@@ -290,7 +290,7 @@ const ItemCard: React.FC<ItemCardProps> = ({
                       </div>
                       
                       {/* Like button - always visible when liked, otherwise show on hover */}
-                      <div className={`transition-opacity duration-200 ${liked ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
+                      <div className={`transition-opacity duration-200 opacity-100`}>
                         <TooltipProvider>
                           <Tooltip>
                             <TooltipTrigger asChild>
@@ -336,7 +336,7 @@ const ItemCard: React.FC<ItemCardProps> = ({
                     </div>
                     
                     {/* Like button (Heart) - always visible when liked, otherwise show on hover */}
-                    <div className={`transition-opacity duration-200 ${liked ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
+                    <div className={`transition-opacity duration-200 opacity-100`}>
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
