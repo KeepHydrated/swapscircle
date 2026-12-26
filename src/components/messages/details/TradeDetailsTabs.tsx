@@ -35,6 +35,27 @@ interface ItemDisplay {
   tags?: string[];
 }
 
+// Name, price, then one quiet "Category · Type · Condition" line, like the item pop-up.
+function ItemSummary({ item }: { item: ItemDisplay | undefined }) {
+  const price =
+    item?.price_range_min || item?.price_range_max
+      ? `$${item.price_range_min || 0} - ${item.price_range_max ? `$${item.price_range_max}` : '∞'}`
+      : null;
+  const facts = [item?.category, item?.tags?.[0], item?.condition].filter(Boolean);
+  return (
+    <>
+      <h3 className="font-semibold text-lg leading-snug">{item?.name}</h3>
+      {price && <p data-testid="trade-item-price" className="text-base font-medium mt-0.5">{price}</p>}
+      {facts.length > 0 && (
+        <p data-testid="trade-item-facts" className="text-sm text-muted-foreground mt-1 capitalize">
+          {facts.join(' · ')}
+        </p>
+      )}
+      <p className="text-gray-600 text-sm mt-3 line-clamp-2">{item?.description || item?.name}</p>
+    </>
+  );
+}
+
 interface TradeDetailsTabsProps {
   selectedPair: {
     id: number;
@@ -459,34 +480,7 @@ const handleNextTheirItem = () => {
             
             {/* Item Details */}
             <div className="p-4 h-[160px] md:h-[200px] overflow-hidden">
-              <h3 className="font-semibold text-lg mb-2">{currentMyItem?.name}</h3>
-              <p className="text-gray-600 text-sm mb-3 line-clamp-2">
-                {currentMyItem?.description || currentMyItem?.name}
-              </p>
-              
-              {/* Property Tags */}
-              <div className="grid grid-cols-2 gap-1.5 text-sm">
-                {currentMyItem?.category && (
-                  <div className="flex items-center gap-2">
-                    <span>{currentMyItem?.category}</span>
-                  </div>
-                )}
-                {currentMyItem?.tags && currentMyItem?.tags.length > 0 && (
-                  <div className="flex items-center gap-2">
-                    <span className="capitalize">{currentMyItem?.tags[0]}</span>
-                  </div>
-                )}
-                {currentMyItem?.condition && (
-                  <div className="flex items-center gap-2">
-                    <span>{currentMyItem?.condition}</span>
-                  </div>
-                )}
-                {(currentMyItem?.price_range_min || currentMyItem?.price_range_max) && (
-                  <div className="flex items-center gap-2">
-                    <span>${currentMyItem?.price_range_min || 0} - {currentMyItem?.price_range_max ? `$${currentMyItem.price_range_max}` : '∞'}</span>
-                  </div>
-                )}
-              </div>
+              <ItemSummary item={currentMyItem} />
             </div>
           </div>
         ) : (
@@ -561,34 +555,7 @@ const handleNextTheirItem = () => {
             
             {/* Their Item Details */}
             <div className="p-4 h-[160px] md:h-[200px] overflow-hidden">
-              <h3 className="font-semibold text-lg mb-2">{currentTheirItem?.name}</h3>
-              <p className="text-gray-600 text-sm mb-3 line-clamp-2">
-                {currentTheirItem?.description || currentTheirItem?.name}
-              </p>
-              
-              {/* Property Tags */}
-              <div className="grid grid-cols-2 gap-1.5 text-sm">
-                {currentTheirItem?.category && (
-                  <div className="flex items-center gap-2">
-                    <span>{currentTheirItem?.category}</span>
-                  </div>
-                )}
-                {currentTheirItem?.tags && currentTheirItem?.tags.length > 0 && (
-                  <div className="flex items-center gap-2">
-                    <span className="capitalize">{currentTheirItem?.tags[0]}</span>
-                  </div>
-                )}
-                {currentTheirItem?.condition && (
-                  <div className="flex items-center gap-2">
-                    <span>{currentTheirItem?.condition}</span>
-                  </div>
-                )}
-                {(currentTheirItem?.price_range_min || currentTheirItem?.price_range_max) && (
-                  <div className="flex items-center gap-2">
-                    <span>${currentTheirItem?.price_range_min || 0} - {currentTheirItem?.price_range_max ? `$${currentTheirItem.price_range_max}` : '∞'}</span>
-                  </div>
-                )}
-              </div>
+              <ItemSummary item={currentTheirItem} />
             </div>
           </div>
         )}
