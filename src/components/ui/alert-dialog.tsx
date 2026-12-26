@@ -4,7 +4,31 @@ import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog"
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
 
-const AlertDialog = AlertDialogPrimitive.Root
+// Lets a click on the dimmed backdrop close any confirmation pop-up, like Cancel does.
+const AlertDialogCloseContext = React.createContext<(() => void) | null>(null)
+
+const AlertDialog = ({
+  open,
+  defaultOpen,
+  onOpenChange,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Root>) => {
+  const [inner, setInner] = React.useState(defaultOpen ?? false)
+  const controlled = open !== undefined
+  const change = React.useCallback(
+    (next: boolean) => {
+      if (!controlled) setInner(next)
+      onOpenChange?.(next)
+    },
+    [controlled, onOpenChange]
+  )
+  const close = React.useCallback(() => change(false), [change])
+  return (
+    <AlertDialogCloseContext.Provider value={close}>
+      <AlertDialogPrimitive.Root {...props} open={controlled ? open : inner} onOpenChange={change} />
+    </AlertDialogCloseContext.Provider>
+  )
+}
 
 const AlertDialogTrigger = AlertDialogPrimitive.Trigger
 
@@ -28,9 +52,11 @@ AlertDialogOverlay.displayName = AlertDialogPrimitive.Overlay.displayName
 const AlertDialogContent = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content> & { overlayClassName?: string; onOverlayClick?: () => void }
->(({ className, overlayClassName, onOverlayClick, ...props }, ref) => (
+>(({ className, overlayClassName, onOverlayClick, ...props }, ref) => {
+  const close = React.useContext(AlertDialogCloseContext)
+  return (
   <AlertDialogPortal>
-    <AlertDialogOverlay className={overlayClassName} onClick={onOverlayClick} />
+    <AlertDialogOverlay className={overlayClassName} onClick={onOverlayClick ?? close ?? undefined} />
     <AlertDialogPrimitive.Content
       ref={ref}
       className={cn(
@@ -40,7 +66,8 @@ const AlertDialogContent = React.forwardRef<
       {...props}
     />
   </AlertDialogPortal>
-))
+  )
+})
 AlertDialogContent.displayName = AlertDialogPrimitive.Content.displayName
 
 const AlertDialogHeader = ({
