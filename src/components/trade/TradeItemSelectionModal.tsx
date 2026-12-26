@@ -24,6 +24,10 @@ const TradeItemSelectionModal: React.FC<TradeItemSelectionModalProps> = ({
 }) => {
   const [myItems, setMyItems] = useState<Item[]>([]);
   const [selectedItemIds, setSelectedItemIds] = useState<string[]>([]);
+  // Like the phone app: a "Their items" tab lists everything the other person has, with the item you came from already picked.
+  const [theirItems, setTheirItems] = useState<Item[]>([]);
+  const [wantedItemIds, setWantedItemIds] = useState<string[]>([]);
+  const [tab, setTab] = useState<'mine' | 'theirs'>('mine');
   const [loading, setLoading] = useState(false);
   const [creating, setCreating] = useState(false);
   const [resolvedOwnerId, setResolvedOwnerId] = useState<string | undefined>(targetItemOwnerId);
@@ -33,8 +37,12 @@ const TradeItemSelectionModal: React.FC<TradeItemSelectionModalProps> = ({
   useEffect(() => {
     if (!isOpen) {
       setSelectedItemIds([]);
+      setWantedItemIds([]);
+      setTheirItems([]);
+      setTab('mine');
       setResolvedOwnerId(undefined);
     } else {
+      setWantedItemIds(targetItem?.id ? [targetItem.id] : []);
       if (preSelectedItemId) {
         setSelectedItemIds([preSelectedItemId]);
       }
@@ -128,6 +136,42 @@ const TradeItemSelectionModal: React.FC<TradeItemSelectionModalProps> = ({
     fetchMyItems();
   }, [isOpen]);
 
+  // The other person's listings; the item you came from always stays in the list, first.
+  useEffect(() => {
+    if (!isOpen || !targetItem) return;
+    const isUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+    setTheirItems([targetItem]);
+    if (!resolvedOwnerId || !isUuid(resolvedOwnerId) || !isUuid(targetItem.id)) return;
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase
+        .from('items')
+        .select('id, name, image_url, image_urls, condition, price_range_min, price_range_max')
+        .eq('user_id', resolvedOwnerId)
+        .eq('status', 'published')
+        .eq('is_available', true)
+        .eq('is_hidden', false)
+        .order('created_at', { ascending: false });
+      if (cancelled || !data) return;
+      const others: Item[] = data
+        .filter((row) => row.id !== targetItem.id)
+        .map((row) => ({
+          id: row.id,
+          name: row.name,
+          image: row.image_url || (Array.isArray(row.image_urls) ? (row.image_urls[0] as string | undefined) : undefined) || '/placeholder.svg',
+          condition: row.condition ?? undefined,
+          priceRangeMin: row.price_range_min ?? undefined,
+          priceRangeMax: row.price_range_max ?? undefined,
+        }));
+      setTheirItems([targetItem, ...others]);
+    })();
+    return () => { cancelled = true; };
+  }, [isOpen, resolvedOwnerId, targetItem?.id]);
+
+  const toggleWantedItem = (itemId: string) => {
+    setWantedItemIds(prev => prev.includes(itemId) ? prev.filter(id => id !== itemId) : [...prev, itemId]);
+  };
+
   const toggleItemSelection = (itemId: string) => {
     setSelectedItemIds(prev => {
       if (prev.includes(itemId)) {
@@ -149,6 +193,15 @@ const TradeItemSelectionModal: React.FC<TradeItemSelectionModalProps> = ({
 
     const isValidUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 
+    if (wantedItemIds.length === 0) {
+      setTab('theirs');
+      toast({
+        title: "Error",
+        description: "Please select at least one of their items.",
+      });
+      return;
+    }
+
     if (!targetItem || !resolvedOwnerId) {
       toast({
         title: "Error",
@@ -158,7 +211,7 @@ const TradeItemSelectionModal: React.FC<TradeItemSelectionModalProps> = ({
     }
 
     // Validate all IDs are proper UUIDs before inserting
-    if (!isValidUuid(resolvedOwnerId) || !isValidUuid(targetItem.id) || selectedItemIds.some(id => !isValidUuid(id))) {
+    if (!isValidUuid(resolvedOwnerId) || !isValidUuid(targetItem.id) || selectedItemIds.some(id => !isValidUuid(id)) || wantedItemIds.some(id => !isValidUuid(id))) {
       toast({
         title: "Error",
         description: "This item is from demo data and cannot be traded. Try trading with real items from other users.",
@@ -183,7 +236,8 @@ const TradeItemSelectionModal: React.FC<TradeItemSelectionModalProps> = ({
           owner_id: resolvedOwnerId,
           requester_item_id: selectedItemIds[0]!, // First item for backwards compatibility
           requester_item_ids: selectedItemIds, // All selected items
-          owner_item_id: targetItem.id,
+          owner_item_id: wantedItemIds[0]!, // First item for backwards compatibility
+          owner_item_ids: wantedItemIds, // All of their items you asked for
           status: 'pending'
         })
         .select('*')
@@ -205,7 +259,7 @@ const TradeItemSelectionModal: React.FC<TradeItemSelectionModalProps> = ({
         .join(', ');
       
       const itemWord = selectedItemIds.length === 1 ? 'item' : 'items';
-      const messageContent = `Hi! I'm interested in trading my ${itemWord} (${selectedItemNames}) for your ${targetItem.name}. Let me know if you're interested!`;
+      const messageContent = `Hi! I'm interested in trading my ${itemWord} (${selectedItemNames}) for your ${theirItems.filter(item => wantedItemIds.includes(item.id)).map(item => item.name).join(', ') || targetItem.name}. Let me know if you're interested!`;
 
       const { error: messageError } = await supabase
         .from('trade_messages')
@@ -235,7 +289,9 @@ const TradeItemSelectionModal: React.FC<TradeItemSelectionModalProps> = ({
     }
   };
 
-  const selectedItems = myItems.filter(item => selectedItemIds.includes(item.id));
+  const shownItems = tab === 'mine' ? myItems : theirItems;
+  const shownSelectedIds = tab === 'mine' ? selectedItemIds : wantedItemIds;
+  const toggleShown = tab === 'mine' ? toggleItemSelection : toggleWantedItem;
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -265,6 +321,21 @@ const TradeItemSelectionModal: React.FC<TradeItemSelectionModalProps> = ({
               </p>
             </div>
           </div>
+
+          <div className="mt-3 grid grid-cols-2 rounded-lg bg-muted p-1" role="tablist" aria-label="Whose items">
+            {([['mine', `Your items (${selectedItemIds.length})`], ['theirs', `Their items (${wantedItemIds.length})`]] as const).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="tab"
+                aria-selected={tab === value}
+                onClick={() => setTab(value)}
+                className={`rounded-md py-1.5 text-sm font-medium transition-colors ${tab === value ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Content - Scrollable */}
@@ -273,15 +344,15 @@ const TradeItemSelectionModal: React.FC<TradeItemSelectionModalProps> = ({
             <div className="flex justify-center items-center h-40">
               <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"></div>
             </div>
-          ) : myItems.length === 0 ? (
+          ) : tab === 'mine' && myItems.length === 0 ? (
             <div className="text-center py-12">
               <p className="text-muted-foreground">You don't have any items to trade yet.</p>
               <p className="text-sm text-muted-foreground/70 mt-2">Post some items first to start trading!</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 pb-4">
-              {myItems.map((item) => {
-                const isSelected = selectedItemIds.includes(item.id);
+              {shownItems.map((item) => {
+                const isSelected = shownSelectedIds.includes(item.id);
                 return (
                   <div
                     key={item.id}
@@ -290,7 +361,7 @@ const TradeItemSelectionModal: React.FC<TradeItemSelectionModalProps> = ({
                         ? 'border-trademate-blue'
                         : 'border-border hover:border-border/80'
                     }`}
-                    onClick={() => toggleItemSelection(item.id)}
+                    onClick={() => toggleShown(item.id)}
                   >
                     {isSelected && (
                       <div className="absolute top-2 right-2 w-6 h-6 bg-trademate-blue rounded-full flex items-center justify-center z-10">
@@ -336,8 +407,8 @@ const TradeItemSelectionModal: React.FC<TradeItemSelectionModalProps> = ({
             <div className="flex items-center gap-4">
               <div className="flex-1 min-w-0 overflow-x-auto overflow-y-hidden pt-2 pr-2.5 min-h-[48px]">
                 <div className="flex gap-3">
-                  {myItems
-                    .filter((i) => selectedItemIds.includes(i.id))
+                  {shownItems
+                    .filter((i) => shownSelectedIds.includes(i.id))
                     .map((i) => (
                       <div key={i.id} className="relative flex-shrink-0 group">
                         <img
@@ -347,7 +418,7 @@ const TradeItemSelectionModal: React.FC<TradeItemSelectionModalProps> = ({
                           className="w-10 h-10 rounded-lg object-cover border border-border"
                         />
                         <button
-                          onClick={() => setSelectedItemIds(selectedItemIds.filter((id) => id !== i.id))}
+                          onClick={() => toggleShown(i.id)}
                           className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-foreground text-background rounded-full flex items-center justify-center shadow-md"
                           aria-label={`Remove ${i.name}`}
                         >
@@ -367,7 +438,7 @@ const TradeItemSelectionModal: React.FC<TradeItemSelectionModalProps> = ({
                 </button>
                 <button
                   onClick={handleConfirmTrade}
-                  disabled={selectedItemIds.length === 0 || creating}
+                  disabled={selectedItemIds.length === 0 || wantedItemIds.length === 0 || creating}
                   className="bg-trademate-blue hover:bg-trademate-blue/90 disabled:bg-muted disabled:text-muted-foreground disabled:cursor-not-allowed text-white text-sm font-medium px-4 py-1.5 rounded-lg transition-colors"
                 >
                   {creating ? 'Sending...' : `Suggest${selectedItemIds.length > 0 ? ` (${selectedItemIds.length})` : ''}`}
