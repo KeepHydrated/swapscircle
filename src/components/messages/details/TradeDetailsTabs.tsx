@@ -612,7 +612,7 @@ const handleNextTheirItem = () => {
               )}
             </div>
           ) : bothAccepted ? (
-            <TradeStatusLine tone="blue" icon={<Loader2 className="h-4 w-4 animate-spin" />} title="Both accepted" note="Finalizing the trade…" />
+            <TradeStatusLine tone="blue" icon={<Loader2 className="h-4 w-4 animate-spin" />} title="Both accepted" note="Saving your agreement…" />
           ) : userAccepted ? (
             <div className="space-y-3">
               <TradeStatusLine tone="amber" icon={<Clock className="h-4 w-4" />} title="You accepted" note="Waiting for the other person to accept." />
