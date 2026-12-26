@@ -446,13 +446,14 @@ const Messages = () => {
   }, [location.search, conversations, exchangePairs, isMobile, isTablet]);
 
   // Ensure the selected conversation is scrolled into view in the left list
+  // (not while a sample chat is the open one: the list must stay where it is, at the top on arrival)
   useEffect(() => {
-    if (!activeConversation) return;
+    if (!activeConversation || isDemoTrade) return;
     const el = document.querySelector(`[data-conv-id="${activeConversation}"]`) as HTMLElement | null;
     if (el) {
       el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
-  }, [activeConversation, conversations]);
+  }, [activeConversation, conversations, isDemoTrade]);
 
   // Simple scroll to bottom when switching to chat view
   useEffect(() => {
