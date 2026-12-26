@@ -574,8 +574,8 @@ const Likes = () => {
 
                   {/* Action buttons */}
                   <div className="absolute top-3 right-3 flex gap-2">
-                    {/* Trade button - hover only */}
-                    <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+                    {/* Trade button - always visible */}
+                    <div className="">
                       <button
                         onClick={(e) => likedItem.matchedItem 
                           ? handleMatchedTradeClick(e, likedItem) 

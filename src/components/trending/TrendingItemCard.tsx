@@ -71,7 +71,7 @@ export const TrendingItemCard: React.FC<TrendingItemCardProps> = ({
         <div className="absolute top-3 right-3 flex gap-2">
           <button
             onClick={handleTradeClick}
-            className={`w-8 h-8 bg-white hover:bg-gray-50 rounded-full shadow-md flex items-center justify-center transition-all duration-200 ${isHovered ? 'opacity-100' : 'opacity-0'}`}
+            className={`w-8 h-8 bg-white hover:bg-gray-50 rounded-full shadow-md flex items-center justify-center transition-all duration-200 `}
           >
             <Repeat className="w-4 h-4 text-trademate-blue" />
           </button>

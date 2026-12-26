@@ -673,21 +673,21 @@ const MatchesSection = () => {
 
               {/* Action buttons */}
               <div className="absolute top-3 right-3 flex gap-2">
-                {/* Already in a trade with you: a chat button, shown on hover on computers, replaces the trade action */}
+                {/* Already in a trade with you: a chat button replaces the trade action */}
                 {item.tradeChatId && (
                   <Link
                     to={`/messages?conversation=${item.tradeChatId}`}
                     data-testid="in-trade-chat"
                     onClick={(e) => e.stopPropagation()}
-                    className="w-8 h-8 bg-white text-trademate-blue rounded-full shadow-md flex items-center justify-center hover:bg-gray-50 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:hover)]:opacity-0"
+                    className="w-8 h-8 bg-white text-trademate-blue rounded-full shadow-md flex items-center justify-center hover:bg-gray-50"
                     aria-label="In a trade with you. Go to chat"
                     title="In a trade with you — go to chat"
                   >
                     <MessageCircle className="w-4 h-4" />
                   </Link>
                 )}
-                {/* Trade button - hover only */}
-                <div className={`opacity-0 group-hover:opacity-100 transition-opacity ${item.tradeChatId ? 'hidden' : ''}`}>
+                {/* Trade button - always visible */}
+                <div className={`${item.tradeChatId ? 'hidden' : ''}`}>
                   <button
                     onClick={(e) => handleRequestTrade(item, e)}
                     disabled={isCreatingTrade === item.id}

@@ -248,8 +248,8 @@ const FriendsFeedSection: React.FC = () => {
 
             {/* Action buttons - different for matched vs non-matched items */}
             <div className="absolute top-3 right-3 flex gap-2">
-              {/* Trade buttons - hover only */}
-              <div className="opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
+              {/* Trade buttons - always visible */}
+              <div className="flex gap-2">
                 {(item as any).matchedItem ? (
                   <button
                     onClick={(e) => handleTradeClick(item, e)}
