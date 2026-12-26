@@ -748,9 +748,11 @@ const PostItemNew: React.FC = () => {
               before posting.
             </div>
         <div className="mt-3 flex gap-3">
-          <Button type="button" variant="outline" size="lg" disabled={isSubmitting || isSavingDraft} onClick={() => navigate(isEditing || user ? '/profile' : '/home')}>
+          {isEditing && (
+          <Button type="button" variant="outline" size="lg" disabled={isSubmitting || isSavingDraft} onClick={() => navigate('/profile')}>
             Cancel
           </Button>
+          )}
           {canDraft && (
             <Button type="button" variant="outline" size="lg" disabled={isSubmitting || isSavingDraft} onClick={async () => { if (await saveDraft()) navigate('/profile'); }}>
               {isSavingDraft ? 'Saving...' : 'Save as draft'}
