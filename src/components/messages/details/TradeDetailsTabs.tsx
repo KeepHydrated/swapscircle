@@ -252,6 +252,15 @@ const handleNextTheirItem = () => {
     : currentTrade?.status === 'completed';
   const isRejected = sampleState ? sampleState === 'rejected' : currentTrade?.status === 'rejected';
 
+  // A sample chat never sits on "Both accepted": like a real trade it shows that for a moment, then completes.
+  const sampleActionRef = React.useRef(onSampleAction);
+  sampleActionRef.current = onSampleAction;
+  React.useEffect(() => {
+    if (sampleState !== 'both-accepted') return;
+    const timer = window.setTimeout(() => sampleActionRef.current?.('finalize'), 1500);
+    return () => window.clearTimeout(timer);
+  }, [sampleState, selectedPair.partnerId]);
+
   // Check review eligibility
   const { data: realReviewEligibility } = useQuery({
     queryKey: ['reviewEligibility', selectedPair.partnerId],
@@ -361,8 +370,6 @@ const handleNextTheirItem = () => {
   const handleAcceptTrade = () => {
     if (sampleState) {
       onSampleAction?.('accept');
-      // Like a real trade, the second acceptance shows "finalizing" for a moment, then completes.
-      if (sampleState === 'they-accepted') window.setTimeout(() => onSampleAction?.('finalize'), 1500);
       return;
     }
     acceptTradeMutation.mutate();
