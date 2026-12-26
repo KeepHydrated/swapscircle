@@ -89,7 +89,7 @@ export const SAMPLE_TRADES: SampleTrade[] = [
     [[true, 'Would you trade the clubs for my camera?'], [false, "❌ I've rejected the trade."]]),
 ];
 
-export type SampleTradeAction = 'accept' | 'reject' | 'take-back' | 'finalize';
+export type SampleTradeAction = 'accept' | 'reject' | 'take-back' | 'finalize' | 'review';
 
 const STATE_LABELS: Record<SampleTradeState, string> = {
   received: 'They sent you a request',
@@ -116,6 +116,8 @@ export function nextSampleTrade(trade: SampleTrade, action: SampleTradeAction): 
     note = '🎉 Trade completed! Both parties have accepted.';
   } else if (action === 'finalize' && from === 'both-accepted') {
     to = 'completed-review';
+  } else if (action === 'review' && from === 'completed-review') {
+    to = 'completed';
   } else if (action === 'take-back' && from === 'you-accepted') {
     to = 'received';
     note = "↩️ I've taken back my acceptance.";

@@ -400,7 +400,6 @@ const handleNextTheirItem = () => {
   };
 
   const handleOpenReviewModal = () => {
-    if (sampleState) return; // a sample has no real person to review
     setShowReviewModal(true);
   };
 
@@ -717,6 +716,7 @@ const handleNextTheirItem = () => {
             tradeConversationId={selectedPair.partnerId}
             revieweeId={selectedPair.partnerProfile.id}
             revieweeName={selectedPair.partnerProfile.username}
+            onSampleSubmit={sampleState ? () => onSampleAction?.('review') : undefined}
           />
         )}
 

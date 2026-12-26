@@ -23,6 +23,10 @@ describe("sample trade buttons", () => {
     expect(cancelled.sampleState).toBe("rejected");
     expect(cancelled.messages.at(-1)?.message).toContain("cancelled");
   });
+  it("leaving a sample review closes the review window", () => {
+    expect(nextSampleTrade(sample("completed-review"), "review").sampleState).toBe("completed");
+    expect(nextSampleTrade(sample("completed"), "review")).toBe(sample("completed"));
+  });
   it("cannot take back once both accepted, or change a finished trade", () => {
     expect(nextSampleTrade(sample("both-accepted"), "take-back")).toBe(sample("both-accepted"));
     expect(nextSampleTrade(sample("completed"), "reject")).toBe(sample("completed"));
