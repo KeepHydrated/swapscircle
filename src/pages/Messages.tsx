@@ -186,6 +186,22 @@ const Messages = () => {
     }
   }, [location.state, isMobile, isTablet]);
 
+  // Arriving on Messages without a link to a specific chat opens the first chat in the list.
+  // In previews the sample chats sit above the real ones, so the first sample is the one to open.
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const navState = location.state as { demoTrade?: boolean; newTrade?: boolean; newMatch?: boolean } | null;
+    if (params.get('conversation') || params.get('partnerId')) return;
+    if (navState?.demoTrade || navState?.newTrade || navState?.newMatch) return;
+    const first = sampleTrades[0];
+    if (!first) return;
+    setDemoTradeData(first);
+    setIsDemoTrade(true);
+    if (leftListRef.current) leftListRef.current.scrollTop = 0;
+    // Only on arrival: later clicks choose the chat.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Get current user ID and email
   const [currentUserEmail, setCurrentUserEmail] = useState<string | null>(null);
   
