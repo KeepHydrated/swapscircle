@@ -1,3 +1,4 @@
+import { priceRangeLabel } from '@/lib/api-schemas/item';
 import { refreshItemLikeCounts } from '@/lib/itemLikeCounts';
 import ItemLikeIcon from '@/components/items/ItemLikeIcon';
 
@@ -449,6 +450,22 @@ const ExploreItemModal: React.FC<ExploreItemModalProps> = ({
 
   // Handle multiple images properly
   const displayItem = fullItem || item;
+  // Laid out like the app's item page: price under the name, then what kind of thing it is, then what the owner wants.
+  const priceText = displayItem?.price_range_min && displayItem?.price_range_max
+    ? `$${displayItem.price_range_min} - $${displayItem.price_range_max}`
+    : displayItem?.price_range_min
+      ? `From $${displayItem.price_range_min}`
+      : displayItem?.price_range_max
+        ? `Up to $${displayItem.price_range_max}`
+        : '';
+  const subcategory = displayItem?.subcategory
+    || (displayItem?.tags?.[0] as string | undefined)?.split(' ').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+  const kindText = [displayItem?.category, subcategory, displayItem?.condition].filter(Boolean).join(' · ');
+  const wants: string[] = [
+    ...((displayItem?.looking_for_categories as string[] | null) ?? []),
+    ...((displayItem?.looking_for_conditions as string[] | null) ?? []),
+    ...((displayItem?.looking_for_price_ranges as string[] | null) ?? []).map(priceRangeLabel),
+  ];
   const imageUrls = displayItem?.image_urls || [];
   const mainImage = displayItem?.image || displayItem?.image_url || "";
   const allImages = imageUrls.length > 0 ? imageUrls : (mainImage ? [mainImage] : []);
@@ -632,6 +649,53 @@ const ExploreItemModal: React.FC<ExploreItemModalProps> = ({
                 >
                   <X className="w-5 h-5 text-gray-500" />
                 </button>
+                <ReportModal
+                  isOpen={showReportModal}
+                  onClose={() => setShowReportModal(false)}
+                  reportedUserId={fullItem?.user_id || ''}
+                  reportedUsername={item.name}
+                  itemId={item.id}
+                />
+                {/* Quick Accept button - only show if there's a matched item */}
+                {!disableActions && fullItem?.user_id && matchedItemId && (
+                  <button
+                    onClick={handleQuickTrade}
+                    disabled={creatingTrade}
+                    className={`w-12 h-12 bg-white rounded-full shadow-md flex items-center justify-center transition-colors ${
+                      creatingTrade ? 'cursor-wait opacity-70' : 'hover:bg-gray-50 cursor-pointer'
+                    }`}
+                    aria-label="Suggest trade with matched item"
+                    title="Suggest trade with matched item"
+                  >
+                    <Check className="w-5 h-5 text-trademate-blue" />
+                  </button>
+                )}
+                {/* Suggest Trade button - only show if not own item AND not a match */}
+                {!disableActions && fullItem?.user_id && !matchedItemId && (
+                  <button
+                    onClick={() => setShowTradeModal(true)}
+                    className="w-12 h-12 bg-white rounded-full shadow-md flex items-center justify-center transition-colors hover:bg-gray-50 cursor-pointer"
+                    aria-label="Suggest a Trade"
+                    title="Suggest a Trade"
+                  >
+                    <Repeat className="w-5 h-5 text-trademate-blue" />
+                  </button>
+                )}
+                <button
+                  className={`min-w-12 px-2 gap-1.5 relative w-auto h-12 bg-white rounded-full shadow-md flex items-center justify-center transition-colors ${
+                    disableActions 
+                      ? 'cursor-not-allowed' 
+                      : 'hover:bg-gray-50 cursor-pointer'
+                  }`}
+                  onClick={disableActions ? undefined : handleLikeClick}
+                  aria-label={isLiked ? "Unlike" : "Like"}
+                  disabled={disableActions}
+                >
+                  <ItemLikeIcon itemId={item.id} liked={isLiked}
+                    className="w-5 h-5 text-red-500"
+                    fill={isLiked ? "red" : "none"}
+                  />
+                </button>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <button
@@ -694,53 +758,6 @@ const ExploreItemModal: React.FC<ExploreItemModalProps> = ({
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
-                <ReportModal
-                  isOpen={showReportModal}
-                  onClose={() => setShowReportModal(false)}
-                  reportedUserId={fullItem?.user_id || ''}
-                  reportedUsername={item.name}
-                  itemId={item.id}
-                />
-                {/* Quick Accept button - only show if there's a matched item */}
-                {!disableActions && fullItem?.user_id && matchedItemId && (
-                  <button
-                    onClick={handleQuickTrade}
-                    disabled={creatingTrade}
-                    className={`w-12 h-12 bg-white rounded-full shadow-md flex items-center justify-center transition-colors ${
-                      creatingTrade ? 'cursor-wait opacity-70' : 'hover:bg-gray-50 cursor-pointer'
-                    }`}
-                    aria-label="Suggest trade with matched item"
-                    title="Suggest trade with matched item"
-                  >
-                    <Check className="w-5 h-5 text-trademate-blue" />
-                  </button>
-                )}
-                {/* Suggest Trade button - only show if not own item AND not a match */}
-                {!disableActions && fullItem?.user_id && !matchedItemId && (
-                  <button
-                    onClick={() => setShowTradeModal(true)}
-                    className="w-12 h-12 bg-white rounded-full shadow-md flex items-center justify-center transition-colors hover:bg-gray-50 cursor-pointer"
-                    aria-label="Suggest a Trade"
-                    title="Suggest a Trade"
-                  >
-                    <Repeat className="w-5 h-5 text-trademate-blue" />
-                  </button>
-                )}
-                <button
-                  className={`min-w-12 px-2 gap-1.5 relative w-auto h-12 bg-white rounded-full shadow-md flex items-center justify-center transition-colors ${
-                    disableActions 
-                      ? 'cursor-not-allowed' 
-                      : 'hover:bg-gray-50 cursor-pointer'
-                  }`}
-                  onClick={disableActions ? undefined : handleLikeClick}
-                  aria-label={isLiked ? "Unlike" : "Like"}
-                  disabled={disableActions}
-                >
-                  <ItemLikeIcon itemId={item.id} liked={isLiked}
-                    className="w-5 h-5 text-red-500"
-                    fill={isLiked ? "red" : "none"}
-                  />
-                </button>
               </div>
             )}
           </div>
@@ -757,29 +774,39 @@ const ExploreItemModal: React.FC<ExploreItemModalProps> = ({
                 <div className="mb-4">
                   {/* Title and Description */}
                   <div>
-                    <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                    <h2 className="text-2xl font-bold leading-tight text-gray-900">
                       {displayItem.name}
                     </h2>
-                    <p className="text-gray-700 text-base leading-relaxed mb-4">
-                      {displayItem.description || "No description provided."}
-                    </p>
-                    
-                    {/* Item Details */}
-                    <div className="grid grid-cols-2 gap-4 text-sm">
-                      <div className="font-medium text-gray-900">{displayItem.category || "Electronics"}</div>
-                      <div className="font-medium text-gray-900">{displayItem.tags?.[0]?.split(' ').map((word: string) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') || "Cameras"}</div>
-                      <div className="font-medium text-gray-900">{displayItem.condition || "Brand New"}</div>
-                      <div className="font-medium text-gray-900">
-                        {displayItem.price_range_min && displayItem.price_range_max
-                          ? `$${displayItem.price_range_min} - $${displayItem.price_range_max}`
-                          : displayItem.price_range_min
-                            ? `From $${displayItem.price_range_min}`
-                            : displayItem.price_range_max
-                              ? `Up to $${displayItem.price_range_max}`
-                              : "Up to $50"
-                        }
+                    {priceText && (
+                      <p className="mt-1 text-xl text-gray-900 tabular-nums">{priceText}</p>
+                    )}
+                    {kindText && (
+                      <p className="mt-2 text-sm text-muted-foreground">{kindText}</p>
+                    )}
+                    {displayItem.description && (
+                      <p className="mt-4 text-base leading-relaxed text-gray-900">{displayItem.description}</p>
+                    )}
+
+                    {(wants.length > 0 || displayItem.looking_for_description) && (
+                      <div className="mt-6 rounded-2xl bg-gray-50 p-4" data-testid="wants-in-return">
+                        <div className="flex items-center gap-2">
+                          <Repeat className="w-5 h-5 text-trademate-blue" />
+                          <h3 className="text-base font-semibold text-gray-900">Wants in return</h3>
+                        </div>
+                        {wants.length > 0 && (
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            {wants.map((want, index) => (
+                              <span key={`${index}-${want}`} className="rounded-full bg-white px-3 py-1.5 text-sm text-gray-900">
+                                {want}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        {displayItem.looking_for_description && (
+                          <p className="mt-3 text-sm text-muted-foreground">{displayItem.looking_for_description}</p>
+                        )}
                       </div>
-                    </div>
+                    )}
                   </div>
                 </div>
                 
