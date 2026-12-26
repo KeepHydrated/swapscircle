@@ -16,6 +16,8 @@ import { Upload, X, AlertCircle, ArrowLeft } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import PostingRulesContent from '@/components/PostingRulesContent';
+import { useBlocker } from '@tanstack/react-router';
+import { canSaveAsDraft, draftOffered, hasUnsavedChanges, itemFormSnapshot } from '@/lib/item-form-leave';
 const PostItemNew: React.FC = () => {
   const {
     user
@@ -50,6 +52,13 @@ const PostItemNew: React.FC = () => {
   });
   const [images, setImages] = useState<File[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSavingDraft, setIsSavingDraft] = useState(false);
+  // Whether the item being edited is still a draft (null for a new item or before it loads).
+  const [itemStatus, setItemStatus] = useState<string | null>(null);
+  // What the form looked like when it was opened or loaded; leaving asks first once it differs.
+  const savedSnapshot = useRef<string | null>(isEditing ? null : itemFormSnapshot(formData, [], 0));
+  // Set once the work is saved (or the person chose to leave) so the leave question is not asked again.
+  const leaving = useRef(false);
   const [showImageWarning, setShowImageWarning] = useState(false);
   const [imageWarningMessage, setImageWarningMessage] = useState('');
   const [proceedWithSubmit, setProceedWithSubmit] = useState(false);
@@ -111,20 +120,23 @@ const PostItemNew: React.FC = () => {
         });
 
         // Populate form with existing data
-        setFormData({
+        const loaded = {
           title: data.name || '',
           description: data.description || '',
           category: data.category || '',
           subcategory: data.tags?.[0] || '',
           // First tag as subcategory
           condition: data.condition || '',
-          priceRange: `${data.price_range_min}-${data.price_range_max}`,
+          priceRange: data.price_range_min == null ? '' : data.price_range_max == null ? `${data.price_range_min}+` : `${data.price_range_min}-${data.price_range_max}`,
           lookingForDescription: data.looking_for_description || '',
           lookingForCategories: lookingForCategories,
           lookingForSubcategories: parsedSubcategories,
           lookingForConditions: data.looking_for_conditions || [],
           lookingForPriceRanges: data.looking_for_price_ranges || []
-        });
+        };
+        setFormData(loaded);
+        setItemStatus(data.status ?? null);
+        savedSnapshot.current = itemFormSnapshot(loaded, data.image_urls || [], 0);
         setExistingImageUrls(data.image_urls || []);
       } catch (error) {
         console.error('❌ Error loading item:', error);
@@ -313,6 +325,7 @@ const PostItemNew: React.FC = () => {
     // Auth check - must be logged in to submit
     if (!user) {
       toast.error('You must be logged in to post an item.');
+      leaving.current = true;
       navigate('/auth', { state: { from: '/post-item' } });
       return;
     }
@@ -444,6 +457,7 @@ const PostItemNew: React.FC = () => {
         console.log('✅ Item created successfully:', data);
         toast.success('Item posted successfully!');
       }
+      leaving.current = true;
       navigate('/profile');
     } catch (error) {
       console.error('❌ Submission error:', error);
@@ -453,6 +467,63 @@ const PostItemNew: React.FC = () => {
       setProceedWithSubmit(false); // Reset for next submission
     }
   };
+  const canDraft = !!user && draftOffered(isEditing, itemStatus);
+  const dirty = !loading && hasUnsavedChanges(savedSnapshot.current, itemFormSnapshot(formData, existingImageUrls, images.length));
+  const blocker = useBlocker({
+    shouldBlockFn: () => dirty && !leaving.current,
+    enableBeforeUnload: () => dirty && !leaving.current,
+    withResolver: true,
+  });
+
+  // Saves whatever is filled in so far as a draft only its owner sees. True when it was saved.
+  const saveDraft = async (): Promise<boolean> => {
+    if (!user || isSavingDraft) return false;
+    if (!canSaveAsDraft(formData.title, images.length + existingImageUrls.length)) {
+      toast.error('Add a title or a photo to save a draft');
+      return false;
+    }
+    setIsSavingDraft(true);
+    try {
+      const newImageUrls = images.length > 0 ? await uploadImages() : [];
+      const allImageUrls = [...existingImageUrls, ...newImageUrls];
+      const [minPrice, maxPrice] = formData.priceRange ? formData.priceRange.split('-').map(p => parseFloat(p.trim())) : [];
+      const subcategoryTags = Object.values(formData.lookingForSubcategories).flat();
+      const draft = {
+        name: formData.title.trim(),
+        description: formData.description,
+        image_url: allImageUrls[0] ?? null,
+        image_urls: allImageUrls,
+        category: formData.category || null,
+        condition: formData.condition || null,
+        tags: formData.subcategory ? [formData.subcategory, ...subcategoryTags] : subcategoryTags,
+        price_range_min: minPrice !== undefined && !Number.isNaN(minPrice) ? minPrice : null,
+        price_range_max: maxPrice !== undefined && !Number.isNaN(maxPrice) ? maxPrice : null,
+        looking_for_description: formData.lookingForDescription,
+        looking_for_categories: formData.lookingForCategories,
+        looking_for_conditions: formData.lookingForConditions,
+        looking_for_price_ranges: formData.lookingForPriceRanges.map(range => range.replace('$', '')),
+        updated_at: new Date().toISOString(),
+      };
+      if (isEditing) {
+        // Only a draft is saved this way; a posted listing is never turned back into a draft.
+        const { data, error } = await supabase.from('items').update(draft).eq('id', itemId).eq('user_id', user.id).eq('status', 'draft').select('id').maybeSingle();
+        if (error) throw new Error(error.message);
+        if (!data) throw new Error('This item is no longer a draft.');
+      } else {
+        const { error } = await supabase.from('items').insert({ ...draft, user_id: user.id, status: 'draft', is_available: true, is_hidden: false });
+        if (error) throw new Error(error.message);
+      }
+      toast.success('Draft saved');
+      leaving.current = true;
+      return true;
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not save the draft. Please try again.');
+      return false;
+    } finally {
+      setIsSavingDraft(false);
+    }
+  };
+
   // Clicks made while a post is still being checked or saved are ignored, so one item is never posted several times.
   const latestSubmit = useRef(runSubmit);
   latestSubmit.current = runSubmit;
@@ -681,15 +752,43 @@ const PostItemNew: React.FC = () => {
               before posting.
             </div>
         <div className="mt-3 flex gap-3">
-          <Button type="button" variant="outline" size="lg" disabled={isSubmitting} onClick={() => navigate(isEditing || user ? '/profile' : '/home')}>
+          <Button type="button" variant="outline" size="lg" disabled={isSubmitting || isSavingDraft} onClick={() => navigate(isEditing || user ? '/profile' : '/home')}>
             Cancel
           </Button>
-          <Button onClick={handleSubmit} disabled={isSubmitting} className="flex-1 bg-trademate-blue hover:bg-trademate-blue/90 text-white" size="lg">
-            {isSubmitting ? isEditing ? 'Updating...' : 'Posting...' : isEditing ? 'Update Item' : 'Post Item'}
+          {canDraft && (
+            <Button type="button" variant="outline" size="lg" disabled={isSubmitting || isSavingDraft} onClick={async () => { if (await saveDraft()) navigate('/profile'); }}>
+              {isSavingDraft ? 'Saving...' : 'Save as draft'}
+            </Button>
+          )}
+          <Button onClick={handleSubmit} disabled={isSubmitting || isSavingDraft} className="flex-1 bg-trademate-blue hover:bg-trademate-blue/90 text-white" size="lg">
+            {isSubmitting ? (isEditing && itemStatus !== 'draft' ? 'Updating...' : 'Posting...') : isEditing && itemStatus !== 'draft' ? 'Update Item' : 'Post Item'}
           </Button>
         </div>
       </div>
       
+      {/* Asked when leaving with changes that were not saved */}
+      <AlertDialog open={blocker.status === 'blocked'} onOpenChange={(open) => { if (!open) blocker.reset?.(); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Leave without saving?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {canDraft ? 'Your changes have not been saved. You can save this item as a draft and finish it later.' : 'Your changes have not been saved.'}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isSavingDraft}>Keep editing</AlertDialogCancel>
+            {canDraft && (
+              <Button type="button" variant="outline" disabled={isSavingDraft} onClick={async () => { if (await saveDraft()) blocker.proceed?.(); else blocker.reset?.(); }}>
+                {isSavingDraft ? 'Saving...' : 'Save as draft'}
+              </Button>
+            )}
+            <Button type="button" variant="destructive" disabled={isSavingDraft} onClick={() => { leaving.current = true; blocker.proceed?.(); }}>
+              Leave without saving
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       {/* Image Warning Dialog */}
       <AlertDialog open={showImageWarning} onOpenChange={setShowImageWarning}>
         <AlertDialogContent>
