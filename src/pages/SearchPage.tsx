@@ -585,28 +585,11 @@ const SearchPage = () => {
                 </Popover>
               ))}
 
+              {/* Result count sits at the far right of the filter row; the search text is cleared from the header. */}
+              <p className="ml-auto shrink-0 self-center whitespace-nowrap pl-3 text-sm text-muted-foreground">
+                Showing {filteredResults.length} {filteredResults.length === 1 ? 'result' : 'results'}
+              </p>
             </div>
-          </div>
-
-          {/* Results Count and Active Filters */}
-          <div className="mb-6 flex items-center gap-3 flex-wrap">
-            <p className="text-sm text-muted-foreground">
-              Showing {filteredResults.length} {filteredResults.length === 1 ? 'result' : 'results'}
-            </p>
-            {searchQuery && (
-              <Badge variant="secondary" className="gap-2 py-1.5 px-3 bg-trademate-blue/10 text-foreground hover:bg-trademate-blue/10">
-                Search: "{searchQuery}"
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleSearchChange('');
-                  }}
-                  className="hover:bg-trademate-blue/20 rounded-full p-0.5 transition-colors"
-                >
-                  <X className="w-3 h-3" />
-                </button>
-              </Badge>
-            )}
           </div>
 
           {/* Results Grid */}

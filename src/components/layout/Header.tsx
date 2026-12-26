@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, User, MessageCircle, LogIn, AlertTriangle, Search } from 'lucide-react';
-import { Link, useNavigate, useLocation } from '@/lib/router-compat';
+import { Plus, User, MessageCircle, LogIn, AlertTriangle, Search, X } from 'lucide-react';
+import { Link, useNavigate, useLocation, useSearchParams } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import HeaderLocationSelector from './HeaderLocationSelector';
 import NotificationDropdown from './NotificationDropdown';
@@ -37,12 +37,33 @@ const Header = () => {
   const [searchFocused, setSearchFocused] = useState(false);
   const searchExpanded = isMobile && searchFocused;
 
-  // Clear search query when navigating away from search page
+  // The header field shows the term being searched, and empties when leaving the search page.
+  const [searchParams] = useSearchParams();
+  const onSearchPage = location.pathname.startsWith('/search');
+  const activeTerm = onSearchPage ? searchParams.get('q') || '' : '';
   useEffect(() => {
-    if (!location.pathname.startsWith('/search')) {
-      setSearchQuery('');
-    }
-  }, [location.pathname]);
+    setSearchQuery(activeTerm);
+  }, [activeTerm, onSearchPage]);
+
+  const clearSearch = () => {
+    setSearchQuery('');
+    if (!onSearchPage || !activeTerm) return;
+    const rest = new URLSearchParams(searchParams);
+    rest.delete('q');
+    const query = rest.toString();
+    navigate(query ? `/search?${query}` : '/search');
+  };
+  const clearButton = searchQuery ? (
+    <button
+      type="button"
+      aria-label="Clear search"
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={clearSearch}
+      className="absolute right-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+    >
+      <X className="h-4 w-4" />
+    </button>
+  ) : null;
 
   const handleLogout = async () => {
     await signOut();
@@ -97,8 +118,9 @@ const Header = () => {
                   placeholder="Search items..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 pr-4 py-2 w-64 border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-border"
+                  className="pl-10 pr-9 py-2 w-64 border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-border"
                 />
+                {clearButton}
               </form>
             )}
           </div>
@@ -116,8 +138,9 @@ const Header = () => {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onFocus={() => setSearchFocused(true)}
                 onBlur={() => setSearchFocused(false)}
-                className="h-9 w-full min-w-0 rounded-lg border border-border bg-background pl-8 pr-2 text-base text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-border [&::-webkit-search-cancel-button]:hidden"
+                className="h-9 w-full min-w-0 rounded-lg border border-border bg-background pl-8 pr-8 text-base text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-border [&::-webkit-search-cancel-button]:hidden"
               />
+              {clearButton}
             </form>
           )}
 
