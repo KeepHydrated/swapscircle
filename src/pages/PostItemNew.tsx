@@ -11,7 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Upload, X, AlertCircle } from 'lucide-react';
+import { Upload, X, AlertCircle, ArrowLeft } from 'lucide-react';
 
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
@@ -468,6 +468,14 @@ const PostItemNew: React.FC = () => {
   }
   return <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 pt-24 pb-8 max-w-7xl">
+        <button
+          type="button"
+          aria-label="Go back"
+          onClick={() => navigate(isEditing ? '/profile' : '/home')}
+          className="mb-2 ml-4 flex h-10 w-10 items-center justify-center rounded-full text-foreground hover:bg-muted"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </button>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
           {/* Left Column - What You're Offering */}
           <Card className="rounded-none border-0 shadow-none pb-6 lg:pb-0 lg:pr-6">
