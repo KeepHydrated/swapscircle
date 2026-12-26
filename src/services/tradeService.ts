@@ -477,6 +477,29 @@ export const updateTradeStatus = async (conversationId: string, status: 'accepte
   }
 };
 
+// Safety net for a trade both people accepted that was never marked completed (for example the
+// second person closed the page mid-save). Only the caller that actually flips it sends the notices.
+export const completeAcceptedTrade = async (conversationId: string) => {
+  const now = new Date().toISOString();
+  const { data, error } = await supabase
+    .from('trade_conversations')
+    .update({ status: 'completed', completed_at: now, updated_at: now })
+    .eq('id', conversationId)
+    .eq('status', 'pending')
+    .eq('requester_accepted', true)
+    .eq('owner_accepted', true)
+    .select('id')
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return false;
+  const { error: rpcError } = await (supabase as any).rpc('create_trade_completed_notifications', {
+    p_conversation_id: conversationId,
+    p_message: null,
+  });
+  if (rpcError) console.error('Error sending trade completed notifications via RPC:', rpcError);
+  return true;
+};
+
 export const rejectTrade = async (conversationId: string) => {
   try {
     const { data, error } = await supabase

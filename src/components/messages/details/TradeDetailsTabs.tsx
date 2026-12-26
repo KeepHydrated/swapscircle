@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Check, X, Tag, Layers, Shield, DollarSign, ChevronLeft, ChevronRight, Star, Undo2, ArrowUpRight, Clock, Loader2, Bell } from 'lucide-react';
-import { updateTradeAcceptance, takeBackTradeAcceptance, rejectTrade, fetchUserTradeConversations, updateTradeStatus } from '@/services/tradeService';
+import { updateTradeAcceptance, takeBackTradeAcceptance, rejectTrade, fetchUserTradeConversations, updateTradeStatus, completeAcceptedTrade } from '@/services/tradeService';
 import { checkReviewEligibility } from '@/services/reviewService';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -366,6 +366,20 @@ const handleNextTheirItem = () => {
       toast.error('Failed to reject trade. Please try again.');
     },
   });
+
+  // A real trade must not sit on "Both accepted" either: if it is still unfinished after a few
+  // seconds (the usual save did not get to complete it), finish it from whoever has it open.
+  const acceptSaving = acceptTradeMutation.isPending;
+  const stuckTradeId = !sampleState && bothAccepted && !acceptSaving && currentTrade?.status === 'pending' ? currentTrade.id : null;
+  React.useEffect(() => {
+    if (!stuckTradeId) return;
+    const timer = window.setTimeout(() => {
+      completeAcceptedTrade(stuckTradeId)
+        .then(() => queryClient.invalidateQueries({ queryKey: ['trade-conversations'] }))
+        .catch((error) => console.error('Error completing accepted trade:', error));
+    }, 4000);
+    return () => window.clearTimeout(timer);
+  }, [stuckTradeId, queryClient]);
 
   const handleAcceptTrade = () => {
     if (sampleState) {
