@@ -194,7 +194,8 @@ const ProfileItemsManager: React.FC<ProfileItemsManagerProps> = ({ initialItems,
         
         console.log('🔄 ADDING DUPLICATED ITEM TO LOCAL STATE:', newItem);
         setItems(prevItems => [newItem, ...prevItems]);
-        toast.success(`${item.name} has been duplicated as a draft. Edit it to publish.`);
+        // Open the copy straight away so it can be changed and published.
+        navigate(`/edit-item/${newItemId}`);
       } else {
         // Rely on backend toast for draft limit errors
       }
