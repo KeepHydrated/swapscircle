@@ -587,7 +587,7 @@ const SearchPage = () => {
 
               {/* Result count sits at the far right of the filter row; the search text is cleared from the header. */}
               <p className="ml-auto shrink-0 self-center whitespace-nowrap pl-3 text-sm text-muted-foreground">
-                Showing {filteredResults.length} {filteredResults.length === 1 ? 'result' : 'results'}
+                {filteredResults.length} {filteredResults.length === 1 ? 'result' : 'results'}
               </p>
             </div>
           </div>
