@@ -31,6 +31,7 @@ async def run(p, can_cancel):
         if not can_cancel:
             await expect(btn).to_have_count(0); print("receiver OK"); return
         await expect(btn).to_be_visible(); box=await btn.bounding_box(); assert box["height"]>=44, box
+        assert box["y"]+box["height"]>700, box  # pinned to the bottom of the screen
         await pg.screenshot(path="details.png")
         await btn.click()
         prompt=pg.get_by_test_id("cancel-trade-prompt"); await expect(prompt).to_contain_text("Cancel trade request?")

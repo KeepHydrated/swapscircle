@@ -9,7 +9,7 @@ import { Notice } from "@/components/app/Notice";
 import { Button } from "@/components/ui/Button";
 import { cancelTradeRequest, getTradeDetails, type GetTradeDetailsOutput } from "@/lib/api.gen";
 import { symbolProps } from "@/lib/symbols";
-import { space, useThemeColors } from "@/lib/theme";
+import { hairline, space, useThemeColors } from "@/lib/theme";
 import { useLoaded } from "@/lib/use-loaded";
 
 type Item = GetTradeDetailsOutput["theirItems"][number];
@@ -75,10 +75,15 @@ export function TradeDetails({ id }: { id: string }) {
   }
   const label = status ? STATUS[status] : undefined;
   return (
+    <View style={{ flex: 1, backgroundColor: c.background }}>
     <ScrollView
       testID="trade-details"
-      style={{ backgroundColor: c.background }}
-      contentContainerStyle={{ padding: space.inset, paddingBottom: insets.bottom + space.inset, gap: space.margin }}
+      style={{ flex: 1 }}
+      contentContainerStyle={{
+        padding: space.inset,
+        paddingBottom: canCancel ? space.inset : insets.bottom + space.inset,
+        gap: space.margin,
+      }}
     >
       {label ? (
         <View className="flex-row items-center gap-item">
@@ -101,27 +106,6 @@ export function TradeDetails({ id }: { id: string }) {
       <Side title={`${otherName}'s items`} items={theirItems} />
       <View className="h-hairline bg-border" />
       <Side title="Your items" items={myItems} />
-      {canCancel ? (
-        <View className="gap-stack pt-stack">
-          <Pressable
-            testID="cancel-trade"
-            accessibilityRole="button"
-            accessibilityLabel="Cancel request"
-            disabled={cancelling}
-            onPress={() => setAsking(true)}
-            className="min-h-[50px] items-center justify-center rounded-control bg-destructive/15 px-4 active:opacity-70"
-          >
-            <Text className="text-[17px] font-semibold text-destructive">
-              {cancelling ? "Cancelling…" : "Cancel request"}
-            </Text>
-          </Pressable>
-          {cancelFailed ? (
-            <Text className="text-center text-[14px] leading-5 text-muted-foreground">
-              The request wasn't cancelled. Check your connection and try again.
-            </Text>
-          ) : null}
-        </View>
-      ) : null}
       <Modal visible={asking} transparent animationType="fade" onRequestClose={() => setAsking(false)} statusBarTranslucent>
         <View className="flex-1 items-center justify-center bg-black/50 px-margin">
           <View
@@ -155,6 +139,38 @@ export function TradeDetails({ id }: { id: string }) {
         </View>
       </Modal>
     </ScrollView>
+      {canCancel ? (
+        // Pinned to the bottom: the items scroll above it.
+        <View
+          className="gap-stack"
+          style={{
+            paddingHorizontal: space.inset,
+            paddingTop: space.item,
+            paddingBottom: insets.bottom + space.item,
+            borderTopWidth: hairline,
+            borderTopColor: c.border,
+          }}
+        >
+          <Pressable
+            testID="cancel-trade"
+            accessibilityRole="button"
+            accessibilityLabel="Cancel request"
+            disabled={cancelling}
+            onPress={() => setAsking(true)}
+            className="min-h-[50px] items-center justify-center rounded-control bg-destructive/15 px-4 active:opacity-70"
+          >
+            <Text className="text-[17px] font-semibold text-destructive">
+              {cancelling ? "Cancelling…" : "Cancel request"}
+            </Text>
+          </Pressable>
+          {cancelFailed ? (
+            <Text className="text-center text-[14px] leading-5 text-muted-foreground">
+              The request wasn't cancelled. Check your connection and try again.
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
+    </View>
   );
 }
 
