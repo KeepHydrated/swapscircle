@@ -662,7 +662,7 @@ const PostItemNew: React.FC = () => {
                 <DialogTrigger asChild>
                   <button type="button" className="underline underline-offset-2">Posting Rules</button>
                 </DialogTrigger>
-                <DialogContent className="w-[calc(100%-2rem)] max-w-3xl max-h-[90dvh] flex flex-col">
+                <DialogContent overlayClassName="z-[10000]" className="z-[10000] w-[calc(100%-2rem)] max-w-3xl max-h-[85dvh] flex flex-col">
                   <DialogHeader className="shrink-0">
                     <DialogTitle>Posting Rules and Guidelines</DialogTitle>
                     <DialogDescription>Keep SwapsCircle safe and fair. Review these rules before posting.</DialogDescription>
