@@ -1,8 +1,8 @@
 
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Check, X, Tag, Layers, Shield, DollarSign, ChevronLeft, ChevronRight, Star } from 'lucide-react';
-import { updateTradeAcceptance, rejectTrade, fetchUserTradeConversations, updateTradeStatus } from '@/services/tradeService';
+import { Check, X, Tag, Layers, Shield, DollarSign, ChevronLeft, ChevronRight, Star, Undo2 } from 'lucide-react';
+import { updateTradeAcceptance, takeBackTradeAcceptance, rejectTrade, fetchUserTradeConversations, updateTradeStatus } from '@/services/tradeService';
 import { checkReviewEligibility } from '@/services/reviewService';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/dialog';
 
 import { supabase } from '@/integrations/supabase/client';
+import { ACCEPTANCE_TAKEN_BACK_MESSAGE, canTakeBackAcceptance } from '@/lib/api-schemas/trade';
 import type { SampleTradeState } from '@/components/messages/sampleTrades';
 
 interface ItemDisplay {
@@ -259,6 +260,28 @@ const handleNextTheirItem = () => {
     onError: (error) => {
       console.error('Error accepting trade:', error);
       toast.error('Failed to accept trade. Please try again.');
+    },
+  });
+
+  const takeBackMutation = useMutation({
+    mutationFn: () => takeBackTradeAcceptance(selectedPair.partnerId, userRole),
+    onSuccess: async () => {
+      const { data: session } = await supabase.auth.getSession();
+      if (session?.session?.user?.id) {
+        await supabase.from('trade_messages').insert({
+          conversation_id: selectedPair.partnerId,
+          sender_id: session.session.user.id,
+          message: ACCEPTANCE_TAKEN_BACK_MESSAGE
+        });
+        queryClient.invalidateQueries({ queryKey: ['trade-messages', selectedPair.partnerId] });
+      }
+      queryClient.invalidateQueries({ queryKey: ['trade-conversations'] });
+    },
+    onError: (error) => {
+      queryClient.invalidateQueries({ queryKey: ['trade-conversations'] });
+      toast.error(error instanceof Error && error.message === 'TOO_LATE'
+        ? "It's too late to take this back. The other person already accepted."
+        : "Couldn't take it back. Please try again.");
     },
   });
 
@@ -586,9 +609,22 @@ const handleNextTheirItem = () => {
               <span className="text-blue-700 font-medium">Both parties accepted - Trade finalizing...</span>
             </div>
           ) : userAccepted ? (
-            <div className="flex items-center justify-center py-3 bg-yellow-50 rounded-lg border border-yellow-200">
-              <Check className="w-5 h-5 mr-2 text-yellow-600" />
-              <span className="text-yellow-700 font-medium">You accepted - Waiting for other party</span>
+            <div className="space-y-2">
+              <div className="flex items-center justify-center py-3 px-3 bg-yellow-50 rounded-lg border border-yellow-200">
+                <Check className="w-5 h-5 mr-2 shrink-0 text-yellow-600" />
+                <span className="text-yellow-700 font-medium">You accepted - Waiting for other party</span>
+              </div>
+              {(sampleState || canTakeBackAcceptance({ status: currentTrade?.status ?? null, youAccepted: userAccepted, otherAccepted: otherUserAccepted })) && (
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => takeBackMutation.mutate()}
+                  disabled={takeBackMutation.isPending}
+                >
+                  <Undo2 className="w-4 h-4 mr-1" />
+                  Take it back
+                </Button>
+              )}
             </div>
           ) : otherUserAccepted ? (
             <div className="space-y-3">

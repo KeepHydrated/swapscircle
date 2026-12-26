@@ -412,6 +412,25 @@ export const updateTradeAcceptance = async (conversationId: string, userRole: 'r
   }
 };
 
+// Takes back your own acceptance. The filters keep it from undoing a trade the other person
+// accepted (and so completed) a moment ago.
+export const takeBackTradeAcceptance = async (conversationId: string, userRole: 'requester' | 'owner') => {
+  const mine = userRole === 'requester' ? 'requester_accepted' : 'owner_accepted';
+  const theirs = userRole === 'requester' ? 'owner_accepted' : 'requester_accepted';
+  const { data, error } = await supabase
+    .from('trade_conversations')
+    .update({ [mine]: false, updated_at: new Date().toISOString() })
+    .eq('id', conversationId)
+    .eq('status', 'pending')
+    .eq(mine, true)
+    .not(theirs, 'is', true)
+    .select('id')
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) throw new Error('TOO_LATE');
+  return data;
+};
+
 export const updateTradeStatus = async (conversationId: string, status: 'accepted' | 'rejected' | 'completed') => {
   try {
     const updateData: any = { 

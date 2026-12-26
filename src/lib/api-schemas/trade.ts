@@ -129,6 +129,18 @@ export function canCancelTrade(trade: {
   return Boolean(trade.viewerId) && trade.viewerId === trade.requesterId && trade.status === "pending" && !trade.isSupport;
 }
 
+// You can take back your own acceptance only while the trade still waits on the other person.
+export function canTakeBackAcceptance(trade: {
+  status: string | null;
+  youAccepted: boolean | null | undefined;
+  otherAccepted: boolean | null | undefined;
+}): boolean {
+  return trade.status === "pending" && Boolean(trade.youAccepted) && !trade.otherAccepted;
+}
+
+// The chat message that tells the other person an acceptance was taken back.
+export const ACCEPTANCE_TAKEN_BACK_MESSAGE = "↩️ I've taken back my acceptance.";
+
 // The chat message that tells the other person a request was cancelled, worded as the website words it.
 export const TRADE_CANCELLED_MESSAGE = "❌ I've cancelled the trade request.";
 

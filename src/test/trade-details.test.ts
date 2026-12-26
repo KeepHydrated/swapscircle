@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { canCancelTrade, tradeItemIds } from "@/lib/api-schemas/trade";
+import { canCancelTrade, canTakeBackAcceptance, tradeItemIds } from "@/lib/api-schemas/trade";
 
 const A = "11111111-1111-4111-8111-111111111111";
 const B = "22222222-2222-4222-8222-222222222222";
@@ -31,5 +31,22 @@ describe("cancelling a trade request", () => {
   });
   it("never applies to a support chat", () => {
     expect(canCancelTrade({ ...trade, isSupport: true })).toBe(false);
+  });
+});
+
+describe("taking back an acceptance", () => {
+  const trade = { status: "pending", youAccepted: true, otherAccepted: false };
+  it("lets you take back your own acceptance while the other person has not accepted", () => {
+    expect(canTakeBackAcceptance(trade)).toBe(true);
+    expect(canTakeBackAcceptance({ ...trade, otherAccepted: null })).toBe(true);
+  });
+  it("is not offered when you have not accepted", () => {
+    expect(canTakeBackAcceptance({ ...trade, youAccepted: false })).toBe(false);
+  });
+  it("is too late once the other person accepted or the trade is finished or declined", () => {
+    expect(canTakeBackAcceptance({ ...trade, otherAccepted: true })).toBe(false);
+    for (const status of ["completed", "rejected", null]) {
+      expect(canTakeBackAcceptance({ ...trade, status })).toBe(false);
+    }
   });
 });
