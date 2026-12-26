@@ -670,8 +670,11 @@ const PostItemNew: React.FC = () => {
         </div>
 
         {/* Submit Button - Full Width Below Both Columns */}
-        <div className="mt-8">
-          <Button onClick={handleSubmit} disabled={isSubmitting} className="w-full bg-trademate-blue hover:bg-trademate-blue/90 text-white" size="lg">
+        <div className="mt-8 flex gap-3">
+          <Button type="button" variant="outline" size="lg" disabled={isSubmitting} onClick={() => navigate(isEditing ? '/profile' : '/home')}>
+            Cancel
+          </Button>
+          <Button onClick={handleSubmit} disabled={isSubmitting} className="flex-1 bg-trademate-blue hover:bg-trademate-blue/90 text-white" size="lg">
             {isSubmitting ? isEditing ? 'Updating...' : 'Posting...' : isEditing ? 'Update Item' : 'Post Item'}
           </Button>
         </div>
