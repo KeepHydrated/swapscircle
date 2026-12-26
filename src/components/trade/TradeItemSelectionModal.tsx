@@ -302,27 +302,8 @@ const TradeItemSelectionModal: React.FC<TradeItemSelectionModalProps> = ({
         </DialogDescription>
 
         {/* Header */}
-        <div className="p-4 border-b border-border bg-background flex-shrink-0">
-          
-          <div className="flex items-start gap-3">
-            {targetItem?.image && (
-              <div className="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 border border-border">
-                <img 
-                  src={targetItem.image} 
-                  alt={targetItem.name} 
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            )}
-            <div>
-              <h2 className="text-base font-semibold mb-0.5">Select Items to Trade</h2>
-              <p className="text-sm text-muted-foreground">
-                Choose one or more items to trade for <span className="font-medium text-foreground">{targetItem?.name}</span>
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-3 grid grid-cols-2 rounded-lg bg-muted p-1" role="tablist" aria-label="Whose items">
+        <div className="p-4 pr-14 border-b border-border bg-background flex-shrink-0">
+          <div className="grid grid-cols-2 rounded-lg bg-muted p-1" role="tablist" aria-label="Whose items">
             {([['theirs', `Their items (${wantedItemIds.length})`], ['mine', `Your items (${selectedItemIds.length})`]] as const).map(([value, label]) => (
               <button
                 key={value}
