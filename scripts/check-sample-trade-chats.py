@@ -34,7 +34,9 @@ async def main():
             await ask.get_by_role("button", name="Not yet", exact=True).click(); await expect(ask).to_have_count(0); await see("Accept")
             await press("Accept"); await ask.get_by_role("button", name="Yes, accept", exact=True).click(); await see("You accepted - Waiting for other party")
             await expect(rows.nth(0)).to_contain_text("You accepted, waiting on them")
-            await press("Take it back"); await see("Accept")
+            await press("Take it back"); await expect(ask).to_contain_text("Take back your acceptance?")
+            await ask.get_by_role("button", name="Stay accepted", exact=True).click(); await expect(ask).to_have_count(0); await see("You accepted - Waiting for other party")
+            await press("Take it back"); await ask.get_by_role("button", name="Yes, take it back", exact=True).click(); await see("Accept")
             # Rejecting asks first; "Keep trade" changes nothing.
             ask = pg.get_by_test_id("trade-confirm")
             await press("Reject"); await expect(ask).to_contain_text("Reject this trade?")
