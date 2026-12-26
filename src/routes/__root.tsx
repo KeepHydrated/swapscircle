@@ -135,11 +135,13 @@ function AppContent() {
   usePageViewTracking();
 
   const { pathname } = useLocation();
-  const hideFooter = HIDE_FOOTER_PATHS.includes(pathname) || pathname.startsWith("/u/");
+  // Editing an item is a step inside the profile, so it shows only its own back arrow.
+  const isEditItem = pathname.startsWith("/edit-item/");
+  const hideFooter = isEditItem || HIDE_FOOTER_PATHS.includes(pathname) || pathname.startsWith("/u/");
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Header />
+      {!isEditItem && <Header />}
       <main className="flex-1">
         <Outlet />
       </main>

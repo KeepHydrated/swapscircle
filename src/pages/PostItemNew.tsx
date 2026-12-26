@@ -534,7 +534,7 @@ const PostItemNew: React.FC = () => {
       </div>;
   }
   return <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 pt-24 pb-8 max-w-7xl">
+      <div className={`container mx-auto px-4 pb-8 max-w-7xl ${isEditing ? 'pt-4' : 'pt-24'}`}>
         {isEditing && (
         <button
           type="button"
