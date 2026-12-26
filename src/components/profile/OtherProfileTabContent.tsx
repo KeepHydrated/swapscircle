@@ -218,13 +218,13 @@ const OtherProfileTabContent: React.FC<OtherProfileTabContentProps> = ({
 
                   {/* Action buttons - different for matched vs non-matched items */}
                   <div className="absolute top-3 right-3 flex gap-2">
-                    {/* Already in a trade with the viewer: a chat button, always visible, replaces the trade actions */}
+                    {/* Already in a trade with the viewer: a chat button, shown on hover on computers, replaces the trade actions */}
                     {tradeChatId && (
                       <Link
                         to={`/messages?conversation=${tradeChatId}`}
                         data-testid="in-trade-chat"
                         onClick={(e) => e.stopPropagation()}
-                        className="w-8 h-8 bg-primary text-primary-foreground rounded-full shadow-md flex items-center justify-center hover:opacity-90"
+                        className="w-8 h-8 bg-white text-trademate-blue rounded-full shadow-md flex items-center justify-center hover:bg-gray-50 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:hover)]:opacity-0"
                         aria-label="In a trade with you. Go to chat"
                         title="In a trade with you — go to chat"
                       >
