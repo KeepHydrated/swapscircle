@@ -419,7 +419,11 @@ export const takeBackTradeAcceptance = async (conversationId: string, userRole: 
   const theirs = userRole === 'requester' ? 'owner_accepted' : 'requester_accepted';
   const { data, error } = await supabase
     .from('trade_conversations')
-    .update({ [mine]: false, updated_at: new Date().toISOString() })
+    .update(
+      userRole === 'requester'
+        ? { requester_accepted: false, updated_at: new Date().toISOString() }
+        : { owner_accepted: false, updated_at: new Date().toISOString() },
+    )
     .eq('id', conversationId)
     .eq('status', 'pending')
     .eq(mine, true)
