@@ -761,7 +761,7 @@ const PostItemNew: React.FC = () => {
             </Button>
           )}
           <Button onClick={handleSubmit} disabled={isSubmitting || isSavingDraft} className="flex-1 bg-trademate-blue hover:bg-trademate-blue/90 text-white" size="lg">
-            {isSubmitting ? (isEditing && itemStatus !== 'draft' ? 'Updating...' : 'Posting...') : isEditing && itemStatus !== 'draft' ? 'Update Item' : 'Post Item'}
+            {isSubmitting ? (isEditing ? 'Updating...' : 'Posting...') : isEditing ? 'Update and publish' : 'Post Item'}
           </Button>
         </div>
       </div>
