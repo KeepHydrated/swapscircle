@@ -2,8 +2,8 @@ import asyncio, json, re
 # The chat page lists eight made-up chats in previews, one per state of the bottom of the trade details panel.
 src=open('/dev-server/scripts/check-admin-user-locations.py').read().split("async def main():")[0]
 exec(src)
-EXPECT=[["Reject","Accept"],["Cancel request"],["The other party accepted - Your response needed","Finalize"],["You accepted - Waiting for other party","Take it back"],
-        ["Both parties accepted - Trade finalizing..."],["Trade Completed","Leave Review (5 days left)"],["Trade Completed"],["Trade Rejected"]]
+EXPECT=[["Reject","Accept"],["Cancel request"],["They accepted","Finalize"],["You accepted","Take it back"],
+        ["Both accepted"],["Trade Completed","Leave Review (5 days left)"],["Trade Completed"],["Trade Rejected"]]
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(headless=True)
@@ -32,10 +32,10 @@ async def main():
             ask = pg.get_by_test_id("trade-confirm")
             await rows.nth(0).click(); await press("Accept"); await expect(ask).to_contain_text("Accept this trade?")
             await ask.get_by_role("button", name="Not yet", exact=True).click(); await expect(ask).to_have_count(0); await see("Accept")
-            await press("Accept"); await ask.get_by_role("button", name="Yes, accept", exact=True).click(); await see("You accepted - Waiting for other party")
+            await press("Accept"); await ask.get_by_role("button", name="Yes, accept", exact=True).click(); await see("You accepted")
             await expect(rows.nth(0)).to_contain_text("You accepted, waiting on them")
             await press("Take it back"); await expect(ask).to_contain_text("Take back your acceptance?")
-            await ask.get_by_role("button", name="Stay accepted", exact=True).click(); await expect(ask).to_have_count(0); await see("You accepted - Waiting for other party")
+            await ask.get_by_role("button", name="Stay accepted", exact=True).click(); await expect(ask).to_have_count(0); await see("You accepted")
             await press("Take it back"); await ask.get_by_role("button", name="Yes, take it back", exact=True).click(); await see("Accept")
             # Rejecting asks first; "Keep trade" changes nothing.
             ask = pg.get_by_test_id("trade-confirm")
@@ -49,7 +49,7 @@ async def main():
             # The second acceptance finalizes, then completes.
             await rows.nth(2).click(); await press("Finalize"); await expect(ask).to_contain_text("Finalize this trade?")
             await pg.screenshot(path="confirm.png")
-            await ask.get_by_role("button", name="Yes, finalize", exact=True).click(); await see("Both parties accepted - Trade finalizing..."); await see("Trade Completed")
+            await ask.get_by_role("button", name="Yes, finalize", exact=True).click(); await see("Both accepted"); await see("Trade Completed")
             # A change made in one sample stays when you come back to it.
             await rows.nth(0).click(); await see("Trade Rejected")
             await pg.screenshot(path="shot.png")

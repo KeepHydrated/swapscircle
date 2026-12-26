@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Check, X, Tag, Layers, Shield, DollarSign, ChevronLeft, ChevronRight, Star, Undo2, ArrowUpRight } from 'lucide-react';
+import { Check, X, Tag, Layers, Shield, DollarSign, ChevronLeft, ChevronRight, Star, Undo2, ArrowUpRight, Clock, Loader2, Bell } from 'lucide-react';
 import { updateTradeAcceptance, takeBackTradeAcceptance, rejectTrade, fetchUserTradeConversations, updateTradeStatus } from '@/services/tradeService';
 import { checkReviewEligibility } from '@/services/reviewService';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
@@ -20,6 +20,27 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import { ACCEPTANCE_TAKEN_BACK_MESSAGE, canTakeBackAcceptance } from '@/lib/api-schemas/trade';
 import type { SampleTradeAction, SampleTradeState } from '@/components/messages/sampleTrades';
+
+// One quiet line for where the trade stands: a small tinted icon, a title and a muted note. No boxes.
+const TONES = {
+  red: 'bg-red-50 text-red-600',
+  green: 'bg-green-50 text-green-600',
+  blue: 'bg-blue-50 text-trademate-blue',
+  amber: 'bg-amber-50 text-amber-600',
+} as const;
+
+function TradeStatusLine({ tone, icon, title, note }: { tone: keyof typeof TONES; icon: React.ReactNode; title: string; note?: string }) {
+  return (
+    <div className="flex items-center gap-3">
+      <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${TONES[tone]}`}>{icon}</div>
+      <div className="min-w-0">
+        <p className="text-sm font-semibold text-gray-900">{title}</p>
+        {note && <p className="text-xs text-gray-500">{note}</p>}
+      </div>
+    </div>
+  );
+}
+
 
 interface ItemDisplay {
   id?: string;
@@ -567,27 +588,23 @@ const handleNextTheirItem = () => {
           className="mt-4 md:mt-auto pt-4 pb-6 border-t border-gray-200"
         >
           {isRejected ? (
-            <div className="flex items-center justify-center py-3 bg-red-50 rounded-lg border border-red-200">
-              <X className="w-5 h-5 mr-2 text-red-600" />
-              <span className="text-red-700 font-medium">Trade Rejected</span>
-            </div>
+            <TradeStatusLine tone="red" icon={<X className="h-4 w-4" />} title="Trade Rejected" note="This request is closed." />
           ) : isCompleted ? (
             <div className="space-y-3">
-              <div className="flex items-center justify-center py-3 bg-green-50 rounded-lg border border-green-200">
-                <Check className="w-5 h-5 mr-2 text-trademate-blue" />
-                <span className="text-green-700 font-medium">Trade Completed</span>
+              <div className="flex items-center justify-between gap-3">
+                <TradeStatusLine tone="green" icon={<Check className="h-4 w-4" />} title="Trade Completed" />
+                <Link
+                  to={sampleState ? '/trades' : `/trades#trade-${selectedPair.partnerId}`}
+                  className="flex shrink-0 items-center gap-1 text-sm font-medium text-trademate-blue hover:underline"
+                >
+                  View in Trades
+                  <ArrowUpRight className="w-4 h-4" />
+                </Link>
               </div>
-              <Link
-                to={sampleState ? '/trades' : `/trades#trade-${selectedPair.partnerId}`}
-                className="flex items-center justify-center gap-1 text-sm font-medium text-trademate-blue hover:underline"
-              >
-                View in Trades
-                <ArrowUpRight className="w-4 h-4" />
-              </Link>
               {reviewEligibility?.canReview && (
                 <Button 
                   onClick={handleOpenReviewModal}
-                  className="w-full bg-blue-600 hover:bg-blue-700"
+                  className="w-full bg-trademate-blue hover:bg-trademate-blue/90"
                 >
                   <Star className="w-4 h-4 mr-2" />
                   Leave Review ({reviewEligibility.daysLeft} days left)
@@ -595,16 +612,10 @@ const handleNextTheirItem = () => {
               )}
             </div>
           ) : bothAccepted ? (
-            <div className="flex items-center justify-center py-3 bg-blue-50 rounded-lg border border-blue-200">
-              <Check className="w-5 h-5 mr-2 text-blue-600" />
-              <span className="text-blue-700 font-medium">Both parties accepted - Trade finalizing...</span>
-            </div>
+            <TradeStatusLine tone="blue" icon={<Loader2 className="h-4 w-4 animate-spin" />} title="Both accepted" note="Finalizing the trade…" />
           ) : userAccepted ? (
-            <div className="space-y-2">
-              <div className="flex items-center justify-center py-3 px-3 bg-yellow-50 rounded-lg border border-yellow-200">
-                <Check className="w-5 h-5 mr-2 shrink-0 text-yellow-600" />
-                <span className="text-yellow-700 font-medium">You accepted - Waiting for other party</span>
-              </div>
+            <div className="space-y-3">
+              <TradeStatusLine tone="amber" icon={<Clock className="h-4 w-4" />} title="You accepted" note="Waiting for the other person to accept." />
               {(sampleState || canTakeBackAcceptance({ status: currentTrade?.status ?? null, youAccepted: userAccepted, otherAccepted: otherUserAccepted })) && (
                 <Button
                   variant="outline"
@@ -619,9 +630,7 @@ const handleNextTheirItem = () => {
             </div>
           ) : otherUserAccepted ? (
             <div className="space-y-3">
-              <div className="flex items-center justify-center py-3 bg-orange-50 rounded-lg border border-orange-200">
-                <span className="text-orange-700 font-medium">The other party accepted - Your response needed</span>
-              </div>
+              <TradeStatusLine tone="blue" icon={<Bell className="h-4 w-4" />} title="They accepted" note="It's your turn to respond." />
               <div className="grid grid-cols-2 gap-2">
                 <Button 
                   variant="outline" 
