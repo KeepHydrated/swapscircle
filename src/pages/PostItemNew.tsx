@@ -477,28 +477,6 @@ const PostItemNew: React.FC = () => {
               {isEditing ? 'Edit Your Item' : 'What You\'re Offering'}
             </CardTitle>
             <p className="text-muted-foreground mt-2">{isEditing ? 'Update your item details' : 'Tell us about the item you want to trade'}</p>
-            <div className="text-xs text-muted-foreground mt-1">
-              Please review our{' '}
-              <Dialog>
-                <DialogTrigger asChild>
-                  <button type="button" className="underline underline-offset-2">Posting Rules</button>
-                </DialogTrigger>
-                <DialogContent className="w-[calc(100%-2rem)] max-w-3xl max-h-[90dvh] flex flex-col">
-                  <DialogHeader className="shrink-0">
-                    <DialogTitle>Posting Rules and Guidelines</DialogTitle>
-                    <DialogDescription>Keep SwapsCircle safe and fair. Review these rules before posting.</DialogDescription>
-                  </DialogHeader>
-                  <div className="min-h-0 overflow-y-auto">
-                    <PostingRulesContent />
-                  </div>
-                  <DialogFooter className="shrink-0 gap-2">
-                    <DialogClose asChild><Button type="button" variant="outline">Close</Button></DialogClose>
-                    <Button asChild><Link to="/posting-rules">Go to Posting Rules page</Link></Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>{' '}
-              before posting.
-            </div>
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Images */}
@@ -670,7 +648,29 @@ const PostItemNew: React.FC = () => {
         </div>
 
         {/* Submit Button - Full Width Below Both Columns */}
-        <div className="mt-8 flex gap-3">
+            <div className="mt-8 text-center text-xs text-muted-foreground">
+              Please review our{' '}
+              <Dialog>
+                <DialogTrigger asChild>
+                  <button type="button" className="underline underline-offset-2">Posting Rules</button>
+                </DialogTrigger>
+                <DialogContent className="w-[calc(100%-2rem)] max-w-3xl max-h-[90dvh] flex flex-col">
+                  <DialogHeader className="shrink-0">
+                    <DialogTitle>Posting Rules and Guidelines</DialogTitle>
+                    <DialogDescription>Keep SwapsCircle safe and fair. Review these rules before posting.</DialogDescription>
+                  </DialogHeader>
+                  <div className="min-h-0 overflow-y-auto">
+                    <PostingRulesContent />
+                  </div>
+                  <DialogFooter className="shrink-0 gap-2">
+                    <DialogClose asChild><Button type="button" variant="outline">Close</Button></DialogClose>
+                    <Button asChild><Link to="/posting-rules">Go to Posting Rules page</Link></Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>{' '}
+              before posting.
+            </div>
+        <div className="mt-3 flex gap-3">
           <Button type="button" variant="outline" size="lg" disabled={isSubmitting} onClick={() => navigate(isEditing ? '/profile' : '/home')}>
             Cancel
           </Button>
