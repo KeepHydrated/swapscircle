@@ -304,7 +304,7 @@ const TradeItemSelectionModal: React.FC<TradeItemSelectionModalProps> = ({
         {/* Header */}
         <div className="p-4 border-b border-border bg-background flex-shrink-0">
           <div className="grid grid-cols-2 rounded-lg bg-muted p-1" role="tablist" aria-label="Whose items">
-            {([['theirs', `Their items (${wantedItemIds.length})`], ['mine', `Your items (${selectedItemIds.length})`]] as const).map(([value, label]) => (
+            {([['mine', `Your items (${selectedItemIds.length})`], ['theirs', `Their items (${wantedItemIds.length})`]] as const).map(([value, label]) => (
               <button
                 key={value}
                 type="button"
