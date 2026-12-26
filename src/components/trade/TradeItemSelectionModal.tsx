@@ -295,14 +295,14 @@ const TradeItemSelectionModal: React.FC<TradeItemSelectionModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="z-[10050] w-screen max-w-none h-[100dvh] max-h-[100dvh] rounded-none border-0 pt-16 xl:max-w-4xl xl:w-[95vw] xl:h-[85vh] xl:max-h-[85vh] xl:rounded-lg xl:border xl:my-8 xl:pt-0 flex flex-col p-0 overflow-hidden">
+      <DialogContent hideClose className="z-[10050] w-screen max-w-none h-[100dvh] max-h-[100dvh] rounded-none border-0 pt-16 xl:max-w-4xl xl:w-[95vw] xl:h-[85vh] xl:max-h-[85vh] xl:rounded-lg xl:border xl:my-8 xl:pt-0 flex flex-col p-0 overflow-hidden">
         <DialogTitle className="sr-only">Select Items to Trade</DialogTitle>
         <DialogDescription className="sr-only">
           Choose which of your items you want to trade for {targetItem?.name}
         </DialogDescription>
 
         {/* Header */}
-        <div className="p-4 pr-14 border-b border-border bg-background flex-shrink-0">
+        <div className="p-4 border-b border-border bg-background flex-shrink-0">
           <div className="grid grid-cols-2 rounded-lg bg-muted p-1" role="tablist" aria-label="Whose items">
             {([['theirs', `Their items (${wantedItemIds.length})`], ['mine', `Your items (${selectedItemIds.length})`]] as const).map(([value, label]) => (
               <button
