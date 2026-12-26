@@ -10,12 +10,7 @@ export function hasUnsavedChanges(saved: string | null, current: string): boolea
   return saved !== null && saved !== current;
 }
 
-// A draft needs only a title or a photo; every other part may still be empty.
-export function canSaveAsDraft(title: string, photoCount: number): boolean {
-  return title.trim() !== "" || photoCount > 0;
-}
-
-// Only a new item or an existing draft can be saved as a draft; a posted listing is never pulled back into one.
+// A draft can be saved with nothing filled in yet. Only a new item or an existing draft can be saved as one; a posted listing is never pulled back into one.
 export function draftOffered(isEditing: boolean, status: string | null): boolean {
   return !isEditing || status === "draft";
 }

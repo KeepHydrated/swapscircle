@@ -17,7 +17,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import PostingRulesContent from '@/components/PostingRulesContent';
 import { useBlocker } from '@tanstack/react-router';
-import { canSaveAsDraft, draftOffered, hasUnsavedChanges, itemFormSnapshot } from '@/lib/item-form-leave';
+import { draftOffered, hasUnsavedChanges, itemFormSnapshot } from '@/lib/item-form-leave';
 const PostItemNew: React.FC = () => {
   const {
     user
@@ -478,10 +478,6 @@ const PostItemNew: React.FC = () => {
   // Saves whatever is filled in so far as a draft only its owner sees. True when it was saved.
   const saveDraft = async (): Promise<boolean> => {
     if (!user || isSavingDraft) return false;
-    if (!canSaveAsDraft(formData.title, images.length + existingImageUrls.length)) {
-      toast.error('Add a title or a photo to save a draft');
-      return false;
-    }
     setIsSavingDraft(true);
     try {
       const newImageUrls = images.length > 0 ? await uploadImages() : [];

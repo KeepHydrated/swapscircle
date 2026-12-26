@@ -78,7 +78,7 @@ const ItemsForTradeTab: React.FC<ItemsForTradeTabProps> = ({
             {/* Content */}
             <div className="p-3">
               <h3 className={`font-semibold text-sm truncate ${isHidden || isDraft || isRemoved ? 'text-muted-foreground' : ''}`}>
-                {item.name}
+                {item.name || 'Untitled draft'}
               </h3>
               <div className="flex items-center gap-2 mt-1">
                 <span className="text-xs text-muted-foreground">
