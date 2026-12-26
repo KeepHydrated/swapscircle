@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, User, Settings, LogOut, MessageCircle, LogIn, AlertTriangle, Handshake, Flag, FileText, Headphones, Heart, ArrowLeftRight, BarChart3, Search, Lightbulb } from 'lucide-react';
+import { Plus, User, MessageCircle, LogIn, AlertTriangle, Search } from 'lucide-react';
 import { Link, useNavigate, useLocation } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import HeaderLocationSelector from './HeaderLocationSelector';
@@ -82,7 +82,7 @@ const Header = () => {
           <div className="flex items-center space-x-3">
             
             <Link to="/" className="flex items-center focus:outline-hidden focus-visible:outline-hidden">
-              {!isMobile && <h1 className="text-xl font-bold text-trademate-blue">SwapsCircle</h1>}
+              <h1 className="text-lg md:text-xl font-bold text-trademate-blue">SwapsCircle</h1>
             </Link>
             
             {/* Search bar - desktop only */}
@@ -100,31 +100,7 @@ const Header = () => {
             )}
           </div>
 
-          {/* Mobile M button - far left */}
-          {isMobile && (
-            <Link to="/matches" className="absolute left-4">
-              <div className="w-8 h-8 rounded-full bg-gray-900 flex items-center justify-center">
-                <span className="text-sm font-semibold text-white">M</span>
-              </div>
-            </Link>
-          )}
-
-          {/* Mobile center icons */}
-          {isMobile && (
-            <div className="absolute left-1/2 transform -translate-x-1/2 flex items-center space-x-12">
-              <Link to="/post-item">
-                <Plus className="h-6 w-6 text-gray-500" />
-              </Link>
-              <Link to="/">
-                <ArrowLeftRight className="h-6 w-6 text-gray-500" />
-              </Link>
-              <Link to="/messages">
-                <MessageCircle className="h-6 w-6 text-gray-500" />
-              </Link>
-            </div>
-          )}
-
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-1 md:space-x-2">
             {!supabaseConfigured && (
               <TooltipProvider>
                 <Tooltip>
@@ -146,14 +122,14 @@ const Header = () => {
               </Link>
             </Button>
 
-            <Button variant="ghost" size="icon" className="hidden md:flex" asChild>
+            <Button variant="ghost" size="icon" asChild>
               <Link to="/post-item">
                 <Plus className="w-5 h-5" />
                 <span className="sr-only">Post Item</span>
               </Link>
             </Button>
             
-            <Button variant="ghost" size="icon" className="hidden md:flex" asChild>
+            <Button variant="ghost" size="icon" asChild>
               <Link to="/messages">
                 <MessageCircle className="w-5 h-5" />
                 <span className="sr-only">Messages</span>

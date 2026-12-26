@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { User, Settings, LogOut, Handshake, Flag, Headphones, Heart, ChevronDown, ChevronRight, BarChart3 } from 'lucide-react';
+import { Repeat, User, Settings, LogOut, Handshake, Flag, Headphones, Heart, ChevronDown, ChevronRight, BarChart3 } from 'lucide-react';
 import { Link } from '@/lib/router-compat';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -37,6 +37,13 @@ const MobileProfileSidebar = ({ open, onOpenChange }: MobileProfileSidebarProps)
       <SheetContent side="right" className="w-80 bg-white pt-16">
         <div className="px-4 py-2">
           <div className="space-y-2">
+            <Button variant="ghost" className="w-full justify-start h-12" asChild>
+              <Link to="/matches" onClick={() => onOpenChange(false)}>
+                <Repeat className="mr-3 h-5 w-5" />
+                <span>Matches</span>
+              </Link>
+            </Button>
+
             <Button variant="ghost" className="w-full justify-start h-12" asChild>
               <Link to="/profile" onClick={() => onOpenChange(false)}>
                 <User className="mr-3 h-5 w-5" />
