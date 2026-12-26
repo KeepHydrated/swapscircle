@@ -31,13 +31,20 @@ async def main():
             # The buttons work on screen only: accept, take it back, then reject.
             await rows.nth(0).click(); await press("Accept"); await see("You accepted - Waiting for other party")
             await expect(rows.nth(0)).to_contain_text("You accepted, waiting on them")
-            await press("Take it back"); await see("Accept"); await press("Reject"); await see("Trade Rejected")
+            await press("Take it back"); await see("Accept")
+            # Rejecting asks first; "Keep trade" changes nothing.
+            ask = pg.get_by_test_id("trade-confirm")
+            await press("Reject"); await expect(ask).to_contain_text("Reject this trade?")
+            await ask.get_by_role("button", name="Keep trade", exact=True).click(); await expect(ask).to_have_count(0); await see("Accept")
+            await press("Reject"); await ask.get_by_role("button", name="Yes, reject", exact=True).click(); await see("Trade Rejected")
             await expect(rows.nth(0)).to_contain_text("Rejected")
             # Cancelling a sent request asks first.
             await rows.nth(1).click(); await press("Cancel request")
             await pg.get_by_role("dialog").get_by_role("button", name="Yes, cancel").click(); await see("Trade Rejected")
             # The second acceptance finalizes, then completes.
-            await rows.nth(2).click(); await press("Finalize"); await see("Both parties accepted - Trade finalizing..."); await see("Trade Completed")
+            await rows.nth(2).click(); await press("Finalize"); await expect(ask).to_contain_text("Finalize this trade?")
+            await pg.screenshot(path="confirm.png")
+            await ask.get_by_role("button", name="Yes, finalize", exact=True).click(); await see("Both parties accepted - Trade finalizing..."); await see("Trade Completed")
             # A change made in one sample stays when you come back to it.
             await rows.nth(0).click(); await see("Trade Rejected")
             await pg.screenshot(path="shot.png")

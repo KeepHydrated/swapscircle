@@ -93,7 +93,8 @@ const TradeDetailsTabs: React.FC<TradeDetailsTabsProps> = ({
   const [currentTheirItemIndex, setCurrentTheirItemIndex] = useState(0); // For navigating between multiple their items
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [showReviewModal, setShowReviewModal] = useState(false);
-  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+  // The steps that can't be undone ask first; a plain Accept doesn't, because it can be taken back.
+  const [confirming, setConfirming] = useState<'cancel' | 'reject' | 'finalize' | null>(null);
 
   // Get current user
   React.useEffect(() => {
@@ -625,7 +626,7 @@ const handleNextTheirItem = () => {
                 <Button 
                   variant="outline" 
                   className="w-full text-red-600 border-red-200 hover:bg-red-50"
-                  onClick={handleRejectTrade}
+                  onClick={() => setConfirming('reject')}
                   disabled={rejectTradeMutation.isPending}
                 >
                   <X className="w-4 h-4 mr-1" />
@@ -633,7 +634,7 @@ const handleNextTheirItem = () => {
                 </Button>
                 <Button 
                   className="w-full bg-trademate-blue hover:bg-trademate-blue/90"
-                  onClick={handleAcceptTrade}
+                  onClick={() => setConfirming('finalize')}
                   disabled={acceptTradeMutation.isPending}
                 >
                   <Check className="w-4 h-4 mr-1" />
@@ -647,7 +648,7 @@ const handleNextTheirItem = () => {
               <Button 
                 variant="outline" 
                 className="w-full text-red-600 border-red-200 hover:bg-red-50"
-                onClick={() => setShowCancelConfirm(true)}
+                onClick={() => setConfirming('cancel')}
                 disabled={rejectTradeMutation.isPending}
               >
                 <X className="w-4 h-4 mr-2" />
@@ -660,7 +661,7 @@ const handleNextTheirItem = () => {
               <Button 
                 variant="outline" 
                 className="w-full text-red-600 border-red-200 hover:bg-red-50"
-                onClick={handleRejectTrade}
+                onClick={() => setConfirming('reject')}
                 disabled={rejectTradeMutation.isPending}
               >
                 <X className="w-4 h-4 mr-1" />
@@ -689,25 +690,35 @@ const handleNextTheirItem = () => {
           />
         )}
 
-        {/* Cancel Trade Confirmation */}
-        <Dialog open={showCancelConfirm} onOpenChange={setShowCancelConfirm}>
-          <DialogContent>
+        {/* Are-you-sure pop-up for cancelling, rejecting and finalizing */}
+        <Dialog open={confirming !== null} onOpenChange={(open) => { if (!open) setConfirming(null); }}>
+          <DialogContent data-testid="trade-confirm">
             <DialogHeader>
-              <DialogTitle>Cancel trade request?</DialogTitle>
+              <DialogTitle>
+                {confirming === 'finalize' ? 'Finalize this trade?' : confirming === 'reject' ? 'Reject this trade?' : 'Cancel trade request?'}
+              </DialogTitle>
               <DialogDescription>
-                Are you sure you want to cancel this trade request? This action cannot be undone.
+                {confirming === 'finalize'
+                  ? "The other person has already accepted, so this completes the trade. This can't be undone."
+                  : confirming === 'reject'
+                    ? "The other person will see that you rejected it. This can't be undone."
+                    : 'Are you sure you want to cancel this trade request? This action cannot be undone.'}
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setShowCancelConfirm(false)}>Keep trade</Button>
+              <Button variant="outline" onClick={() => setConfirming(null)}>
+                {confirming === 'finalize' ? 'Not yet' : 'Keep trade'}
+              </Button>
               <Button
-                className="bg-red-600 hover:bg-red-700 text-white"
+                className={confirming === 'finalize' ? 'bg-trademate-blue hover:bg-trademate-blue/90 text-white' : 'bg-red-600 hover:bg-red-700 text-white'}
                 onClick={() => {
-                  setShowCancelConfirm(false);
-                  handleRejectTrade();
+                  const step = confirming;
+                  setConfirming(null);
+                  if (step === 'finalize') handleAcceptTrade();
+                  else handleRejectTrade();
                 }}
               >
-                Yes, cancel
+                {confirming === 'finalize' ? 'Yes, finalize' : confirming === 'reject' ? 'Yes, reject' : 'Yes, cancel'}
               </Button>
             </DialogFooter>
           </DialogContent>
