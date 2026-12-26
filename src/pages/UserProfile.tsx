@@ -387,9 +387,9 @@ const UserProfile: React.FC = () => {
           overlayClassName="z-[10000]"
           className="z-[10000] flex w-full flex-col overflow-hidden bg-background px-0 pb-0 sm:max-w-[400px]"
         >
-          <SheetTitle className="px-6">Followers and following</SheetTitle>
+          <SheetTitle className="sr-only">Followers and following</SheetTitle>
           <SheetDescription className="sr-only">People who follow you and people you follow</SheetDescription>
-          <div className="mt-4 flex-1 overflow-y-auto px-6 pb-6" data-testid="follow-list">
+          <div className="mt-8 flex-1 overflow-y-auto px-6 pb-6" data-testid="follow-list">
             <FollowTab onChanged={() => { if (userProfile?.id) void refreshFollowCounts(userProfile.id); }} />
           </div>
         </SheetContent>
