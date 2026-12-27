@@ -93,29 +93,10 @@ export function TradeDetails({ id }: { id: string }) {
       style={{ flex: 1 }}
       contentContainerStyle={{
         padding: space.inset,
-        paddingBottom: canCancel ? space.inset : insets.bottom + space.inset,
+        paddingBottom: canCancel || label ? space.inset : insets.bottom + space.inset,
         gap: space.margin,
       }}
     >
-      {label ? (
-        <View testID="trade-status" className="flex-row items-center gap-stack">
-          {accepted ? <SymbolView {...symbolProps("checkmark.circle")} size={18} tintColor={c.primary} /> : null}
-          <Text className="flex-1 text-[15px] leading-5 text-muted-foreground">{label}</Text>
-          {/* A finished trade links to its place in the trade history, where its reviews are. */}
-          {status === "completed" ? (
-            <Pressable
-              testID="trade-history-link"
-              accessibilityRole="link"
-              accessibilityLabel="View trade"
-              onPress={() => router.push("/trade-history")}
-              className="min-h-[44px] min-w-[44px] flex-row items-center gap-[4px] active:opacity-60"
-            >
-              <Text className="text-[14px] font-semibold leading-5 text-primary">View trade</Text>
-              <SymbolView {...symbolProps("arrow.up.right")} size={14} tintColor={c.primary} />
-            </Pressable>
-          ) : null}
-        </View>
-      ) : null}
       <Side title={`${otherName}'s items`} items={theirItems} />
       <View className="h-hairline bg-border" />
       <Side title="Your items" items={myItems} />
@@ -153,8 +134,8 @@ export function TradeDetails({ id }: { id: string }) {
         </View>
       </Modal>
     </ScrollView>
-      {canCancel ? (
-        // Pinned to the bottom: the items scroll above it.
+      {canCancel || label ? (
+        // Pinned to the bottom, under a line: how far the trade has got, then the cancel button. The items scroll above it.
         <View
           className="gap-stack"
           style={{
@@ -165,6 +146,26 @@ export function TradeDetails({ id }: { id: string }) {
             borderTopColor: c.border,
           }}
         >
+          {label ? (
+            <View testID="trade-status" className="flex-row items-center gap-stack">
+              {accepted ? <SymbolView {...symbolProps("checkmark.circle")} size={18} tintColor={c.primary} /> : null}
+              <Text className="flex-1 text-[15px] leading-5 text-muted-foreground">{label}</Text>
+              {/* A finished trade links to its place in the trade history, where its reviews are. */}
+              {status === "completed" ? (
+                <Pressable
+                  testID="trade-history-link"
+                  accessibilityRole="link"
+                  accessibilityLabel="View trade"
+                  onPress={() => router.push("/trade-history")}
+                  className="min-h-[44px] min-w-[44px] flex-row items-center gap-[4px] active:opacity-60"
+                >
+                  <Text className="text-[14px] font-semibold leading-5 text-primary">View trade</Text>
+                  <SymbolView {...symbolProps("arrow.up.right")} size={14} tintColor={c.primary} />
+                </Pressable>
+              ) : null}
+            </View>
+          ) : null}
+          {canCancel ? (
           <Pressable
             testID="cancel-trade"
             accessibilityRole="button"
@@ -177,6 +178,7 @@ export function TradeDetails({ id }: { id: string }) {
               {cancelling ? "Cancelling…" : "Cancel request"}
             </Text>
           </Pressable>
+          ) : null}
           {cancelFailed ? (
             <Text className="text-center text-[14px] leading-5 text-muted-foreground">
               The request wasn't cancelled. Check your connection and try again.
