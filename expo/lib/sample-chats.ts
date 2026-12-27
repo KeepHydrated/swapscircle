@@ -31,7 +31,7 @@ const message = (text: string, mine: boolean, sentAt = new Date().toISOString())
   sentAt,
 });
 
-const chat = (n: number, otherName: string, otherAccepted: boolean, theirs: [string, string], mine: [string, string], sentAt: string): Chat => ({
+const chat = (n: number, otherName: string, otherAccepted: boolean, theirs: [string, string], mine: [string, string], sentAt: string, youAsked = false): Chat => ({
   trade: {
     id: `${PREFIX}${n}`,
     otherName,
@@ -50,7 +50,9 @@ const chat = (n: number, otherName: string, otherAccepted: boolean, theirs: [str
   // Newest first, as the chat lists them.
   messages: [
     ...(otherAccepted ? [message("✅ I've accepted the trade.", false, sentAt)] : []),
-    message(`Hi! Would you trade your ${mine[0]} for my ${theirs[0]}?`, false, sentAt),
+    youAsked
+      ? message(`Hi! Would you trade your ${theirs[0]} for my ${mine[0]}?`, true, sentAt)
+      : message(`Hi! Would you trade your ${mine[0]} for my ${theirs[0]}?`, false, sentAt),
   ],
 });
 
@@ -59,6 +61,8 @@ const chats: Chat[] = [
   chat(1, "Maya R (sample)", false, ["Mixing Console", "photo-1598488035139-bdbb2231ce04"], ["Film Camera", "photo-1452780212940-6f5c0d14d848"], "2026-12-26T18:20:00.000Z"),
   // They asked and already accepted: you answer with Reject or Finalize.
   chat(2, "Jordan P (sample)", true, ["Game Controller", "photo-1486572788966-cfd3df1f5b42"], ["Wrist Watch", "photo-1522312346375-d1a52e2b99b3"], "2026-12-25T15:05:00.000Z"),
+  // You asked and they accepted: you confirm with Finalize, or back out with Reject.
+  chat(3, "Priya S (sample)", true, ["Road Bike", "photo-1485965120184-e220f721d03e"], ["Electric Guitar", "photo-1510915361894-db8b60106cb1"], "2026-12-24T20:40:00.000Z", true),
 ];
 
 const find = (id: string) => {
