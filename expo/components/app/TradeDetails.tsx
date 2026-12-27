@@ -147,9 +147,18 @@ export function TradeDetails({ id }: { id: string }) {
           }}
         >
           {label ? (
-            <View testID="trade-status" className="flex-row items-center gap-stack">
-              {accepted ? <SymbolView {...symbolProps("checkmark.circle")} size={18} tintColor={c.primary} /> : null}
-              <Text className="flex-1 text-[15px] leading-5 text-muted-foreground">{label}</Text>
+            // The same size and shape as the cancel button, so the bottom of the screen always looks the same.
+            <View
+              testID="trade-status"
+              className={`min-h-[50px] flex-row items-center gap-stack rounded-control bg-secondary px-4 ${status === "completed" ? "" : "justify-center"}`}
+            >
+              {accepted ? <SymbolView {...symbolProps("checkmark.circle")} size={20} tintColor={c.primary} /> : null}
+              <Text
+                numberOfLines={2}
+                className={`text-[17px] font-semibold leading-[22px] text-foreground ${status === "completed" ? "flex-1" : "shrink text-center"}`}
+              >
+                {label}
+              </Text>
               {/* A finished trade links to its place in the trade history, where its reviews are. */}
               {status === "completed" ? (
                 <Pressable
