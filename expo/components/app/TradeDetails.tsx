@@ -7,14 +7,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Notice } from "@/components/app/Notice";
 import { Button } from "@/components/ui/Button";
-import {
-  acceptTrade,
-  cancelTradeRequest,
-  getTradeDetails,
-  rejectTrade,
-  takeBackTradeAcceptance,
-  type GetTradeDetailsOutput,
-} from "@/lib/api.gen";
+import type { GetTradeDetailsOutput } from "@/lib/api.gen";
+// The real calls, except in a sample chat, which answers from the phone and saves nothing.
+import { acceptTrade, cancelTradeRequest, getTradeDetails, isSampleChat, rejectTrade, takeBackTradeAcceptance } from "@/lib/sample-chats";
 import { symbolProps } from "@/lib/symbols";
 import { hairline, space, useThemeColors } from "@/lib/theme";
 import { useLoaded } from "@/lib/use-loaded";
@@ -335,6 +330,8 @@ function Side({ title, items }: { title: string; items: Item[] }) {
             key={item.id}
             accessibilityRole="button"
             accessibilityLabel={item.name}
+            // A sample chat's items are made up, so there is no listing to open.
+            disabled={isSampleChat(item.id)}
             onPress={() => router.push(`/item/${item.id}`)}
             className="min-h-[64px] flex-row items-center gap-item active:opacity-70"
           >
