@@ -28,6 +28,7 @@ export function MatchesIntro() {
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)} statusBarTranslucent>
       <View className="flex-1 items-center justify-center bg-black/50 px-margin">
+        <Pressable testID="popup-backdrop" accessibilityLabel="Close" onPress={() => setOpen(false)} className="absolute inset-0" />
         <View testID="matches-intro" accessibilityViewIsModal className="w-full max-w-[340px] gap-stack rounded-[20px] bg-card p-margin">
           <Text accessibilityRole="header" className="text-[20px] font-bold leading-[25px] text-foreground">
             What are matches?

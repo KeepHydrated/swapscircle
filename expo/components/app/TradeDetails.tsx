@@ -108,6 +108,7 @@ export function TradeDetails({ id }: { id: string }) {
       <Side title="Your items" items={myItems} />
       <Modal visible={asking} transparent animationType="fade" onRequestClose={() => setAsking(false)} statusBarTranslucent>
         <View className="flex-1 items-center justify-center bg-black/50 px-margin">
+          <Pressable testID="popup-backdrop" accessibilityLabel="Close" onPress={() => setAsking(false)} className="absolute inset-0" />
           <View
             testID="cancel-trade-prompt"
             accessibilityViewIsModal

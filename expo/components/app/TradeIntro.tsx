@@ -193,6 +193,7 @@ export function TradeIntro({ enabled }: { enabled: boolean }) {
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={close} statusBarTranslucent>
       <View className="flex-1 items-center justify-center bg-black/50 px-margin">
+        <Pressable testID="popup-backdrop" accessibilityLabel="Close" onPress={close} className="absolute inset-0" />
         <View testID="trade-intro" accessibilityViewIsModal className="w-full max-w-[340px] gap-inset rounded-[24px] bg-card p-margin">
           <View
             accessible

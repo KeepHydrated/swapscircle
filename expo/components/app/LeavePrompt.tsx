@@ -39,6 +39,7 @@ export function LeavePrompt() {
     // The system back button leaves what was filled in where it is.
     <Modal visible={question !== null} transparent animationType="fade" onRequestClose={() => (busy ? undefined : closeLeaveQuestion())} statusBarTranslucent>
       <View className="flex-1 items-center justify-center bg-black/50 px-margin">
+        <Pressable testID="popup-backdrop" accessibilityLabel="Close" onPress={() => (busy ? undefined : closeLeaveQuestion())} className="absolute inset-0" />
         <View testID="leave-prompt" accessibilityViewIsModal className="w-full max-w-[340px] gap-stack rounded-[20px] bg-card p-margin">
           <Text accessibilityRole="header" className="text-[20px] font-bold leading-[25px] text-foreground">
             Save this item as a draft?

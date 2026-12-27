@@ -207,6 +207,7 @@ export default function DraftsScreen() {
         statusBarTranslucent
       >
         <View className="flex-1 items-center justify-center bg-black/50 px-margin">
+          <Pressable testID="popup-backdrop" accessibilityLabel="Close" onPress={() => setAsking(null)} className="absolute inset-0" />
           <View
             testID="delete-draft-prompt"
             accessibilityViewIsModal
