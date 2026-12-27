@@ -264,7 +264,7 @@ export default function ChatScreen() {
       />
       {details ? (
         <View className="flex-1">
-          <TradeDetails id={id} />
+          <TradeDetails id={id} onChanged={() => void reload()} />
         </View>
       ) : state.status === "failed" ? (
         <Notice

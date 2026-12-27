@@ -35,6 +35,21 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface AcceptTradeInput {
+  id: string;
+}
+export interface AcceptTradeOutput {
+  id: string;
+  status: string;
+  youAccepted: boolean;
+  otherAccepted: boolean;
+}
+/** Accepts a waiting trade for the signed-in person. The trade completes when the other person has accepted too. */
+export function acceptTrade(input: AcceptTradeInput): Promise<AcceptTradeOutput> {
+  const { id, ...rest } = input;
+  return api.post<AcceptTradeOutput>(`/api/public/conversations/${encodeURIComponent(String(id))}/accept`, rest);
+}
+
 export interface AnswerFriendRequestInput {
   id: string;
   accept: boolean;
@@ -315,6 +330,8 @@ export interface GetTradeDetailsOutput {
   canCancel: boolean;
   youAccepted: boolean;
   otherAccepted: boolean;
+  canRespond: boolean;
+  canTakeBack: boolean;
 }
 /** The items on each side of one of the signed-in person's trade chats, and the trade's status. */
 export function getTradeDetails(input: GetTradeDetailsInput): Promise<GetTradeDetailsOutput> {
@@ -757,6 +774,21 @@ export function markMyNotificationsRead(): Promise<MarkMyNotificationsReadOutput
   return api.post<MarkMyNotificationsReadOutput>(`/api/public/me/notifications`).then((data) => _knownEnums(data, {"props":{"read":{"enum":[true]}}}) as MarkMyNotificationsReadOutput);
 }
 
+export interface RejectTradeInput {
+  id: string;
+}
+export interface RejectTradeOutput {
+  id: string;
+  status: string;
+  youAccepted: boolean;
+  otherAccepted: boolean;
+}
+/** Rejects a waiting trade the signed-in person is part of, which closes the request for both people. */
+export function rejectTrade(input: RejectTradeInput): Promise<RejectTradeOutput> {
+  const { id, ...rest } = input;
+  return api.post<RejectTradeOutput>(`/api/public/conversations/${encodeURIComponent(String(id))}/reject`, rest);
+}
+
 export interface RemoveFriendshipInput {
   id: string;
 }
@@ -939,6 +971,21 @@ export interface SuggestTradeOutput {
 export function suggestTrade(input: SuggestTradeInput): Promise<SuggestTradeOutput> {
   const { id, ...rest } = input;
   return api.post<SuggestTradeOutput>(`/api/public/items/${encodeURIComponent(String(id))}/trade`, rest);
+}
+
+export interface TakeBackTradeAcceptanceInput {
+  id: string;
+}
+export interface TakeBackTradeAcceptanceOutput {
+  id: string;
+  status: string;
+  youAccepted: boolean;
+  otherAccepted: boolean;
+}
+/** Takes back the signed-in person's acceptance while the trade still waits on the other person. */
+export function takeBackTradeAcceptance(input: TakeBackTradeAcceptanceInput): Promise<TakeBackTradeAcceptanceOutput> {
+  const { id, ...rest } = input;
+  return api.post<TakeBackTradeAcceptanceOutput>(`/api/public/conversations/${encodeURIComponent(String(id))}/take-back`, rest);
 }
 
 export interface UnblockPersonInput {

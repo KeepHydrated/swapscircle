@@ -120,7 +120,36 @@ export const TradeDetails = z.object({
   // Who has accepted so far: the signed-in person, and the other person in the trade.
   youAccepted: z.boolean(),
   otherAccepted: z.boolean(),
+  // Whether the signed-in person may accept or reject now, and whether they may take back their own acceptance.
+  canRespond: z.boolean(),
+  canTakeBack: z.boolean(),
 });
+
+// How far a trade has got after the signed-in person accepted, rejected or took back their acceptance.
+export const TradeProgress = z.object({
+  id: z.uuid(),
+  status: z.string(),
+  youAccepted: z.boolean(),
+  otherAccepted: z.boolean(),
+});
+
+// You can accept or reject a waiting trade you have not accepted yet: the person who received the request at any
+// time, the person who sent it once the other has accepted (their acceptance then completes the trade).
+export function canRespondToTrade(trade: {
+  status: string | null;
+  isSupport?: boolean | null;
+  viewerIsRequester: boolean;
+  youAccepted: boolean | null | undefined;
+  otherAccepted: boolean | null | undefined;
+}): boolean {
+  if (trade.status !== "pending" || trade.isSupport || trade.youAccepted) return false;
+  return !trade.viewerIsRequester || Boolean(trade.otherAccepted);
+}
+
+// The chat messages that tell the other person what was decided, worded as the website words them.
+export const TRADE_ACCEPTED_MESSAGE = "✅ I've accepted the trade.";
+export const TRADE_COMPLETED_MESSAGE = "🎉 Trade completed! Both parties have accepted.";
+export const TRADE_DECLINED_MESSAGE = "❌ I've declined the trade request.";
 
 // Which side's acceptance is the signed-in person's: the sender's when they sent the request, the receiver's otherwise.
 export function tradeAcceptance(trade: {

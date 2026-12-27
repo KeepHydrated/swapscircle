@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { canCancelTrade, canTakeBackAcceptance, tradeAcceptance, tradeItemIds } from "@/lib/api-schemas/trade";
+import { canCancelTrade, canRespondToTrade, canTakeBackAcceptance, tradeAcceptance, tradeItemIds } from "@/lib/api-schemas/trade";
 
 const A = "11111111-1111-4111-8111-111111111111";
 const B = "22222222-2222-4222-8222-222222222222";
@@ -63,5 +63,25 @@ describe("who has accepted a trade", () => {
       youAccepted: false,
       otherAccepted: true,
     });
+  });
+});
+
+describe("accepting or rejecting a trade", () => {
+  const waiting = { status: "pending", youAccepted: false, otherAccepted: false };
+  it("lets the person who received the request answer it", () => {
+    expect(canRespondToTrade({ ...waiting, viewerIsRequester: false })).toBe(true);
+  });
+  it("lets the person who sent it answer only once the other person has accepted", () => {
+    expect(canRespondToTrade({ ...waiting, viewerIsRequester: true })).toBe(false);
+    expect(canRespondToTrade({ ...waiting, viewerIsRequester: true, otherAccepted: true })).toBe(true);
+  });
+  it("is not offered once you have accepted, or the trade is finished or closed", () => {
+    expect(canRespondToTrade({ ...waiting, viewerIsRequester: false, youAccepted: true })).toBe(false);
+    for (const status of ["completed", "rejected", null]) {
+      expect(canRespondToTrade({ ...waiting, viewerIsRequester: false, status })).toBe(false);
+    }
+  });
+  it("never applies to a support chat", () => {
+    expect(canRespondToTrade({ ...waiting, viewerIsRequester: false, isSupport: true })).toBe(false);
   });
 });

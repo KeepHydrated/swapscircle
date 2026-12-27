@@ -55,8 +55,11 @@ import { Route as ApiPublicMeProfileRouteImport } from './routes/api/public/me.p
 import { Route as ApiPublicMeSupportRouteImport } from './routes/api/public/me.support'
 import { Route as ApiPublicMeTradesRouteImport } from './routes/api/public/me.trades'
 import { Route as ApiPublicUsersIdRouteImport } from './routes/api/public/users.$id'
+import { Route as ApiPublicConversationsIdAcceptRouteImport } from './routes/api/public/conversations.$id.accept'
 import { Route as ApiPublicConversationsIdCancelRouteImport } from './routes/api/public/conversations.$id.cancel'
 import { Route as ApiPublicConversationsIdMessagesRouteImport } from './routes/api/public/conversations.$id.messages'
+import { Route as ApiPublicConversationsIdRejectRouteImport } from './routes/api/public/conversations.$id.reject'
+import { Route as ApiPublicConversationsIdTakeBackRouteImport } from './routes/api/public/conversations.$id.take-back'
 import { Route as ApiPublicItemsIdLikeRouteImport } from './routes/api/public/items.$id.like'
 import { Route as ApiPublicItemsIdLikersRouteImport } from './routes/api/public/items.$id.likers'
 import { Route as ApiPublicItemsIdOwnerItemsRouteImport } from './routes/api/public/items.$id.owner-items'
@@ -308,6 +311,12 @@ const ApiPublicUsersIdRoute = ApiPublicUsersIdRouteImport.update({
   path: '/api/public/users/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicConversationsIdAcceptRoute =
+  ApiPublicConversationsIdAcceptRouteImport.update({
+    id: '/accept',
+    path: '/accept',
+    getParentRoute: () => ApiPublicConversationsIdRoute,
+  } as any)
 const ApiPublicConversationsIdCancelRoute =
   ApiPublicConversationsIdCancelRouteImport.update({
     id: '/cancel',
@@ -318,6 +327,18 @@ const ApiPublicConversationsIdMessagesRoute =
   ApiPublicConversationsIdMessagesRouteImport.update({
     id: '/messages',
     path: '/messages',
+    getParentRoute: () => ApiPublicConversationsIdRoute,
+  } as any)
+const ApiPublicConversationsIdRejectRoute =
+  ApiPublicConversationsIdRejectRouteImport.update({
+    id: '/reject',
+    path: '/reject',
+    getParentRoute: () => ApiPublicConversationsIdRoute,
+  } as any)
+const ApiPublicConversationsIdTakeBackRoute =
+  ApiPublicConversationsIdTakeBackRouteImport.update({
+    id: '/take-back',
+    path: '/take-back',
     getParentRoute: () => ApiPublicConversationsIdRoute,
   } as any)
 const ApiPublicItemsIdLikeRoute = ApiPublicItemsIdLikeRouteImport.update({
@@ -449,8 +470,11 @@ export interface FileRoutesByFullPath {
   '/api/public/me/support': typeof ApiPublicMeSupportRoute
   '/api/public/me/trades': typeof ApiPublicMeTradesRoute
   '/api/public/users/$id': typeof ApiPublicUsersIdRouteWithChildren
+  '/api/public/conversations/$id/accept': typeof ApiPublicConversationsIdAcceptRoute
   '/api/public/conversations/$id/cancel': typeof ApiPublicConversationsIdCancelRoute
   '/api/public/conversations/$id/messages': typeof ApiPublicConversationsIdMessagesRoute
+  '/api/public/conversations/$id/reject': typeof ApiPublicConversationsIdRejectRoute
+  '/api/public/conversations/$id/take-back': typeof ApiPublicConversationsIdTakeBackRoute
   '/api/public/items/$id/like': typeof ApiPublicItemsIdLikeRoute
   '/api/public/items/$id/likers': typeof ApiPublicItemsIdLikersRoute
   '/api/public/items/$id/owner-items': typeof ApiPublicItemsIdOwnerItemsRoute
@@ -514,8 +538,11 @@ export interface FileRoutesByTo {
   '/api/public/me/support': typeof ApiPublicMeSupportRoute
   '/api/public/me/trades': typeof ApiPublicMeTradesRoute
   '/api/public/users/$id': typeof ApiPublicUsersIdRouteWithChildren
+  '/api/public/conversations/$id/accept': typeof ApiPublicConversationsIdAcceptRoute
   '/api/public/conversations/$id/cancel': typeof ApiPublicConversationsIdCancelRoute
   '/api/public/conversations/$id/messages': typeof ApiPublicConversationsIdMessagesRoute
+  '/api/public/conversations/$id/reject': typeof ApiPublicConversationsIdRejectRoute
+  '/api/public/conversations/$id/take-back': typeof ApiPublicConversationsIdTakeBackRoute
   '/api/public/items/$id/like': typeof ApiPublicItemsIdLikeRoute
   '/api/public/items/$id/likers': typeof ApiPublicItemsIdLikersRoute
   '/api/public/items/$id/owner-items': typeof ApiPublicItemsIdOwnerItemsRoute
@@ -580,8 +607,11 @@ export interface FileRoutesById {
   '/api/public/me/support': typeof ApiPublicMeSupportRoute
   '/api/public/me/trades': typeof ApiPublicMeTradesRoute
   '/api/public/users/$id': typeof ApiPublicUsersIdRouteWithChildren
+  '/api/public/conversations/$id/accept': typeof ApiPublicConversationsIdAcceptRoute
   '/api/public/conversations/$id/cancel': typeof ApiPublicConversationsIdCancelRoute
   '/api/public/conversations/$id/messages': typeof ApiPublicConversationsIdMessagesRoute
+  '/api/public/conversations/$id/reject': typeof ApiPublicConversationsIdRejectRoute
+  '/api/public/conversations/$id/take-back': typeof ApiPublicConversationsIdTakeBackRoute
   '/api/public/items/$id/like': typeof ApiPublicItemsIdLikeRoute
   '/api/public/items/$id/likers': typeof ApiPublicItemsIdLikersRoute
   '/api/public/items/$id/owner-items': typeof ApiPublicItemsIdOwnerItemsRoute
@@ -647,8 +677,11 @@ export interface FileRouteTypes {
     | '/api/public/me/support'
     | '/api/public/me/trades'
     | '/api/public/users/$id'
+    | '/api/public/conversations/$id/accept'
     | '/api/public/conversations/$id/cancel'
     | '/api/public/conversations/$id/messages'
+    | '/api/public/conversations/$id/reject'
+    | '/api/public/conversations/$id/take-back'
     | '/api/public/items/$id/like'
     | '/api/public/items/$id/likers'
     | '/api/public/items/$id/owner-items'
@@ -712,8 +745,11 @@ export interface FileRouteTypes {
     | '/api/public/me/support'
     | '/api/public/me/trades'
     | '/api/public/users/$id'
+    | '/api/public/conversations/$id/accept'
     | '/api/public/conversations/$id/cancel'
     | '/api/public/conversations/$id/messages'
+    | '/api/public/conversations/$id/reject'
+    | '/api/public/conversations/$id/take-back'
     | '/api/public/items/$id/like'
     | '/api/public/items/$id/likers'
     | '/api/public/items/$id/owner-items'
@@ -777,8 +813,11 @@ export interface FileRouteTypes {
     | '/api/public/me/support'
     | '/api/public/me/trades'
     | '/api/public/users/$id'
+    | '/api/public/conversations/$id/accept'
     | '/api/public/conversations/$id/cancel'
     | '/api/public/conversations/$id/messages'
+    | '/api/public/conversations/$id/reject'
+    | '/api/public/conversations/$id/take-back'
     | '/api/public/items/$id/like'
     | '/api/public/items/$id/likers'
     | '/api/public/items/$id/owner-items'
@@ -1168,6 +1207,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicUsersIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/conversations/$id/accept': {
+      id: '/api/public/conversations/$id/accept'
+      path: '/accept'
+      fullPath: '/api/public/conversations/$id/accept'
+      preLoaderRoute: typeof ApiPublicConversationsIdAcceptRouteImport
+      parentRoute: typeof ApiPublicConversationsIdRoute
+    }
     '/api/public/conversations/$id/cancel': {
       id: '/api/public/conversations/$id/cancel'
       path: '/cancel'
@@ -1180,6 +1226,20 @@ declare module '@tanstack/react-router' {
       path: '/messages'
       fullPath: '/api/public/conversations/$id/messages'
       preLoaderRoute: typeof ApiPublicConversationsIdMessagesRouteImport
+      parentRoute: typeof ApiPublicConversationsIdRoute
+    }
+    '/api/public/conversations/$id/reject': {
+      id: '/api/public/conversations/$id/reject'
+      path: '/reject'
+      fullPath: '/api/public/conversations/$id/reject'
+      preLoaderRoute: typeof ApiPublicConversationsIdRejectRouteImport
+      parentRoute: typeof ApiPublicConversationsIdRoute
+    }
+    '/api/public/conversations/$id/take-back': {
+      id: '/api/public/conversations/$id/take-back'
+      path: '/take-back'
+      fullPath: '/api/public/conversations/$id/take-back'
+      preLoaderRoute: typeof ApiPublicConversationsIdTakeBackRouteImport
       parentRoute: typeof ApiPublicConversationsIdRoute
     }
     '/api/public/items/$id/like': {
@@ -1322,15 +1382,22 @@ const ApiPublicItemsRouteWithChildren = ApiPublicItemsRoute._addFileChildren(
 )
 
 interface ApiPublicConversationsIdRouteChildren {
+  ApiPublicConversationsIdAcceptRoute: typeof ApiPublicConversationsIdAcceptRoute
   ApiPublicConversationsIdCancelRoute: typeof ApiPublicConversationsIdCancelRoute
   ApiPublicConversationsIdMessagesRoute: typeof ApiPublicConversationsIdMessagesRoute
+  ApiPublicConversationsIdRejectRoute: typeof ApiPublicConversationsIdRejectRoute
+  ApiPublicConversationsIdTakeBackRoute: typeof ApiPublicConversationsIdTakeBackRoute
 }
 
 const ApiPublicConversationsIdRouteChildren: ApiPublicConversationsIdRouteChildren =
   {
+    ApiPublicConversationsIdAcceptRoute: ApiPublicConversationsIdAcceptRoute,
     ApiPublicConversationsIdCancelRoute: ApiPublicConversationsIdCancelRoute,
     ApiPublicConversationsIdMessagesRoute:
       ApiPublicConversationsIdMessagesRoute,
+    ApiPublicConversationsIdRejectRoute: ApiPublicConversationsIdRejectRoute,
+    ApiPublicConversationsIdTakeBackRoute:
+      ApiPublicConversationsIdTakeBackRoute,
   }
 
 const ApiPublicConversationsIdRouteWithChildren =

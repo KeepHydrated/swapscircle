@@ -3,7 +3,14 @@ import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
 import { itemPhotos } from "@/lib/api-schemas/item";
-import { canCancelTrade, tradeAcceptance, TradeDetails, tradeItemIds } from "@/lib/api-schemas/trade";
+import {
+  canCancelTrade,
+  canRespondToTrade,
+  canTakeBackAcceptance,
+  tradeAcceptance,
+  TradeDetails,
+  tradeItemIds,
+} from "@/lib/api-schemas/trade";
 
 export const Route = createFileRoute("/api/public/conversations/$id")({
   server: {
@@ -49,6 +56,11 @@ export const Route = createFileRoute("/api/public/conversations/$id")({
               const item = itemById.get(id);
               return item ? [{ id: item.id, name: item.name, imageUrl: itemPhotos(item)[0] ?? null }] : [];
             });
+          const acceptance = tradeAcceptance({
+            viewerIsRequester: iAmRequester,
+            requesterAccepted: row.requester_accepted,
+            ownerAccepted: row.owner_accepted,
+          });
           return {
             id: row.id,
             otherName: row.is_support
@@ -66,11 +78,14 @@ export const Route = createFileRoute("/api/public/conversations/$id")({
               status: row.status,
               isSupport: row.is_support,
             }),
-            ...tradeAcceptance({
+            ...acceptance,
+            canRespond: canRespondToTrade({
+              status: row.status,
+              isSupport: row.is_support,
               viewerIsRequester: iAmRequester,
-              requesterAccepted: row.requester_accepted,
-              ownerAccepted: row.owner_accepted,
+              ...acceptance,
             }),
+            canTakeBack: !row.is_support && canTakeBackAcceptance({ status: row.status, ...acceptance }),
           };
         },
       }),
