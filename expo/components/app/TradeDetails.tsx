@@ -16,7 +16,6 @@ type Item = GetTradeDetailsOutput["theirItems"][number];
 
 // How far a trade has got, in the app's words; a status this build doesn't know shows nothing.
 const STATUS: Partial<Record<string, string>> = {
-  pending: "Waiting for both of you to accept",
   accepted: "Accepted",
   completed: "Trade completed",
   rejected: "Trade request ended",
