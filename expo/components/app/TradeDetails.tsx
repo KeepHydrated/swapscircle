@@ -136,17 +136,21 @@ export function TradeDetails({ id, onChanged }: { id: string; onChanged?: () => 
     return <Notice title="No items in this chat" body="Items appear here when a trade is suggested." />;
   }
   // While a trade waits, the line says who has accepted so far; nothing shows until someone has.
-  const accepted =
+  const acceptedParts: [string, string?] | undefined =
     status !== "pending"
       ? undefined
       : youAccepted && otherAccepted
-        ? "Both of you accepted"
+        ? ["Both of you accepted"]
         : youAccepted
-          ? `You accepted · Waiting for ${otherName}`
+          ? ["You accepted", `Waiting for ${otherName}`]
           : otherAccepted
-            ? `${otherName} accepted · Waiting for you`
+            ? [`${otherName} accepted`, "Waiting for you"]
             : undefined;
+  const accepted = acceptedParts?.[0];
+  const waiting = acceptedParts?.[1];
   const label = accepted ?? (status ? STATUS[status] : undefined);
+  // Taking an acceptance back is a small undo button at the end of the accepted line, on the same row.
+  const takeBackInline = canTakeBack && Boolean(label);
   const hasFooter = Boolean(label) || canRespond || canTakeBack || canCancel;
   const ask = asking ? ASK[asking] : null;
   const busy = working !== null;
@@ -217,15 +221,29 @@ export function TradeDetails({ id, onChanged }: { id: string; onChanged?: () => 
             // The same size and shape as the buttons, so the bottom of the screen always looks the same.
             <View
               testID="trade-status"
-              className={`min-h-[50px] flex-row items-center gap-stack rounded-control bg-secondary px-4 ${status === "completed" ? "" : "justify-center"}`}
+              className={`min-h-[50px] flex-row items-center gap-stack rounded-control bg-secondary px-4 ${status === "completed" || takeBackInline ? "" : "justify-center"}`}
             >
               {accepted ? <SymbolView {...symbolProps("checkmark.circle")} size={20} tintColor={c.primary} /> : null}
               <Text
                 numberOfLines={2}
-                className={`text-[17px] font-semibold leading-[22px] text-foreground ${status === "completed" ? "flex-1" : "shrink text-center"}`}
+                className={`text-[17px] font-semibold leading-[22px] text-foreground ${status === "completed" || takeBackInline ? "flex-1" : "shrink text-center"}`}
               >
                 {label}
+                {waiting ? <Text className="text-[13px] font-normal text-muted-foreground">{`  ${waiting}`}</Text> : null}
               </Text>
+              {takeBackInline ? (
+                <Pressable
+                  testID="take-back-trade"
+                  accessibilityRole="button"
+                  accessibilityLabel="Take it back"
+                  disabled={busy}
+                  onPress={() => setAsking("take-back")}
+                  className="-mr-2 min-h-[44px] min-w-[44px] items-center justify-center rounded-full active:opacity-60"
+                  style={{ opacity: working === "take-back" ? 0.5 : 1 }}
+                >
+                  <SymbolView {...symbolProps("arrow.uturn.backward")} size={20} tintColor={c.foreground} />
+                </Pressable>
+              ) : null}
               {/* A finished trade links to its place in the trade history, where its reviews are. */}
               {status === "completed" ? (
                 <Pressable
@@ -267,7 +285,7 @@ export function TradeDetails({ id, onChanged }: { id: string; onChanged?: () => 
               </Pressable>
             </View>
           ) : null}
-          {canTakeBack ? (
+          {canTakeBack && !takeBackInline ? (
             <Pressable
               testID="take-back-trade"
               accessibilityRole="button"
