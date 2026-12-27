@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
 import { itemPhotos } from "@/lib/api-schemas/item";
-import { canCancelTrade, TradeDetails, tradeItemIds } from "@/lib/api-schemas/trade";
+import { canCancelTrade, tradeAcceptance, TradeDetails, tradeItemIds } from "@/lib/api-schemas/trade";
 
 export const Route = createFileRoute("/api/public/conversations/$id")({
   server: {
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/api/public/conversations/$id")({
           const conversation = await supabase
             .from("trade_conversations")
             .select(
-              "id, requester_id, owner_id, requester_item_id, owner_item_id, requester_item_ids, owner_item_ids, status, is_support",
+              "id, requester_id, owner_id, requester_item_id, owner_item_id, requester_item_ids, owner_item_ids, status, is_support, requester_accepted, owner_accepted",
             )
             .eq("id", input.id)
             .or(`requester_id.eq.${userId},owner_id.eq.${userId}`)
@@ -65,6 +65,11 @@ export const Route = createFileRoute("/api/public/conversations/$id")({
               requesterId: row.requester_id,
               status: row.status,
               isSupport: row.is_support,
+            }),
+            ...tradeAcceptance({
+              viewerIsRequester: iAmRequester,
+              requesterAccepted: row.requester_accepted,
+              ownerAccepted: row.owner_accepted,
             }),
           };
         },

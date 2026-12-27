@@ -313,6 +313,8 @@ export interface GetTradeDetailsOutput {
     imageUrl: string | null;
   }[];
   canCancel: boolean;
+  youAccepted: boolean;
+  otherAccepted: boolean;
 }
 /** The items on each side of one of the signed-in person's trade chats, and the trade's status. */
 export function getTradeDetails(input: GetTradeDetailsInput): Promise<GetTradeDetailsOutput> {

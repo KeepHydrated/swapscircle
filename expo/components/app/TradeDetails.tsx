@@ -72,7 +72,20 @@ export function TradeDetails({ id }: { id: string }) {
   if (theirItems.length === 0 && myItems.length === 0) {
     return <Notice title="No items in this chat" body="Items appear here when a trade is suggested." />;
   }
-  const label = status ? STATUS[status] : undefined;
+  // Read loosely: an older saved backend doesn't say who has accepted.
+  const { youAccepted, otherAccepted } = state.data as { youAccepted?: boolean; otherAccepted?: boolean };
+  // While a trade waits, the line says who has accepted so far; nothing shows until someone has.
+  const accepted =
+    status !== "pending"
+      ? undefined
+      : youAccepted && otherAccepted
+        ? "Both of you accepted"
+        : youAccepted
+          ? `You accepted · Waiting for ${otherName}`
+          : otherAccepted
+            ? `${otherName} accepted · Waiting for you`
+            : undefined;
+  const label = accepted ?? (status ? STATUS[status] : undefined);
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
     <ScrollView
@@ -85,7 +98,8 @@ export function TradeDetails({ id }: { id: string }) {
       }}
     >
       {label ? (
-        <View className="flex-row items-center gap-item">
+        <View testID="trade-status" className="flex-row items-center gap-stack">
+          {accepted ? <SymbolView {...symbolProps("checkmark.circle")} size={18} tintColor={c.primary} /> : null}
           <Text className="flex-1 text-[15px] leading-5 text-muted-foreground">{label}</Text>
           {/* A finished trade links to its place in the trade history, where its reviews are. */}
           {status === "completed" ? (

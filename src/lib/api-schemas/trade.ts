@@ -117,7 +117,21 @@ export const TradeDetails = z.object({
   myItems: z.array(TradeItem),
   // Whether the signed-in person may cancel this trade request: they sent it and it is still waiting.
   canCancel: z.boolean(),
+  // Who has accepted so far: the signed-in person, and the other person in the trade.
+  youAccepted: z.boolean(),
+  otherAccepted: z.boolean(),
 });
+
+// Which side's acceptance is the signed-in person's: the sender's when they sent the request, the receiver's otherwise.
+export function tradeAcceptance(trade: {
+  viewerIsRequester: boolean;
+  requesterAccepted: boolean | null | undefined;
+  ownerAccepted: boolean | null | undefined;
+}): { youAccepted: boolean; otherAccepted: boolean } {
+  const requester = Boolean(trade.requesterAccepted);
+  const owner = Boolean(trade.ownerAccepted);
+  return trade.viewerIsRequester ? { youAccepted: requester, otherAccepted: owner } : { youAccepted: owner, otherAccepted: requester };
+}
 
 // Only the person who sent a trade request can cancel it, and only while it is still waiting for an answer.
 export function canCancelTrade(trade: {

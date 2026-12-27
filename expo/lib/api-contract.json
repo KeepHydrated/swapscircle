@@ -1289,6 +1289,12 @@
           },
           "canCancel": {
             "type": "boolean"
+          },
+          "youAccepted": {
+            "type": "boolean"
+          },
+          "otherAccepted": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -1299,7 +1305,9 @@
           "status",
           "theirItems",
           "myItems",
-          "canCancel"
+          "canCancel",
+          "youAccepted",
+          "otherAccepted"
         ],
         "additionalProperties": false
       }
@@ -4951,7 +4959,7 @@
     "src/lib/api-schemas/report.ts": "sha256:39d892e1a32943f3c8c5695834d93e45ec6db6ec08c4cfe8adf7480bc605dee2",
     "src/lib/api-schemas/settings.ts": "sha256:3d9aa9806d9ba29059eae8c8ea69566afd06be2facded601d214b9d6636f5197",
     "src/lib/api-schemas/support.ts": "sha256:b263d3d5ca2a3777a2d58f0fc16241f1ab048b01ce44e6106454a00855418d9d",
-    "src/lib/api-schemas/trade.ts": "sha256:8754d440a7d562002e5affdf85d869c3a5319f26bec62c606351f6d3557fb040",
+    "src/lib/api-schemas/trade.ts": "sha256:9791cf01526e9557c604d96cfd7eaccf693975df48336ac9c3066155f3d3c0bf",
     "src/lib/approx-location.server.ts": "sha256:8d6831eba99d500a38c2dd2ac2a454235a2f8e5fde94115ac69bee49cf0847bc",
     "src/lib/approx-location.ts": "sha256:5f1c3330a4800d54be3eb7bb675b6b7388cb7fee1d4ade56c7a2acb91fa4ae50",
     "src/lib/follows.server.ts": "sha256:757423d610c429a8d1cc0ebb3224e466bbfe4ca6294980e81a2c6077d5c2918b",
@@ -4964,7 +4972,7 @@
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/conversations.$id.cancel.ts": "sha256:a7298bd19682d00c455ec63b0b5fc164f4235b89ec00f5e17c00d66254e915cf",
     "src/routes/api/public/conversations.$id.messages.ts": "sha256:242539717b8db75480ebac67454ca44a4ba2fc8a3773fb0ea1714aef52e00dad",
-    "src/routes/api/public/conversations.$id.ts": "sha256:b7ba984b06d35d0ee2e0cc667da84f5956ffa39d6293eeabd022fc956f617089",
+    "src/routes/api/public/conversations.$id.ts": "sha256:3f20c66b214f9b623c66f50c5d2746e29b8cc68a71a07ad08993fb0692279fba",
     "src/routes/api/public/item-categories.ts": "sha256:0f218d6b09a77f2e2411805a2042a64370040522169274dbd3d457acb09f52bb",
     "src/routes/api/public/item-form-options.ts": "sha256:dc8162de55b9455ef1e593da09241c99b2251642fa1595cbdd539c954a386b6e",
     "src/routes/api/public/items.$id.like.ts": "sha256:819fa4d5c01d98fddd5e80577aa3b403498e7276efa9b4a10906555648da48d7",

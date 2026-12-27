@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { canCancelTrade, canTakeBackAcceptance, tradeItemIds } from "@/lib/api-schemas/trade";
+import { canCancelTrade, canTakeBackAcceptance, tradeAcceptance, tradeItemIds } from "@/lib/api-schemas/trade";
 
 const A = "11111111-1111-4111-8111-111111111111";
 const B = "22222222-2222-4222-8222-222222222222";
@@ -48,5 +48,20 @@ describe("taking back an acceptance", () => {
     for (const status of ["completed", "rejected", null]) {
       expect(canTakeBackAcceptance({ ...trade, status })).toBe(false);
     }
+  });
+});
+
+describe("who has accepted a trade", () => {
+  it("shows the sender's acceptance as yours when you sent the request", () => {
+    expect(tradeAcceptance({ viewerIsRequester: true, requesterAccepted: true, ownerAccepted: false })).toEqual({
+      youAccepted: true,
+      otherAccepted: false,
+    });
+  });
+  it("shows the receiver's acceptance as yours when you received the request", () => {
+    expect(tradeAcceptance({ viewerIsRequester: false, requesterAccepted: true, ownerAccepted: null })).toEqual({
+      youAccepted: false,
+      otherAccepted: true,
+    });
   });
 });
