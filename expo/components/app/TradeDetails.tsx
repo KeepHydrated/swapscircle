@@ -18,7 +18,7 @@ type Item = GetTradeDetailsOutput["theirItems"][number];
 const STATUS: Partial<Record<string, string>> = {
   accepted: "Accepted",
   completed: "Trade completed",
-  rejected: "Trade request ended",
+  rejected: "Trade request cancelled",
 };
 
 // What a trade chat is about: the items on each side, opened from the chat's trade button.
