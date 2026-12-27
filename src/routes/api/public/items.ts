@@ -70,6 +70,8 @@ export const Route = createFileRoute("/api/public/items")({
           if (input.conditions?.length) query = query.in("condition", input.conditions);
           if (input.priceRanges?.length) query = query.or(priceRangeFilter(input.priceRanges));
           if (friendIds) query = query.in("user_id", friendIds);
+          // Browse is for finding other people's listings; your own live on your profile.
+          if (userId) query = query.neq("user_id", userId);
           // Commas, parentheses and wildcards have meaning in a filter, so they are taken out of the text.
           const search = input.search?.replace(/[%_,()\\]/g, " ").trim();
           if (search) query = query.ilike("name", `%${search}%`);
