@@ -2081,6 +2081,9 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 5000
+          },
+          "matchesFirst": {
+            "type": "boolean"
           }
         }
       },
@@ -5139,7 +5142,7 @@
     "src/routes/api/public/items.$id.report.ts": "sha256:4dbaf5723c56c1be89cca79bec6af4cbfbcc291c41744065d9312e2a6c9ef19d",
     "src/routes/api/public/items.$id.trade.ts": "sha256:865ee8d900cff8bba09e9bd5820bdc1b01ae1a8015612fd51f4fd9879924bdc8",
     "src/routes/api/public/items.$id.ts": "sha256:d6613c653d24f35511d1a8a159dfb0c9c278f36d49d50a13534470a1315f12f0",
-    "src/routes/api/public/items.ts": "sha256:f7f89fb2c58363bf42bba4e62d95fad7a3737ff33e5a6b3e1ee3bad01ed74e33",
+    "src/routes/api/public/items.ts": "sha256:79992eb9c449c018d21a18c776b7f8eb5fbcc5fcb9335dec355163337b273224",
     "src/routes/api/public/me.account.ts": "sha256:a1f5fd84d6662ed77107ca1bcdfe8599e9205e2dda3824692dc079f3afdab53f",
     "src/routes/api/public/me.blocked.$userId.ts": "sha256:5f22bde0fc1ce76c4d8e745c5a1b9d08ec693b450d4df9b1127c80e8b6ab4ea3",
     "src/routes/api/public/me.blocked.ts": "sha256:f077ff38ebe91a5484a0ce001f645c19f0b1f22a81f1f5f2a3b7257f67a1fb02",

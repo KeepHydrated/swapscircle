@@ -6,6 +6,7 @@ import { SymbolView } from "expo-symbols";
 import { useShown } from "@/lib/hidden-store";
 
 import { Chip } from "@/components/app/Chip";
+import { MatchesIntro } from "@/components/app/MatchesIntro";
 import { ItemCard, ItemCardSkeleton, type Listing } from "@/components/listings/ItemCard";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -78,8 +79,10 @@ export default function BrowseScreen() {
       ...(conditions.length > 0 ? { conditions } : {}),
       ...(prices.length > 0 ? { priceRanges: prices } : {}),
       ...(friends ? { followingOnly: true } : {}),
+      // Signed in, the listings that match yours come first.
+      ...(session ? { matchesFirst: true } : {}),
     }),
-    [search, picked, pickedSubs, conditions, prices, friends],
+    [search, picked, pickedSubs, conditions, prices, friends, Boolean(session)],
   );
 
   const load = useCallback(
@@ -201,15 +204,6 @@ export default function BrowseScreen() {
   const header = (
     <View>
       <View className="mb-item flex-row items-center gap-stack">
-        {/* The website's round M button: straight to the listings that match yours. */}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Matches"
-          onPress={() => router.push(session ? "/matches" : "/login")}
-          className="h-[44px] w-[44px] items-center justify-center rounded-full bg-foreground active:opacity-70"
-        >
-          <Text className="text-[17px] font-bold leading-[22px] text-background">M</Text>
-        </Pressable>
         <View className="flex-1 justify-center">
         <Input
           value={search}
@@ -356,6 +350,7 @@ export default function BrowseScreen() {
         onEndReachedThreshold={0.6}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={c.mutedForeground} />}
       />
+      {status === "ready" && shown.some((item) => (item as { myItemId?: string | null }).myItemId) ? <MatchesIntro /> : null}
     </KeyboardAvoidingView>
   );
 }

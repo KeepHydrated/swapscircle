@@ -4,7 +4,7 @@ import { Modal, Pressable, Text, View } from "react-native";
 
 const KEY = "matches-intro-hidden";
 
-/** Explains the Matches page each time it opens, until the person chooses "Don't show again" on this phone. */
+/** Explains matches when Browse first shows one, until the person chooses "Don't show again" on this phone. */
 export function MatchesIntro() {
   const [open, setOpen] = useState(false);
 
@@ -37,7 +37,7 @@ export function MatchesIntro() {
             A match is someone else's item that fits what you're looking for, when your item also fits what they're looking for.
           </Text>
           <Text className="pb-stack text-[15px] leading-5 text-muted-foreground">
-            Tap the checkmark on a match to offer a trade. The small round photo shows which of your items it matches.
+            Your matches come first in Browse. Tap the checkmark on a match to offer a trade. The small round photo shows which of your items it matches.
           </Text>
           <Pressable
             accessibilityRole="button"

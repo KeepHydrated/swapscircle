@@ -486,6 +486,7 @@ export interface ListItemsInput {
   friendsOnly?: boolean;
   followingOnly?: boolean;
   offset?: number;
+  matchesFirst?: boolean;
 }
 export interface ListItemsOutput {
   items: {

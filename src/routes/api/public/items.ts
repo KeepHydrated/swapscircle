@@ -20,6 +20,9 @@ import { ownMatchableItems } from "@/lib/own-matchable-items.server";
 const PAGE_SIZE = 30;
 // A sub-category lives inside a listing's tags, so those matches are picked out here, from at most this many rows.
 const SUBCATEGORY_SCAN = 1000;
+// The newest listings looked through for matches, and the most matches that lead the first page.
+const MATCH_SCAN = 1000;
+const MAX_MATCHES = 50;
 export const Route = createFileRoute("/api/public/items")({
   server: {
     handlers: apiHandlers(
@@ -40,6 +43,8 @@ export const Route = createFileRoute("/api/public/items")({
           // Only listings from people the signed-in person follows; nobody's when signed out.
           followingOnly: z.boolean().optional(),
           offset: z.number().int().min(0).max(5000).optional(),
+          // Signed in: the listings that match one of yours lead the first page, and the rest follow without them.
+          matchesFirst: z.boolean().optional(),
         }),
         output: z.object({ items: z.array(BrowseItem), nextOffset: z.number().nullable() }),
         handler: async ({ input, supabase, userId }) => {
@@ -51,30 +56,62 @@ export const Route = createFileRoute("/api/public/items")({
             friendIds = await followingIdsOf(supabase, userId);
             if (friendIds.length === 0) return { items: [], nextOffset: null };
           }
-          let query = supabase
-            .from("items")
-            .select(
-              "id, name, description, image_url, image_urls, category, condition, price_range_min, price_range_max, looking_for_categories, looking_for_conditions, looking_for_description, looking_for_price_ranges, tags, user_id, is_available",
-            )
-            .eq("status", "published")
-            .eq("is_hidden", false)
-            .order("created_at", { ascending: false })
-            .order("id", { ascending: true });
+          const COLUMNS =
+            "id, name, description, image_url, image_urls, category, condition, price_range_min, price_range_max, looking_for_categories, looking_for_conditions, looking_for_description, looking_for_price_ranges, tags, user_id, is_available";
           const subcategories = chosenSubcategories(input.subcategories);
           const narrowed = Object.keys(subcategories).length > 0;
-          query = narrowed ? query.limit(SUBCATEGORY_SCAN) : query.range(offset, offset + PAGE_SIZE);
-          // Without a chosen category, sub-categories alone still name the categories they belong to.
-          if (narrowed && !input.categories?.length) query = query.in("category", Object.keys(subcategories));
-          if (input.category) query = query.eq("category", input.category);
-          if (input.categories?.length) query = query.in("category", input.categories);
-          if (input.conditions?.length) query = query.in("condition", input.conditions);
-          if (input.priceRanges?.length) query = query.or(priceRangeFilter(input.priceRanges));
-          if (friendIds) query = query.in("user_id", friendIds);
-          // Browse is for finding other people's listings; your own live on your profile.
-          if (userId) query = query.neq("user_id", userId);
           // Commas, parentheses and wildcards have meaning in a filter, so they are taken out of the text.
           const search = input.search?.replace(/[%_,()\\]/g, " ").trim();
-          if (search) query = query.ilike("name", `%${search}%`);
+          // Every filter the person chose, on a query that still needs its range or limit.
+          const filtered = () => {
+            let q = supabase
+              .from("items")
+              .select(COLUMNS)
+              .eq("status", "published")
+              .eq("is_hidden", false)
+              .order("created_at", { ascending: false })
+              .order("id", { ascending: true });
+            // Without a chosen category, sub-categories alone still name the categories they belong to.
+            if (narrowed && !input.categories?.length) q = q.in("category", Object.keys(subcategories));
+            if (input.category) q = q.eq("category", input.category);
+            if (input.categories?.length) q = q.in("category", input.categories);
+            if (input.conditions?.length) q = q.in("condition", input.conditions);
+            if (input.priceRanges?.length) q = q.or(priceRangeFilter(input.priceRanges));
+            if (friendIds) q = q.in("user_id", friendIds);
+            // Browse is for finding other people's listings; your own live on your profile.
+            if (userId) q = q.neq("user_id", userId);
+            if (search) q = q.ilike("name", `%${search}%`);
+            return q;
+          };
+          const own = userId ? await ownMatchableItems(supabase, userId) : null;
+          const fits = (item: { id: string; user_id: string | null; is_available: boolean | null }) =>
+            own !== null &&
+            item.user_id !== userId &&
+            item.is_available !== false &&
+            !own.inTrade.has(item.id) &&
+            !(item.user_id && own.blockedIds.has(item.user_id));
+
+          // Matches first: found among the newest listings that pass the same filters, by the same rules as the marks below.
+          let matchRows: NonNullable<Awaited<ReturnType<typeof filtered>>["data"]> = [];
+          if (input.matchesFirst && own && userId && own.myItems.length > 0) {
+            const [scan, hiddenForGood] = await Promise.all([
+              filtered().limit(MATCH_SCAN),
+              supabase.from("rejections").select("item_id").eq("user_id", userId).is("my_item_id", null).limit(1000),
+            ]);
+            if (scan.error) throw scan.error;
+            if (hiddenForGood.error) throw hiddenForGood.error;
+            const gone = new Set(hiddenForGood.data.map((row) => row.item_id));
+            matchRows = scan.data
+              .filter((row) => !gone.has(row.id) && (!narrowed || matchesSubcategories(row, subcategories)))
+              .filter((row) => fits(row) && matchingOwnItem(own.myItems, row) !== null)
+              .slice(0, MAX_MATCHES);
+          }
+          const matchIds = matchRows.map((row) => row.id);
+
+          let query = filtered();
+          query = narrowed ? query.limit(SUBCATEGORY_SCAN) : query.range(offset, offset + PAGE_SIZE);
+          // The matches already lead the list, so the pages after them leave them out.
+          if (matchIds.length > 0) query = query.not("id", "in", `(${matchIds.join(",")})`);
           const { data, error } = await query;
           if (error) throw error;
           const rows = narrowed
@@ -92,20 +129,13 @@ export const Route = createFileRoute("/api/public/items")({
             if (hidden.error) throw hidden.error;
             hiddenIds = new Set(hidden.data.map((row) => row.item_id));
           }
-          const page = withoutHidden(rows.slice(0, PAGE_SIZE), hiddenIds);
+          const page = [...(offset === 0 ? matchRows : []), ...withoutHidden(rows.slice(0, PAGE_SIZE), hiddenIds)];
           const liked = await likedItemIds(supabase, userId, page.map((item) => item.id));
           const counts = await likeCounts(supabase, page.map((item) => item.id));
-          // Signed in, a listing that fits one of your own both ways names it, by the same rules as the Matches page.
-          const own = userId && page.length > 0 ? await ownMatchableItems(supabase, userId) : null;
+          // Signed in, a listing that fits one of your own both ways names it.
           return {
             items: page.map((item) => {
-              const canMatch =
-                own !== null &&
-                item.user_id !== userId &&
-                item.is_available !== false &&
-                !own.inTrade.has(item.id) &&
-                !(item.user_id && own.blockedIds.has(item.user_id));
-              const myItem = canMatch ? matchingOwnItem(own.myItems, item) : null;
+              const myItem = own && fits(item) ? matchingOwnItem(own.myItems, item) : null;
               return {
                 ...toItemSummary(item, liked.has(item.id), userId, counts.get(item.id)),
                 myItemId: myItem?.id ?? null,
