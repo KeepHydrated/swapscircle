@@ -113,7 +113,7 @@ const RecommendedItemsSection = () => {
         // Fetch items matching preferred categories
         const { data, error } = await supabase
           .from('items')
-          .select('id, name, image_url, category, condition, price_range_min, price_range_max, user_id, description')
+          .select('id, name, image_url, image_urls, category, condition, price_range_min, price_range_max, user_id, description')
           .eq('is_available', true)
           .eq('status', 'published')
           .neq('user_id', user?.id || '')
@@ -130,7 +130,7 @@ const RecommendedItemsSection = () => {
         const existingIds = recommendedItems.map(i => i.id);
         const { data: moreItems } = await supabase
           .from('items')
-          .select('id, name, image_url, category, condition, price_range_min, price_range_max, user_id, description')
+          .select('id, name, image_url, image_urls, category, condition, price_range_min, price_range_max, user_id, description')
           .eq('is_available', true)
           .eq('status', 'published')
           .neq('user_id', user?.id || '')
@@ -144,7 +144,8 @@ const RecommendedItemsSection = () => {
         }
       }
 
-      setItems(recommendedItems);
+      // Newer listings keep their photos in the list of photos only, so the first of those is the card's picture.
+      setItems(recommendedItems.map((item: any) => ({ ...item, image_url: item.image_url || item.image_urls?.[0] || null })));
     } catch (error) {
       console.error("Error fetching recommended items:", error);
       setItems([]);
