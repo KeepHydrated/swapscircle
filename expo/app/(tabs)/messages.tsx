@@ -2,13 +2,12 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useJumpToTop } from "@/lib/use-jump-to-top";
 import { useCallback, useRef } from "react";
-import { FlatList, Platform, Pressable, Text, View, type FlatListInstance } from "react-native";
+import { FlatList, Pressable, Text, View, type FlatListInstance } from "react-native";
 
 import { Avatar } from "@/components/app/Avatar";
 import { LogInNotice, Notice } from "@/components/app/Notice";
 import { Button } from "@/components/ui/Button";
 import { listConversations, type ListConversationsOutput } from "@/lib/api.gen";
-import { sampleConversations } from "@/lib/sample-chats";
 import { useSession } from "@/lib/supabase-auth";
 import { useTabScreenPadding } from "@/lib/tab-screen";
 import { space, useThemeColors } from "@/lib/theme";
@@ -20,13 +19,7 @@ export default function MessagesScreen() {
   const c = useThemeColors();
   const padding = useTabScreenPadding();
   const { session, loading } = useSession();
-  // The preview adds labelled sample chats for trying the trade buttons: the request you can accept or reject first, the rest after the real ones. The installed app shows only real chats.
-  const load = useCallback(async () => {
-    const real = (await listConversations()).conversations;
-    if (Platform.OS !== "web") return real;
-    const [received, ...others] = sampleConversations();
-    return [received, ...real, ...others];
-  }, []);
+  const load = useCallback(async () => (await listConversations()).conversations, []);
   const { state, reload } = useLoaded(load, Boolean(session));
 
   const empty = loading ? undefined : !session ? (

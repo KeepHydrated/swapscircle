@@ -21,7 +21,6 @@ import { READABLE_WIDTH } from "@/lib/layout";
 import { valueRange } from "@/lib/listing";
 import { isBackendAvailable } from "@/lib/lovable-api";
 import { useSession } from "@/lib/supabase-auth";
-import { isSampleId, sampleDetail } from "@/lib/sample-matches";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 
@@ -56,7 +55,7 @@ export default function ItemScreen() {
   const onLoaded = useCallback((next: GetItemOutput) => setLoaded((all) => ({ ...all, [next.id]: next })), []);
 
   useEffect(() => {
-    if (!session || !isBackendAvailable() || isSampleId(currentId)) return;
+    if (!session || !isBackendAvailable()) return;
     let current = true;
     getItemLiked({ id: currentId })
       .then((result) => {
@@ -76,8 +75,6 @@ export default function ItemScreen() {
     const next = !liked;
     // The heart answers at once; a failed save puts it back.
     noteLiked(currentId, next);
-    // A sample's heart fills in on this phone only: there is no listing to save the like on.
-    if (isSampleId(currentId)) return;
     setItemLiked({ id: currentId, liked: next }).catch(() => noteLiked(currentId, !next));
   };
 
@@ -106,7 +103,6 @@ export default function ItemScreen() {
         toast.show({ message: "The item wasn't hidden. Try again." });
       });
   };
-  const sampleNote = (message: string) => () => toast.show({ message });
   const pickItems = (target: GetItemOutput) => router.push({ pathname: "/trade/[id]", params: { id: target.id, name: target.name } });
   const [trading, setTrading] = useState(false);
   // The check on a match offers your matching listing straight away and opens the chat.
@@ -120,16 +116,6 @@ export default function ItemScreen() {
       .finally(() => setTrading(false));
   };
   const menu = (target: GetItemOutput): HeaderMenuItem[] => {
-    // A sample has the same menu, but there is nothing behind it to trade, share, hide or report.
-    if (isSampleId(target.id)) {
-      const nothing = (what: string) => sampleNote(`This is a sample match, so ${what}.`);
-      return [
-        { label: "Trade for another item", icon: "repeat", onPress: nothing("no trade was sent") },
-        { label: "Share link", icon: "square.and.arrow.up", onPress: nothing("there is no link to share") },
-        { label: "Don't show this item again", icon: "eye.slash", onPress: nothing("it can't be hidden") },
-        { label: "Report item", icon: "flag", onPress: nothing("there is nothing to report") },
-      ];
-    }
     const share: HeaderMenuItem = {
       label: "Share link",
       icon: "square.and.arrow.up",
@@ -181,13 +167,11 @@ export default function ItemScreen() {
                       {
                         icon: matchId(item) ? "checkmark" : "repeat",
                         label: matchId(item) ? "Trade" : "Suggest a trade",
-                        onPress: isSampleId(item.id)
-                          ? sampleNote("This is a sample match, so no trade was sent.")
-                          : signedIn(() => {
-                              const mine = matchId(item);
-                              if (mine) tradeMatch(item, mine);
-                              else pickItems(item);
-                            }),
+                        onPress: signedIn(() => {
+                          const mine = matchId(item);
+                          if (mine) tradeMatch(item, mine);
+                          else pickItems(item);
+                        }),
                       } as const,
                       {
                         icon: liked ? "heart.fill" : "heart",
@@ -276,13 +260,6 @@ const ItemPage = memo(function ItemPage({
   const [photo, setPhoto] = useState(0);
 
   const load = useCallback(async () => {
-    // A sample match's page is made up on the phone.
-    if (isSampleId(id)) {
-      const made = sampleDetail(id);
-      setState(made ? { status: "ready", item: made } : { status: "missing" });
-      if (made) onLoaded(made);
-      return;
-    }
     if (!isBackendAvailable()) {
       setState({ status: "unavailable" });
       return;
@@ -420,11 +397,6 @@ const ItemPage = memo(function ItemPage({
 
         {item ? (
           <>
-            {isSampleId(item.id) ? (
-              <View testID="sample-badge" className="mb-stack self-start rounded-full bg-card px-[10px] py-[4px]">
-                <Text className="text-[12px] font-semibold text-foreground">Sample</Text>
-              </View>
-            ) : null}
             <Text accessibilityRole="header" className="text-[28px] font-bold leading-[34px] text-foreground">
               {item.name}
             </Text>
@@ -465,7 +437,7 @@ const ItemPage = memo(function ItemPage({
               </View>
             ) : null}
 
-            {owner ? <Owner owner={owner} mine={isMine(item)} sample={isSampleId(item.id)} /> : null}
+            {owner ? <Owner owner={owner} mine={isMine(item)} /> : null}
           </>
         ) : null}
       </View>
@@ -476,8 +448,7 @@ const ItemPage = memo(function ItemPage({
 type ItemOwner = NonNullable<GetItemOutput["owner"]>;
 
 // Who listed it, under a thin line at the bottom like the website's listing page; a tap opens their profile.
-function Owner({ owner, mine, sample }: { owner: ItemOwner; mine: boolean; sample: boolean }) {
-  const toast = useToast();
+function Owner({ owner, mine }: { owner: ItemOwner; mine: boolean }) {
   const c = useThemeColors();
   const standing = [
     owner.memberSince ? `Since ${owner.memberSince}` : null,
@@ -511,9 +482,7 @@ function Owner({ owner, mine, sample }: { owner: ItemOwner; mine: boolean; sampl
         onPress={() =>
           mine
             ? router.navigate("/profile")
-            : sample
-            ? toast.show({ message: "This is a sample match, so there's no profile to open." })
-              : router.push({ pathname: "/user/[id]", params: { id: owner.userId, name: owner.name, from: "item" } })
+            : router.push({ pathname: "/user/[id]", params: { id: owner.userId, name: owner.name, from: "item" } })
         }
         className="min-h-[48px] flex-row items-start gap-item active:opacity-60"
       >

@@ -4,7 +4,6 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { useToast } from "@/components/ui/Toast";
 import { ZoomLink } from "@/components/ui/ZoomLink";
 import { setItemLiked, suggestTrade, type ListItemsOutput } from "@/lib/api.gen";
 import { setItemTrail } from "@/lib/item-trail";
@@ -25,14 +24,11 @@ export function ItemCard({
   width,
   onEdit,
   trail,
-  sample = false,
 }: {
   item: Listing;
   width: number;
   onEdit?: () => void;
   trail?: () => string[];
-  /** An example, not a real listing: it says so, it opens a made-up page, its heart saves nothing, and its match button sends nothing. */
-  sample?: boolean;
 }) {
   const c = useThemeColors();
   const dark = useAppColorScheme() === "dark";
@@ -50,8 +46,6 @@ export function ItemCard({
     const next = !liked;
     // The heart answers at once; a failed save puts it back.
     noteLiked(item.id, next);
-    // A sample's heart fills in on this phone only: there is no listing to save the like on.
-    if (sample) return;
     setItemLiked({ id: item.id, liked: next }).catch(() => noteLiked(item.id, !next));
   };
   // A match carries the listing of yours it fits: the check offers that one straight away.
@@ -60,13 +54,7 @@ export function ItemCard({
   const matchedWith = match.myItemId ?? undefined;
   const [trading, setTrading] = useState(false);
   const pickItems = () => router.push({ pathname: "/trade/[id]", params: { id: item.id, name: item.name } });
-  const toast = useToast();
   const trade = () => {
-    // A sample shows the match button, but there is nobody to send a trade to.
-    if (sample) {
-      toast.show({ message: "This is a sample match, so no trade was sent." });
-      return;
-    }
     if (!session) {
       router.push("/login");
       return;
@@ -127,11 +115,6 @@ export function ItemCard({
             ) : null}
           </View>
         ) : null}
-        {sample ? (
-          <View pointerEvents="none" testID="sample-badge" className="absolute bottom-[8px] left-[8px] rounded-full bg-card px-[10px] py-[4px]">
-            <Text className="text-[12px] font-semibold text-foreground">Sample</Text>
-          </View>
-        ) : null}
         {/* A phone has no hover, so while editing every photo is dimmed and says what a tap does. */}
         {onEdit ? (
           <View
@@ -175,7 +158,7 @@ export function ItemCard({
       <ZoomLink
         href={{ pathname: "/item/[id]", params: { id: item.id } }}
         style={{ width }}
-        accessibilityLabel={`${sample ? "Sample: " : ""}${item.name}${liked ? ", liked" : ""}`}
+        accessibilityLabel={`${item.name}${liked ? ", liked" : ""}`}
       >
         {content}
       </ZoomLink>

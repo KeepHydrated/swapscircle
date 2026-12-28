@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useCallback, useEffect, useState } from "react";
-import { Platform, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import { Avatar } from "@/components/app/Avatar";
 import { Notice } from "@/components/app/Notice";
@@ -14,7 +14,6 @@ import {
   listUserFollowing,
   unfollowUser,
 } from "@/lib/api.gen";
-import { isSamplePerson, SAMPLE_PEOPLE } from "@/lib/sample-friends";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 import { useLoaded } from "@/lib/use-loaded";
@@ -50,17 +49,12 @@ export function FollowPanel({
   );
   // Nothing is fetched until the panel is first opened.
   const { state, reload } = useLoaded(load, kind !== null && Boolean(userId));
-  // The preview fills the list out with labelled samples after the real people; the installed app shows only real ones.
   // A list loaded for the other kind is never shown under this title: it waits as loading until its own arrives.
   const ready =
     state.status === "ready" && state.data.kind === shown
       ? state.data.people
       : null;
-  const people = ready
-    ? Platform.OS === "web"
-      ? [...ready, ...SAMPLE_PEOPLE]
-      : ready
-    : [];
+  const people = ready ?? [];
   const title = shown === "followers" ? "Followers" : "Following";
 
   return (
@@ -136,7 +130,6 @@ export function PersonRow({
   onClose: () => void;
   onChanged?: () => void;
 }) {
-  const toast = useToast();
   const c = useThemeColors();
   return (
     <View
@@ -148,11 +141,6 @@ export function PersonRow({
         accessibilityLabel={`${person.name}'s profile`}
         onPress={() => {
           onClose();
-          if (isSamplePerson(person.userId))
-            return toast.show({
-              message:
-                "This is a sample person, so there's no profile to open.",
-            });
           router.push({
             pathname: "/user/[id]",
             params: { id: person.userId, name: person.name },
@@ -169,16 +157,6 @@ export function PersonRow({
             >
               {person.name}
             </Text>
-            {isSamplePerson(person.userId) ? (
-              <View
-                testID="sample-badge"
-                className="rounded-full bg-muted px-[8px] py-[2px]"
-              >
-                <Text className="text-[12px] font-semibold leading-[16px] text-muted-foreground">
-                  Sample
-                </Text>
-              </View>
-            ) : null}
           </View>
           {/* An older saved backend sends no standing: the name stands alone then. */}
           {typeof person.tradesCompleted === "number" ? (
@@ -205,8 +183,7 @@ export function PersonRow({
   );
 }
 
-// Follow or unfollow someone straight from a list. It takes effect at once and settles on what the server answers;
-// a sample person only switches here, and nothing is sent.
+// Follow or unfollow someone straight from a list. It takes effect at once and settles on what the server answers.
 function RowFollow({
   userId,
   name,
@@ -227,7 +204,6 @@ function RowFollow({
     if (busy) return;
     const before = shown;
     setShown(!before);
-    if (isSamplePerson(userId)) return;
     setBusy(true);
     try {
       setShown(

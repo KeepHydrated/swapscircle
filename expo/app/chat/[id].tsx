@@ -17,9 +17,7 @@ import { Notice } from "@/components/app/Notice";
 import { TradeDetails } from "@/components/app/TradeDetails";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import type { ListMessagesOutput } from "@/lib/api.gen";
-// The real calls, except in a sample chat, which answers from the phone and saves nothing.
-import { getTradeDetails, listMessages, sendMessage } from "@/lib/sample-chats";
+import { getTradeDetails, listMessages, sendMessage, type ListMessagesOutput } from "@/lib/api.gen";
 import {
   pickPhoto,
   photoPickerAvailable,
