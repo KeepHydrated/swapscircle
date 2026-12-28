@@ -7,10 +7,8 @@
 - AdminLayout forwards wheel scrolling over stationary page areas to the active tab's visible scrolling pane; nested scrollers and open dialogs retain native scrolling to avoid moving the page behind popups.
 - Support fills the available admin pane with constrained grid rows; only its conversation list and messages scroll so the panels and reply input stay stationary.
 - Space on the admin page (including after clicking main or nested content tabs, even when the browser does not focus them) scrolls the active content pane by a page; Shift+Space reverses; focused form fields, buttons and links elsewhere keep native behavior.
-- Sample item detail pages receive display data through router state only for non-UUID IDs; real UUID listings always load from Supabase to keep sample and live data separate.
-- Item detail owner information reads public profiles, reviews and completed trades for real listings; sample routes may carry the popup's owner display data through router state so practice data never overrides a real listing.
-- Admin sample reports are labeled local fixtures; moderation actions on them update local state only so practice cannot affect real accounts or listings.
-- Report product popups use ExploreItemModal; sample products receive local owner details, while real listings retain the normal owner lookup to avoid mixing sample and live profile data.
+- Item detail owner information reads public profiles, reviews and completed trades; item pages load only real listings by UUID, and any other ID shows not found.
+- Report product popups use ExploreItemModal with the normal owner lookup.
 - Admin side popups embed OtherPersonProfile with an explicit user ID and no MainLayout, so items and reviews match the actual page without duplicate site navigation.
 - Every item like control uses ItemLikeIcon and batches aggregate-only count requests; successful like/unlike save paths notify the shared count cache so cards and popups agree without exposing liker identities; only a listing's owner can list who liked it, through the owner-checked listItemLikers operation.
 - Public item_like_totals contains only item IDs and distinct-person totals, maintained by a restricted trigger; get_item_like_counts runs as the caller so public counts require no public access to raw likes.
@@ -22,3 +20,5 @@
 - Following lives in profile_follows (follower, following) and replaces friend requests everywhere; the friend_requests table and its phone operations stay only so app builds made before the switch keep working.
 - public_profiles is an owner-rights view over profiles that exposes only name, username, photo, bio, join date and opt-in location (signed-in callers only) to everyone, signed out included; profiles itself stays owner-and-staff only so contact details never leak.
 - A member's approximate place comes from the hosting network's request data (approxLocationOf) and is saved only through record_approx_location into member_approx_locations, which only staff can read; the website records it once per browser session and the phone on getMyProfile, so installed builds need no update.
+
+- No sample or demo fixtures in app code (web or expo): lists render their empty state rather than made-up fallback data, so nothing fake can reach real users.

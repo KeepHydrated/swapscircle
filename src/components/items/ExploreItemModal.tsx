@@ -162,41 +162,6 @@ const ExploreItemModal: React.FC<ExploreItemModalProps> = ({
   const handleQuickTrade = async () => {
     if (!matchedItemId || !fullItem?.user_id || creatingTrade) return;
     
-    // Check if this is a demo/mock item (non-UUID IDs)
-    const isMockItem = 
-      (fullItem.id && (fullItem.id.startsWith('local-match-') || fullItem.id.startsWith('demo-'))) ||
-      (fullItem.user_id && fullItem.user_id.startsWith('demo-')) ||
-      (matchedItemId && (matchedItemId.startsWith('my-local-') || matchedItemId.startsWith('demo-')));
-    
-    if (isMockItem) {
-      // Use demo trade flow for mock items
-      onClose();
-      navigate('/messages', { 
-        state: { 
-          demoTrade: true,
-          theirItem: {
-            id: fullItem.id || item?.id,
-            name: fullItem.name || item?.name,
-            image: fullItem.image_url || fullItem.image || item?.image,
-            category: fullItem.category || item?.category,
-            condition: fullItem.condition || item?.condition,
-            price_range_min: fullItem.price_range_min,
-            price_range_max: fullItem.price_range_max,
-          },
-          myItem: {
-            id: matchedItemId,
-            name: (fullItem as any)?.myItemName || 'Your Item',
-            image: (fullItem as any)?.myItemImage || '',
-          },
-          partnerProfile: {
-            username: 'Demo User',
-            avatar_url: '',
-          }
-        }
-      });
-      return;
-    }
-    
     setCreatingTrade(true);
     try {
       const { data: session } = await supabase.auth.getSession();
@@ -708,21 +673,12 @@ const ExploreItemModal: React.FC<ExploreItemModalProps> = ({
                   <DropdownMenuContent align="end" className={`bg-background ${aboveReportPanel ? 'z-[10003]' : 'z-50'}`}>
                     <DropdownMenuItem
                       onClick={() => {
-                        // Check if this is a valid UUID (real item) or a demo item
-                        const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-                        const isValidUUID = uuidRegex.test(item.id);
-                        
                         // Save modal state to sessionStorage so we can restore it on back navigation
                         sessionStorage.setItem('returnToModal', JSON.stringify({
                           itemId: item.id,
                           returnUrl: window.location.pathname + window.location.search
                         }));
-                        navigate(`/item/${item.id}`, {
-                          state: !isValidUUID ? {
-                            sampleItem: { ...item, ...fullItem, id: item.id },
-                            sampleOwnerProfile: userProfile ? { ...userProfile, rating: userRating, tradesCompleted } : undefined,
-                          } : undefined,
-                        });
+                        navigate(`/item/${item.id}`);
                       }}
                     >
                       <ExternalLink className="w-4 h-4 mr-2" />

@@ -25,7 +25,6 @@ import { ReportedItemModal } from '@/components/admin/ReportedItemModal';
 import ExploreItemModal from '@/components/items/ExploreItemModal';
 
 interface Report {
-  isSample?: boolean | undefined;
   id: string;
   reporter_id: string;
   reporter_username: string;
@@ -59,69 +58,6 @@ interface Report {
   item_price_min?: number | null | undefined;
   item_price_max?: number | null | undefined;
 }
-
-const sampleReports: Report[] = [
-  {
-    type: 'spam',
-    message: 'This sample profile repeatedly posts the same promotional message in trade chats.',
-    item_name: 'Retro Polaroid Camera',
-    item_description: 'Fully working Polaroid SX-70 from the early eighties. Comes with a fresh pack of film and the original leather case. Shutter and flash both fire perfectly.',
-    item_image_urls: ['https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=800'],
-    item_category: 'Electronics',
-    item_tags: ['Cameras'],
-    item_condition: 'Like New',
-    item_price_min: 50,
-    item_price_max: 80,
-  },
-  {
-    type: 'fraud',
-    message: 'This sample trader asks for payment outside SwapsCircle before agreeing to a swap.',
-    item_name: 'Vintage Leather Messenger Bag',
-    item_description: 'Hand-stitched full grain leather messenger bag with brass hardware. Fits a 15 inch laptop. Light wear on the corners, strap is solid.',
-    item_image_urls: ['https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=800'],
-    item_category: 'Fashion',
-    item_tags: ['Bags'],
-    item_condition: 'Good',
-    item_price_min: 50,
-    item_price_max: 150,
-  },
-  {
-    type: 'harassment',
-    message: 'This sample trader keeps sending unwanted messages after being asked to stop.',
-    item_name: 'Trek Mountain Bike',
-    item_description: 'Trek Marlin 7, size large. New tires and a recently tuned drivetrain. Great trail bike, selling because I upgraded.',
-    item_image_urls: ['https://images.unsplash.com/photo-1576435728678-68d0fbf94e91?w=800'],
-    item_category: 'Sports',
-    item_tags: ['Bikes'],
-    item_condition: 'Good',
-    item_price_min: 300,
-    item_price_max: 500,
-  },
-  {
-    type: 'inappropriate_content',
-    message: 'This sample profile contains content that may violate the community guidelines.',
-    item_name: 'Vintage Record Player',
-    item_description: 'Belt-driven turntable with a new stylus and a wooden plinth. Plays at 33 and 45 rpm and includes a built-in preamp.',
-    item_image_urls: ['https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800'],
-    item_category: 'Electronics',
-    item_tags: ['Audio'],
-    item_condition: 'Fair',
-    item_price_min: 100,
-    item_price_max: 250,
-  },
-].map((example, index) => ({
-  ...example,
-  id: `sample-report-${index + 1}`,
-  isSample: true,
-  reporter_id: 'sample-user-1',
-  reporter_username: 'Sample reporter',
-  reported_user_id: 'sample-user-2',
-  reported_username: 'Sample trader',
-  status: 'open',
-  created_at: `2026-12-14T${String(22 - index).padStart(2, '0')}:15:00Z`,
-  updated_at: `2026-12-14T${String(22 - index).padStart(2, '0')}:15:00Z`,
-  action_taken: null,
-}));
 
 const AdminReports: React.FC = () => {
   const { user } = useAuth();
@@ -304,7 +240,7 @@ const AdminReports: React.FC = () => {
           };
         }) || [];
 
-        setReports([...sampleReports, ...formattedReports]);
+        setReports(formattedReports);
       } catch (error) {
         console.error('Error fetching reports:', error);
         toast.error('Failed to load reports');
@@ -317,12 +253,6 @@ const AdminReports: React.FC = () => {
   }, [user, isAdmin]);
 
   const updateReportStatus = async (reportId: string, newStatus: Report['status'], actionTaken?: string) => {
-    if (reports.some(report => report.id === reportId && report.isSample)) {
-      setReports(prev => prev.map(report => report.id === reportId
-        ? { ...report, status: newStatus, action_taken: actionTaken || null }
-        : report));
-      return;
-    }
     try {
       const { error } = await supabase
         .from('reports')
@@ -384,11 +314,6 @@ const AdminReports: React.FC = () => {
     
     if (!confirmDelete) return;
 
-    if (reports.some(report => report.id === reportId && report.isSample)) {
-      setReports(prev => prev.filter(report => report.id !== reportId));
-      return;
-    }
-
     try {
       const { error } = await supabase
         .from('reports')
@@ -418,10 +343,6 @@ const AdminReports: React.FC = () => {
 
   // Handle accepting a profile report (ban user progressively)
   const handleAcceptProfileReport = async (report: Report) => {
-    if (report.isSample) {
-      await updateReportStatus(report.id, 'resolved', 'Sample report accepted — no real account was affected.');
-      return;
-    }
     if (!report.reported_user_id) {
       toast.error('No reported user ID found in this report');
       return;
@@ -504,10 +425,6 @@ const AdminReports: React.FC = () => {
 
   // Handle accepting an item report (remove item and send violation notice)
   const handleAcceptItemReport = async (report: Report) => {
-    if (report.isSample) {
-      await updateReportStatus(report.id, 'resolved', 'Sample report accepted — no real listing was affected.');
-      return;
-    }
     const itemId = extractItemId(report.action_taken);
     if (!itemId) {
       toast.error('Cannot find item ID in report');
@@ -929,14 +846,8 @@ const AdminReports: React.FC = () => {
               open
               aboveReportPanel
               hideActions
-              userProfile={productReport.isSample ? {
-                name: productReport.reported_name || productReport.reported_username || 'Sample trader',
-                username: productReport.reported_username || 'Sample trader',
-                avatar_url: productReport.reported_avatar_url || '',
-                created_at: productReport.created_at,
-              } : undefined}
               item={{
-                id: productReport.item_id || extractItemId(productReport.action_taken) || `sample-item-${productReport.id}`,
+                id: productReport.item_id || extractItemId(productReport.action_taken) || '',
                 name: productReport.item_name ?? '',
                 image: productReport.item_image_urls?.[0] || productReport.item_image_url || '',
                 image_urls: productReport.item_image_urls,
@@ -946,7 +857,7 @@ const AdminReports: React.FC = () => {
                 tags: productReport.item_tags,
                 priceRangeMin: productReport.item_price_min ?? undefined,
                 priceRangeMax: productReport.item_price_max ?? undefined,
-                user_id: productReport.item_owner_id || (productReport.isSample ? productReport.reported_user_id : undefined),
+                user_id: productReport.item_owner_id ?? undefined,
               }}
               images={productReport.item_image_urls || (productReport.item_image_url ? [productReport.item_image_url] : [])}
               onClose={() => setProductReport(null)}
@@ -1000,9 +911,7 @@ const AdminReports: React.FC = () => {
             <AlertDialogHeader>
               <AlertDialogTitle>Accept Report</AlertDialogTitle>
               <AlertDialogDescription>
-                {selectedReportForAction?.isSample ? (
-                  'Accept this sample report? This is a practice action only; no real users or listings will be affected.'
-                ) : selectedReportForAction && extractItemId(selectedReportForAction.action_taken) ? (
+                {selectedReportForAction && extractItemId(selectedReportForAction.action_taken) ? (
                   <>
                     Are you sure you want to accept this report? This will:
                     <br />• <strong>Permanently delete</strong> the item from the user's profile

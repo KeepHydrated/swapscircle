@@ -13,11 +13,9 @@ interface ReviewModalProps {
   tradeConversationId: string;
   revieweeId: string;
   revieweeName: string;
-  // Sample chats: the pop-up works but nothing is saved; this runs instead of saving.
-  onSampleSubmit?: (() => void) | undefined;
 }
 
-const ReviewModal = ({ isOpen, onClose, tradeConversationId, revieweeId, revieweeName, onSampleSubmit }: ReviewModalProps) => {
+const ReviewModal = ({ isOpen, onClose, tradeConversationId, revieweeId, revieweeName }: ReviewModalProps) => {
   const [rating, setRating] = useState(0);
   const [hoveredRating, setHoveredRating] = useState(0);
   const [comment, setComment] = useState('');
@@ -48,12 +46,6 @@ const ReviewModal = ({ isOpen, onClose, tradeConversationId, revieweeId, reviewe
   const handleSubmit = () => {
     if (rating === 0) {
       toast.error('Please select a rating');
-      return;
-    }
-
-    if (onSampleSubmit) {
-      onSampleSubmit();
-      handleClose();
       return;
     }
 

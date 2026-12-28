@@ -47,13 +47,6 @@ const SearchPage = () => {
   const [userItems, setUserItems] = useState<Item[]>([]);
   const [matchedItemsMap, setMatchedItemsMap] = useState<Map<string, { myItemId: string; myItemImage: string }>>(new Map());
 
-  // Sample match data for demo - maps item IDs to user's matched items
-  const sampleMatchImages = [
-    'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=100',
-    'https://images.unsplash.com/photo-1560343090-f0409e92791a?w=100',
-    'https://images.unsplash.com/photo-1585386959984-a4155224a1ad?w=100',
-  ];
-
   // Fetch real items from database
   const { items: dbItems, loading: itemsLoading } = useDbItems();
   
@@ -610,14 +603,7 @@ const SearchPage = () => {
               ))}
               
               {filteredResults.map((item, index) => {
-                // Use real match data if available, otherwise use sample matches for first 3 items (only if user has items)
-                const realMatchData = matchedItemsMap.get(item.id);
-                const userItem = userItems[index % userItems.length];
-                const sampleMatchData = index < 3 && !realMatchData && userItem ? {
-                  myItemId: userItem.id,
-                  myItemImage: userItem.image || sampleMatchImages[index % sampleMatchImages.length]
-                } : null;
-                const matchData = realMatchData || sampleMatchData;
+                const matchData = matchedItemsMap.get(item.id);
                 const isMatch = !!matchData;
                 
                 return (
@@ -732,26 +718,8 @@ const SearchPage = () => {
       <ExploreItemModal
         open={isModalOpen}
         item={selectedItem}
-        matchedItemImage={selectedItem ? (() => {
-          const realMatch = matchedItemsMap.get(selectedItem.id);
-          if (realMatch) return realMatch.myItemImage;
-          const selectedIdx = filteredResults.findIndex(i => i.id === selectedItem.id);
-          const userItem = userItems[selectedIdx % userItems.length];
-          if (selectedIdx < 3 && userItem) {
-            return userItem.image || sampleMatchImages[selectedIdx % sampleMatchImages.length];
-          }
-          return undefined;
-        })() : undefined}
-        matchedItemId={selectedItem ? (() => {
-          const realMatch = matchedItemsMap.get(selectedItem.id);
-          if (realMatch) return realMatch.myItemId;
-          const selectedIdx = filteredResults.findIndex(i => i.id === selectedItem.id);
-          const userItem = userItems[selectedIdx % userItems.length];
-          if (selectedIdx < 3 && userItem) {
-            return userItem.id;
-          }
-          return undefined;
-        })() : undefined}
+        matchedItemImage={selectedItem ? matchedItemsMap.get(selectedItem.id)?.myItemImage : undefined}
+        matchedItemId={selectedItem ? matchedItemsMap.get(selectedItem.id)?.myItemId : undefined}
         onClose={() => {
           setIsModalOpen(false);
           setSelectedItem(null);

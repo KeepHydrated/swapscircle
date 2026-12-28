@@ -1,6 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-import DemoTrades from "@/pages/DemoTrades";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
+// The demo pages are gone; old links land on the home page.
 export const Route = createFileRoute("/demo-trades")({
-  component: () => <DemoTrades />,
+  beforeLoad: () => {
+    throw redirect({ to: "/", statusCode: 301 });
+  },
 });

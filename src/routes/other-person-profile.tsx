@@ -2,11 +2,10 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import RequireAuth from "@/components/auth/RequireAuth";
 import MainLayout from "@/components/layout/MainLayout";
-import OtherPersonProfile from "@/pages/OtherPersonProfile";
 import { useSearchParams } from "@/lib/router-compat";
 import { isProfileId, profileHandleFor } from "@/lib/profile-url";
 
-// The old profile address: real people move to /u/<username>; the sample profile stays here.
+// The old profile address: people move to /u/<username>; anything else goes home.
 export const Route = createFileRoute("/other-person-profile")({
   component: () => (
     <RequireAuth>
@@ -34,7 +33,7 @@ function LegacyProfile() {
     };
   }, [real, userId]);
 
-  if (!real) return <OtherPersonProfile />;
+  if (!real) return <Navigate to="/" replace />;
   if (!handle) return <MainLayout><div className="min-h-[60vh]" /></MainLayout>;
   return <Navigate to="/u/$handle" params={{ handle }} replace />;
 }

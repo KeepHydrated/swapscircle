@@ -65,178 +65,6 @@ const HoverItemImage = ({ primary, images, name }: { primary?: string | undefine
   );
 };
 
-// Sample/demo matches for when no real data exists
-const SAMPLE_MATCHES: MatchItem[] = [
-  {
-    id: 'sample-1',
-    name: 'Vintage Leather Jacket',
-    image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=400&h=400&fit=crop',
-    user_id: 'sample-user-1',
-    priceRangeMin: 80,
-    priceRangeMax: 120,
-    condition: 'Good',
-    category: 'Clothing',
-    description: 'Classic vintage leather jacket in excellent condition',
-    myItemId: 'my-sample-1',
-    myItemName: 'Denim Jacket',
-    myItemImage: 'https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=100&h=100&fit=crop',
-  },
-  {
-    id: 'sample-2',
-    name: 'Retro Polaroid Camera',
-    image: 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=400&h=400&fit=crop',
-    user_id: 'sample-user-2',
-    priceRangeMin: 50,
-    priceRangeMax: 80,
-    condition: 'Like New',
-    category: 'Electronics',
-    description: 'Working vintage Polaroid camera with case',
-    myItemId: 'my-sample-2',
-    myItemName: 'Digital Camera',
-    myItemImage: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=100&h=100&fit=crop',
-  },
-  {
-    id: 'sample-3',
-    name: 'Handmade Ceramic Vase',
-    image: 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=400&h=400&fit=crop',
-    user_id: 'sample-user-3',
-    priceRangeMin: 30,
-    priceRangeMax: 50,
-    condition: 'New',
-    category: 'Home & Garden',
-    description: 'Beautiful handcrafted ceramic vase',
-    myItemId: 'my-sample-3',
-    myItemName: 'Plant Pot',
-    myItemImage: 'https://images.unsplash.com/photo-1485955900006-10f4d324d411?w=100&h=100&fit=crop',
-  },
-  {
-    id: 'sample-4',
-    name: 'Acoustic Guitar',
-    image: 'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=400&h=400&fit=crop',
-    user_id: 'sample-user-4',
-    priceRangeMin: 150,
-    priceRangeMax: 250,
-    condition: 'Good',
-    category: 'Musical Instruments',
-    description: 'Well-maintained acoustic guitar with soft case',
-    myItemId: 'my-sample-4',
-    myItemName: 'Electric Keyboard',
-    myItemImage: 'https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?w=100&h=100&fit=crop',
-  },
-  {
-    id: 'sample-5',
-    name: 'Vintage Record Player',
-    image: 'https://images.unsplash.com/photo-1539375665275-f9de415ef9ac?w=400&h=400&fit=crop',
-    user_id: 'sample-user-5',
-    priceRangeMin: 100,
-    priceRangeMax: 180,
-    condition: 'Good',
-    category: 'Electronics',
-    description: 'Classic vinyl record player in working condition',
-    myItemId: 'my-sample-5',
-    myItemName: 'Bluetooth Speaker',
-    myItemImage: 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=100&h=100&fit=crop',
-  },
-  {
-    id: 'sample-6',
-    name: 'Antique Desk Lamp',
-    image: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=400&h=400&fit=crop',
-    user_id: 'sample-user-6',
-    priceRangeMin: 40,
-    priceRangeMax: 70,
-    condition: 'Good',
-    category: 'Home & Garden',
-    description: 'Beautiful brass desk lamp from the 1960s',
-    myItemId: 'my-sample-6',
-    myItemName: 'LED Floor Lamp',
-    myItemImage: 'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?w=100&h=100&fit=crop',
-  },
-  {
-    id: 'sample-7',
-    name: 'Mountain Bike',
-    image: 'https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?w=400&h=400&fit=crop',
-    user_id: 'sample-user-7',
-    priceRangeMin: 200,
-    priceRangeMax: 350,
-    condition: 'Good',
-    category: 'Sports & Outdoors',
-    description: '21-speed mountain bike, recently tuned',
-    myItemId: 'my-sample-7',
-    myItemName: 'Road Bike',
-    myItemImage: 'https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=100&h=100&fit=crop',
-  },
-  {
-    id: 'sample-8',
-    name: 'Vintage Typewriter',
-    image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=400&fit=crop',
-    user_id: 'sample-user-8',
-    priceRangeMin: 60,
-    priceRangeMax: 100,
-    condition: 'Good',
-    category: 'Collectibles',
-    description: 'Working Olivetti typewriter from the 1970s',
-    myItemId: 'my-sample-8',
-    myItemName: 'Mechanical Keyboard',
-    myItemImage: 'https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?w=100&h=100&fit=crop',
-  },
-  {
-    id: 'sample-9',
-    name: 'Designer Sunglasses',
-    image: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=400&h=400&fit=crop',
-    user_id: 'sample-user-9',
-    priceRangeMin: 70,
-    priceRangeMax: 120,
-    condition: 'Like New',
-    category: 'Accessories',
-    description: 'Ray-Ban Wayfarer sunglasses with case',
-    myItemId: 'my-sample-9',
-    myItemName: 'Aviator Sunglasses',
-    myItemImage: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=100&h=100&fit=crop',
-  },
-  {
-    id: 'sample-10',
-    name: 'Camping Tent',
-    image: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=400&h=400&fit=crop',
-    user_id: 'sample-user-10',
-    priceRangeMin: 80,
-    priceRangeMax: 150,
-    condition: 'Good',
-    category: 'Sports & Outdoors',
-    description: '4-person dome tent, waterproof',
-    myItemId: 'my-sample-10',
-    myItemName: 'Hiking Backpack',
-    myItemImage: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=100&h=100&fit=crop',
-  },
-  {
-    id: 'sample-11',
-    name: 'Vintage Watch',
-    image: 'https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=400&h=400&fit=crop',
-    user_id: 'sample-user-11',
-    priceRangeMin: 120,
-    priceRangeMax: 200,
-    condition: 'Good',
-    category: 'Accessories',
-    description: 'Classic mechanical watch, keeps perfect time',
-    myItemId: 'my-sample-11',
-    myItemName: 'Smart Watch',
-    myItemImage: 'https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=100&h=100&fit=crop',
-  },
-  {
-    id: 'sample-12',
-    name: 'Art Deco Mirror',
-    image: 'https://images.unsplash.com/photo-1618220179428-22790b461013?w=400&h=400&fit=crop',
-    user_id: 'sample-user-12',
-    priceRangeMin: 50,
-    priceRangeMax: 90,
-    condition: 'Good',
-    category: 'Home & Garden',
-    description: 'Stunning art deco wall mirror with gold frame',
-    myItemId: 'my-sample-12',
-    myItemName: 'Modern Mirror',
-    myItemImage: 'https://images.unsplash.com/photo-1622556498246-755f44ca76f3?w=100&h=100&fit=crop',
-  },
-];
-
 const MatchesSection = () => {
   const [selectedItem, setSelectedItem] = useState<Item | null>(null);
   const [selectedItemIndex, setSelectedItemIndex] = useState<number>(0);
@@ -326,16 +154,10 @@ const MatchesSection = () => {
           };
         });
 
-        // If no real matches found, use sample data
-        if (transformedMatches.length === 0) {
-          setMatches(SAMPLE_MATCHES);
-        } else {
-          setMatches(transformedMatches);
-        }
+        setMatches(transformedMatches);
       } catch (err) {
         console.error('Error in fetchMatches:', err);
-        // Fallback to sample matches on error
-        setMatches(SAMPLE_MATCHES);
+        setMatches([]);
       } finally {
         setLoading(false);
       }
@@ -413,24 +235,6 @@ const MatchesSection = () => {
       return;
     }
 
-    // Check if this is a sample item (not a real database item)
-    const isSampleItem = itemId.startsWith('sample-');
-    
-    if (isSampleItem) {
-      // For sample items, just toggle the UI state locally without database operations
-      const isLiked = likedItemIds.has(itemId);
-      if (isLiked) {
-        setLikedItemIds(prev => {
-          const newSet = new Set(prev);
-          newSet.delete(itemId);
-          return newSet;
-        });
-      } else {
-        setLikedItemIds(prev => new Set(prev).add(itemId));
-      }
-      return;
-    }
-
     const isLiked = likedItemIds.has(itemId);
 
     if (isLiked) {
@@ -465,14 +269,6 @@ const MatchesSection = () => {
     
     if (!user) {
       navigate('/auth');
-      return;
-    }
-
-    // Check if this is a sample item
-    const isSampleItem = item.id.startsWith('sample-');
-    
-    if (isSampleItem) {
-      toast.info('This is a demo item. Post your own items to start real trades!');
       return;
     }
 

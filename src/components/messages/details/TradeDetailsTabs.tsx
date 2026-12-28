@@ -19,7 +19,6 @@ import {
 
 import { supabase } from '@/integrations/supabase/client';
 import { ACCEPTANCE_TAKEN_BACK_MESSAGE, canTakeBackAcceptance } from '@/lib/api-schemas/trade';
-import type { SampleTradeAction, SampleTradeState } from '@/components/messages/sampleTrades';
 
 // One quiet line for where the trade stands: a small tinted icon, a title and a muted note. No boxes.
 const TONES = {
@@ -95,18 +94,12 @@ interface TradeDetailsTabsProps {
   };
   selectedItem: 'item1' | 'item2';
   onSelectItem: (item: 'item1' | 'item2') => void;
-  // Made-up chat: the bottom state comes from here and its buttons do nothing.
-  sampleState?: SampleTradeState | undefined;
-  // Sample chats only: applies a button press locally, never to a real trade
-  onSampleAction?: ((action: SampleTradeAction) => void) | undefined;
 }
 
 const TradeDetailsTabs: React.FC<TradeDetailsTabsProps> = ({
   selectedPair,
   selectedItem,
-  onSelectItem,
-  sampleState,
-  onSampleAction
+  onSelectItem
 }) => {
   const queryClient = useQueryClient();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -163,7 +156,7 @@ const { data: tradeConversations = [] } = useQuery({
 });
 
 const currentTrade = tradeConversations.find((tc: any) => tc.id === selectedPair.partnerId);
-const isCurrentUserRequester = sampleState ? sampleState === 'sent' : currentTrade?.requester_id === currentUserId;
+const isCurrentUserRequester = currentTrade?.requester_id === currentUserId;
 const isCurrentUserOwner = currentTrade?.owner_id === currentUserId;
 const userRole: 'requester' | 'owner' = isCurrentUserRequester ? 'requester' : 'owner';
 
@@ -240,36 +233,18 @@ const handleNextTheirItem = () => {
   setCurrentImageIndex(0);
 };
 
-  const userAccepted = sampleState
-    ? sampleState === 'you-accepted' || sampleState === 'both-accepted'
-    : isCurrentUserRequester ? currentTrade?.requester_accepted : currentTrade?.owner_accepted;
-  const otherUserAccepted = sampleState
-    ? sampleState === 'they-accepted' || sampleState === 'both-accepted'
-    : isCurrentUserRequester ? currentTrade?.owner_accepted : currentTrade?.requester_accepted;
+  const userAccepted = isCurrentUserRequester ? currentTrade?.requester_accepted : currentTrade?.owner_accepted;
+  const otherUserAccepted = isCurrentUserRequester ? currentTrade?.owner_accepted : currentTrade?.requester_accepted;
   const bothAccepted = userAccepted && otherUserAccepted;
-  const isCompleted = sampleState
-    ? sampleState === 'completed' || sampleState === 'completed-review'
-    : currentTrade?.status === 'completed';
-  const isRejected = sampleState ? sampleState === 'rejected' : currentTrade?.status === 'rejected';
-
-  // A sample chat never sits on "Both accepted": like a real trade it shows that for a moment, then completes.
-  const sampleActionRef = React.useRef(onSampleAction);
-  sampleActionRef.current = onSampleAction;
-  React.useEffect(() => {
-    if (sampleState !== 'both-accepted') return;
-    const timer = window.setTimeout(() => sampleActionRef.current?.('finalize'), 1500);
-    return () => window.clearTimeout(timer);
-  }, [sampleState, selectedPair.partnerId]);
+  const isCompleted = currentTrade?.status === 'completed';
+  const isRejected = currentTrade?.status === 'rejected';
 
   // Check review eligibility
-  const { data: realReviewEligibility } = useQuery({
+  const { data: reviewEligibility } = useQuery({
     queryKey: ['reviewEligibility', selectedPair.partnerId],
     queryFn: () => checkReviewEligibility(selectedPair.partnerId),
-    enabled: isCompleted && !sampleState
+    enabled: isCompleted
   });
-  const reviewEligibility = sampleState
-    ? { canReview: sampleState === 'completed-review' }
-    : realReviewEligibility;
 
   const acceptTradeMutation = useMutation({
     mutationFn: () => updateTradeAcceptance(selectedPair.partnerId, userRole, true),
@@ -367,10 +342,10 @@ const handleNextTheirItem = () => {
     },
   });
 
-  // A real trade must not sit on "Both accepted" either: if it is still unfinished after a few
+  // A trade must not sit on "Both accepted": if it is still unfinished after a few
   // seconds (the usual save did not get to complete it), finish it from whoever has it open.
   const acceptSaving = acceptTradeMutation.isPending;
-  const stuckTradeId = !sampleState && bothAccepted && !acceptSaving && currentTrade?.status === 'pending' ? currentTrade.id : null;
+  const stuckTradeId = bothAccepted && !acceptSaving && currentTrade?.status === 'pending' ? currentTrade.id : null;
   React.useEffect(() => {
     if (!stuckTradeId) return;
     const timer = window.setTimeout(() => {
@@ -382,20 +357,14 @@ const handleNextTheirItem = () => {
   }, [stuckTradeId, queryClient]);
 
   const handleAcceptTrade = () => {
-    if (sampleState) {
-      onSampleAction?.('accept');
-      return;
-    }
     acceptTradeMutation.mutate();
   };
 
   const handleRejectTrade = () => {
-    if (sampleState) return onSampleAction?.('reject');
     rejectTradeMutation.mutate();
   };
 
   const handleTakeBack = () => {
-    if (sampleState) return onSampleAction?.('take-back');
     takeBackMutation.mutate();
   };
 
@@ -614,7 +583,7 @@ const handleNextTheirItem = () => {
               <div className="flex items-center justify-between gap-3">
                 <TradeStatusLine tone="green" icon={<Check className="h-4 w-4" />} title="Trade Completed" />
                 <Link
-                  to={sampleState ? '/trades' : `/trades#trade-${selectedPair.partnerId}`}
+                  to={`/trades#trade-${selectedPair.partnerId}`}
                   className="flex shrink-0 items-center gap-0.5 text-xs font-medium text-trademate-blue hover:underline"
                 >
                   View in Trades
@@ -636,7 +605,7 @@ const handleNextTheirItem = () => {
           ) : userAccepted ? (
             <div className="space-y-3">
               <TradeStatusLine tone="amber" icon={<Clock className="h-4 w-4" />} title="You accepted" note="Waiting for the other person to accept." />
-              {(sampleState || canTakeBackAcceptance({ status: currentTrade?.status ?? null, youAccepted: userAccepted, otherAccepted: otherUserAccepted })) && (
+              {canTakeBackAcceptance({ status: currentTrade?.status ?? null, youAccepted: userAccepted, otherAccepted: otherUserAccepted }) && (
                 <Button
                   variant="outline"
                   className="w-full"
@@ -716,7 +685,6 @@ const handleNextTheirItem = () => {
             tradeConversationId={selectedPair.partnerId}
             revieweeId={selectedPair.partnerProfile.id}
             revieweeName={selectedPair.partnerProfile.username}
-            onSampleSubmit={sampleState ? () => onSampleAction?.('review') : undefined}
           />
         )}
 

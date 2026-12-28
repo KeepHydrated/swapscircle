@@ -5,10 +5,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useAuth } from '@/context/AuthContext';
 import { fetchFollowPeople, type FollowPerson } from '@/lib/follows';
 import { isProfileId } from '@/lib/profile-url';
-import { myFriends } from '@/data/mockMyFriends';
-
-// Made-up people shown only on sample profiles (made-up IDs); a real profile always loads its real lists.
-const SAMPLE_FOLLOWERS: FollowPerson[] = myFriends.map((friend) => ({ id: friend.id, name: friend.name, avatarUrl: friend.avatar }));
 
 export type FollowKind = 'followers' | 'following';
 
@@ -25,7 +21,6 @@ const FollowSheet = ({ userId, kind, onClose }: FollowSheetProps) => {
   const [people, setPeople] = useState<FollowPerson[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [shown, setShown] = useState<FollowKind>('followers');
-  const sample = !isProfileId(userId);
 
   useEffect(() => {
     if (!kind) return;
@@ -34,7 +29,7 @@ const FollowSheet = ({ userId, kind, onClose }: FollowSheetProps) => {
     setPeople(null);
     setFailed(false);
     if (!isProfileId(userId)) {
-      setPeople(kind === 'followers' ? SAMPLE_FOLLOWERS : []);
+      setPeople([]);
       return;
     }
     fetchFollowPeople(userId, kind)
@@ -77,18 +72,14 @@ const FollowSheet = ({ userId, kind, onClose }: FollowSheetProps) => {
                   <button
                     type="button"
                     data-testid="follow-row"
-                    disabled={sample}
                     onClick={() => openPerson(person.id)}
-                    className="flex w-full items-center gap-3 py-3 text-left enabled:hover:opacity-70"
+                    className="flex w-full items-center gap-3 py-3 text-left hover:opacity-70"
                   >
                     <Avatar className="h-12 w-12">
                       <AvatarImage src={person.avatarUrl ?? undefined} alt="" />
                       <AvatarFallback>{person.name.charAt(0).toUpperCase()}</AvatarFallback>
                     </Avatar>
                     <span className="min-w-0 flex-1 truncate font-medium text-foreground">{person.name}</span>
-                    {sample && (
-                      <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">Sample</span>
-                    )}
                   </button>
                 </li>
               ))}

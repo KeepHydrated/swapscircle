@@ -19,56 +19,6 @@ import { Calendar, MapPin, Clock, Star } from 'lucide-react';
 import TradeDetailsTabs from '@/components/messages/details/TradeDetailsTabs';
 import MessageInput from '@/components/messages/MessageInput';
 
-// Helper to construct selectedPair from demo data for TradeDetailsTabs
-const constructDemoPair = (demoData: any) => {
-  if (!demoData) return null;
-  
-  const getItemImage = (item: any) => {
-    if (item?.image_urls?.length > 0) return item.image_urls[0];
-    if (item?.image_url) return item.image_url;
-    if (item?.image) return item.image;
-    return '/placeholder.svg';
-  };
-
-  return {
-    id: 0,
-    item1: {
-      id: demoData.myItem?.id || 'demo-my-item',
-      name: demoData.myItem?.name || 'My Item',
-      image: getItemImage(demoData.myItem),
-      image_url: demoData.myItem?.image_url,
-      image_urls: demoData.myItem?.image_urls,
-      description: demoData.myItem?.description,
-      category: demoData.myItem?.category,
-      condition: demoData.myItem?.condition,
-      price_range_min: demoData.myItem?.price_range_min,
-      price_range_max: demoData.myItem?.price_range_max,
-      tags: demoData.myItem?.tags
-    },
-    item2: {
-      id: demoData.theirItem?.id || 'demo-their-item',
-      name: demoData.theirItem?.name || 'Their Item',
-      image: getItemImage(demoData.theirItem),
-      image_url: demoData.theirItem?.image_url,
-      image_urls: demoData.theirItem?.image_urls,
-      description: demoData.theirItem?.description,
-      category: demoData.theirItem?.category,
-      condition: demoData.theirItem?.condition,
-      price_range_min: demoData.theirItem?.price_range_min,
-      price_range_max: demoData.theirItem?.price_range_max,
-      tags: demoData.theirItem?.tags
-    },
-    partnerId: demoData.sampleId || 'demo-trade',
-    partnerProfile: {
-      id: demoData.partnerProfile?.id || 'demo-user',
-      username: demoData.partnerProfile?.username || 'Demo User',
-      avatar_url: demoData.partnerProfile?.avatar_url,
-      created_at: demoData.partnerProfile?.created_at || new Date().toISOString(),
-      location: demoData.partnerProfile?.location
-    }
-  };
-};
-
 // Force scroll helper for tablet/mobile
 const forceScrollToBottom = () => {
   console.log('🔍 FORCE SCROLL: Looking for message containers...');
@@ -103,20 +53,6 @@ const forceScrollToBottom = () => {
   }
 };
 import TradeMessageBubble from '@/components/messages/TradeMessageBubble';
-import { SAMPLE_TRADES, SAMPLE_ME, showSampleTrades, nextSampleTrade, type SampleTradeAction } from '@/components/messages/sampleTrades';
-
-// The made-up messages of a sample chat
-const SampleMessages = ({ data }: { data: any }) => (
-  <div className="flex flex-col space-y-4">
-    {data.messages.map((m: any) => (
-      <TradeMessageBubble key={m.id} message={m} senderName={data.partnerProfile?.username || 'User'} currentUserId={SAMPLE_ME} />
-    ))}
-  </div>
-);
-
-const SamplePill = () => (
-  <span className="shrink-0 rounded-full bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-600">Sample</span>
-);
 import TradeRequestMessage from '@/components/messages/TradeRequestMessage';
 import { updateTradeAcceptance, rejectTrade, updateTradeStatus, fetchUserTradeConversations } from '@/services/tradeService';
 
@@ -181,19 +117,6 @@ const Messages = () => {
   const [currentView, setCurrentView] = useState<'conversations' | 'chat'>('conversations');
   const [currentMobileView, setCurrentMobileView] = useState<'messages' | 'details'>('messages');
   
-  // Demo trade mode state
-  const [isDemoTrade, setIsDemoTrade] = useState(false);
-  const [demoTradeData, setDemoTradeData] = useState<any>(null);
-  const [navDemoData, setNavDemoData] = useState<any>(null);
-  const [sampleTrades, setSampleTrades] = useState(() => (showSampleTrades() ? SAMPLE_TRADES : []));
-  // Sample chat buttons change the sample on this screen only; nothing is saved and no real trade is touched.
-  const applySampleAction = (sampleId: string, action: SampleTradeAction) => {
-    setSampleTrades((rows) => rows.map((row) => (row.sampleId === sampleId ? nextSampleTrade(row, action) : row)));
-    setDemoTradeData((open: any) => (open?.sampleId === sampleId ? nextSampleTrade(open, action) : open));
-  };
-  // Every made-up chat in the list: the one opened from a sample item, then the sample trade states
-  const demoRows: any[] = [...(navDemoData ? [navDemoData] : []), ...sampleTrades];
-  
   // Width detector state
   const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 0);
   const showThreeColumns = windowWidth > 1120;
@@ -204,36 +127,6 @@ const Messages = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
   
-  // Handle demo trade from navigation state
-  useEffect(() => {
-    const navState = location.state as { demoTrade?: boolean; demoData?: unknown } | null;
-    if (navState?.demoTrade && navState?.demoData) {
-      setIsDemoTrade(true);
-      setDemoTradeData(navState.demoData);
-      setNavDemoData(navState.demoData);
-      // Switch to chat view on mobile/tablet
-      if (isMobile || isTablet) {
-        setCurrentView('chat');
-      }
-    }
-  }, [location.state, isMobile, isTablet]);
-
-  // Arriving on Messages without a link to a specific chat opens the first chat in the list.
-  // In previews the sample chats sit above the real ones, so the first sample is the one to open.
-  useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const navState = location.state as { demoTrade?: boolean; newTrade?: boolean; newMatch?: boolean } | null;
-    if (params.get('conversation') || params.get('partnerId')) return;
-    if (navState?.demoTrade || navState?.newTrade || navState?.newMatch) return;
-    const first = sampleTrades[0];
-    if (!first) return;
-    setDemoTradeData(first);
-    setIsDemoTrade(true);
-    if (leftListRef.current) leftListRef.current.scrollTop = 0;
-    // Only on arrival: later clicks choose the chat.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   // Get current user ID and email
   const [currentUserEmail, setCurrentUserEmail] = useState<string | null>(null);
   
@@ -446,14 +339,13 @@ const Messages = () => {
   }, [location.search, conversations, exchangePairs, isMobile, isTablet]);
 
   // Ensure the selected conversation is scrolled into view in the left list
-  // (not while a sample chat is the open one: the list must stay where it is, at the top on arrival)
   useEffect(() => {
-    if (!activeConversation || isDemoTrade) return;
+    if (!activeConversation) return;
     const el = document.querySelector(`[data-conv-id="${activeConversation}"]`) as HTMLElement | null;
     if (el) {
       el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
-  }, [activeConversation, conversations, isDemoTrade]);
+  }, [activeConversation, conversations]);
 
   // Simple scroll to bottom when switching to chat view
   useEffect(() => {
@@ -494,52 +386,9 @@ const Messages = () => {
           {currentView === 'conversations' ? (
             /* Conversations List Only */
             <div className="h-full flex flex-col">
-              {(conversations.length > 0 || demoRows.length > 0) ? (
+              {(conversations.length > 0) ? (
                 <div className="flex-1 overflow-y-auto">
-                  {/* Demo Trade Entry */}
-                  {demoRows.map((demoTradeData) => (
-                    <div 
-                      key={demoTradeData.sampleId || 'demo-trade'}
-                      data-testid="sample-chat-row"
-                      className="px-4 py-3 border-b border-gray-200 cursor-pointer"
-                      onClick={() => {
-                        setDemoTradeData(demoTradeData);
-                        setIsDemoTrade(true);
-                        setCurrentMobileView('messages');
-                        setCurrentView('chat');
-                      }}
-                    >
-                      <div className="flex items-center gap-4">
-                        <Avatar className="h-12 w-12 !ring-0 !shadow-none bg-transparent profile-icon-border">
-                          <AvatarImage 
-                            src={demoTradeData.partnerProfile?.avatar_url || undefined} 
-                            alt={`${demoTradeData.partnerProfile?.username}'s avatar`} 
-                            className="object-cover"
-                          />
-                          <AvatarFallback className="bg-primary text-primary-foreground font-bold">
-                            {(demoTradeData.partnerProfile?.username || 'U').substring(0, 1).toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex justify-between items-center mb-1.5">
-                            <div className="relative top-3 flex min-w-0 items-center gap-1.5 font-medium">
-                              <span className="truncate">{demoTradeData.partnerProfile?.username || 'Demo User'}</span>
-                              {demoTradeData.sampleId && <SamplePill />}
-                            </div>
-                            <span className="text-xs text-gray-500 flex-shrink-0">Just now</span>
-                          </div>
-                          
-                          <div className="flex items-center justify-between gap-3">
-                            <p className="relative -top-1 text-sm text-gray-600 min-w-0 flex-1 truncate">{demoTradeData.stateLabel || 'Demo trade request'}</p>
-                            <div className="relative shrink-0 h-12 w-12 mb-1">
-  <img src={demoTradeData.theirItem?.image_urls?.[0] || demoTradeData.theirItem?.image_url || demoTradeData.theirItem?.image || "/placeholder.svg"} alt={demoTradeData.theirItem?.name || "Trade item"} className="h-12 w-12 rounded-full object-cover" />
-  <img src={demoTradeData.myItem?.image_urls?.[0] || demoTradeData.myItem?.image_url || demoTradeData.myItem?.image || "/placeholder.svg"} alt={demoTradeData.myItem?.name || "Trade item"} className="absolute -bottom-1 -right-1 h-6 w-6 rounded-full object-cover ring-2 ring-white" />
-</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
+                  
                   {conversations.map((conversation) => {
                     const exchangePair = exchangePairs.find(pair => pair.partnerId === conversation.id);
                     
@@ -547,14 +396,11 @@ const Messages = () => {
                       <div 
                         key={conversation.id}
                         data-conv-id={conversation.id}
-                        className={`px-4 py-3 border-b border-gray-200 cursor-pointer hover:bg-gray-100 ${activeConversation === conversation.id && !isDemoTrade ? 'bg-trademate-blue/10 shadow-[inset_4px_0_0_0_#1E3A8A]' : ''}`}
+                        className={`px-4 py-3 border-b border-gray-200 cursor-pointer hover:bg-gray-100 ${activeConversation === conversation.id ? 'bg-trademate-blue/10 shadow-[inset_4px_0_0_0_#1E3A8A]' : ''}`}
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
                           console.log('Mobile conversation clicked:', conversation.id);
-                          // Clear demo trade when clicking a real conversation
-                          setIsDemoTrade(false);
-                          setDemoTradeData(null);
                           setActiveConversation(conversation.id);
                           setSelectedItem('item2');
                           setCurrentView('chat');
@@ -636,11 +482,6 @@ const Messages = () => {
                     variant="ghost" 
                     size="sm" 
                     onClick={() => {
-                      if (isDemoTrade) {
-                        setIsDemoTrade(false);
-                        if (demoTradeData === navDemoData) setNavDemoData(null);
-                        setDemoTradeData(null);
-                      }
                       setCurrentView('conversations');
                     }}
                     className="p-2"
@@ -653,19 +494,17 @@ const Messages = () => {
                     ) : (
                       <>
                         <AvatarImage 
-                          src={isDemoTrade ? demoTradeData?.partnerProfile?.avatar_url : activeChat?.otherUserProfile?.avatar_url || undefined} 
-                          alt={`${isDemoTrade ? demoTradeData?.partnerProfile?.username : activeChat?.name}'s avatar`} 
+                          src={activeChat?.otherUserProfile?.avatar_url || undefined} 
+                          alt={`${activeChat?.name}'s avatar`} 
                           className="object-cover"
                         />
                         <AvatarFallback className="bg-primary text-primary-foreground font-bold">
-                          {(isDemoTrade ? demoTradeData?.partnerProfile?.username : activeChat?.name)?.substring(0, 1).toUpperCase()}
+                          {(activeChat?.name)?.substring(0, 1).toUpperCase()}
                         </AvatarFallback>
                       </>
                     )}
                   </Avatar>
-                  {isDemoTrade ? (
-                    <span className="font-medium text-lg">{demoTradeData?.partnerProfile?.username || 'Demo User'}</span>
-                  ) : activeChat?.isSupport ? (
+                  {activeChat?.isSupport ? (
                     <div className="flex items-center gap-2">
                       <span className="font-medium text-lg">{activeChat?.name}</span>
                       <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">Support</span>
@@ -683,7 +522,7 @@ const Messages = () => {
                 {/* Toggle Details - Mobile Only */}
                 {isMobile && (
                   <TradeInfoButton
-                    pair={isDemoTrade ? demoTradeData : selectedPair}
+                    pair={selectedPair}
                     active={currentMobileView === 'details'}
                     onClick={() => {
                       if (currentMobileView === 'details') {
@@ -707,22 +546,7 @@ const Messages = () => {
                 {/* Messages Area - Full width on mobile when showing messages, shared on tablet */}
                 {isMobile && currentMobileView === 'messages' ? (
                   <div className="flex-1 flex flex-col min-h-0">
-                    {isDemoTrade && demoTradeData ? (
-                      /* Demo trade on mobile - matches real trade layout */
-                      <div className="flex flex-col h-full">
-                        <div className="flex-1 overflow-y-auto p-4 bg-white min-h-0">
-                          {demoTradeData.messages ? <SampleMessages data={demoTradeData} /> : (
-<div className="text-center py-8">
-                            <p className="text-gray-500">Trade conversation started!</p>
-                            <p className="text-sm text-gray-400 mt-2">Send a message to start the conversation.</p>
-                          </div>
-)}
-                        </div>
-                        <div className="flex-shrink-0 border-t border-gray-200">
-                          <MessageInput onMarkCompleted={() => {}} conversationId="" />
-                        </div>
-                      </div>
-                    ) : activeConversation ? (
+                    {activeConversation ? (
                       <>
                         <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-4 bg-white min-h-0">
                           {messagesLoading ? (
@@ -767,15 +591,7 @@ const Messages = () => {
                 ) : currentMobileView === 'details' ? (
                   /* Details Panel - Full width on mobile when showing details */
                   <div className="flex-1 flex flex-col overflow-y-auto bg-white">
-                    {isDemoTrade && demoTradeData ? (
-                      <TradeDetailsTabs 
-                        selectedPair={constructDemoPair(demoTradeData)!}
-                        sampleState={demoTradeData.sampleState}
-                        onSampleAction={demoTradeData.sampleId ? (action) => applySampleAction(demoTradeData.sampleId, action) : undefined}
-                        selectedItem={selectedItem}
-                        onSelectItem={handleSelectItem}
-                      />
-                    ) : selectedPair ? (
+                    {selectedPair ? (
                       <TradeDetailsTabs 
                         selectedPair={selectedPair}
                         selectedItem={selectedItem}
@@ -799,51 +615,10 @@ const Messages = () => {
         <div className="flex flex-1 min-h-0 overflow-hidden">
           {/* Left sidebar - Conversations (always visible, narrower) */}
           <div className="w-[340px] border-r border-gray-200 flex flex-col h-full">
-          {(conversations.length > 0 || demoRows.length > 0) ? (
+          {(conversations.length > 0) ? (
             <div className="flex flex-col h-full">
               <div ref={leftListRef} className="flex-1 overflow-y-auto">
-                {/* Demo Trade Entry - always visible when demoTradeData exists */}
-                {demoRows.map((row) => { const active = isDemoTrade && demoTradeData === row; return ((demoTradeData) => (
-                  <div 
-                    key={demoTradeData.sampleId || 'demo-trade'}
-                    data-testid="sample-chat-row"
-                    className={`px-3 py-3 border-b border-gray-200 cursor-pointer hover:bg-gray-100 ${active ? 'bg-trademate-blue/10 shadow-[inset_4px_0_0_0_#1E3A8A]' : ''}`}
-                    onClick={() => {
-                      setDemoTradeData(demoTradeData);
-                      setCurrentMobileView('messages');
-                      setIsDemoTrade(true);
-                      setActiveConversation(null as any);
-                    }}
-                  >
-                    <div className="flex items-center gap-2">
-                      <Avatar className="h-10 w-10 !ring-0 !shadow-none bg-transparent profile-icon-border">
-                        <AvatarImage 
-                          src={demoTradeData.partnerProfile?.avatar_url || undefined} 
-                          alt={`${demoTradeData.partnerProfile?.username}'s avatar`} 
-                          className="object-cover"
-                        />
-                        <AvatarFallback className="bg-primary text-primary-foreground font-bold">
-                          {(demoTradeData.partnerProfile?.username || 'U').substring(0, 1).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex justify-between items-center mb-1.5">
-                          <div className="relative top-3 flex min-w-0 items-center gap-1.5 font-medium text-sm">
-                            <span className="truncate">{demoTradeData.partnerProfile?.username || 'Demo User'}</span>
-                            {demoTradeData.sampleId && <SamplePill />}
-                          </div>
-                        </div>
-                        <div className="flex items-center justify-between gap-3">
-                          <p className="relative -top-1 text-xs text-gray-600 min-w-0 flex-1 truncate">{demoTradeData.stateLabel || 'Demo trade'}</p>
-                          <div className="relative shrink-0 h-12 w-12 mb-1">
-  <img src={demoTradeData.theirItem?.image_urls?.[0] || demoTradeData.theirItem?.image_url || demoTradeData.theirItem?.image || "/placeholder.svg"} alt={demoTradeData.theirItem?.name || "Trade item"} className="h-12 w-12 rounded-full object-cover" />
-  <img src={demoTradeData.myItem?.image_urls?.[0] || demoTradeData.myItem?.image_url || demoTradeData.myItem?.image || "/placeholder.svg"} alt={demoTradeData.myItem?.name || "Trade item"} className="absolute -bottom-1 -right-1 h-6 w-6 rounded-full object-cover ring-2 ring-white" />
-</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))(row); })}
+                
                 {conversations.map((conversation) => {
                   const exchangePair = exchangePairs.find(pair => pair.partnerId === conversation.id);
                   
@@ -852,12 +627,10 @@ const Messages = () => {
                       key={conversation.id}
                       data-conv-id={conversation.id}
                       id={`conv-${conversation.id}`}
-                      className={`px-3 py-3 border-b border-gray-200 cursor-pointer hover:bg-gray-100 ${activeConversation === conversation.id && !isDemoTrade ? 'bg-trademate-blue/10 shadow-[inset_4px_0_0_0_#1E3A8A]' : ''}`}
+                      className={`px-3 py-3 border-b border-gray-200 cursor-pointer hover:bg-gray-100 ${activeConversation === conversation.id ? 'bg-trademate-blue/10 shadow-[inset_4px_0_0_0_#1E3A8A]' : ''}`}
                       onClick={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
-                        setIsDemoTrade(false);
-                        // Don't clear demoTradeData - keep it in the list
                         setActiveConversation(conversation.id);
                         setSelectedItem('item2');
                         setCurrentMobileView('messages'); // Reset to messages view when switching chats
@@ -931,30 +704,7 @@ const Messages = () => {
           <>
             {/* Middle - Chat area */}
             <div className="flex-1 flex flex-col h-full bg-white border-r border-gray-200">
-              {isDemoTrade && demoTradeData ? (
-                <div className="flex flex-col h-full">
-                  <div className="p-4 border-b border-gray-200 bg-white flex-shrink-0">
-                    <div className="flex items-center gap-3">
-                      <Avatar className="h-10 w-10 !ring-0 !shadow-none bg-transparent profile-icon-border">
-                        <AvatarImage src={demoTradeData.partnerProfile?.avatar_url} className="object-cover" />
-                        <AvatarFallback className="bg-primary text-primary-foreground font-bold">{demoTradeData.partnerProfile?.username?.charAt(0).toUpperCase() || 'U'}</AvatarFallback>
-                      </Avatar>
-                      <span className="font-semibold">{demoTradeData.partnerProfile?.username || 'Demo User'}</span>
-                    </div>
-                  </div>
-                  <div className="flex-1 overflow-y-auto p-4 bg-white min-h-0">
-                    {demoTradeData.messages ? <SampleMessages data={demoTradeData} /> : (
-<div className="text-center py-8">
-                      <p className="text-gray-500">Trade conversation started!</p>
-                      <p className="text-sm text-gray-400 mt-2">Send a message to start the conversation.</p>
-                    </div>
-)}
-                  </div>
-                  <div className="flex-shrink-0 border-t border-gray-200">
-                    <MessageInput onMarkCompleted={() => {}} conversationId="" />
-                  </div>
-                </div>
-              ) : activeConversation ? (
+              {activeConversation ? (
                 <div className="flex flex-col h-full">
                   <div className="p-4 border-b border-gray-200 bg-white flex-shrink-0">
                     <div className="flex items-center gap-3">
@@ -1042,14 +792,6 @@ const Messages = () => {
                     </p>
                   </div>
                 </div>
-              ) : isDemoTrade && demoTradeData ? (
-                <TradeDetailsTabs 
-                  selectedPair={constructDemoPair(demoTradeData)!}
-                        sampleState={demoTradeData.sampleState}
-                        onSampleAction={demoTradeData.sampleId ? (action) => applySampleAction(demoTradeData.sampleId, action) : undefined}
-                  selectedItem={selectedItem} 
-                  onSelectItem={handleSelectItem} 
-                />
               ) : selectedPair ? (
                 <TradeDetailsTabs selectedPair={selectedPair} selectedItem={selectedItem} onSelectItem={handleSelectItem} />
               ) : (
@@ -1062,70 +804,7 @@ const Messages = () => {
         ) : (
           /* Two column layout: Combined chat/details with toggle */
           <div className="flex-1 flex flex-col h-full bg-white">
-            {isDemoTrade && demoTradeData ? (
-              <div className="flex flex-col h-full">
-                <div className="p-4 border-b border-gray-200 bg-white flex-shrink-0">
-                  <div className="flex justify-between items-center">
-                    <div className="flex items-center gap-3">
-                      <Avatar className="h-10 w-10 !ring-0 !shadow-none bg-transparent profile-icon-border">
-                        <AvatarImage src={demoTradeData.partnerProfile?.avatar_url} className="object-cover" />
-                        <AvatarFallback className="bg-primary text-primary-foreground font-bold">{demoTradeData.partnerProfile?.username?.charAt(0).toUpperCase() || 'U'}</AvatarFallback>
-                      </Avatar>
-                      <span className="font-semibold">{demoTradeData.partnerProfile?.username || 'Demo User'}</span>
-                    </div>
-                    <TradeInfoButton pair={demoTradeData} active={currentMobileView === 'details'} onClick={() => setCurrentMobileView(currentMobileView === 'details' ? 'messages' : 'details')} />
-                  </div>
-                </div>
-                {currentMobileView === 'messages' ? (
-                  <div className="flex-1 flex flex-col min-h-0">
-                    <div className="flex-1 overflow-y-auto p-4 bg-white min-h-0">
-                      {demoTradeData.messages ? <SampleMessages data={demoTradeData} /> : (
-                      <div className="py-4">
-                        <TradeRequestMessage
-                          partnerProfile={{
-                            id: 'demo-user',
-                            username: demoTradeData.partnerProfile?.username || 'Demo User',
-                            avatar_url: demoTradeData.partnerProfile?.avatar_url || '',
-                          }}
-                          theirItem={{
-                            id: demoTradeData.theirItem?.id,
-                            name: demoTradeData.theirItem?.name || 'Their Item',
-                            image: demoTradeData.theirItem?.image,
-                            image_url: demoTradeData.theirItem?.image,
-                          }}
-                          yourItem={{
-                            id: demoTradeData.myItem?.id,
-                            name: demoTradeData.myItem?.name || 'Your Item',
-                            image: demoTradeData.myItem?.image,
-                            image_url: demoTradeData.myItem?.image,
-                          }}
-                          isPending={true}
-                          isRequester={true}
-                          onCancel={() => {
-                            setIsDemoTrade(false);
-                            setDemoTradeData(null);
-                          }}
-                        />
-                      </div>
-                      )}
-                    </div>
-                    <div className="flex-shrink-0 border-t border-gray-200">
-                      <MessageInput onMarkCompleted={() => {}} conversationId="" />
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex-1 overflow-y-auto bg-white">
-                    <TradeDetailsTabs 
-                      selectedPair={constructDemoPair(demoTradeData)!}
-                        sampleState={demoTradeData.sampleState}
-                        onSampleAction={demoTradeData.sampleId ? (action) => applySampleAction(demoTradeData.sampleId, action) : undefined}
-                      selectedItem={selectedItem} 
-                      onSelectItem={handleSelectItem} 
-                    />
-                  </div>
-                )}
-              </div>
-            ) : activeConversation ? (
+            {activeConversation ? (
               <>
                 <div className="p-4 border-b border-gray-200 bg-white flex-shrink-0">
                   <div className="flex justify-between items-center">

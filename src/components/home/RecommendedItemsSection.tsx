@@ -24,76 +24,6 @@ interface RecommendedItem {
   description?: string | null;
 }
 
-// Sample fallback items
-const SAMPLE_ITEMS: RecommendedItem[] = [
-  {
-    id: 'rec-sample-1',
-    name: 'Espresso Machine',
-    image_url: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=400',
-    category: 'Home',
-    condition: 'Like New',
-    price_range_min: 200,
-    price_range_max: 400,
-    user_id: 'sample-user-1',
-    description: 'Professional grade espresso machine'
-  },
-  {
-    id: 'rec-sample-2',
-    name: 'Antique Desk Lamp',
-    image_url: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=400',
-    category: 'Home',
-    condition: 'Good',
-    price_range_min: 50,
-    price_range_max: 120,
-    user_id: 'sample-user-2',
-    description: 'Vintage brass desk lamp'
-  },
-  {
-    id: 'rec-sample-3',
-    name: 'Vintage Watch Collection',
-    image_url: 'https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=400',
-    category: 'Accessories',
-    condition: 'Good',
-    price_range_min: 150,
-    price_range_max: 400,
-    user_id: 'sample-user-3',
-    description: 'Collection of vintage timepieces'
-  },
-  {
-    id: 'rec-sample-4',
-    name: 'Leather Messenger Bag',
-    image_url: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=400',
-    category: 'Fashion',
-    condition: 'Like New',
-    price_range_min: 80,
-    price_range_max: 180,
-    user_id: 'sample-user-4',
-    description: 'Handcrafted leather bag'
-  },
-  {
-    id: 'rec-sample-5',
-    name: 'Polaroid Camera',
-    image_url: 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=400',
-    category: 'Electronics',
-    condition: 'Good',
-    price_range_min: 60,
-    price_range_max: 120,
-    user_id: 'sample-user-5',
-    description: 'Instant film camera'
-  },
-  {
-    id: 'rec-sample-6',
-    name: 'Vinyl Record Player',
-    image_url: 'https://images.unsplash.com/photo-1539375665275-f9de415ef9ac?w=400',
-    category: 'Electronics',
-    condition: 'Like New',
-    price_range_min: 150,
-    price_range_max: 300,
-    user_id: 'sample-user-6',
-    description: 'High fidelity turntable'
-  }
-];
-
 const RecommendedItemsSection = () => {
   const [items, setItems] = useState<RecommendedItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -214,10 +144,10 @@ const RecommendedItemsSection = () => {
         }
       }
 
-      setItems(recommendedItems.length > 0 ? recommendedItems : SAMPLE_ITEMS);
+      setItems(recommendedItems);
     } catch (error) {
       console.error("Error fetching recommended items:", error);
-      setItems(SAMPLE_ITEMS);
+      setItems([]);
     } finally {
       setLoading(false);
     }

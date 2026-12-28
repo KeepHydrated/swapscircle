@@ -72,76 +72,6 @@ const RecommendedLocalTradesSection = () => {
   const { user } = useAuth();
   const { itemsInActiveTrades } = useItemsInActiveTrades();
 
-  // Sample fallback items to ensure content is always displayed
-  const SAMPLE_ITEMS: TradeItem[] = [
-    {
-      id: '9a1c5bbb-3dc6-411a-990f-1fe3d3272ec8',
-      name: 'Canon DSLR Camera',
-      image_url: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=400',
-      category: 'Electronics',
-      condition: 'Like New',
-      price_range_min: 300,
-      price_range_max: 600,
-      user_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-      description: 'Professional grade camera with 18-55mm lens'
-    },
-    {
-      id: '97d0aedc-c4c7-420d-9caa-8aa5e92f2498',
-      name: 'Taylor Acoustic Guitar',
-      image_url: 'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=400',
-      category: 'Music',
-      condition: 'Good',
-      price_range_min: 200,
-      price_range_max: 400,
-      user_id: 'b2c3d4e5-f6a7-8901-bcde-f23456789012',
-      description: 'Beautiful sound, well-maintained'
-    },
-    {
-      id: '35db9963-a8e4-4b04-bd1e-ef5ea56f3755',
-      name: 'Vintage Watch Collection',
-      image_url: 'https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=400',
-      category: 'Fashion',
-      condition: 'Good',
-      price_range_min: 150,
-      price_range_max: 400,
-      user_id: 'e5f6a7b8-c9d0-1234-efab-567890123456',
-      description: 'Set of 3 classic timepieces'
-    },
-    {
-      id: 'cd867711-6abc-4896-88ed-444f2f8c609c',
-      name: 'Vintage Leather Messenger Bag',
-      image_url: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=400',
-      category: 'Fashion',
-      condition: 'Good',
-      price_range_min: 50,
-      price_range_max: 150,
-      user_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-      description: 'Beautiful aged leather messenger bag'
-    },
-    {
-      id: '4a5d56cd-272d-483b-aa5c-c80c7eb4491c',
-      name: 'Espresso Machine',
-      image_url: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=400',
-      category: 'Home',
-      condition: 'Like New',
-      price_range_min: 200,
-      price_range_max: 400,
-      user_id: 'd4e5f6a7-b8c9-0123-defa-456789012345',
-      description: 'Makes great coffee, fully automatic'
-    },
-    {
-      id: 'dbf0d188-1b1a-4c1c-ba26-9d5561622645',
-      name: 'Wireless Bluetooth Speaker',
-      image_url: 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=400',
-      category: 'Electronics',
-      condition: 'Like New',
-      price_range_min: 80,
-      price_range_max: 180,
-      user_id: 'f6a7b8c9-d0e1-2345-fabc-678901234567',
-      description: 'JBL, excellent sound quality'
-    }
-  ];
-
   useEffect(() => {
     fetchLocalTrades();
     if (user) {
@@ -252,12 +182,10 @@ const RecommendedLocalTradesSection = () => {
       if (error) throw error;
       // Filter out items in active trades
       const filteredData = (data || []).filter(item => !itemsInActiveTrades.has(item.id));
-      // Use sample items as fallback if no real items found
-      setItems(filteredData.length > 0 ? filteredData : SAMPLE_ITEMS);
+      setItems(filteredData);
     } catch (error) {
       console.error("Error fetching local trades:", error);
-      // Use sample items as fallback on error
-      setItems(SAMPLE_ITEMS);
+      setItems([]);
     } finally {
       setLoading(false);
     }
@@ -452,7 +380,7 @@ const RecommendedLocalTradesSection = () => {
     );
   }
 
-  // Always render - we have fallback items now
+  if (items.length === 0) return null;
 
   return (
     <>

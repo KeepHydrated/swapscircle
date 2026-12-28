@@ -30,329 +30,12 @@ const parseLocation = (locationString: string | null): { lat: number; lng: numbe
   return { lat, lng };
 };
 
-// Helper to sort matches by distance
-const sortMatchesByDistance = (matches: MatchItem[]): MatchItem[] => {
-  return [...matches].sort((a, b) => {
-    const distA = parseFloat(a.distance?.split(' ')[0] || '999');
-    const distB = parseFloat(b.distance?.split(' ')[0] || '999');
-    return distA - distB;
-  });
-};
-
-// Helper function to add test match only for specific user
-const addTestMatchForSpecificUser = async (currentUserId: string, location?: string): Promise<MatchItem[]> => {
-  try {
-    // For "local" mode, always show test matches for testing
-    const showTestMatches = location === 'local';
-    
-    // Get current user's email to check if they should see the test match
-    const { data: user, error } = await supabase.auth.getUser();
-    
-    if (error || !user?.user?.email) {
-      console.log('⚠️ Could not get user email for test matches');
-      const matches = showTestMatches ? getSampleLocalMatches() : [];
-      return location === 'local' ? sortMatchesByDistance(matches) : matches;
-    }
-    
-    console.log('📧 User email:', user.user.email);
-    
-    if (user.user.email !== 'nadiachibri@gmail.com' && !showTestMatches) {
-      console.log('⚠️ User not authorized for test matches (non-local mode)');
-      return [];
-    }
-
-    const matches = getSampleLocalMatches();
-    return location === 'local' ? sortMatchesByDistance(matches) : matches;
-  } catch (error) {
-    console.error('Error adding test matches:', error);
-    return [];
-  }
-};
-
-// Helper to get sample matches
-const getSampleLocalMatches = (): MatchItem[] => {
-  return [
-      {
-        id: 'test-match-camera-' + Date.now(),
-        name: 'Sample Match - Camping Gear Set',
-        image: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=800&q=80',
-        category: 'Sports & Outdoors',
-        condition: 'Good',
-        description: 'Complete camping gear set including tent, sleeping bags, and cooking equipment. Perfect for outdoor adventures.',
-        tags: ['camping', 'outdoor', 'adventure', 'gear'],
-        priceRangeMin: 200,
-        priceRangeMax: 400,
-        looking_for_categories: ['Sports & Outdoors'],
-        looking_for_conditions: ['Good', 'Excellent', 'Like New'],
-        looking_for_price_ranges: ['$1-$100', '$100-$500'],
-        liked: false,
-        user_id: 'test-user-photographer',
-        userProfile: {
-          name: 'Sample User',
-          username: 'outdoor_enthusiast',
-          avatar_url: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80'
-        },
-        distance: '2.5 miles away'
-      },
-      {
-        id: 'test-match-guitar-' + Date.now(),
-        name: 'Paddleboard - Inflatable SUP',
-        image: 'https://images.unsplash.com/photo-1526318896980-cf78c088247c?auto=format&fit=crop&w=800&q=80',
-        category: 'Sports & Outdoors',
-        condition: 'Excellent',
-        description: 'High-quality inflatable stand-up paddleboard with pump and paddle. Great for lakes and calm waters.',
-        tags: ['paddleboard', 'sup', 'water', 'outdoor'],
-        priceRangeMin: 300,
-        priceRangeMax: 500,
-        looking_for_categories: ['Sports & Outdoors'],
-        looking_for_conditions: ['Good', 'Excellent', 'Like New'],
-        looking_for_price_ranges: ['$100-$500', '$500-$1000'],
-        liked: false,
-        user_id: 'test-user-musician',
-        userProfile: {
-          name: 'Alex Martinez',
-          username: 'water_sports',
-          avatar_url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80'
-        },
-        distance: '1.2 miles away'
-      },
-      {
-        id: 'test-match-bike-' + Date.now(),
-        name: 'Mountain Bike - Trek X-Caliber',
-        image: 'https://images.unsplash.com/photo-1544191696-15693072e4a7?auto=format&fit=crop&w=800&q=80',
-        category: 'Sports & Outdoors',
-        condition: 'Good',
-        description: 'Well-maintained mountain bike perfect for trails and city riding. Recent tune-up completed.',
-        tags: ['bike', 'mountain', 'trek', 'outdoor'],
-        priceRangeMin: 300,
-        priceRangeMax: 500,
-        looking_for_categories: ['Sports & Outdoors'],
-        looking_for_conditions: ['Good', 'Excellent', 'Like New'],
-        looking_for_price_ranges: ['$100-$500', '$500-$1000'],
-        liked: false,
-        user_id: 'test-user-cyclist',
-        userProfile: {
-          name: 'Sarah Chen',
-          username: 'trail_rider',
-          avatar_url: 'https://images.unsplash.com/photo-1494790108755-2616b2e5a7a5?auto=format&fit=crop&w=150&q=80'
-        },
-        distance: '3.1 miles away'
-      },
-      {
-        id: 'test-match-watch-' + Date.now(),
-        name: 'Fishing Rod & Reel Combo',
-        image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80',
-        category: 'Sports & Outdoors',
-        condition: 'Excellent',
-        description: 'Professional fishing rod and reel combo with tackle box. Perfect for lake or river fishing.',
-        tags: ['fishing', 'outdoor', 'rod', 'reel'],
-        priceRangeMin: 150,
-        priceRangeMax: 300,
-        looking_for_categories: ['Sports & Outdoors'],
-        looking_for_conditions: ['Good', 'Excellent', 'Like New'],
-        looking_for_price_ranges: ['$1-$100', '$100-$500'],
-        liked: false,
-        user_id: 'test-user-collector',
-        userProfile: {
-          name: 'David Kim',
-          username: 'fishing_pro',
-          avatar_url: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80'
-        },
-        distance: '0.8 miles away'
-      },
-      {
-        id: 'test-match-book-' + Date.now(),
-        name: 'Camping Tent - 4 Person',
-        image: 'https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=800&q=80',
-        category: 'Sports & Outdoors',
-        condition: 'Very Good',
-        description: 'Spacious 4-person tent with rainfly and stakes. Used only twice, in excellent condition.',
-        tags: ['tent', 'camping', 'outdoor', 'adventure'],
-        priceRangeMin: 100,
-        priceRangeMax: 250,
-        looking_for_categories: ['Sports & Outdoors'],
-        looking_for_conditions: ['Good', 'Excellent', 'Like New'],
-        looking_for_price_ranges: ['$1-$100', '$100-$500'],
-        liked: false,
-        user_id: 'test-user-bookworm',
-        userProfile: {
-          name: 'Emma Thompson',
-          username: 'outdoor_camper',
-          avatar_url: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=150&q=80'
-        },
-        distance: '4.2 miles away'
-      },
-      {
-        id: 'test-match-hiking-' + Date.now(),
-        name: 'Hiking Backpack - Osprey 65L',
-        image: 'https://images.unsplash.com/photo-1622260614927-17f2ec53c15f?auto=format&fit=crop&w=800&q=80',
-        category: 'Sports & Outdoors',
-        condition: 'Excellent',
-        description: 'Premium hiking backpack with 65L capacity. Perfect for multi-day treks and camping trips.',
-        tags: ['hiking', 'backpack', 'osprey', 'outdoor'],
-        priceRangeMin: 150,
-        priceRangeMax: 300,
-        looking_for_categories: ['Sports & Outdoors'],
-        looking_for_conditions: ['Good', 'Excellent', 'Like New'],
-        looking_for_price_ranges: ['$100-$500'],
-        liked: false,
-        user_id: 'test-user-hiker',
-        userProfile: {
-          name: 'Mike Johnson',
-          username: 'trail_explorer',
-          avatar_url: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80'
-        },
-        distance: '2.8 miles away'
-      },
-      {
-        id: 'test-match-snowboard-' + Date.now(),
-        name: 'Snowboard - Burton Custom 158',
-        image: 'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?auto=format&fit=crop&w=800&q=80',
-        category: 'Sports & Outdoors',
-        condition: 'Good',
-        description: 'Burton Custom snowboard with bindings. Great all-mountain board for intermediate to advanced riders.',
-        tags: ['snowboard', 'burton', 'winter', 'snow'],
-        priceRangeMin: 250,
-        priceRangeMax: 450,
-        looking_for_categories: ['Sports & Outdoors'],
-        looking_for_conditions: ['Good', 'Excellent', 'Like New'],
-        looking_for_price_ranges: ['$100-$500'],
-        liked: false,
-        user_id: 'test-user-shredder',
-        userProfile: {
-          name: 'Jake Williams',
-          username: 'snow_rider',
-          avatar_url: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=150&q=80'
-        },
-        distance: '5.3 miles away'
-      },
-      {
-        id: 'test-match-kayak-' + Date.now(),
-        name: 'Kayak - Ocean Touring',
-        image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80',
-        category: 'Sports & Outdoors',
-        condition: 'Good',
-        description: 'Stable ocean touring kayak with storage compartments. Includes paddle and life jacket.',
-        tags: ['kayak', 'water', 'touring', 'ocean'],
-        priceRangeMin: 400,
-        priceRangeMax: 700,
-        looking_for_categories: ['Sports & Outdoors'],
-        looking_for_conditions: ['Good', 'Excellent', 'Like New'],
-        looking_for_price_ranges: ['$100-$500', '$500-$1000'],
-        liked: false,
-        user_id: 'test-user-paddler',
-        userProfile: {
-          name: 'Lisa Park',
-          username: 'kayak_adventures',
-          avatar_url: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?auto=format&fit=crop&w=150&q=80'
-        },
-        distance: '1.9 miles away'
-      },
-      {
-        id: 'test-match-climbing-' + Date.now(),
-        name: 'Rock Climbing Gear Set',
-        image: 'https://images.unsplash.com/photo-1522163182402-834f871fd851?auto=format&fit=crop&w=800&q=80',
-        category: 'Sports & Outdoors',
-        condition: 'Excellent',
-        description: 'Complete climbing gear including harness, carabiners, and chalk bag. Safety certified.',
-        tags: ['climbing', 'rock', 'gear', 'safety'],
-        priceRangeMin: 180,
-        priceRangeMax: 350,
-        looking_for_categories: ['Sports & Outdoors'],
-        looking_for_conditions: ['Good', 'Excellent', 'Like New'],
-        looking_for_price_ranges: ['$100-$500'],
-        liked: false,
-        user_id: 'test-user-climber',
-        userProfile: {
-          name: 'Tom Anderson',
-          username: 'vertical_life',
-          avatar_url: 'https://images.unsplash.com/photo-1463453091185-61582044d556?auto=format&fit=crop&w=150&q=80'
-        },
-        distance: '3.7 miles away'
-      },
-      {
-        id: 'test-match-golf-' + Date.now(),
-        name: 'Golf Club Set - Callaway',
-        image: 'https://images.unsplash.com/photo-1535131749006-b7f58c99034b?auto=format&fit=crop&w=800&q=80',
-        category: 'Sports & Outdoors',
-        condition: 'Very Good',
-        description: 'Premium Callaway golf club set with bag. Includes driver, irons, wedges, and putter.',
-        tags: ['golf', 'callaway', 'clubs', 'sports'],
-        priceRangeMin: 300,
-        priceRangeMax: 550,
-        looking_for_categories: ['Sports & Outdoors'],
-        looking_for_conditions: ['Good', 'Excellent', 'Like New'],
-        looking_for_price_ranges: ['$100-$500', '$500-$1000'],
-        liked: false,
-        user_id: 'test-user-golfer',
-        userProfile: {
-          name: 'Robert Lee',
-          username: 'golf_pro',
-          avatar_url: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=150&q=80'
-        },
-        distance: '6.1 miles away'
-      },
-      {
-        id: 'test-match-surf-' + Date.now(),
-        name: 'Surfboard - Shortboard 6\'2"',
-        image: 'https://images.unsplash.com/photo-1502680390469-be75c86b636f?auto=format&fit=crop&w=800&q=80',
-        category: 'Sports & Outdoors',
-        condition: 'Good',
-        description: 'High-performance shortboard perfect for intermediate surfers. Minor dings repaired.',
-        tags: ['surfboard', 'surf', 'water', 'beach'],
-        priceRangeMin: 200,
-        priceRangeMax: 400,
-        looking_for_categories: ['Sports & Outdoors'],
-        looking_for_conditions: ['Good', 'Excellent', 'Like New'],
-        looking_for_price_ranges: ['$100-$500'],
-        liked: false,
-        user_id: 'test-user-surfer',
-        userProfile: {
-          name: 'Maria Santos',
-          username: 'wave_rider',
-          avatar_url: 'https://images.unsplash.com/photo-1489424731084-a5d8b219a5bb?auto=format&fit=crop&w=150&q=80'
-        },
-        distance: '4.5 miles away'
-      },
-      {
-        id: 'test-match-running-' + Date.now(),
-        name: 'Treadmill - NordicTrack',
-        image: 'https://images.unsplash.com/photo-1576678927484-cc907957088c?auto=format&fit=crop&w=800&q=80',
-        category: 'Sports & Outdoors',
-        condition: 'Excellent',
-        description: 'Professional NordicTrack treadmill with incline. Barely used, like new condition.',
-        tags: ['treadmill', 'running', 'fitness', 'gym'],
-        priceRangeMin: 500,
-        priceRangeMax: 800,
-        looking_for_categories: ['Sports & Outdoors'],
-        looking_for_conditions: ['Good', 'Excellent', 'Like New'],
-        looking_for_price_ranges: ['$500-$1000'],
-        liked: false,
-        user_id: 'test-user-runner',
-        userProfile: {
-          name: 'Chris Taylor',
-          username: 'marathon_trainer',
-          avatar_url: 'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=150&q=80'
-        },
-        distance: '2.2 miles away'
-      }
-    ];
-};
-
 export const findMatchingItems = async (selectedItem: Item, currentUserId: string, location: string = 'nationwide', perspectiveUserId?: string): Promise<MatchItem[]> => {
   if (!isSupabaseConfigured()) {
     return [];
   }
 
   console.log('🔍 MATCHING: Starting with location filter:', location);
-
-  // Add test match for specific user
-  const testMatches = await addTestMatchForSpecificUser(currentUserId, location);
-  console.log('🔍 MATCHING: Test matches count:', testMatches.length);
-  
-  if (testMatches.length > 0) {
-    console.log('✅ Test matches available:', testMatches.map(m => m.name).join(', '));
-  }
 
   try {
     // Use perspectiveUserId if provided (for viewing other's profiles) or currentUserId (default)
@@ -458,7 +141,7 @@ export const findMatchingItems = async (selectedItem: Item, currentUserId: strin
         const locationDetected = await detectAndStoreUserLocation(currentUserId, false);
         if (!locationDetected) {
           console.log('⚠️ Failed to detect location, returning test matches only');
-          return location === 'local' ? sortMatchesByDistance(testMatches) : testMatches;
+          return [];
         }
         // Retry fetching profile after detection
         const { data: retryProfile, error: retryError } = await supabase
@@ -467,7 +150,7 @@ export const findMatchingItems = async (selectedItem: Item, currentUserId: strin
           .eq('id', currentUserId)
           .single();
         if (retryError || !retryProfile?.location) {
-          return location === 'local' ? sortMatchesByDistance(testMatches) : testMatches;
+          return [];
         }
         currentUserProfile = retryProfile;
       } else {
@@ -477,12 +160,12 @@ export const findMatchingItems = async (selectedItem: Item, currentUserId: strin
       const currentUserCoords = parseLocation(currentUserProfile.location);
       if (!currentUserCoords) {
         console.log('⚠️ Failed to parse location coordinates, returning test matches only');
-        return location === 'local' ? sortMatchesByDistance(testMatches) : testMatches;
+        return [];
       }
       
       if (allProfilesResult.error || !allProfilesResult.data?.length) {
         console.log('⚠️ No other users with location data, returning test matches only');
-        return location === 'local' ? sortMatchesByDistance(testMatches) : testMatches;
+        return [];
       }
       
       console.log('✅ Found profiles with location:', allProfilesResult.data.length);
@@ -508,7 +191,7 @@ export const findMatchingItems = async (selectedItem: Item, currentUserId: strin
       
       if (userIdsToFilter.length === 0) {
         console.log('⚠️ No users within range, returning test matches only');
-        return location === 'local' ? sortMatchesByDistance(testMatches) : testMatches;
+        return [];
       }
       
       console.log('✅ Found users within range:', userIdsToFilter.length);
@@ -862,16 +545,10 @@ export const findMatchingItems = async (selectedItem: Item, currentUserId: strin
     // Limit to top 50 matches
     const finalMatches = matches.slice(0, 50);
     
-    // Sort test matches by distance if in local mode
-    const sortedTestMatches = location === 'local' ? sortMatchesByDistance(testMatches) : testMatches;
-    
-    // Combine test matches with real matches
-    const allMatches = [...sortedTestMatches, ...finalMatches.map(({ matchScore, created_at, ...item }) => item)];
-
-    return allMatches;
+    return finalMatches.map(({ matchScore, created_at, ...item }) => item);
 
   } catch (error) {
     console.error('Error in findMatchingItems:', error);
-    return location === 'local' ? sortMatchesByDistance(testMatches) : testMatches; // Return sorted test matches even if real matching fails
+    return [];
   }
 };

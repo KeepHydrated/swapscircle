@@ -214,7 +214,7 @@ const TradeItemSelectionModal: React.FC<TradeItemSelectionModalProps> = ({
     if (!isValidUuid(resolvedOwnerId) || !isValidUuid(targetItem.id) || selectedItemIds.some(id => !isValidUuid(id)) || wantedItemIds.some(id => !isValidUuid(id))) {
       toast({
         title: "Error",
-        description: "This item is from demo data and cannot be traded. Try trading with real items from other users.",
+        description: "This item can't be traded right now.",
       });
       return;
     }

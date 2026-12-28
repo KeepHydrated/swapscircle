@@ -7,21 +7,19 @@ import { toast } from 'sonner';
 import { fetchFollowPeople, followPerson, unfollowPerson, type FollowPerson } from '@/lib/follows';
 
 interface FollowTabProps {
-  // Fixed people for the demo profile; a real profile loads the signed-in person's own lists.
-  demo?: { following: FollowPerson[]; followers: FollowPerson[] };
   onChanged?: () => void;
 }
 
 // Your own profile's Following tab: the people you follow, then the people who follow you.
-const FollowTab: React.FC<FollowTabProps> = ({ demo, onChanged }) => {
+const FollowTab: React.FC<FollowTabProps> = ({ onChanged }) => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [following, setFollowing] = useState<FollowPerson[]>(demo?.following ?? []);
-  const [followers, setFollowers] = useState<FollowPerson[]>(demo?.followers ?? []);
-  const [loading, setLoading] = useState(!demo);
+  const [following, setFollowing] = useState<FollowPerson[]>([]);
+  const [followers, setFollowers] = useState<FollowPerson[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
-    if (demo || !user) return;
+    if (!user) return;
     try {
       const [mine, theirs] = await Promise.all([fetchFollowPeople(user.id, 'following'), fetchFollowPeople(user.id, 'followers')]);
       setFollowing(mine);
@@ -31,14 +29,14 @@ const FollowTab: React.FC<FollowTabProps> = ({ demo, onChanged }) => {
     } finally {
       setLoading(false);
     }
-  }, [demo, user]);
+  }, [user]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
   const change = async (person: FollowPerson, follow: boolean) => {
-    if (demo || !user) return;
+    if (!user) return;
     try {
       await (follow ? followPerson : unfollowPerson)(user.id, person.id);
       await load();
@@ -67,9 +65,8 @@ const FollowTab: React.FC<FollowTabProps> = ({ demo, onChanged }) => {
           <li key={person.id} data-testid="follow-row" className="flex items-center gap-3 py-3">
             <button
               type="button"
-              disabled={Boolean(demo)}
               onClick={() => navigate(`/other-person-profile?userId=${person.id}`)}
-              className="flex min-w-0 flex-1 items-center gap-3 text-left enabled:hover:opacity-70"
+              className="flex min-w-0 flex-1 items-center gap-3 text-left hover:opacity-70"
             >
               <Avatar className="h-12 w-12 shrink-0">
                 <AvatarImage src={person.avatarUrl ?? undefined} alt="" />
@@ -88,17 +85,15 @@ const FollowTab: React.FC<FollowTabProps> = ({ demo, onChanged }) => {
       <div>
         <h3 className="mb-2 text-lg font-semibold">Following ({following.length})</h3>
         {list(following, "You're not following anyone yet.", (person) =>
-          demo ? null : (
-            <Button variant="secondary" size="sm" className="shrink-0" onClick={() => void change(person, false)}>
-              Following
-            </Button>
-          ),
+          <Button variant="secondary" size="sm" className="shrink-0" onClick={() => void change(person, false)}>
+            Following
+          </Button>,
         )}
       </div>
       <div>
         <h3 className="mb-2 text-lg font-semibold">Followers ({followers.length})</h3>
         {list(followers, 'No followers yet.', (person) =>
-          demo || followingIds.has(person.id) ? null : (
+          followingIds.has(person.id) ? null : (
             <Button size="sm" className="shrink-0" onClick={() => void change(person, true)}>
               Follow back
             </Button>

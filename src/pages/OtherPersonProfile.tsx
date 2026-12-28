@@ -1,5 +1,4 @@
 import { profileShareUrl } from "@/lib/profile-url";
-import { getOtherPersonItems } from '@/data/otherPersonProfileData';
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from '@/lib/router-compat';
 import { createPortal } from 'react-dom';
@@ -22,7 +21,6 @@ import {
 import { MatchItem } from '@/types/item';
 import { useIsMobile } from '@/hooks/use-mobile';
 import ExploreItemModal from '@/components/items/ExploreItemModal';
-import { otherPersonProfileData } from '@/data/otherPersonProfileData';
 import ReviewsSheet from '@/components/profile/ReviewsSheet';
 import OtherProfileTabContent from '@/components/profile/OtherProfileTabContent';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
@@ -51,7 +49,13 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
   
   // State for profile data and loading
   const [profileData, setProfileData] = useState({
-    ...otherPersonProfileData,
+    name: '',
+    description: '',
+    rating: 0,
+    reviewCount: 0,
+    location: '',
+    memberSince: '',
+    friendCount: 0,
     avatar_url: undefined as string | undefined,
     followingCount: 0,
     tradesCompleted: 0
@@ -117,9 +121,8 @@ const OtherPersonProfile: React.FC<OtherPersonProfileProps> = ({ profileUserId, 
         return;
       }
 
-      // Sample (non-UUID) profiles show sample items only
+      // Not a member's ID: there is nobody to show.
       if (!/^[0-9a-f-]{36}$/i.test(userId)) {
-        setUserItems(getOtherPersonItems());
         setIsLoading(false);
         return;
       }

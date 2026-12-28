@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate, useLocation } from '@/lib/router-compat';
+import { useParams, useNavigate } from '@/lib/router-compat';
 import MainLayout from '@/components/layout/MainLayout';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -34,36 +34,11 @@ interface ItemData {
   user_id?: string | undefined;
 }
 
-type SampleItem = ItemData & {
-  image?: string | undefined;
-  priceRangeMin?: number | undefined;
-  priceRangeMax?: number | undefined;
-  lookingForDescription?: string | undefined;
-  lookingForCategories?: string[] | undefined;
-  lookingForConditions?: string[] | undefined;
-  lookingForPriceRanges?: string[] | undefined;
-};
-
-type SampleOwnerProfile = {
-  name: string | null;
-  username: string | null;
-  avatar_url: string | null;
-  created_at: string | null;
-  rating: number;
-  tradesCompleted: number;
-};
-
-type ItemDetailsLocationState = {
-  sampleItem?: SampleItem | undefined;
-  sampleOwnerProfile?: SampleOwnerProfile | undefined;
-} | null;
-
 const ItemDetails: React.FC = () => {
   const { itemId } = useParams<{ itemId: string }>();
   const navigate = useNavigate();
-  const state = useLocation().state as ItemDetailsLocationState;
-  const sampleItem = state?.sampleItem;
-  const isSample = !!itemId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(itemId);
+  // An address that isn't a listing's ID has no item behind it.
+  const notListing = !!itemId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(itemId);
   const { supabaseConfigured, user } = useAuth();
   const [item, setItem] = useState<ItemData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -71,10 +46,9 @@ const ItemDetails: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'offering' | 'looking'>('offering');
 
   const { data: ownerInfo, isError: ownerError } = useQuery({
-    queryKey: ['item-owner-info', item?.user_id, isSample, itemId],
-    enabled: !!item && (isSample || !!item.user_id),
+    queryKey: ['item-owner-info', item?.user_id, itemId],
+    enabled: !!item && !!item.user_id,
     queryFn: async () => {
-      if (isSample && state?.sampleOwnerProfile) return state.sampleOwnerProfile;
       const ownerId = item?.user_id;
       if (!ownerId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ownerId)) return null;
       const [profile, reviews, trades] = await Promise.all([
@@ -104,24 +78,8 @@ const ItemDetails: React.FC = () => {
 
       setError(null);
       setLoading(true);
-      if (isSample) {
-        if (sampleItem?.id === itemId) {
-          const photos = sampleItem.image_urls?.length
-            ? sampleItem.image_urls
-            : [sampleItem.image_url || sampleItem.image].filter((url): url is string => Boolean(url));
-          setItem({
-            ...sampleItem,
-            image_urls: photos,
-            price_range_min: sampleItem.price_range_min ?? sampleItem.priceRangeMin,
-            price_range_max: sampleItem.price_range_max ?? sampleItem.priceRangeMax,
-            looking_for_description: sampleItem.looking_for_description ?? sampleItem.lookingForDescription,
-            looking_for_categories: sampleItem.looking_for_categories ?? sampleItem.lookingForCategories,
-            looking_for_conditions: sampleItem.looking_for_conditions ?? sampleItem.lookingForConditions,
-            looking_for_price_ranges: sampleItem.looking_for_price_ranges ?? sampleItem.lookingForPriceRanges,
-          });
-        } else {
-          setError('Item not found');
-        }
+      if (notListing) {
+        setError('Item not found');
         setLoading(false);
         return;
       }
@@ -170,7 +128,7 @@ const ItemDetails: React.FC = () => {
     };
 
     fetchItem();
-  }, [itemId, supabaseConfigured, user, isSample, sampleItem]);
+  }, [itemId, supabaseConfigured, user, notListing]);
 
   if (loading) {
     return (
@@ -228,7 +186,6 @@ const ItemDetails: React.FC = () => {
   return (
     <MainLayout>
       <div className="container mx-auto px-4 py-6 max-w-7xl">
-        {isSample && <Badge variant="secondary" className="mb-4">Sample item</Badge>}
         
         {/* Mobile tab switcher */}
         <div className="md:hidden mb-4 grid grid-cols-2 gap-2 p-1 bg-primary/10 rounded-lg">

@@ -127,7 +127,6 @@ const HIDE_FOOTER_PATHS = [
   "/post-item",
   "/profile",
   "/other-person-profile",
-  "/demo-profile",
   "/admin",
 ];
 
